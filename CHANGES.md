@@ -1,3 +1,26 @@
+# Kitaab — change report (Quran update)
+
+- **New Quran section** (home menu → 📖 القرآن الكريم), fully offline text:
+  - Uthmani text (Tanzil 1.1, verified letter-for-letter against the King Fahd Complex text) in the Amiri Quran font; basmala headers, juz / rub' markers, sajda marks, Madani page numbers.
+  - Search without diacritics (plain spelling index), whole-word option; or type a reference: `البقرة 255`, `2:255`, `يس`, `صفحة 50`.
+  - Tafsir Muyassar for every ayah (next/previous inside the tafsir), plus a short intro (name and aims) for every surah.
+  - **Recitation** with 10 reciters (everyayah.com, one file per ayah): play from any ayah, any range across surahs, repeat each ayah N times and the range N times or forever. Background and lock-screen playback (Media3 1.11.1 MediaSessionService). The recited ayah is highlighted and followed. Everything heard is kept for offline listening; "download surah" saves a whole surah.
+  - **Progress**: last position (saved while reading and while listening), bookmarks (long-press an ayah), notes per ayah, khatma plan (3–90 days or custom) with today's wird, behind/ahead, finished-khatma count. Synced across devices via Firebase (`kitaab/<user>/quran`, merged, nothing lost).
+- The app-wide font setting no longer replaces the Quran font.
+- New unit tests: `QuranIndexTest` (structure, references, search, assets), `QuranStateTest` (merge, khatma).
+
+---
+
+# Kitaab — change report (Read aloud update)
+
+- **Read aloud**: Arabic voice on a book's OCR text. Menu → *Read aloud*. Text comes from `tools/ocr/ocr-book.bat` (Indra OCR on the PC) as `<book>.ocr.json` in the book's Drive folder. Page text is cleaned (page numbers, footnote markers, stray digits, dot runs), cut into sentences, spoken one at a time; pages turn by themselves, and turning a page by hand moves the voice. Floating player: previous / play-pause / next sentence, speed, stop. Footnotes are not read.
+- Reading pauses when you leave the reader (no background playback yet).
+- Manifest: added the text-to-speech `<queries>` entry (needed on Android 11+); removed the unused READ_EXTERNAL_STORAGE permission (files are picked with the system picker).
+- R8: keep rules for the book-text model.
+- New unit tests: `ArabicTextCleanerTest`, `OcrBookTest`.
+
+---
+
 # Kitaab — change report
 
 This zip is the **complete project**. Build outputs (`build/`, `.gradle/`) are left out; Android Studio regenerates them.

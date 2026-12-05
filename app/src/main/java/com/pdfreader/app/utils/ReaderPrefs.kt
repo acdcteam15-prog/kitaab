@@ -36,4 +36,9 @@ class ReaderPrefs(context: Context) {
     var lineSpacing: Float
         get() = prefs.getFloat("line_spacing", 1f)
         set(v) = prefs.edit().putFloat("line_spacing", v).apply()
+
+    /** Read-aloud speed (1.0 = normal). */
+    var voiceRate: Float
+        get() = prefs.getFloat("voice_rate", 1f)
+        set(v) = prefs.edit().putFloat("voice_rate", v).apply()
 }

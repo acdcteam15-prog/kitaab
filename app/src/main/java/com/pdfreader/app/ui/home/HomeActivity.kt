@@ -1046,6 +1046,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
+        R.id.action_quran       -> { startActivity(Intent(this, com.pdfreader.app.quran.QuranHomeActivity::class.java)); true }
         R.id.action_refresh     -> { app.requestSync("menu-refresh"); loadBooks(); true }
         R.id.action_sort        -> { showSortDialog(); true }
         R.id.action_finished    -> { startActivity(Intent(this, FinishedShelfActivity::class.java)); true }

@@ -1,0 +1,151 @@
+package com.pdfreader.app.quran
+
+import android.content.Context
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.text.InputType
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.content.res.ResourcesCompat
+import androidx.recyclerview.widget.RecyclerView
+import com.pdfreader.app.R
+import com.pdfreader.app.ui.base.TextStyle
+import com.pdfreader.app.ui.base.ThemeColors
+
+/** Small view helpers for the Quran screens (built in code, using the app's theme colours). */
+internal object QuranUi {
+
+    fun dp(ctx: Context, v: Number) = (v.toFloat() * ctx.resources.displayMetrics.density).toInt()
+    fun color(ctx: Context, attr: Int) = ThemeColors.get(ctx, attr)
+
+    @Volatile private var quranFont: Typeface? = null
+    fun quranTypeface(ctx: Context): Typeface = quranFont ?: (runCatching { ResourcesCompat.getFont(ctx, R.font.amiri_quran) }.getOrNull()
+        ?: Typeface.SERIF).also { quranFont = it }
+
+    /** Text in the Quran font; marked so the app-wide font choice never replaces it. */
+    fun quranText(ctx: Context, sizeSp: Float): TextView = TextView(ctx).apply {
+        typeface = quranTypeface(ctx)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
+        setTextColor(color(ctx, R.attr.kTextPrimary))
+        setLineSpacing(0f, 1.55f)
+        textDirection = View.TEXT_DIRECTION_RTL
+        gravity = Gravity.START
+        tag = TextStyle.KEEP_FONT
+    }
+
+    fun text(ctx: Context, s: CharSequence = "", sizeSp: Float = 15f, bold: Boolean = false, secondary: Boolean = false) =
+        TextView(ctx).apply {
+            text = s
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
+            setTextColor(color(ctx, if (secondary) R.attr.kTextSecondary else R.attr.kTextPrimary))
+            if (bold) setTypeface(typeface, Typeface.BOLD)
+        }
+
+    fun card(ctx: Context, fillAttr: Int = R.attr.kCardBg, radius: Int = 14, strokeAttr: Int? = null): GradientDrawable =
+        GradientDrawable().apply {
+            cornerRadius = dp(ctx, radius).toFloat()
+            setColor(color(ctx, fillAttr))
+            strokeAttr?.let { setStroke(dp(ctx, 1.5f), color(ctx, it)) }
+        }
+
+    /** A flat round icon button (emoji or symbol). */
+    fun iconButton(ctx: Context, label: String, desc: String, onClick: () -> Unit) = TextView(ctx).apply {
+        text = label
+        contentDescription = desc
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+        setTextColor(color(ctx, R.attr.kTextPrimary))
+        gravity = Gravity.CENTER
+        val p = dp(ctx, 10); setPadding(p, p, p, p)
+        minWidth = dp(ctx, 44); minHeight = dp(ctx, 44)
+        val tv = TypedValue()
+        if (ctx.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tv, true)) setBackgroundResource(tv.resourceId)
+        setOnClickListener { onClick() }
+    }
+
+    fun pill(ctx: Context, label: String, onClick: () -> Unit) = TextView(ctx).apply {
+        text = label
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        setTextColor(color(ctx, R.attr.kTextOnAccent))
+        background = GradientDrawable().apply { cornerRadius = dp(ctx, 20).toFloat(); setColor(color(ctx, R.attr.kAccent)) }
+        val h = dp(ctx, 14); val v = dp(ctx, 8); setPadding(h, v, h, v)
+        gravity = Gravity.CENTER
+        setOnClickListener { onClick() }
+    }
+
+    fun numberField(ctx: Context, value: Int) = EditText(ctx).apply {
+        inputType = InputType.TYPE_CLASS_NUMBER
+        setText(value.toString())
+        setSelectAllOnFocus(true)
+        minEms = 3
+        gravity = Gravity.CENTER
+    }
+
+    fun vertical(ctx: Context, padDp: Int = 0) = LinearLayout(ctx).apply {
+        orientation = LinearLayout.VERTICAL
+        val p = dp(ctx, padDp); setPadding(p, p, p, p)
+    }
+
+    fun horizontal(ctx: Context) = LinearLayout(ctx).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+
+    fun lp(w: Int = ViewGroup.LayoutParams.MATCH_PARENT, h: Int = ViewGroup.LayoutParams.WRAP_CONTENT, weight: Float = 0f) =
+        LinearLayout.LayoutParams(w, h, weight)
+}
+
+/** A simple list row: title, optional subtitle and trailing text. */
+internal data class QRow(
+    val title: CharSequence,
+    val subtitle: CharSequence? = null,
+    val trailing: CharSequence? = null,
+    val quranSubtitle: Boolean = false,
+    val onLongClick: (() -> Unit)? = null,
+    val onClick: () -> Unit
+)
+
+internal class QRowAdapter : RecyclerView.Adapter<QRowAdapter.VH>() {
+    var rows: List<QRow> = emptyList()
+        set(v) { field = v; notifyDataSetChanged() }
+
+    class VH(val root: LinearLayout, val title: TextView, val sub: TextView, val qsub: TextView, val trail: TextView) : RecyclerView.ViewHolder(root)
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
+        val ctx = parent.context
+        val root = QuranUi.horizontal(ctx).apply {
+            val p = QuranUi.dp(ctx, 14); setPadding(p, QuranUi.dp(ctx, 12), p, QuranUi.dp(ctx, 12))
+            layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            val tv = TypedValue()
+            if (ctx.theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true)) setBackgroundResource(tv.resourceId)
+        }
+        val col = QuranUi.vertical(ctx)
+        val title = QuranUi.text(ctx, sizeSp = 16f, bold = true)
+        val sub = QuranUi.text(ctx, sizeSp = 13f, secondary = true)
+        val qsub = QuranUi.quranText(ctx, 18f).apply { maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
+        col.addView(title); col.addView(sub); col.addView(qsub)
+        val trail = QuranUi.text(ctx, sizeSp = 13f, secondary = true).apply { setPadding(QuranUi.dp(ctx, 8), 0, 0, 0) }
+        root.addView(col, QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        root.addView(trail)
+        return VH(root, title, sub, qsub, trail)
+    }
+
+    override fun onBindViewHolder(h: VH, position: Int) {
+        val r = rows[position]
+        h.title.text = r.title
+        val s = r.subtitle
+        h.sub.visibility = if (s != null && !r.quranSubtitle) View.VISIBLE else View.GONE
+        h.qsub.visibility = if (s != null && r.quranSubtitle) View.VISIBLE else View.GONE
+        if (r.quranSubtitle) h.qsub.text = s else h.sub.text = s
+        h.trail.text = r.trailing ?: ""
+        h.trail.visibility = if (r.trailing == null) View.GONE else View.VISIBLE
+        h.root.setOnClickListener { r.onClick() }
+        h.root.setOnLongClickListener { r.onLongClick?.invoke(); r.onLongClick != null }
+    }
+
+    override fun getItemCount() = rows.size
+}

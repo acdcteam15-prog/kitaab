@@ -5,6 +5,9 @@
         android:title="Refresh"
         android:icon="@android:drawable/ic_menu_rotate"
         app:showAsAction="ifRoom"/>
+    <item android:id="@+id/action_quran"
+        android:title="📖 القرآن الكريم"
+        app:showAsAction="never"/>
     <!-- Library -->
     <item android:id="@+id/action_sort"
         android:title="Sort books"

@@ -58,8 +58,11 @@ object TextStyle {
         walk(root, family, spacing)
     }
 
+    /** Tag for TextViews that keep their own font (the Quran text): the app-wide style never touches them. */
+    const val KEEP_FONT = "kitaab_keep_font"
+
     private fun walk(v: View, family: String?, spacing: Float) {
-        if (v is TextView) {
+        if (v is TextView && v.tag != KEEP_FONT) {
             if (family != null) v.typeface = Typeface.create(family, v.typeface?.style ?: Typeface.NORMAL)
             if (spacing != 1f && v !is EditText && v.maxLines > 1) v.setLineSpacing(0f, spacing)
         }

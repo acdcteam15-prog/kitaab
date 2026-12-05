@@ -160,6 +160,11 @@ dependencies {
 
     // Installs the baseline profile (src/main/baseline-prof.txt) → faster cold start & scrolling
     implementation(libs.androidx.profileinstaller)
+    // Quran recitation: background playback, lock-screen controls, offline cache
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.session)
+    implementation(libs.androidx.media3.datasource)
+    implementation(libs.androidx.media3.database)
 
     // Unit tests: ./gradlew testDebugUnitTest
     testImplementation(libs.junit)

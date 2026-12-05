@@ -1,0 +1,65 @@
+package com.pdfreader.app.quran
+
+import android.content.Context
+import com.google.gson.Gson
+import java.io.File
+
+/**
+ * Keeps [QuranState] in the app's private storage (filesDir/quran/state.json, written atomically) and tells
+ * [QuranSync] to push after each change. One shared instance per process.
+ */
+class QuranStore private constructor(private val ctx: Context) {
+
+    private val gson = Gson()
+    private val file = File(ctx.filesDir, "quran/state.json")
+    @Volatile var state: QuranState = load(); private set
+
+    private fun load(): QuranState = runCatching {
+        if (file.exists()) gson.fromJson(file.readText(Charsets.UTF_8), QuranState::class.java) else null
+    }.getOrNull()?.sanitized() ?: QuranState()
+
+    /** Gson can leave maps null when a field is missing in an old file. */
+    @Suppress("SENSELESS_COMPARISON")
+    private fun QuranState.sanitized(): QuranState = apply {
+        if (bookmarks == null) bookmarks = HashMap()
+        if (notes == null) notes = HashMap()
+        if (wird == null) wird = HashMap()
+        if (reciter == null) reciter = ""
+        lastG = lastG.coerceIn(0, QuranIndex.TOTAL - 1)
+    }
+
+    fun toJson(): String = synchronized(this) { gson.toJson(state) }
+
+    fun parse(json: String?): QuranState? =
+        runCatching { json?.let { gson.fromJson(it, QuranState::class.java)?.sanitized() } }.getOrNull()
+
+    /** Changes the state, saves it and schedules a cloud push. */
+    fun edit(push: Boolean = true, block: (QuranState) -> Unit) {
+        synchronized(this) { block(state); write() }
+        if (push) QuranSync.schedulePush(ctx)
+    }
+
+    /** Puts in what came from the cloud (merged, never overwritten). Returns true when something changed. */
+    fun mergeRemote(remote: QuranState): Boolean = synchronized(this) {
+        val merged = QuranState.merge(state, remote).sanitized()
+        val changed = merged != state
+        state = merged
+        if (changed) write()
+        changed
+    }
+
+    private fun write() {
+        file.parentFile?.mkdirs()
+        val tmp = File(file.parentFile, "state.json.tmp")
+        tmp.writeText(gson.toJson(state), Charsets.UTF_8)
+        if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
+    }
+
+    companion object {
+        @Volatile private var inst: QuranStore? = null
+        fun get(ctx: Context): QuranStore = inst ?: synchronized(this) {
+            inst ?: QuranStore(ctx.applicationContext).also { inst = it }
+        }
+        fun today(): Long = java.time.LocalDate.now().toEpochDay()
+    }
+}

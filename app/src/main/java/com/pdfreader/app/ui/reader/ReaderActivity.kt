@@ -312,6 +312,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 if (!applyingCrop && page == currentPage + 1) prefs.addPagesToday(1)
                 currentPage = page
                 totalPages  = count
+                voiceOnPageChanged(page)
                 if (applyingCrop) return@OnPageChangeListener
                 if (cropOn || profile?.deskew == true) binding.pdfView.post { refreshPageLook() }
                 if (!isBookMode) analyzeAround(page)
@@ -1767,6 +1768,10 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         if (profile?.overrides?.containsKey(currentPage) == true) row("↺", "Auto footnote line", "this page") { resetFootnoteLine() }
         if (cropOn) row("🔄", "Re-detect crop", "whole book") { redetectCrop() }
         row("🔢", "Go to page") { showJumpToPageDialog() }
+        row("🔊", if (voiceOn) "Stop reading aloud" else "Read aloud",
+            if (voiceOn) "" else if (ocrStore.has(bookId)) "Arabic voice" else "needs book text") {
+            if (voiceOn) stopVoice() else startVoice()
+        }
         row("📑", "Bookmarks") { toggleBookmarkPanel(true) }
         row("🎯", "Reading goal & timer",
             if (extras.dailyMinuteGoal > 0) "${todayMs() / 60_000} / ${extras.dailyMinuteGoal} min" else "Off") { showTimeGoalDialog() }
@@ -1841,6 +1846,173 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
             }.setNegativeButton("Cancel", null).show()
     }
 
+    // ── Read aloud (Arabic voice on the book's OCR text) ──────────────────────
+    //
+    // The text of a scanned book is made once on the PC (tools/ocr/ocr-book.bat) and kept next to the PDF in Drive
+    // as "<book>.ocr.json". The reader cleans each page's text, cuts it into sentences, and speaks them with the
+    // phone's text-to-speech. When a page ends the next page is turned, and turning a page by hand moves the voice.
+
+    private val ocrStore by lazy { com.pdfreader.app.voice.OcrTextStore(applicationContext) }
+    private var voice: com.pdfreader.app.voice.VoiceReader? = null
+    private var voiceBar: com.pdfreader.app.voice.VoicePlayerBar? = null
+    private var voiceBook: com.pdfreader.app.voice.OcrBook? = null
+    private var voiceOn = false
+    private var voicePaused = false      // paused by the user (or by leaving the reader)
+    private var voicePage = -1           // real page index the voice is reading; -1 = none (e.g. paused while you turned)
+    private var voiceBlankRun = 0        // pages in a row without text, so a blank run cannot spin forever
+    private val voiceSpeeds = floatArrayOf(0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)
+
+    private val pickOcrFile = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+    ) { uri -> if (uri != null) importOcrFrom(uri) }
+
+    private fun startVoice() {
+        voiceBook = voiceBook ?: ocrStore.load(bookId)
+        if (voiceBook == null) { showVoiceSetupDialog(); return }
+        beginVoice()
+    }
+
+    private fun showVoiceSetupDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("🔊 Read aloud needs the book's text")
+            .setMessage("Make the text once on your PC with ocr-book.bat. It saves \"" + bookName.removeSuffix(".pdf") +
+                ".ocr.json\" next to the PDF. Put that file in the same Drive folder as the book, or pick it from this phone.")
+            .setPositiveButton("Get from Drive") { _, _ -> fetchOcrFromDrive() }
+            .setNeutralButton("Pick file") { _, _ -> pickOcrFile.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun fetchOcrFromDrive() {
+        Toast.makeText(this, "Looking in Drive…", Toast.LENGTH_SHORT).show()
+        lifecycleScope.launch {
+            val book = withContext(Dispatchers.IO) {
+                runCatching { ocrStore.fetchFromDrive(ownerName, bookName, bookId) }.getOrNull()
+            }
+            if (book == null) {
+                Toast.makeText(this@ReaderActivity,
+                    "No text file for this book in Drive (or no internet). Run ocr-book.bat and upload the .ocr.json.",
+                    Toast.LENGTH_LONG).show()
+            } else { voiceBook = book; beginVoice() }
+        }
+    }
+
+    private fun importOcrFrom(uri: android.net.Uri) {
+        lifecycleScope.launch {
+            val book = withContext(Dispatchers.IO) {
+                runCatching {
+                    contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
+                        ?.let { ocrStore.save(bookId, it) }
+                }.getOrNull()
+            }
+            if (book == null) Toast.makeText(this@ReaderActivity, "That is not a book text file (.ocr.json)", Toast.LENGTH_LONG).show()
+            else { voiceBook = book; beginVoice() }
+        }
+    }
+
+    private fun beginVoice() {
+        voiceOn = true
+        voicePaused = false
+        voiceBlankRun = 0
+        if (voice == null) voice = com.pdfreader.app.voice.VoiceReader(this, voiceListener)
+        voice?.setRate(extras.voiceRate)
+        if (voiceBar == null) {
+            val bar = com.pdfreader.app.voice.VoicePlayerBar(this,
+                onPrevious = { voice?.previousSentence() },
+                onToggle   = { voiceToggle() },
+                onNext     = { voice?.nextSentence() },
+                onSpeed    = { cycleVoiceSpeed() },
+                onClose    = { stopVoice() })
+            val lp = android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.BOTTOM)
+            val d = resources.displayMetrics.density
+            lp.setMargins((12 * d).toInt(), 0, (12 * d).toInt(), (118 * d).toInt())
+            addContentView(bar, lp)
+            com.pdfreader.app.ui.base.TextStyle.apply(bar, this)
+            voiceBar = bar
+        }
+        voiceBar?.showSpeed(extras.voiceRate)
+        voiceBar?.visibility = View.VISIBLE
+        speakPageNow(currentPage)
+    }
+
+    private fun stopVoice() {
+        voiceOn = false
+        voicePaused = false
+        voicePage = -1
+        voice?.stop()
+        voiceBar?.visibility = View.GONE
+    }
+
+    private fun voiceToggle() {
+        val v = voice ?: return
+        if (!voicePaused) { voicePaused = true; v.pause(); return }
+        voicePaused = false
+        if (voicePage != currentPage) speakPageNow(currentPage) else v.resume()
+    }
+
+    private fun cycleVoiceSpeed() {
+        val cur = extras.voiceRate
+        val next = voiceSpeeds.firstOrNull { it > cur + 0.01f } ?: voiceSpeeds.first()
+        extras.voiceRate = next
+        voice?.setRate(next)
+        voiceBar?.showSpeed(next)
+    }
+
+    /** Starts reading real page [page]; pages without text are skipped (at most 6 in a row). */
+    private fun speakPageNow(page: Int) {
+        val book = voiceBook ?: return
+        val pieces = com.pdfreader.app.voice.ArabicTextCleaner.speakable(book.pageAt(page)?.body)
+        voicePage = page
+        if (pieces.isEmpty()) {
+            voiceBlankRun++
+            voiceBar?.showSentence("(no text on page ${page + 1})")
+            if (voiceBlankRun > 6 || page + 1 >= maxOf(totalPages, rtlCount)) {
+                Toast.makeText(this, "No more text to read here", Toast.LENGTH_SHORT).show()
+                stopVoice()
+            } else {
+                binding.root.postDelayed({ if (voiceOn && !voicePaused && voicePage == page) goTo(page + 1, true) }, 600)
+            }
+            return
+        }
+        voiceBlankRun = 0
+        voice?.speakPage(page, pieces)
+    }
+
+    /** Every page change comes through here (swipe, seekbar, voice finishing a page). */
+    private fun voiceOnPageChanged(page: Int) {
+        if (!voiceOn || page == voicePage) return
+        if (!voicePaused) speakPageNow(page)
+        else voicePage = -1                      // paused: speak this page when play is pressed
+    }
+
+    private val voiceListener = object : com.pdfreader.app.voice.VoiceReader.Listener {
+        override fun onPlaying(playing: Boolean) { voiceBar?.showPlaying(playing) }
+
+        override fun onSentence(text: String, index: Int, total: Int) { voiceBar?.showSentence(text) }
+
+        override fun onPageDone(page: Int) {
+            if (!voiceOn || page != currentPage) return
+            if (page + 1 >= maxOf(totalPages, rtlCount)) {
+                Toast.makeText(this@ReaderActivity, "Finished reading the book aloud", Toast.LENGTH_LONG).show()
+                stopVoice()
+            } else goTo(page + 1, true)          // onPageChange then starts the next page
+        }
+
+        override fun onUnavailable(message: String, needsInstall: Boolean) {
+            stopVoice()
+            val b = AlertDialog.Builder(this@ReaderActivity).setTitle("🔊 Voice problem").setMessage(message)
+                .setNegativeButton("Close", null)
+            if (needsInstall) b.setPositiveButton("Install voice") { _, _ ->
+                runCatching { startActivity(android.content.Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) }
+                    .onFailure { Toast.makeText(this@ReaderActivity, "Open Settings → Text-to-speech and add Arabic", Toast.LENGTH_LONG).show() }
+            }
+            b.show()
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         lastCheckpointMs = System.currentTimeMillis()   // don't count time spent outside the reader
@@ -1849,6 +2021,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     override fun onPause() {
         super.onPause()
+        if (voiceOn) { voicePaused = true; voice?.pause() }   // the voice belongs to the open reader: it waits when you leave
         checkpointJob?.cancel()
         tickJob?.cancel()
         saveZoom()
@@ -1859,6 +2032,8 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        voice?.shutdown(); voice = null
+        voiceBar?.let { (it.parent as? android.view.ViewGroup)?.removeView(it) }
         sleepTimer?.cancel()
         pageCache?.release()
         analyzer?.close()

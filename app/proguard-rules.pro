@@ -49,3 +49,13 @@
 -dontwarn com.tom_roush.pdfbox.**
 -dontwarn com.gemalto.jp2.**
 -dontwarn org.bouncycastle.**
+
+# Read-aloud book text (parsed by Gson; field names must survive shrinking)
+-keep class com.pdfreader.app.voice.OcrBook { *; }
+-keep class com.pdfreader.app.voice.OcrPage { *; }
+
+# Quran progress (stored and synced as JSON by Gson)
+-keep class com.pdfreader.app.quran.QuranState { *; }
+-keep class com.pdfreader.app.quran.QBookmark { *; }
+-keep class com.pdfreader.app.quran.QNote { *; }
+-keep class com.pdfreader.app.quran.Khatma { *; }
