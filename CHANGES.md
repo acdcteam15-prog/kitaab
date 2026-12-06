@@ -6,6 +6,8 @@
 - **Bottom sheets** instead of plain dialogs: an icon grid for ayah actions (play, range, repeat, tafsir, bookmark, note, copy, khatma) and a clean menu list.
 - **Page view** turns with a soft fade/tilt as you swipe.
 
+- Build fix in the bottom-sheet helper (name clash in a click handler).
+
 ---
 
 # Booky — change report (Quran search + home card + page view)

@@ -221,17 +221,17 @@ internal fun showQuranSheet(ctx: Context, th: QTheme, title: String, subtitle: S
     if (grid) {
         items.chunked(3).forEach { rowItems ->
             val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-            rowItems.forEach { it ->
+            rowItems.forEach { item ->
                 val tile = LinearLayout(ctx).apply {
                     orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
                     background = rounded(th.bg, 16f, ctx, th.inkSoft and 0x00FFFFFF or 0x33000000, 1f)
                     setPadding(0, (14 * d).toInt(), 0, (12 * d).toInt())
-                    setOnClickListener { click(it)() }
+                    setOnClickListener { click(item)() }
                 }
-                tile.addView(android.widget.ImageView(ctx).apply { setImageResource(it.icon); setColorFilter(th.accent) },
+                tile.addView(android.widget.ImageView(ctx).apply { setImageResource(item.icon); setColorFilter(th.accent) },
                     LinearLayout.LayoutParams((26 * d).toInt(), (26 * d).toInt()))
                 tile.addView(TextView(ctx).apply {
-                    text = it.label; setTextColor(th.ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f); gravity = Gravity.CENTER
+                    text = item.label; setTextColor(th.ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f); gravity = Gravity.CENTER
                     setPadding((4 * d).toInt(), (6 * d).toInt(), (4 * d).toInt(), 0)
                 }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
                 row.addView(tile, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins((4 * d).toInt(), (4 * d).toInt(), (4 * d).toInt(), (4 * d).toInt()) })
@@ -240,17 +240,17 @@ internal fun showQuranSheet(ctx: Context, th: QTheme, title: String, subtitle: S
             box.addView(row)
         }
     } else {
-        items.forEach { it ->
+        items.forEach { item ->
             val row = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
                 setPadding(0, (13 * d).toInt(), 0, (13 * d).toInt())
                 val tv = TypedValue()
                 if (ctx.theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true)) setBackgroundResource(tv.resourceId)
-                setOnClickListener { click(it)() }
+                setOnClickListener { click(item)() }
             }
-            if (it.icon != 0) row.addView(android.widget.ImageView(ctx).apply { setImageResource(it.icon); setColorFilter(th.accent) },
+            if (item.icon != 0) row.addView(android.widget.ImageView(ctx).apply { setImageResource(item.icon); setColorFilter(th.accent) },
                 LinearLayout.LayoutParams((22 * d).toInt(), (22 * d).toInt()).apply { marginEnd = (16 * d).toInt() })
-            row.addView(TextView(ctx).apply { text = it.label; setTextColor(th.ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f) },
+            row.addView(TextView(ctx).apply { text = item.label; setTextColor(th.ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f) },
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             box.addView(row)
         }
