@@ -42,6 +42,9 @@ object QuranData {
         _intro ?: lines(ctx, "intro.txt").also { _intro = it }
     }).getOrElse(surah - 1) { "" }.replace("\\n", "\n")
 
+    fun searchLine(ctx: Context, g: Int): String =
+        (_search ?: synchronized(this) { _search ?: lines(ctx, "search.txt").also { _search = it } }).getOrElse(g) { "" }
+
     fun search(ctx: Context, query: String, wholeWord: Boolean): List<Int> {
         val s = _search ?: synchronized(this) { _search ?: lines(ctx, "search.txt").also { _search = it } }
         return ArabicText.search(s, query, wholeWord)

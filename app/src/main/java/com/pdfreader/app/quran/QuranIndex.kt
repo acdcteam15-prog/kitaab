@@ -109,6 +109,32 @@ object ArabicText {
         return sb.toString().replace(Regex("\\s+"), " ").trim()
     }
 
+    private fun tokenMatches(token: String, w: String, whole: Boolean) =
+        if (whole) token == w || token == "و$w" || token == "ف$w" || token == "ب$w" || token == "ل$w" else token.contains(w)
+
+    /**
+     * Ranges of [uthmani] (the diacritized ayah) to colour for [query]. [simple] is the plain-spelling line of
+     * the same ayah (search.txt): when it has the same words as [uthmani] the words are matched there (so
+     * "الصلاة" also lights "ٱلصَّلَوٰةَ"); otherwise the diacritic-free letters of the Uthmani words are used.
+     */
+    fun highlight(uthmani: String, simple: String, query: String, wholeWord: Boolean = false): List<IntRange> {
+        val words = normalize(query).split(' ').filter { it.isNotEmpty() }
+        if (words.isEmpty()) return emptyList()
+        val toks = ArrayList<IntRange>()
+        var i = 0
+        while (i < uthmani.length) {
+            if (uthmani[i] == ' ') { i++; continue }
+            var j = i; while (j < uthmani.length && uthmani[j] != ' ') j++
+            if (normalize(uthmani.substring(i, j)).isNotEmpty()) toks += i until j   // skips stand-alone pause marks
+            i = j
+        }
+        val st = simple.split(' ')
+        val texts = if (st.size == toks.size) st else toks.map { normalize(uthmani.substring(it.first, it.last + 1)) }
+        val out = ArrayList<IntRange>()
+        for ((k, t) in texts.withIndex()) if (words.any { tokenMatches(t, it, wholeWord) }) out += toks[k]
+        return out
+    }
+
     /**
      * Finds ayat (global indexes) whose normalized text contains every word of [query].
      * [lines] is assets/quran/search.txt (already normalized). Whole-word match when [wholeWord].
@@ -120,7 +146,7 @@ object ArabicText {
         for ((i, line) in lines.withIndex()) {
             val ok = if (wholeWord) {
                 val tokens = line.split(' ')
-                words.all { w -> tokens.any { t -> t == w || t == "و$w" || t == "ف$w" || t == "ب$w" || t == "ل$w" } }
+                words.all { w -> tokens.any { t -> tokenMatches(t, w, true) } }
             } else words.all { line.contains(it) }
             if (ok) { out += i; if (out.size >= limit) break }
         }

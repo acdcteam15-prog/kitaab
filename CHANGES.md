@@ -1,3 +1,12 @@
+# Kitaab — change report (Quran search + home card + page view)
+
+- **Fixed the search inside the Quran reader**: it only understood references (`2:255`) and said "لم أفهم المرجع" for words. Now one box does both: a reference jumps there, a word shows the matching ayat (up to 500) with the words coloured; tap a result to jump, and the words stay coloured in the text (menu → إزالة التمييز).
+- Word colouring also works on the Quran home search, and finds "الصلاة" inside the Uthmani spelling "ٱلصَّلَوٰةَ".
+- **Quran card at the top of the library**: where you stopped, today's khatma wird, and a "تابع" button.
+- **Mushaf page view** (reader menu → عرض المصحف): 604 pages, swipe like the printed mushaf, tap any ayah for its actions; progress, khatma, recitation highlight and search colouring all work in both views.
+
+---
+
 # Kitaab — change report (Quran update)
 
 - **New Quran section** (home menu → 📖 القرآن الكريم), fully offline text:

@@ -208,6 +208,31 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
     }
 
     // ── Streak banner ─────────────────────────────────────────────────────────
+    /** Quran card at the top of the library: where you stopped and today's khatma wird. */
+    private fun updateQuranCard() {
+        val ctx = this
+        binding.cardQuran.setOnClickListener {
+            startActivity(Intent(ctx, com.pdfreader.app.quran.QuranHomeActivity::class.java))
+        }
+        binding.tvQuranContinue.setOnClickListener {
+            com.pdfreader.app.quran.QuranReaderActivity.open(ctx)
+        }
+        lifecycleScope.launch {
+            val line = withContext(Dispatchers.IO) {
+                val idx = com.pdfreader.app.quran.QuranData.index(ctx)
+                val st = com.pdfreader.app.quran.QuranStore.get(ctx).state
+                val ar = com.pdfreader.app.quran.QuranIndex::toArabicDigits
+                val k = st.khatma
+                val wird = if (k == null || k.finished) "" else {
+                    val left = k.remainingToday(com.pdfreader.app.quran.QuranStore.today())
+                    " · " + if (left == 0) "✅ ورد اليوم" else "الورد: ${ar(left)} آية"
+                }
+                "${idx.label(st.lastG)} · ص ${ar(idx.pageOf(st.lastG))}$wird"
+            }
+            binding.tvQuranLine.text = line
+        }
+    }
+
     private fun updateStreakBanner() {
         val streak = prefs.readingStreakDays
         if (streak >= 2) {
@@ -1003,6 +1028,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         isOpeningBook = false
         applyAutoNightMode()
         updateStreakBanner()
+        updateQuranCard()
         refreshUpdateBanner()
         if (hasLoadedOnce) {
             loadBooks()

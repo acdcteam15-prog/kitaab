@@ -69,6 +69,21 @@ class QuranIndexTest {
         assertEquals(114, asset("intro.txt").readLines().filter { it.isNotBlank() && !it.startsWith("#") }.size)
     }
 
+    @Test fun highlightMarksTheMatchedWords() {
+        val q = asset("quran.txt").readLines().filter { it.isNotBlank() && !it.startsWith("#") }
+        val sl = asset("search.txt").readLines()
+        val g = idx.global(2, 255)
+        val r = ArabicText.highlight(q[g], sl[g], "الحي القيوم")
+        assertEquals(2, r.size)
+        assertTrue(r.all { q[g].substring(it.first, it.last + 1).startsWith("ٱل") })
+        val g3 = idx.global(2, 3)
+        assertTrue(ArabicText.highlight(q[g3], sl[g3], "الصلاة").isNotEmpty())   // Uthmani spells it with a small waw
+        // every search hit gets at least one coloured word
+        var missing = 0
+        for (h in ArabicText.search(sl, "من")) if (ArabicText.highlight(q[h], sl[h], "من").isEmpty()) missing++
+        assertEquals(0, missing)
+    }
+
     @Test fun digits() {
         assertEquals("٢٥٥", QuranIndex.toArabicDigits(255))
         assertEquals("12", QuranIndex.toLatinDigits("١٢"))

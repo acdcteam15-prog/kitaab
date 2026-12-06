@@ -126,7 +126,7 @@ internal class QRowAdapter : RecyclerView.Adapter<QRowAdapter.VH>() {
         val col = QuranUi.vertical(ctx)
         val title = QuranUi.text(ctx, sizeSp = 16f, bold = true)
         val sub = QuranUi.text(ctx, sizeSp = 13f, secondary = true)
-        val qsub = QuranUi.quranText(ctx, 18f).apply { maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
+        val qsub = QuranUi.quranText(ctx, 18f).apply { maxLines = 3; ellipsize = android.text.TextUtils.TruncateAt.END }
         col.addView(title); col.addView(sub); col.addView(qsub)
         val trail = QuranUi.text(ctx, sizeSp = 13f, secondary = true).apply { setPadding(QuranUi.dp(ctx, 8), 0, 0, 0) }
         root.addView(col, QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
