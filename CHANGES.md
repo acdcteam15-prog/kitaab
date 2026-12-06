@@ -1,3 +1,9 @@
+# Booky 1.6.1 — build fix
+
+- Fixed the build error in `UpdateEngine.kt` (`async` must be called on the coroutine scope). No other change.
+
+---
+
 # Booky 1.6.0 — change report (Quran: the printed page on one screen)
 
 - **Whole page on one screen**: the Quran page view now shows the printed 15-line Madani page (8 lines on pages 1-2) with every

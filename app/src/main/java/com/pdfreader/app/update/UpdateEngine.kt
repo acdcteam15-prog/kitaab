@@ -9,6 +9,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -223,7 +224,7 @@ object UpdateEngine {
         if (prefs.userPaused) return@coroutineScope false
         val token = CancelToken()
         cancel = token
-        val work = kotlinx.coroutines.async(Dispatchers.IO) {
+        val work = async(Dispatchers.IO) {
             gate.withLock { runFetch(app, UpdateRepository(app), prefs, info, token) }
         }
         try {
