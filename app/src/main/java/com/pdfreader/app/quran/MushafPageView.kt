@@ -16,7 +16,7 @@ internal interface MushafSource {
     fun ayahNumber(g: Int): Int
     fun isSajda(g: Int): Boolean
     fun surahName(n: Int): String
-    fun marks(g: Int): Int                 // bit 1 = bookmark, bit 2 = note
+    fun marks(g: Int): Int                 // bit 1 = bookmark, bit 2 = note, bits 4-12 = mark colour index (value shr 2)
     val playingG: Int
     val flashG: Int
     fun hlWords(g: Int): BooleanArray?     // search highlight per word, or null
@@ -34,6 +34,7 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
     var onAyahTap: (Int) -> Unit = {}
     var onHeaderTap: (Int) -> Unit = {}
     var onBlankTap: () -> Unit = {}
+    var onDoubleTap: () -> Unit = {}
     var sizeScale = 1f
     var spaceScale = 1f
 
@@ -46,6 +47,7 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val rect = RectF()
+    private val ribbon = android.graphics.Path()
 
     private var page = -1
     private var lines: List<Line> = emptyList()
@@ -57,7 +59,8 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
 
     private val taps = GestureDetector(ctx, object : GestureDetector.SimpleOnGestureListener() {
         override fun onDown(e: MotionEvent) = true
-        override fun onSingleTapUp(e: MotionEvent): Boolean { handleTap(e.x, e.y); return true }
+        override fun onSingleTapConfirmed(e: MotionEvent): Boolean { handleTap(e.x, e.y); return true }
+        override fun onDoubleTap(e: MotionEvent): Boolean { this@MushafPageView.onDoubleTap.invoke(); return true }
     })
 
     fun setPage(p: Int) {
@@ -93,7 +96,7 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
         hl.clear()
         val rows = src.layout.pages[page]
         val n = rows.size
-        val headH = 26 * d; val footH = 24 * d
+        val headH = 26 * d; val footH = 38 * d
         val availH = h - headH - footH
         rowH = if (n >= 15) availH / 15f * spaceScale else availH * spaceScale / (n + 3)
         val top0 = headH + (availH - rowH * n) / 2f
@@ -169,6 +172,12 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
                         val g = ln.cells[i].g
                         var j = i
                         while (j + 1 < ln.cells.size && ln.cells[j + 1].g == g) j++
+                        val mk = if (g >= 0) src.marks(g) else 0
+                        if (mk and 1 != 0) {
+                            fill.color = (QuranMarks.argb(mk shr 2) and 0x00FFFFFF) or 0x30000000
+                            rect.set(ln.cells[j].x - size * 0.12f, ln.top + rowH * 0.06f, ln.cells[i].x + ln.cells[i].w + size * 0.12f, ln.top + rowH * 0.94f)
+                            c.drawRoundRect(rect, size * 0.3f, size * 0.3f, fill)
+                        }
                         if (g >= 0 && (g == playing || g == flash)) {
                             fill.color = (th.accent and 0x00FFFFFF) or (if (g == playing) 0x38000000 else 0x24000000)
                             rect.set(ln.cells[j].x - size * 0.12f, ln.top + rowH * 0.08f, ln.cells[i].x + ln.cells[i].w + size * 0.12f, ln.top + rowH * 0.92f)
@@ -186,15 +195,24 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
                             }
                             paint.color = th.ink
                         } else paint.color = th.accent
+                        val m = if (cell.kind == 1) src.marks(cell.g) else 0
+                        if (m and 1 != 0) paint.color = QuranMarks.argb(m shr 2)
                         c.drawText(cell.text, cell.x, base, paint)
-                        if (cell.kind == 1) {
-                            val m = src.marks(cell.g)
-                            if (m != 0) {
+                        if (m != 0) {
+                            val mx = cell.x + cell.w / 2f
+                            if (m and 1 != 0) {
+                                // a bookmark ribbon above the ring, in the mark's colour
+                                fill.color = QuranMarks.argb(m shr 2)
+                                val rw = size * 0.46f; val rh = rowH * 0.34f; val top = ln.top + rowH * 0.02f
+                                ribbon.reset()
+                                ribbon.moveTo(mx - rw / 2f, top); ribbon.lineTo(mx + rw / 2f, top)
+                                ribbon.lineTo(mx + rw / 2f, top + rh); ribbon.lineTo(mx, top + rh * 0.72f)
+                                ribbon.lineTo(mx - rw / 2f, top + rh); ribbon.close()
+                                c.drawPath(ribbon, fill)
+                            }
+                            if (m and 2 != 0) {
                                 fill.color = th.accent
-                                val r = size * 0.09f
-                                val mx = cell.x + cell.w / 2f
-                                if (m and 1 != 0) c.drawCircle(mx, ln.top + rowH * 0.12f, r, fill)
-                                if (m and 2 != 0) c.drawCircle(mx, ln.top + rowH * 0.88f, r, fill)
+                                c.drawCircle(mx, ln.top + rowH * 0.90f, size * 0.10f, fill)
                             }
                         }
                     }

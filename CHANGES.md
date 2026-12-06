@@ -1,3 +1,18 @@
+# Booky 1.7.0 — change report (Quran: marks, full screen, continue from my mark)
+
+- **Marks you can see**: a marked ayah now has a coloured tint behind it, a coloured ring and a bookmark ribbon on top of the ring
+  (notes keep a small dot). Before, it was one tiny dot.
+- **Mark colours** (gold, green, red, blue): tap an ayah → «إضافة علامة» → pick a colour. Tap it again to change the colour or remove the mark.
+- **Marks list** (menu → العلامات, or the bookmark button in full screen): newest first, filter by colour, tap to go there, long-press to remove.
+- **Easy full screen**: menu → «ملء الشاشة»; double tap the page; tap the page margin. While the bars are hidden two small buttons sit in the page
+  footer: show the bars (left) and the marks list (right). The Back button shows the bars first; the next Back leaves.
+- **Continue from my mark**: a «تابع من العلامة» chip on the Quran card of the main screen, the menu item «المتابعة من آخر علامة», and a new
+  home-screen widget «Booky» → Quran mark (long-press the home screen → Widgets). "My mark" = the mark you added or recoloured last.
+- The marks tab of the Quran home shows the colour dot, newest first. Old marks keep working (they become gold).
+- Tests: mark colours, newest mark, merge between phones, and loading an old saved state.
+
+---
+
 # Booky 1.6.1 — build fix
 
 - Fixed the build error in `UpdateEngine.kt` (`async` must be called on the coroutine scope). No other change.

@@ -102,6 +102,14 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_reading_info" />
         </receiver>
 
+        <!-- Home-screen widget: continue the Quran from the last mark -->
+        <receiver android:name=".quran.QuranMarkWidget" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quran_mark_info" />
+        </receiver>
+
         <!-- WorkManager -->
         <provider
             android:name="androidx.startup.InitializationProvider"

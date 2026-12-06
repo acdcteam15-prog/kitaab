@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
+import android.graphics.drawable.GradientDrawable
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -44,6 +45,7 @@ import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionToken
+import androidx.activity.OnBackPressedCallback
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -91,6 +93,10 @@ class QuranReaderActivity : BaseActivity() {
     private var topLineView: View? = null
     private var playerBar: View? = null
     private var barsShown = true
+    private var floatBtns: View? = null
+    private val backWhenHidden = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() { setBars(true) }   // first Back brings the bars back, the next one leaves
+    }
     /** How pages turn: swipe left/right ("h") or scroll up/down ("v"). */
     private var turnStyle: String
         get() = ui.getString("turn_style", "h") ?: "h"
@@ -268,6 +274,25 @@ class QuranReaderActivity : BaseActivity() {
         frame.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
             .apply { setMargins((14 * d).toInt(), 0, (14 * d).toInt(), (14 * d).toInt()) })
         playerBar = bar
+        onBackPressedDispatcher.addCallback(this, backWhenHidden)
+        val dens = resources.displayMetrics.density
+        fun round(icon: Int, desc: String, onClick: () -> Unit) = android.widget.ImageView(this).apply {
+            setImageResource(icon); setColorFilter(th.accent); contentDescription = desc
+            val pad = (7 * dens).toInt(); setPadding(pad, pad, pad, pad)
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor((th.surface and 0x00FFFFFF) or 0xE6000000.toInt()); setStroke((1 * dens).toInt(), (th.accent and 0x00FFFFFF) or 0x66000000) }
+            elevation = 3 * dens
+            setOnClickListener { onClick() }
+        }
+        val floats = FrameLayout(this)
+        // bottom corners, inside the page footer, so they never cover a line of text
+        floats.addView(round(R.drawable.ic_q_fullscreen_exit, "إظهار الأشرطة") { setBars(true) },
+            FrameLayout.LayoutParams((34 * dens).toInt(), (34 * dens).toInt(), Gravity.BOTTOM or Gravity.START).apply { setMargins((8 * dens).toInt(), 0, 0, (3 * dens).toInt()) })
+        floats.addView(round(R.drawable.ic_q_bookmark, "العلامات") { showMarks() },
+            FrameLayout.LayoutParams((34 * dens).toInt(), (34 * dens).toInt(), Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, (8 * dens).toInt(), (3 * dens).toInt()) })
+        floats.visibility = View.GONE
+        frame.addView(floats, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        floats.isClickable = false
+        floatBtns = floats
         pager.clipToPadding = true
         pager.setPadding(0, 0, 0, if (pageMode) QuranUi.dp(this, 82) else 0)
         applyKeepOn()
@@ -452,7 +477,7 @@ class QuranReaderActivity : BaseActivity() {
         override fun surahName(n: Int) = idx.surahs[(n - 1).coerceIn(0, 113)].name
         override fun marks(g: Int): Int {
             val st = store.state
-            return (if (st.isBookmarked(g)) 1 else 0) or (if (st.noteOf(g) != null) 2 else 0)
+            return (if (st.isBookmarked(g)) 1 else 0) or (if (st.noteOf(g) != null) 2 else 0) or (st.colorOf(g) shl 2)
         }
         override val playingG get() = this@QuranReaderActivity.playingG
         override val flashG get() = this@QuranReaderActivity.flashG
@@ -487,6 +512,7 @@ class QuranReaderActivity : BaseActivity() {
                 onAyahTap = { showAyahActions(it) }
                 onHeaderTap = { showIntro(it) }
                 onBlankTap = { if (pageMode) setBars(!barsShown) }
+                onDoubleTap = { if (pageMode) setBars(!barsShown) }
             }
             return object : RecyclerView.ViewHolder(v) {}
         }
@@ -504,6 +530,8 @@ class QuranReaderActivity : BaseActivity() {
         barsShown = show
         val v = if (show) View.VISIBLE else View.GONE
         topBar?.visibility = v; topLineView?.visibility = v; playerBar?.visibility = v
+        floatBtns?.visibility = if (!show && pageMode) View.VISIBLE else View.GONE
+        backWhenHidden.isEnabled = !show && pageMode
         pager.setPadding(0, 0, 0, if (show && pageMode) QuranUi.dp(this, 82) else 0)
         val ic = WindowCompat.getInsetsController(window, window.decorView)
         ic.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -535,7 +563,7 @@ class QuranReaderActivity : BaseActivity() {
             SheetItem(R.drawable.ic_q_range, "تشغيل مقطع") { showRangeDialog(g) },
             SheetItem(R.drawable.ic_q_repeat_one, "تكرار الآية") { showRepeatOne(g) },
             SheetItem(R.drawable.ic_q_book, "التفسير الميسر") { showTafsir(g) },
-            SheetItem(R.drawable.ic_q_bookmark, if (st.isBookmarked(g)) "إزالة العلامة" else "إضافة علامة") { toggleBookmark(g) },
+            SheetItem(R.drawable.ic_q_bookmark, if (st.isBookmarked(g)) "العلامة: لون / إزالة" else "إضافة علامة") { showMarkPicker(g) },
             SheetItem(R.drawable.ic_q_note, if (st.noteOf(g) != null) "تعديل الملاحظة" else "ملاحظة") { editNote(g) },
             SheetItem(R.drawable.ic_q_copy, "نسخ الآية") { copyAyah(g) }
         )
@@ -547,6 +575,117 @@ class QuranReaderActivity : BaseActivity() {
         }
         val ar = QuranIndex::toArabicDigits
         showQuranSheet(this, th, idx.label(g), "صفحة ${ar(pageNoOf(g))} · الجزء ${ar(idx.juzOf(g))}", items, grid = true)
+    }
+
+    /** Pick the colour of a mark (adds it, or recolours / removes an existing one). */
+    private fun showMarkPicker(g: Int) {
+        val dens = resources.displayMetrics.density
+        val has = store.state.isBookmarked(g)
+        val cur = store.state.colorOf(g)
+        var dlg: AlertDialog? = null
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; gravity = Gravity.CENTER
+            setPadding(0, (18 * dens).toInt(), 0, (10 * dens).toInt())
+        }
+        for (i in QuranMarks.colors.indices) {
+            val dot = TextView(this).apply {
+                text = if (has && i == cur) "✓" else ""
+                gravity = Gravity.CENTER; setTextColor(0xFFFFFFFF.toInt()); textSize = 22f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(QuranMarks.argb(i)) }
+                contentDescription = "علامة " + QuranMarks.names[i]
+                setOnClickListener { _ ->
+                    store.edit { st -> st.setBookmark(g, System.currentTimeMillis(), i) }
+                    refreshAyah(g)
+                    dlg?.dismiss()
+                    Toast.makeText(this@QuranReaderActivity, "علامة ${QuranMarks.names[i]}: ${idx.label(g)}", Toast.LENGTH_SHORT).show()
+                }
+            }
+            row.addView(dot, LinearLayout.LayoutParams((52 * dens).toInt(), (52 * dens).toInt()).apply { setMargins((9 * dens).toInt(), 0, (9 * dens).toInt(), 0) })
+        }
+        val b = AlertDialog.Builder(this).setTitle("علامة على ${idx.label(g)}").setView(row).setNegativeButton("إلغاء", null)
+        if (has) b.setNeutralButton("إزالة العلامة") { _, _ -> toggleBookmark(g) }
+        dlg = b.show()
+    }
+
+    /** All marks of the Quran, newest first, with a colour filter. Tap to go there, long-press to remove. */
+    private fun showMarks() {
+        val dens = resources.displayMetrics.density
+        val dlg = com.google.android.material.bottomsheet.BottomSheetDialog(this)
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding((18 * dens).toInt(), (14 * dens).toInt(), (18 * dens).toInt(), (22 * dens).toInt())
+            background = GradientDrawable().apply { setColor(th.surface); val r = 26 * dens; cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) }
+        }
+        box.addView(TextView(this).apply { text = "العلامات"; setTextColor(th.ink); textSize = 19f; setTypeface(typeface, android.graphics.Typeface.BOLD) })
+        val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, (10 * dens).toInt(), 0, (6 * dens).toInt()) }
+        val listBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        var filter = -1
+        fun fill() {
+            listBox.removeAllViews()
+            val marks = store.state.activeBookmarks().filter { filter < 0 || it.color == filter }.sortedByDescending { it.at }
+            if (marks.isEmpty()) {
+                listBox.addView(TextView(this).apply { text = "لا توجد علامات بعد. اضغط على أي آية ثم «إضافة علامة»."; setTextColor(th.inkSoft); textSize = 14f; setPadding(0, (16 * dens).toInt(), 0, 0) })
+            }
+            for (m in marks) {
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                    setPadding(0, (11 * dens).toInt(), 0, (11 * dens).toInt())
+                    setOnClickListener { _ -> dlg.dismiss(); jumpTo(m.g, flash = true) }
+                    setOnLongClickListener { _ ->
+                        AlertDialog.Builder(this@QuranReaderActivity).setMessage("إزالة العلامة عن ${idx.label(m.g)}؟")
+                            .setPositiveButton("إزالة") { _, _ -> store.edit { st -> st.toggleBookmark(m.g, System.currentTimeMillis()) }; refreshAyah(m.g); fill() }
+                            .setNegativeButton("إلغاء", null).show()
+                        true
+                    }
+                }
+                row.addView(View(this).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(QuranMarks.argb(m.color)) } },
+                    LinearLayout.LayoutParams((16 * dens).toInt(), (16 * dens).toInt()).apply { marginEnd = (12 * dens).toInt() })
+                val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                col.addView(TextView(this).apply { text = idx.label(m.g); setTextColor(th.ink); textSize = 16f; setTypeface(typeface, android.graphics.Typeface.BOLD) })
+                col.addView(TextView(this).apply {
+                    text = ayat[m.g]; typeface = QuranUi.quranTypeface(this@QuranReaderActivity); setTextColor(th.inkSoft); textSize = 17f
+                    maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END; textDirection = View.TEXT_DIRECTION_RTL
+                })
+                row.addView(col, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                row.addView(TextView(this).apply { text = "ص ${QuranIndex.toArabicDigits(pageNoOf(m.g))}"; setTextColor(th.inkSoft); textSize = 13f; setPadding((8 * dens).toInt(), 0, 0, 0) })
+                listBox.addView(row)
+            }
+        }
+        fun chip(label: String, color: Int, value: Int) {
+            val t = TextView(this).apply {
+                text = label; textSize = 13f; gravity = Gravity.CENTER
+                setPadding((12 * dens).toInt(), (6 * dens).toInt(), (12 * dens).toInt(), (6 * dens).toInt())
+            }
+            fun paint() {
+                val sel = filter == value
+                t.setTextColor(if (sel) th.onAccent else th.ink)
+                t.background = GradientDrawable().apply {
+                    cornerRadius = 20 * dens
+                    setColor(if (sel) (if (color != 0) color else th.accent) else (th.ink and 0x00FFFFFF) or 0x14000000)
+                }
+            }
+            paint()
+            t.tag = Runnable { paint() }
+            t.setOnClickListener { _ ->
+                filter = value
+                for (i in 0 until chips.childCount) (chips.getChildAt(i).tag as? Runnable)?.run()
+                fill()
+            }
+            chips.addView(t, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = (8 * dens).toInt() })
+        }
+        chip("الكل", 0, -1)
+        for (i in QuranMarks.colors.indices) chip(QuranMarks.names[i], QuranMarks.argb(i), i)
+        box.addView(android.widget.HorizontalScrollView(this).apply { addView(chips); isHorizontalScrollBarEnabled = false })
+        box.addView(listBox)
+        fill()
+        dlg.setContentView(ScrollView(this).apply { addView(box) })
+        dlg.setOnShowListener {
+            dlg.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.setBackgroundColor(0)
+            dlg.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+            dlg.behavior.skipCollapsed = true
+        }
+        dlg.show()
     }
 
     private fun toggleBookmark(g: Int) {
@@ -702,6 +841,7 @@ class QuranReaderActivity : BaseActivity() {
         list.visibility = if (on) View.GONE else View.VISIBLE
         pager.visibility = if (on) View.VISIBLE else View.GONE
         if (!on && !barsShown) setBars(true)
+        floatBtns?.visibility = View.GONE
         pager.setPadding(0, 0, 0, if (on && barsShown) QuranUi.dp(this, 82) else 0)
         refreshAll()
         jumpTo(g)
@@ -759,7 +899,12 @@ class QuranReaderActivity : BaseActivity() {
         val g = currentTopG()
         val s = idx.surahOf(g)
         val r = Reciters.byId(store.state.reciter)
-        val items = listOf(
+        val latest = store.state.latestBookmark()
+        val items = (if (pageMode) listOf(SheetItem(R.drawable.ic_q_fullscreen, "ملء الشاشة (إخفاء الأشرطة)") { setBars(false) }) else emptyList()) + listOf(
+            SheetItem(R.drawable.ic_q_bookmark, "العلامات (${QuranIndex.toArabicDigits(store.state.activeBookmarks().size)})") { showMarks() },
+        ) + (if (latest != null) listOf(
+            SheetItem(R.drawable.ic_q_next, "المتابعة من آخر علامة: ${idx.label(latest.g)}") { jumpTo(latest.g, flash = true) },
+        ) else emptyList()) + listOf(
             SheetItem(R.drawable.ic_q_book, if (pageMode) "عرض القائمة (تمرير)" else "عرض المصحف (صفحة كاملة)") { switchPageMode(!pageMode) },
             SheetItem(R.drawable.ic_q_note, "المظهر: ${th.name} (اضغط للتغيير)") { QuranThemes.save(this, QuranThemes.next(th)); recreate() },
         ) + (if (pageMode) listOf(
@@ -1004,6 +1149,10 @@ class QuranReaderActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_G = "g"
+
+        /** Opens the mushaf at the mark you touched last (or where you stopped when there are no marks). */
+        fun openMark(ctx: Context) = open(ctx, QuranStore.get(ctx).state.latestBookmark()?.g)
+
         fun open(ctx: Context, g: Int? = null) = ctx.startActivity(
             Intent(ctx, QuranReaderActivity::class.java).apply { if (g != null) putExtra(EXTRA_G, g) }
         )

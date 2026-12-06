@@ -10,6 +10,12 @@ The app updates itself from inside (Settings > App updates). To build, double-cl
 - Workflows: `.github/workflows/build.yml` (tests + debug APK) and `release.yml` (signed release).
 - Release notes containing `[required]` make the update required on every phone.
 
+## Quran marks and full screen (since 1.7.0)
+
+Marks have 4 colours and are shown on the page (tint, ring, ribbon). Menu → العلامات lists them. Full screen: menu, double tap, or
+tap the margin; Back shows the bars first. «تابع من العلامة» on the main screen and the Quran mark widget open the mushaf at the mark
+you touched last.
+
 ## Quran page view (since 1.6.0)
 
 The Quran reader shows a whole printed 15-line page on one screen. `app/src/main/assets/quran/pages.txt` holds the line

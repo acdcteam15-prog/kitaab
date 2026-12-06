@@ -217,7 +217,18 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         binding.tvQuranContinue.setOnClickListener {
             com.pdfreader.app.quran.QuranReaderActivity.open(ctx)
         }
+        binding.tvQuranMark.setOnClickListener {
+            com.pdfreader.app.quran.QuranReaderActivity.openMark(ctx)
+        }
         lifecycleScope.launch {
+            val markLine = withContext(Dispatchers.IO) {
+                val st = com.pdfreader.app.quran.QuranStore.get(ctx).state
+                val m = st.latestBookmark() ?: return@withContext null
+                val idx = com.pdfreader.app.quran.QuranData.index(ctx)
+                "🔖 تابع من العلامة: ${idx.label(m.g)}"
+            }
+            binding.tvQuranMark.visibility = if (markLine == null) View.GONE else View.VISIBLE
+            binding.tvQuranMark.text = markLine ?: ""
             val line = withContext(Dispatchers.IO) {
                 val idx = com.pdfreader.app.quran.QuranData.index(ctx)
                 val st = com.pdfreader.app.quran.QuranStore.get(ctx).state

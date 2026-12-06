@@ -10,7 +10,15 @@ import kotlin.math.max
  *
  * All fields have defaults: Gson then uses the no-argument constructor and never leaves a field null.
  */
-data class QBookmark(var g: Int = 0, var label: String = "", var at: Long = 0, var deleted: Boolean = false)
+data class QBookmark(var g: Int = 0, var label: String = "", var at: Long = 0, var deleted: Boolean = false,
+                     var color: Int = 0)   // 0 gold, 1 green, 2 red, 3 blue (see [QuranMarks])
+
+/** The colours a mark can have. */
+object QuranMarks {
+    val colors = intArrayOf(0xFFE0A81C.toInt(), 0xFF2FA36B.toInt(), 0xFFD9534F.toInt(), 0xFF3B82C4.toInt())
+    val names = arrayOf("ذهبي", "أخضر", "أحمر", "أزرق")
+    fun argb(i: Int): Int = colors[i.coerceIn(0, colors.size - 1)]
+}
 
 data class QNote(var g: Int = 0, var text: String = "", var at: Long = 0, var deleted: Boolean = false)
 
@@ -64,12 +72,23 @@ data class QuranState(
 
     fun setLast(g: Int, now: Long) { lastG = g; lastAt = now }
 
-    fun toggleBookmark(g: Int, now: Long, label: String = ""): Boolean {
+    fun toggleBookmark(g: Int, now: Long, label: String = "", color: Int = 0): Boolean {
         val b = bookmarks[g.toString()]
         val on = b == null || b.deleted
-        bookmarks[g.toString()] = QBookmark(g, if (on) label else (b?.label ?: ""), now, !on)
+        bookmarks[g.toString()] = QBookmark(g, if (on) label else (b?.label ?: ""), now, !on, if (on) color else (b?.color ?: 0))
         return on
     }
+
+    /** Adds the mark or changes its colour (a re-coloured mark counts as the newest one). */
+    fun setBookmark(g: Int, now: Long, color: Int) {
+        val b = bookmarks[g.toString()]
+        bookmarks[g.toString()] = QBookmark(g, b?.label ?: "", now, false, color.coerceIn(0, QuranMarks.colors.size - 1))
+    }
+
+    fun colorOf(g: Int): Int = bookmarks[g.toString()]?.takeIf { !it.deleted }?.color?.coerceIn(0, QuranMarks.colors.size - 1) ?: 0
+
+    /** The mark you touched last: "continue from my mark". */
+    fun latestBookmark(): QBookmark? = bookmarks.values.filter { !it.deleted }.maxByOrNull { it.at }
 
     fun setNote(g: Int, text: String, now: Long) {
         notes[g.toString()] = QNote(g, text.trim(), now, text.isBlank())

@@ -201,6 +201,18 @@
                                 android:layout_height="wrap_content"
                                 android:textColor="?attr/kTextSecondary"
                                 android:textSize="13sp"/>
+                            <TextView
+                                android:id="@+id/tvQuranMark"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:background="@drawable/bg_pill"
+                                android:paddingHorizontal="10dp"
+                                android:paddingVertical="5dp"
+                                android:textColor="?attr/kAccent"
+                                android:textSize="13sp"
+                                android:textStyle="bold"
+                                android:visibility="gone"/>
                         </LinearLayout>
                         <TextView
                             android:id="@+id/tvQuranContinue"

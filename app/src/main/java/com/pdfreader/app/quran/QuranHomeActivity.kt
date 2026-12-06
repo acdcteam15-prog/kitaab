@@ -151,8 +151,11 @@ class QuranHomeActivity : BaseActivity() {
                 val g = idx.juzStarts[j]
                 QRow("الجزء ${ar(j + 1)}", idx.label(g), "ص ${ar(idx.pageOf(g))}") { QuranReaderActivity.open(this, g) }
             }
-            2 -> st.activeBookmarks().map { b ->
-                QRow("🔖 ${idx.label(b.g)}", ayat[b.g], "ص ${ar(idx.pageOf(b.g))}", quranSubtitle = true,
+            2 -> st.activeBookmarks().sortedByDescending { it.at }.map { b ->
+                val title = android.text.SpannableString("● ${idx.label(b.g)}").apply {
+                    setSpan(android.text.style.ForegroundColorSpan(QuranMarks.argb(b.color)), 0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+                QRow(title, ayat[b.g], "ص ${ar(idx.pageOf(b.g))}", quranSubtitle = true,
                     onLongClick = { confirmRemoveBookmark(b.g) }) { QuranReaderActivity.open(this, b.g) }
             }.ifEmpty { listOf(QRow("لا توجد علامات بعد", "اضغط على أي آية ثم «إضافة علامة»") {}) }
             else -> st.activeNotes().map { n ->

@@ -1,1 +1,1 @@
-Quran: a whole printed 15-line mushaf page on one screen, swipe or scroll to turn pages, text size and line spacing, keep screen on, hide bars.
+Quran: coloured marks you can see on the page, a marks list, easy full screen (button, double tap, Back), and Continue from my mark on the home card and as a home-screen widget.
