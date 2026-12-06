@@ -14,6 +14,67 @@ data class ReleaseAsset(
     val downloadUrl: String
 )
 
+/**
+ * One small update file (a "patch"): turns the APK of build [from] into the APK of the version it is listed in.
+ * Same fields as AIy's version.json. [baseSha256] / [baseSize] describe the APK the patch starts from: the phone only
+ * uses the patch when its installed app is exactly that file.
+ */
+data class PatchInfo(
+    val from: Long,
+    val url: String,
+    val sha256: String,
+    val size: Long,
+    val baseSha256: String,
+    val baseSize: Long
+)
+
+/**
+ * version.json, published as a file of every GitHub release (AIy's format):
+ * {versionName, build, apk, sha256, size, minBuild, date, notes, patches: [{from, url, sha256, size, baseSha256, baseSize}]}
+ * [build] is this app's versionCode.
+ */
+data class VersionMeta(
+    val versionName: String,
+    val build: Long,
+    val apk: String,
+    val sha256: String,
+    val size: Long,
+    val minBuild: Long,
+    val date: String,
+    val notes: String,
+    val patches: List<PatchInfo>
+) {
+    /** The small update file that starts from build [installed], if there is one. */
+    fun patchFor(installed: Long): PatchInfo? = patches.firstOrNull { it.from == installed }
+
+    fun toJson(): String {
+        val o = JsonObject()
+        o.addProperty("versionName", versionName)
+        o.addProperty("build", build)
+        o.addProperty("apk", apk)
+        o.addProperty("sha256", sha256)
+        o.addProperty("size", size)
+        o.addProperty("minBuild", minBuild)
+        o.addProperty("date", date)
+        o.addProperty("notes", notes)
+        if (patches.isNotEmpty()) {
+            val arr = com.google.gson.JsonArray()
+            for (p in patches) {
+                val po = JsonObject()
+                po.addProperty("from", p.from)
+                po.addProperty("url", p.url)
+                po.addProperty("sha256", p.sha256)
+                po.addProperty("size", p.size)
+                po.addProperty("baseSha256", p.baseSha256)
+                po.addProperty("baseSize", p.baseSize)
+                arr.add(po)
+            }
+            o.add("patches", arr)
+        }
+        return o.toString()
+    }
+}
+
 /** A release that holds a newer app, ready to show or install. */
 data class UpdateInfo(
     val versionName: String,
@@ -24,7 +85,13 @@ data class UpdateInfo(
     val pageUrl: String,
     val publishedAt: String,
     val apk: ReleaseAsset,
-    val sha256Asset: ReleaseAsset?
+    val sha256Asset: ReleaseAsset?,
+    /** The release's version.json file, when it has one (releases made before small updates do not). */
+    val versionJsonAsset: ReleaseAsset? = null,
+    /** Every file of the release (the small update files are found here by name). */
+    val assets: List<ReleaseAsset> = emptyList(),
+    /** The parsed version.json, attached by the repository after it was downloaded. */
+    val meta: VersionMeta? = null
 )
 
 /** Parsed form of the file name `<App>-<version with underscores>-build<code>.apk`. */
@@ -108,8 +175,54 @@ object UpdateParser {
             pageUrl = o.str("html_url"),
             publishedAt = o.str("published_at"),
             apk = apk,
-            sha256Asset = sha
+            sha256Asset = sha,
+            versionJsonAsset = assets.firstOrNull { it.name == VERSION_JSON },
+            assets = assets
         )
+    }
+
+    const val VERSION_JSON = "version.json"
+
+    /**
+     * Reads version.json. Missing keys fall back to empty values (an older file without "patches" still works);
+     * text that is not a JSON object gives null.
+     */
+    fun parseVersionJson(text: String?): VersionMeta? {
+        if (text.isNullOrBlank()) return null
+        val root = try {
+            JsonParser.parseString(text)
+        } catch (e: Exception) {
+            return null
+        }
+        if (!root.isJsonObject) return null
+        val o = root.asJsonObject
+        val patches = mutableListOf<PatchInfo>()
+        val arr = o.get("patches").usable()
+        if (arr != null && arr.isJsonArray) {
+            for (el in arr.asJsonArray) {
+                if (!el.isJsonObject) continue
+                val p = el.asJsonObject
+                patches += PatchInfo(
+                    from = p.long("from"), url = p.str("url"), sha256 = p.str("sha256"), size = p.long("size"),
+                    baseSha256 = p.str("baseSha256"), baseSize = p.long("baseSize")
+                )
+            }
+        }
+        return VersionMeta(
+            versionName = o.str("versionName"), build = o.long("build"), apk = o.str("apk"),
+            sha256 = o.str("sha256").lowercase(), size = o.long("size"), minBuild = o.long("minBuild"),
+            date = o.str("date"), notes = o.str("notes"), patches = patches
+        )
+    }
+
+    /**
+     * Puts version.json next to the release it belongs to. It is ignored (null meta) when it is for another build,
+     * so a wrong file can never steer the update.
+     */
+    fun withMeta(info: UpdateInfo, meta: VersionMeta?, installedCode: Long): UpdateInfo {
+        if (meta == null || meta.build != info.versionCode) return info
+        val forced = meta.minBuild > installedCode
+        return info.copy(meta = meta, required = info.required || forced)
     }
 
     /** True when [info] is newer than the installed build. */

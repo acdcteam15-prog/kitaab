@@ -48,4 +48,27 @@ class UpdatePrefs(context: Context) {
     var lastInstallError: String
         get() = sp.getString("install_error", "") ?: ""
         set(v) = sp.edit().putString("install_error", v).apply()
+
+    /** version.json of the newest release seen (saved next to [cachedReleaseJson]). */
+    var cachedVersionJson: String
+        get() = sp.getString("version_json", "") ?: ""
+        set(v) = sp.edit().putString("version_json", v).apply()
+
+    /** The person tapped Pause: the download stays paused, also after a restart, until they tap Resume. */
+    var userPaused: Boolean
+        get() = sp.getBoolean("user_paused", false)
+        set(v) = sp.edit().putBoolean("user_paused", v).apply()
+
+    /**
+     * "owner/repo" of the GitHub releases to read, when the person changed it. Empty = the repository this app was
+     * built from. It is kept (like the token) until the person clears it.
+     */
+    var repoOverride: String
+        get() = sp.getString("repo_override", "") ?: ""
+        set(v) = sp.edit().putString("repo_override", v.trim().removePrefix("https://github.com/").trim('/')).apply()
+
+    /** Why the last small update was not used (shown on the update page; the whole app was downloaded instead). */
+    var lastPatchNote: String
+        get() = sp.getString("patch_note", "") ?: ""
+        set(v) = sp.edit().putString("patch_note", v).apply()
 }

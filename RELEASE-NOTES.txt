@@ -1,1 +1,1 @@
-Fixed the Quran redesign build error.
+Quran: a whole printed 15-line mushaf page on one screen, swipe or scroll to turn pages, text size and line spacing, keep screen on, hide bars.

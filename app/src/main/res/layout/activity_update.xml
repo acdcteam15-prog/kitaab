@@ -46,6 +46,15 @@
                 android:textAppearance="@style/Kitaab.Text.Caption"/>
 
             <TextView
+                android:id="@+id/tvSize"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="?attr/kTextPrimary"
+                android:textSize="15sp"
+                android:visibility="gone"/>
+
+            <TextView
                 android:id="@+id/tvRequired"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -171,6 +180,15 @@
                 app:cornerRadius="18dp"/>
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPause"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:text="@string/upd_pause"
+                android:visibility="gone"/>
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSkip"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="match_parent"
@@ -186,6 +204,14 @@
                 android:layout_height="48dp"
                 android:layout_marginTop="8dp"
                 android:text="@string/upd_check"/>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnReleases"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="4dp"
+                android:text="@string/upd_open_releases"/>
 
             <View
                 android:layout_width="match_parent"
@@ -215,6 +241,37 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
+                android:text="@string/upd_repo_title"
+                android:textAppearance="@style/Kitaab.Text.Section"/>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/upd_repo_hint"
+                android:textAppearance="@style/Kitaab.Text.Caption"/>
+            <EditText
+                android:id="@+id/editRepo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:autofillHints="username"
+                android:hint="@string/upd_repo_field"
+                android:importantForAutofill="no"
+                android:inputType="textUri"
+                android:minHeight="48dp"
+                android:textColor="?attr/kTextPrimary"/>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSaveRepo"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="6dp"
+                android:text="@string/upd_repo_save"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
                 android:text="@string/upd_token_title"
                 android:textAppearance="@style/Kitaab.Text.Section"/>
             <TextView

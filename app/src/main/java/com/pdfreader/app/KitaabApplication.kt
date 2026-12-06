@@ -38,7 +38,11 @@ class KitaabApplication : Application() {
         if (System.currentTimeMillis() - prefs.lastCheckAt < 6 * 60 * 60 * 1000L) return
         appScope.launch {
             delay(8_000)
-            com.pdfreader.app.update.UpdateRepository(this@KitaabApplication).check()
+            val result = com.pdfreader.app.update.UpdateRepository(this@KitaabApplication).check()
+            // Found something new: the small update (or the whole app) starts downloading by itself on Wi-Fi.
+            if (result is com.pdfreader.app.update.CheckResult.Available) {
+                com.pdfreader.app.update.UpdateEngine.resumeIfNeeded(this@KitaabApplication)
+            }
         }
     }
 

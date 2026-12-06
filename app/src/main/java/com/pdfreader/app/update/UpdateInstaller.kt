@@ -42,7 +42,7 @@ object UpdateInstaller {
             val id = installer.createSession(params)
             installer.openSession(id).use { session ->
                 apk.inputStream().use { input ->
-                    session.openWrite("kitaab-update.apk", 0, apk.length()).use { out ->
+                    session.openWrite("booky-update.apk", 0, apk.length()).use { out ->
                         input.copyTo(out)
                         session.fsync(out)
                     }

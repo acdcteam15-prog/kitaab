@@ -9,6 +9,7 @@
     <!-- Quran recitation keeps playing with the screen off -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Android 11+: lets the app see the phone's text-to-speech engine (read aloud) -->
@@ -68,6 +69,12 @@
         <activity android:name=".update.UpdateActivity" android:exported="false" />
 
         <receiver android:name=".update.InstallResultReceiver" android:exported="false" />
+
+        <!-- Keeps the update download alive in the background (notification with progress and Pause). -->
+        <service
+            android:name=".update.UpdateDownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

@@ -9,3 +9,39 @@ The app updates itself from inside (Settings > App updates). To build, double-cl
 - Version name: `version.properties`. Version code: `VERSION_CODE_OFFSET` + the GitHub run number.
 - Workflows: `.github/workflows/build.yml` (tests + debug APK) and `release.yml` (signed release).
 - Release notes containing `[required]` make the update required on every phone.
+
+## Quran page view (since 1.6.0)
+
+The Quran reader shows a whole printed 15-line page on one screen. `app/src/main/assets/quran/pages.txt` holds the line
+layout and is built by `tools/quran/build_pages.py` from the `quran-qcf4` package (MIT licence for its page data, by
+Mohamad Hajj Rabee; the fonts of that package are not used). Menu: turn style (swipe or scroll), text size and line spacing,
+keep screen on, hide bars. Tap the page margin to hide or show the bars.
+
+## Small updates (since 1.5.0)
+
+Booky updates itself like AIy: the phone downloads a **small patch (a few MB)** from GitHub instead of the whole APK,
+builds the new APK from the one already installed, checks it, and installs it.
+
+1. **Size:** the release APK is built for 64-bit phones only (`arm64-v8a`). It is signed with the same fixed key as always.
+2. **Publishing:** every build is a GitHub Release of this repository holding the APK, its `.sha256`, `version.json`,
+   `patches.json` and the patches. `version.json` is `{versionName, build, apk, sha256, size, minBuild, date, notes,
+   patches: [{from, url, sha256, size, baseSha256, baseSize}]}`. `[required]` in the release notes sets `minBuild`.
+3. **Patches:** after the build, `.github/scripts/make_patches.py` downloads the last 2 published APKs, checks their
+   SHA-256 against what was published, and makes a bsdiff patch from each to the new APK in AIy's format
+   (`"AIYD1\n"`, new size as int64 LE, zlib stream of x,y,z records). A patch over 80% of the APK is skipped. The step is
+   `continue-on-error`: it can never fail the build.
+4. **Phone:** `version.json` is read; the patch whose `from` equals the installed build is used only when the installed
+   APK's SHA-256 equals `baseSha256`. It is applied in 64 KB pieces (`update/Delta.kt`), then size and SHA-256 are checked.
+   Anything wrong (broken patch, wrong base, hash mismatch) is logged and the whole APK is downloaded instead.
+   An unchecked file is never installed (`update/UpdateFlow.kt`).
+5. **Background and resume:** the download runs in a foreground service with a progress notification and a Pause button
+   (`update/UpdateEngine.kt`, `UpdateDownloadService.kt`), continues after a lost connection or an app restart (HTTP
+   Range, `update/HttpUpdateNet.kt`) and never starts on mobile data without asking. The notification stays while any
+   task still needs it.
+6. **Update page:** Settings > App updates shows the installed and new version, the notes, the size to download (the
+   patch size when a patch is used), progress, Pause / Resume and Install. It links to the GitHub releases page; the
+   repository (`owner/name`) and the GitHub token are saved on the phone.
+
+The first update that has patches is the one after 1.5.0: 1.4.0 and older releases were universal APKs, so 1.5.0 itself is
+a whole download. Tests: `DeltaTest`, `UpdateFlowTest`, `VersionJsonTest`, `HttpResumeTest` (run by `testDebugUnitTest`).
+

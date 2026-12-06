@@ -113,26 +113,78 @@ jobs:
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "tag=v${VERSION_NAME}-build${CODE}" >> "$GITHUB_OUTPUT"
 
-      - name: Publish the GitHub Release
+      - name: Write the release notes
         env:
           NOTES_INPUT: ${{ github.event.inputs.notes }}
-          NAME: ${{ steps.pack.outputs.name }}
-          CODE: ${{ steps.pack.outputs.code }}
           VERSION: ${{ steps.pack.outputs.version }}
         run: |
-          set -euo pipefail
-          TAG="v${VERSION}-build${CODE}"
           {
             if [ -n "$NOTES_INPUT" ]; then printf '%s\n' "$NOTES_INPUT"; else echo "Booky ${VERSION}"; fi
           } > dist/notes.md
+
+      # Small updates: bsdiff patches from the last 2 published APKs to this one (format and rules of AIy's build, see
+      # .github/scripts/make_patches.py). It must NEVER fail the build, so a problem here only means "no small update".
+      - name: Make small update files (patches)
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEW_APK: dist/${{ steps.pack.outputs.name }}
+          OUT_DIR: dist
+          NEW_CODE: ${{ steps.pack.outputs.code }}
+          NEW_VERSION: ${{ steps.pack.outputs.version }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/patchenv"
+          "$RUNNER_TEMP/patchenv/bin/pip" install --quiet bsdiff4
+          "$RUNNER_TEMP/patchenv/bin/python" .github/scripts/make_patches.py
+
+      # version.json: what the phone reads first (checksums, size, notes, and the patches that fit this APK).
+      - name: Write version.json
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          DIST: dist
+          NAME: ${{ steps.pack.outputs.name }}
+          CODE: ${{ steps.pack.outputs.code }}
+          VERSION: ${{ steps.pack.outputs.version }}
+          TAG: ${{ steps.pack.outputs.tag }}
+          NOTES_FILE: dist/notes.md
+        run: python3 .github/scripts/make_version_json.py
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: patches
+          path: |
+            dist/*.aiyd
+            dist/patches.json
+            dist/version.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # The release is made as a draft, gets ALL its files (APK, checksum, version.json, small update files) and only then
+      # becomes public, so a phone never sees a release that is still missing files.
+      - name: Publish the GitHub Release
+        env:
+          NAME: ${{ steps.pack.outputs.name }}
+          CODE: ${{ steps.pack.outputs.code }}
+          VERSION: ${{ steps.pack.outputs.version }}
+          TAG: ${{ steps.pack.outputs.tag }}
+        run: |
+          set -euo pipefail
+          FILES=("dist/$NAME" "dist/$NAME.sha256")
+          for f in dist/version.json dist/patches.json dist/*.aiyd; do
+            [ -f "$f" ] && FILES+=("$f")
+          done
           # Everything under "[required]" in the notes forces an update on phones that have an older build.
-          gh release create "$TAG" "dist/$NAME" "dist/$NAME.sha256" \
+          gh release create "$TAG" "${FILES[@]}" \
             --repo "$GITHUB_REPOSITORY" \
             --title "Booky ${VERSION} (build ${CODE})" \
             --notes-file dist/notes.md \
             --target "$GITHUB_SHA" \
-            --latest
+            --draft
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
 
       - uses: actions/upload-artifact@v7
         with:

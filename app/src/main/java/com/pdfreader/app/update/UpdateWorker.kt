@@ -23,11 +23,12 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             val info = result.info
             if (UpdateParser.shouldOffer(info, repo.installedCode(), prefs.skippedCode)) {
                 var ready = repo.hasDownloaded(info)
+                // Small update file or whole APK, resumable, checked: the same engine as the update page. Wi-Fi only.
                 if (!ready && isUnmetered()) {
                     ready = try {
-                        repo.download(info) { _, _ -> }
-                        prefs.predownloadedCode = info.versionCode
-                        true
+                        UpdateEngine.fetchQuietly(applicationContext, info)
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
                     } catch (e: Exception) {
                         false
                     }

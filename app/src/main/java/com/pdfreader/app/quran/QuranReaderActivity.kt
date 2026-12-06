@@ -30,6 +30,8 @@ import android.widget.FrameLayout
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.SeekBar
+import android.view.WindowManager
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
@@ -42,7 +44,9 @@ import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionToken
-import androidx.core.widget.NestedScrollView
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
@@ -79,8 +83,33 @@ class QuranReaderActivity : BaseActivity() {
     private lateinit var pagerLm: LinearLayoutManager
     private lateinit var pageAdapter: PageAdapter
     private var pageMode: Boolean
-        get() = ui.getBoolean("page_mode", false)
+        get() = ui.getBoolean("page_mode", true)
         set(v) = ui.edit().putBoolean("page_mode", v).apply()
+    private lateinit var mushaf: MushafLayout
+    private var snap: PagerSnapHelper? = null
+    private var topBar: View? = null
+    private var topLineView: View? = null
+    private var playerBar: View? = null
+    private var barsShown = true
+    /** How pages turn: swipe left/right ("h") or scroll up/down ("v"). */
+    private var turnStyle: String
+        get() = ui.getString("turn_style", "h") ?: "h"
+        set(v) = ui.edit().putString("turn_style", v).apply()
+    private var pageSizeStep: Int                 // 0..3, 3 = text fills the width
+        get() = ui.getInt("page_size", 3).coerceIn(0, 3)
+        set(v) = ui.edit().putInt("page_size", v.coerceIn(0, 3)).apply()
+    private var pageSpaceStep: Int                // 0..3, 3 = lines spread over the whole screen
+        get() = ui.getInt("page_space", 3).coerceIn(0, 3)
+        set(v) = ui.edit().putInt("page_space", v.coerceIn(0, 3)).apply()
+    private var keepOn: Boolean
+        get() = ui.getBoolean("keep_on", false)
+        set(v) = ui.edit().putBoolean("keep_on", v).apply()
+    private var autoHide: Boolean
+        get() = ui.getBoolean("auto_hide", false)
+        set(v) = ui.edit().putBoolean("auto_hide", v).apply()
+    private val sizeScales = floatArrayOf(0.78f, 0.86f, 0.93f, 1f)
+    private val spaceScales = floatArrayOf(0.78f, 0.86f, 0.93f, 1f)
+    private val wordCache = arrayOfNulls<List<String>>(QuranIndex.TOTAL)
 
     private var hlQuery: String? = null                 // words of the last search, coloured in the text
     private var hlWhole = false
@@ -106,7 +135,7 @@ class QuranReaderActivity : BaseActivity() {
         val loading = QuranUi.text(this, "…", 18f).apply { gravity = Gravity.CENTER }
         setContentView(loading)
         lifecycleScope.launch {
-            withContext(Dispatchers.IO) { idx = QuranData.index(this@QuranReaderActivity); ayat = QuranData.ayat(this@QuranReaderActivity) }
+            withContext(Dispatchers.IO) { idx = QuranData.index(this@QuranReaderActivity); ayat = QuranData.ayat(this@QuranReaderActivity); mushaf = QuranData.mushaf(this@QuranReaderActivity) }
             buildRows()
             buildUi()
             val start = intent.getIntExtra(EXTRA_G, -1).takeIf { it in 0 until QuranIndex.TOTAL } ?: store.state.lastG
@@ -158,7 +187,9 @@ class QuranReaderActivity : BaseActivity() {
         top.addView(iconRes(this, R.drawable.ic_q_search, "بحث وانتقال", th.ink) { showGoTo() })
         top.addView(iconRes(this, R.drawable.ic_q_more, "القائمة", th.ink) { showMenu() })
         col.addView(top)
-        col.addView(View(this).apply { setBackgroundColor(th.inkSoft and 0x00FFFFFF or 0x22000000) }, QuranUi.lp(ViewGroup.LayoutParams.MATCH_PARENT, 1))
+        val topLine = View(this).apply { setBackgroundColor(th.inkSoft and 0x00FFFFFF or 0x22000000) }
+        col.addView(topLine, QuranUi.lp(ViewGroup.LayoutParams.MATCH_PARENT, 1))
+        topBar = top; topLineView = topLine
 
         list = RecyclerView(this)
         lm = LinearLayoutManager(this)
@@ -175,12 +206,13 @@ class QuranReaderActivity : BaseActivity() {
             override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) = updateTitle()
         })
 
-        pagerLm = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        pagerLm = LinearLayoutManager(this, if (turnStyle == "v") LinearLayoutManager.VERTICAL else LinearLayoutManager.HORIZONTAL, false)
         pager = RecyclerView(this)
         pager.layoutManager = pagerLm
+        pager.itemAnimator = null
         pageAdapter = PageAdapter()
         pager.adapter = pageAdapter
-        PagerSnapHelper().attachToRecyclerView(pager)
+        attachSnap()
         pager.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(rv: RecyclerView, state: Int) {
                 if (state == RecyclerView.SCROLL_STATE_DRAGGING) lastUserScroll = System.currentTimeMillis()
@@ -188,15 +220,17 @@ class QuranReaderActivity : BaseActivity() {
             }
             override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
                 updateTitle()
-                // Page-turn feel: the page leaving fades and shrinks a little while the next one comes in.
+                // Page-turn feel: the page leaving fades a little while the next one comes in.
+                val vertical = pagerLm.orientation == LinearLayoutManager.VERTICAL
                 for (i in 0 until rv.childCount) {
                     val c = rv.getChildAt(i)
-                    val off = ((c.left + c.width / 2f) - rv.width / 2f) / rv.width
+                    val off = if (vertical) ((c.top + c.height / 2f) - rv.height / 2f) / rv.height
+                              else ((c.left + c.width / 2f) - rv.width / 2f) / rv.width
                     val a = Math.abs(off).coerceAtMost(1f)
-                    c.alpha = 1f - 0.45f * a
-                    c.scaleX = 1f - 0.07f * a; c.scaleY = c.scaleX
-                    c.rotationY = -off * 14f
+                    c.alpha = 1f - 0.4f * a
+                    c.scaleX = 1f - 0.06f * a; c.scaleY = c.scaleX
                     c.cameraDistance = 12000f
+                    if (vertical) { c.rotationX = off * 10f; c.rotationY = 0f } else { c.rotationY = -off * 14f; c.rotationX = 0f }
                 }
             }
         })
@@ -233,6 +267,10 @@ class QuranReaderActivity : BaseActivity() {
         bar.addView(iconRes(this, R.drawable.ic_q_stop, "إيقاف", th.inkSoft, 40) { controller?.stop(); controller?.clearMediaItems() })
         frame.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
             .apply { setMargins((14 * d).toInt(), 0, (14 * d).toInt(), (14 * d).toInt()) })
+        playerBar = bar
+        pager.clipToPadding = true
+        pager.setPadding(0, 0, 0, if (pageMode) QuranUi.dp(this, 82) else 0)
+        applyKeepOn()
 
         setContentView(frame)
         connectPlayer()
@@ -247,18 +285,22 @@ class QuranReaderActivity : BaseActivity() {
         sb.setSpan(StyleSpan(android.graphics.Typeface.BOLD), 0, sb.length - 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         sb.setSpan(RelativeSizeSpan(1.12f), 0, sb.length - 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         val st = sb.length
-        sb.append("الجزء ${ar(idx.juzOf(g))} · الحزب ${ar((q - 1) / 4 + 1)} · صفحة ${ar(idx.pageOf(g))}")
+        val pageNo = if (pageMode) pageIndexNow() + 1 else idx.pageOf(g)
+        sb.append("الجزء ${ar(idx.juzOf(g))} · الحزب ${ar((q - 1) / 4 + 1)} · صفحة ${ar(pageNo)}")
         sb.setSpan(ForegroundColorSpan(th.inkSoft), st, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         sb.setSpan(RelativeSizeSpan(0.8f), st, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         titleView.text = sb
     }
+
+    /** Printed page number of ayah [g] (1..604), as the page view numbers it. */
+    private fun pageNoOf(g: Int): Int = if (::mushaf.isInitialized) mushaf.pageOfAyah(g) + 1 else idx.pageOf(g)
 
     private fun pageIndexNow(): Int =
         (pagerLm.findFirstCompletelyVisibleItemPosition().takeIf { it >= 0 } ?: pagerLm.findFirstVisibleItemPosition()).coerceIn(0, 603)
 
     private fun currentTopG(): Int {
         if (!::lm.isInitialized) return store.state.lastG
-        if (pageMode) return idx.pageStarts[pageIndexNow()]
+        if (pageMode) return mushaf.startAyah[pageIndexNow()]
         var r = lm.findFirstCompletelyVisibleItemPosition().takeIf { it >= 0 } ?: lm.findFirstVisibleItemPosition()
         if (r < 0) return store.state.lastG
         while (r < rowToG.size && rowToG[r] < 0) r++
@@ -276,8 +318,8 @@ class QuranReaderActivity : BaseActivity() {
 
     private fun onPageSettled() {
         val p = pageIndexNow()
-        val first = idx.pageStarts[p]
-        saveProgress(first, if (p < 603) idx.pageStarts[p + 1] - 1 else QuranIndex.TOTAL - 1)
+        saveProgress(mushaf.startAyah[p], mushaf.lastAyah[p])
+        if (autoHide && barsShown && pageMode && System.currentTimeMillis() - lastUserScroll < 4000) setBars(false)
     }
 
     private fun saveProgress(first: Int, last: Int) {
@@ -294,7 +336,7 @@ class QuranReaderActivity : BaseActivity() {
     private fun jumpTo(g: Int, flash: Boolean = false) {
         if (flash) { flashG = g; refreshAyah(g) }
         if (pageMode) {
-            pager.scrollToPosition(idx.pageOf(g.coerceIn(0, QuranIndex.TOTAL - 1)) - 1)
+            pager.scrollToPosition(mushaf.pageOfAyah(g))
             pager.post { updateTitle() }
             if (flash) pager.postDelayed({ val o = flashG; flashG = -1; if (o >= 0) refreshAyah(o) }, 2500)
             return
@@ -401,63 +443,84 @@ class QuranReaderActivity : BaseActivity() {
         }
     }
 
-    private fun centered(sb: SpannableStringBuilder, text: String, scale: Float, color: Int?) {
-        val st = sb.length
-        sb.append(text).append('\n')
-        sb.setSpan(AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER), st, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        sb.setSpan(RelativeSizeSpan(scale), st, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        if (color != null) sb.setSpan(ForegroundColorSpan(color), st, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    private val source = object : MushafSource {
+        override val layout get() = mushaf
+        override val theme get() = th
+        override fun words(g: Int): List<String> = wordCache[g] ?: ayat[g].split(' ').also { wordCache[g] = it }
+        override fun ayahNumber(g: Int) = idx.ayahOf(g)
+        override fun isSajda(g: Int) = idx.isSajda(g)
+        override fun surahName(n: Int) = idx.surahs[(n - 1).coerceIn(0, 113)].name
+        override fun marks(g: Int): Int {
+            val st = store.state
+            return (if (st.isBookmarked(g)) 1 else 0) or (if (st.noteOf(g) != null) 2 else 0)
+        }
+        override val playingG get() = this@QuranReaderActivity.playingG
+        override val flashG get() = this@QuranReaderActivity.flashG
+        override fun hlWords(g: Int): BooleanArray? {
+            val q = hlQuery ?: return null
+            val ranges = ArabicText.highlight(ayat[g], QuranData.searchLine(this@QuranReaderActivity, g), q, hlWhole)
+            if (ranges.isEmpty()) return null
+            val ws = words(g)
+            val out = BooleanArray(ws.size)
+            var at = 0
+            for ((i, w) in ws.withIndex()) {
+                val end = at + w.length - 1
+                out[i] = ranges.any { it.first <= end && it.last >= at }
+                at = end + 2
+            }
+            return out
+        }
+        override fun headerLeft(page: Int) = "الجزء ${QuranIndex.toArabicDigits(idx.juzOf(mushaf.startAyah[page]))}"
+        override fun headerRight(page: Int) = idx.surahOf(mushaf.startAyah[page]).name
     }
 
-    private fun pageSpan(p: Int): CharSequence {
-        val sb = SpannableStringBuilder()
-        val from = idx.pageStarts[p]
-        val to = if (p < 603) idx.pageStarts[p + 1] - 1 else QuranIndex.TOTAL - 1
-        val accent = th.accent
-        for (g in from..to) {
-            if (idx.ayahOf(g) == 1) {
-                val s = idx.surahOf(g)
-                centered(sb, "﴿ سورة ${s.name} ﴾", 1.15f, accent)
-                if (QuranData.hasBasmalaHeader(s.number)) centered(sb, QuranData.BASMALA, 1f, null)
-            }
-            appendAyah(sb, g, true)
-            sb.append(' ')
-        }
-        centered(sb, "\n— ${QuranIndex.toArabicDigits(p + 1)} —", 0.7f, th.inkSoft)
-        return sb
+    private fun attachSnap() {
+        snap?.attachToRecyclerView(null)
+        snap = PagerSnapHelper().also { it.attachToRecyclerView(pager) }
     }
 
     private inner class PageAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-        override fun getItemCount() = 604
+        override fun getItemCount() = MushafLayout.PAGES
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-            val ctx = parent.context
-            val tv = QuranUi.quranText(ctx, fontSp).apply {
-                setTextColor(th.ink)
-                movementMethod = LinkMovementMethod.getInstance()
-                highlightColor = 0
-                setPadding(QuranUi.dp(ctx, 22), QuranUi.dp(ctx, 16), QuranUi.dp(ctx, 22), QuranUi.dp(ctx, 110))
-                setLineSpacing(0f, 1.75f)
-                if (android.os.Build.VERSION.SDK_INT >= 26) justificationMode = android.text.Layout.JUSTIFICATION_MODE_INTER_WORD
-            }
-            val sv = NestedScrollView(ctx).apply {
+            val v = MushafPageView(parent.context, source).apply {
                 layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-                addView(tv, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                onAyahTap = { showAyahActions(it) }
+                onHeaderTap = { showIntro(it) }
+                onBlankTap = { if (pageMode) setBars(!barsShown) }
             }
-            return object : RecyclerView.ViewHolder(sv) {}
+            return object : RecyclerView.ViewHolder(v) {}
         }
         override fun onBindViewHolder(h: RecyclerView.ViewHolder, position: Int) {
-            val sv = h.itemView as NestedScrollView
-            val tv = sv.getChildAt(0) as TextView
-            tv.textSize = fontSp
-            tv.text = pageSpan(position)
-            sv.scrollTo(0, 0)
-            sv.alpha = 1f; sv.scaleX = 1f; sv.scaleY = 1f; sv.rotationY = 0f
+            val v = h.itemView as MushafPageView
+            v.sizeScale = sizeScales[pageSizeStep]
+            v.spaceScale = spaceScales[pageSpaceStep]
+            v.setPage(position)
+            v.alpha = 1f; v.scaleX = 1f; v.scaleY = 1f; v.rotationY = 0f; v.rotationX = 0f
         }
+    }
+
+    /** Show or hide the header, the player and the system bars, so the page gets the whole screen. */
+    private fun setBars(show: Boolean) {
+        barsShown = show
+        val v = if (show) View.VISIBLE else View.GONE
+        topBar?.visibility = v; topLineView?.visibility = v; playerBar?.visibility = v
+        pager.setPadding(0, 0, 0, if (show && pageMode) QuranUi.dp(this, 82) else 0)
+        val ic = WindowCompat.getInsetsController(window, window.decorView)
+        ic.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        if (show) ic.show(WindowInsetsCompat.Type.systemBars()) else ic.hide(WindowInsetsCompat.Type.systemBars())
+    }
+
+    private fun applyKeepOn() {
+        if (keepOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     private fun refreshAyah(g: Int) {
         if (g !in gToRow.indices) return
-        if (pageMode) pageAdapter.notifyItemChanged(idx.pageOf(g) - 1) else adapter.notifyItemChanged(gToRow[g])
+        if (pageMode) {
+            val p = mushaf.pageOfAyah(g)
+            pageAdapter.notifyItemRangeChanged(p, mushaf.lastPageOfAyah(g) - p + 1)
+        } else adapter.notifyItemChanged(gToRow[g])
     }
 
     private fun refreshAll() { adapter.notifyDataSetChanged(); pageAdapter.notifyDataSetChanged() }
@@ -483,7 +546,7 @@ class QuranReaderActivity : BaseActivity() {
             if (done) khatmaFinished() else Toast.makeText(this, "تم تحديث الختمة", Toast.LENGTH_SHORT).show()
         }
         val ar = QuranIndex::toArabicDigits
-        showQuranSheet(this, th, idx.label(g), "صفحة ${ar(idx.pageOf(g))} · الجزء ${ar(idx.juzOf(g))}", items, grid = true)
+        showQuranSheet(this, th, idx.label(g), "صفحة ${ar(pageNoOf(g))} · الجزء ${ar(idx.juzOf(g))}", items, grid = true)
     }
 
     private fun toggleBookmark(g: Int) {
@@ -612,7 +675,7 @@ class QuranReaderActivity : BaseActivity() {
                 val t = SpannableStringBuilder(ayat[g])
                 for (r in ArabicText.highlight(ayat[g], QuranData.searchLine(this@QuranReaderActivity, g), q, whole))
                     t.setSpan(BackgroundColorSpan(hl), r.first, r.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                QRow(idx.label(g), t, "ص ${ar(idx.pageOf(g))}", quranSubtitle = true) {
+                QRow(idx.label(g), t, "ص ${ar(pageNoOf(g))}", quranSubtitle = true) {
                     hlQuery = q; hlWhole = whole
                     dlg?.dismiss()
                     refreshAll()
@@ -638,8 +701,58 @@ class QuranReaderActivity : BaseActivity() {
         pageMode = on
         list.visibility = if (on) View.GONE else View.VISIBLE
         pager.visibility = if (on) View.VISIBLE else View.GONE
+        if (!on && !barsShown) setBars(true)
+        pager.setPadding(0, 0, 0, if (on && barsShown) QuranUi.dp(this, 82) else 0)
         refreshAll()
         jumpTo(g)
+    }
+
+    private fun applyTurnStyle(style: String) {
+        val g = currentTopG()
+        turnStyle = style
+        pagerLm.orientation = if (style == "v") LinearLayoutManager.VERTICAL else LinearLayoutManager.HORIZONTAL
+        attachSnap()
+        pageAdapter.notifyDataSetChanged()
+        if (pageMode) jumpTo(g)
+    }
+
+    private fun chooseTurnStyle() {
+        val names = arrayOf("سحب يمين / يسار (مثل الكتاب)", "تمرير أعلى / أسفل")
+        AlertDialog.Builder(this).setTitle("طريقة تقليب الصفحات")
+            .setSingleChoiceItems(names, if (turnStyle == "v") 1 else 0) { d, i -> d.dismiss(); applyTurnStyle(if (i == 1) "v" else "h") }
+            .setNegativeButton("إلغاء", null).show()
+    }
+
+    /** Text size and line spacing of the printed page; the page always stays on one screen. */
+    private fun showPageLook() {
+        val d = resources.displayMetrics.density
+        fun slider(title: String, low: String, high: String, step: Int, onChange: (Int) -> Unit): View {
+            val box = QuranUi.vertical(this)
+            box.addView(QuranUi.text(this, title, 14f, bold = true))
+            box.addView(SeekBar(this).apply {
+                max = 3; progress = step
+                setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) { if (fromUser) onChange(p) }
+                    override fun onStartTrackingTouch(sb: SeekBar?) {}
+                    override fun onStopTrackingTouch(sb: SeekBar?) {}
+                })
+            })
+            val ends = QuranUi.horizontal(this)
+            ends.addView(QuranUi.text(this, low, 12f, secondary = true), QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            ends.addView(QuranUi.text(this, high, 12f, secondary = true))
+            box.addView(ends)
+            box.setPadding(0, 0, 0, (14 * d).toInt())
+            return box
+        }
+        val root = QuranUi.vertical(this, 20).apply {
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            addView(slider("حجم الخط", "أصغر", "ملء العرض", pageSizeStep) { pageSizeStep = it; pageAdapter.notifyDataSetChanged() })
+            addView(slider("المسافة بين الأسطر", "أضيق", "ملء الشاشة", pageSpaceStep) { pageSpaceStep = it; pageAdapter.notifyDataSetChanged() })
+        }
+        AlertDialog.Builder(this).setTitle("حجم الخط وتباعد الأسطر").setView(root)
+            .setPositiveButton("تم", null)
+            .setNeutralButton("الافتراضي") { _, _ -> pageSizeStep = 3; pageSpaceStep = 3; pageAdapter.notifyDataSetChanged() }
+            .show()
     }
 
     private fun showMenu() {
@@ -647,10 +760,19 @@ class QuranReaderActivity : BaseActivity() {
         val s = idx.surahOf(g)
         val r = Reciters.byId(store.state.reciter)
         val items = listOf(
-            SheetItem(R.drawable.ic_q_book, if (pageMode) "عرض القائمة (تمرير)" else "عرض المصحف (صفحات)") { switchPageMode(!pageMode) },
+            SheetItem(R.drawable.ic_q_book, if (pageMode) "عرض القائمة (تمرير)" else "عرض المصحف (صفحة كاملة)") { switchPageMode(!pageMode) },
             SheetItem(R.drawable.ic_q_note, "المظهر: ${th.name} (اضغط للتغيير)") { QuranThemes.save(this, QuranThemes.next(th)); recreate() },
+        ) + (if (pageMode) listOf(
+            SheetItem(R.drawable.ic_q_range, "حجم الخط وتباعد الأسطر") { showPageLook() },
+            SheetItem(R.drawable.ic_q_next, "طريقة التقليب: ${if (turnStyle == "v") "تمرير أعلى / أسفل" else "سحب يمين / يسار"}") { chooseTurnStyle() },
+            SheetItem(R.drawable.ic_q_check, "إخفاء الأشرطة أثناء القراءة: ${if (autoHide) "مفعّل" else "متوقف"} (اضغط هامش الصفحة لإخفائها أو إظهارها)") {
+                autoHide = !autoHide; if (!autoHide && !barsShown) setBars(true)
+            },
+        ) else listOf(
             SheetItem(R.drawable.ic_q_range, "تكبير الخط") { fontSp += 2f; refreshAll() },
             SheetItem(R.drawable.ic_q_range, "تصغير الخط") { fontSp -= 2f; refreshAll() },
+        )) + listOf(
+            SheetItem(R.drawable.ic_q_check, "إبقاء الشاشة مضاءة أثناء القراءة: ${if (keepOn) "مفعّل" else "متوقف"}") { keepOn = !keepOn; applyKeepOn() },
             SheetItem(R.drawable.ic_q_play, "القارئ: ${r.name}") { chooseReciter() },
             SheetItem(R.drawable.ic_q_search, "إزالة تمييز كلمات البحث") { hlQuery = null; refreshAll() },
             SheetItem(R.drawable.ic_q_next, "تنزيل سورة ${s.name} للاستماع بلا إنترنت") { downloadSurah(s) },
@@ -662,7 +784,7 @@ class QuranReaderActivity : BaseActivity() {
                     .setNegativeButton("إلغاء", null).show()
             }
         )
-        showQuranSheet(this, th, "القائمة", "${s.name} · ${QuranIndex.toArabicDigits(idx.pageOf(g))}", items, grid = false)
+        showQuranSheet(this, th, "القائمة", "${s.name} · ${QuranIndex.toArabicDigits(pageNoOf(g))}", items, grid = false)
     }
 
     private fun chooseReciter(then: (() -> Unit)? = null) {
@@ -799,8 +921,8 @@ class QuranReaderActivity : BaseActivity() {
             // Follow the reciter unless you scrolled yourself in the last 8 seconds.
             if (System.currentTimeMillis() - lastUserScroll > 8000) {
                 if (pageMode) {
-                    val pg = idx.pageOf(playingG) - 1
-                    if (pg != pageIndexNow()) pager.smoothScrollToPosition(pg)
+                    val pg = mushaf.pageOfAyah(playingG)
+                    if (pageIndexNow() !in pg..mushaf.lastPageOfAyah(playingG)) pager.smoothScrollToPosition(pg)
                 } else {
                     val row = gToRow[playingG]
                     if (row < lm.findFirstCompletelyVisibleItemPosition() || row > lm.findLastCompletelyVisibleItemPosition())

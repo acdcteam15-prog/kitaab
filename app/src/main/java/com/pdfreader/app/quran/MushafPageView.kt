@@ -1,0 +1,245 @@
+package com.pdfreader.app.quran
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.view.GestureDetector
+import android.view.MotionEvent
+import android.view.View
+
+/** What the page view needs to know from the reader (text, theme, marks, what is being recited). */
+internal interface MushafSource {
+    val layout: MushafLayout
+    val theme: QTheme
+    fun words(g: Int): List<String>
+    fun ayahNumber(g: Int): Int
+    fun isSajda(g: Int): Boolean
+    fun surahName(n: Int): String
+    fun marks(g: Int): Int                 // bit 1 = bookmark, bit 2 = note
+    val playingG: Int
+    val flashG: Int
+    fun hlWords(g: Int): BooleanArray?     // search highlight per word, or null
+    fun headerLeft(page: Int): String      // e.g. "الجزء ٣"
+    fun headerRight(page: Int): String     // e.g. "البقرة"
+}
+
+/**
+ * One whole mushaf page drawn on one screen: the printed 15 lines, each justified to the same width, surah banners,
+ * the basmala, end-of-ayah rings. Tap an ayah for its actions, tap the margin to hide/show the bars.
+ * The text size is fitted so the page always fits; [sizeScale] narrows the column, [spaceScale] tightens the lines.
+ */
+internal class MushafPageView(ctx: Context, private val src: MushafSource) : View(ctx) {
+
+    var onAyahTap: (Int) -> Unit = {}
+    var onHeaderTap: (Int) -> Unit = {}
+    var onBlankTap: () -> Unit = {}
+    var sizeScale = 1f
+    var spaceScale = 1f
+
+    private class Cell(val text: String, val g: Int, val kind: Int, val word: Int) { var x = 0f; var w = 0f }
+    private class Line(val kind: Int, val top: Float, val surah: Int, val cells: List<Cell>, val scale: Float)
+
+    private val d = ctx.resources.displayMetrics.density
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = QuranUi.quranTypeface(ctx) }
+    private val small = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val rect = RectF()
+
+    private var page = -1
+    private var lines: List<Line> = emptyList()
+    private var textSize = 0f
+    private var rowH = 0f
+    private var colLeft = 0f
+    private var colW = 0f
+    private var hl = HashMap<Int, BooleanArray?>()
+
+    private val taps = GestureDetector(ctx, object : GestureDetector.SimpleOnGestureListener() {
+        override fun onDown(e: MotionEvent) = true
+        override fun onSingleTapUp(e: MotionEvent): Boolean { handleTap(e.x, e.y); return true }
+    })
+
+    fun setPage(p: Int) {
+        page = p
+        contentDescription = "صفحة ${QuranIndex.toArabicDigits(p + 1)}"
+        rebuild(); invalidate()
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { super.onSizeChanged(w, h, ow, oh); rebuild() }
+
+    /** Re-measure after the text size / spacing / search highlight changed. */
+    fun relayout() { rebuild(); invalidate() }
+
+    private fun cellsOf(row: MushafLayout.Row.Text): List<Cell> {
+        val out = ArrayList<Cell>(14)
+        for (it in row.items) when (it.kind) {
+            MushafLayout.Item.QUARTER -> out += Cell("۞", -1, 2, 0)
+            MushafLayout.Item.END -> {
+                out += Cell("۝" + QuranIndex.toArabicDigits(src.ayahNumber(it.g)), it.g, 1, 0)
+                if (src.isSajda(it.g)) out += Cell("۩", it.g, 3, 0)
+            }
+            else -> {
+                val ws = src.words(it.g)
+                for (i in it.from..it.to) out += Cell(ws.getOrElse(i) { "" }, it.g, 0, i)
+            }
+        }
+        return out
+    }
+
+    private fun rebuild() {
+        val w = width.toFloat(); val h = height.toFloat()
+        if (w <= 0f || h <= 0f || page < 0) { lines = emptyList(); return }
+        hl.clear()
+        val rows = src.layout.pages[page]
+        val n = rows.size
+        val headH = 26 * d; val footH = 24 * d
+        val availH = h - headH - footH
+        rowH = if (n >= 15) availH / 15f * spaceScale else availH * spaceScale / (n + 3)
+        val top0 = headH + (availH - rowH * n) / 2f
+        colW = (w - 20 * d) * sizeScale
+        colLeft = (w - colW) / 2f
+
+        val ref = 100f
+        paint.textSize = ref
+        val all = rows.map { if (it is MushafLayout.Row.Text) cellsOf(it) else null }
+        val sums = ArrayList<Float>(); val counts = ArrayList<Int>()
+        for (c in all) if (c != null) { sums += c.sumOf { paint.measureText(it.text).toDouble() }.toFloat(); counts += c.size }
+        textSize = MushafJustify.fitSize(sums.toFloatArray(), counts.toIntArray(), ref, colW, 0.10f, minOf(rowH * 0.74f, 34 * d))
+        paint.textSize = textSize
+
+        val out = ArrayList<Line>(n)
+        for ((i, r) in rows.withIndex()) {
+            val top = top0 + i * rowH
+            when (r) {
+                is MushafLayout.Row.Header -> out += Line(1, top, r.surah, emptyList(), 1f)
+                is MushafLayout.Row.Basmala -> out += Line(2, top, 0, emptyList(), 1f)
+                is MushafLayout.Row.Text -> {
+                    val cells = all[i]!!
+                    for (c in cells) c.w = paint.measureText(c.text)
+                    val plan = MushafJustify.plan(FloatArray(cells.size) { cells[it].w }, colW, 0.10f * textSize, 0.32f * textSize, 1.0f * textSize)
+                    var x = colLeft + colW - plan.offset
+                    for (c in cells) {
+                        c.w *= plan.scale
+                        x -= c.w; c.x = x
+                        x -= plan.gap
+                    }
+                    out += Line(0, top, 0, cells, plan.scale)
+                }
+            }
+        }
+        lines = out
+    }
+
+    private fun hlOf(g: Int): BooleanArray? = hl.getOrPut(g) { src.hlWords(g) }
+
+    override fun onDraw(c: Canvas) {
+        if (lines.isEmpty()) return
+        val th = src.theme
+        // header and footer, like the printed page
+        small.textSize = 11.5f * d
+        small.color = th.inkSoft
+        small.textAlign = Paint.Align.RIGHT
+        c.drawText(src.headerRight(page), width - 14 * d, 18 * d, small)
+        small.textAlign = Paint.Align.LEFT
+        c.drawText(src.headerLeft(page), 14 * d, 18 * d, small)
+        small.textAlign = Paint.Align.CENTER
+        c.drawText(QuranIndex.toArabicDigits(page + 1), width / 2f, height - 8 * d, small)
+
+        val playing = src.playingG; val flash = src.flashG
+        for (ln in lines) {
+            val cy = ln.top + rowH / 2f
+            when (ln.kind) {
+                1 -> drawBanner(c, ln, th)
+                2 -> {
+                    paint.color = th.ink
+                    paint.textSize = textSize
+                    var wd = paint.measureText(QuranData.BASMALA)
+                    if (wd > colW) { paint.textSize = textSize * colW / wd; wd = colW }
+                    c.drawText(QuranData.BASMALA, colLeft + (colW - wd) / 2f, cy + paint.textSize * 0.25f, paint)
+                    paint.textSize = textSize
+                }
+                else -> {
+                    val size = textSize * ln.scale
+                    paint.textSize = size
+                    val base = cy + size * 0.25f
+                    // highlight behind the ayah being recited / just jumped to
+                    var i = 0
+                    while (i < ln.cells.size) {
+                        val g = ln.cells[i].g
+                        var j = i
+                        while (j + 1 < ln.cells.size && ln.cells[j + 1].g == g) j++
+                        if (g >= 0 && (g == playing || g == flash)) {
+                            fill.color = (th.accent and 0x00FFFFFF) or (if (g == playing) 0x38000000 else 0x24000000)
+                            rect.set(ln.cells[j].x - size * 0.12f, ln.top + rowH * 0.08f, ln.cells[i].x + ln.cells[i].w + size * 0.12f, ln.top + rowH * 0.92f)
+                            c.drawRoundRect(rect, size * 0.3f, size * 0.3f, fill)
+                        }
+                        i = j + 1
+                    }
+                    for (cell in ln.cells) {
+                        if (cell.kind == 0) {
+                            val marked = hlOf(cell.g)?.getOrNull(cell.word) == true
+                            if (marked) {
+                                fill.color = (th.accent and 0x00FFFFFF) or 0x66000000
+                                rect.set(cell.x - size * 0.05f, ln.top + rowH * 0.14f, cell.x + cell.w + size * 0.05f, ln.top + rowH * 0.86f)
+                                c.drawRoundRect(rect, size * 0.2f, size * 0.2f, fill)
+                            }
+                            paint.color = th.ink
+                        } else paint.color = th.accent
+                        c.drawText(cell.text, cell.x, base, paint)
+                        if (cell.kind == 1) {
+                            val m = src.marks(cell.g)
+                            if (m != 0) {
+                                fill.color = th.accent
+                                val r = size * 0.09f
+                                val mx = cell.x + cell.w / 2f
+                                if (m and 1 != 0) c.drawCircle(mx, ln.top + rowH * 0.12f, r, fill)
+                                if (m and 2 != 0) c.drawCircle(mx, ln.top + rowH * 0.88f, r, fill)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun drawBanner(c: Canvas, ln: Line, th: QTheme) {
+        rect.set(colLeft, ln.top + rowH * 0.08f, colLeft + colW, ln.top + rowH * 0.92f)
+        val rad = rowH * 0.2f
+        fill.color = th.banner
+        c.drawRoundRect(rect, rad, rad, fill)
+        stroke.color = (th.accent and 0x00FFFFFF) or 0xAA000000.toInt()
+        stroke.strokeWidth = 1.5f * d
+        c.drawRoundRect(rect, rad, rad, stroke)
+        rect.inset(3 * d, 3 * d)
+        stroke.strokeWidth = 0.8f * d
+        c.drawRoundRect(rect, rad * 0.8f, rad * 0.8f, stroke)
+        val label = "سورة " + src.surahName(ln.surah)
+        paint.color = th.accent
+        paint.textSize = minOf(textSize * 1.15f, rowH * 0.5f)
+        val wd = paint.measureText(label)
+        c.drawText(label, colLeft + (colW - wd) / 2f, ln.top + rowH / 2f + paint.textSize * 0.25f, paint)
+        paint.textSize = textSize
+    }
+
+    private fun handleTap(x: Float, y: Float) {
+        for (ln in lines) {
+            if (y < ln.top || y >= ln.top + rowH) continue
+            if (ln.kind == 1) { onHeaderTap(ln.surah); return }
+            if (ln.kind == 0) {
+                var best: Cell? = null; var bestD = Float.MAX_VALUE
+                for (cell in ln.cells) {
+                    val dx = if (x < cell.x) cell.x - x else if (x > cell.x + cell.w) x - cell.x - cell.w else 0f
+                    if (dx < bestD) { bestD = dx; best = cell }
+                }
+                val b = best
+                if (b != null && bestD <= 14 * d && b.g >= 0) { onAyahTap(b.g); return }
+            }
+            break
+        }
+        onBlankTap()
+    }
+
+    override fun onTouchEvent(e: MotionEvent): Boolean = taps.onTouchEvent(e)
+    override fun performClick(): Boolean = super.performClick()
+}

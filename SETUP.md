@@ -39,7 +39,7 @@ Google Drive "full access" is a restricted permission. While the app is in testi
 3. Double-click **Rebuild-APK.bat**, type the release notes, wait for **DONE**.
 
 Phones that already have version 1.1.0 or newer show an **Update available** banner on the Home screen
-and a notification (checked every 12 hours, and when the app opens). Tap it, then **Download and install**.
+and a notification (checked every 12 hours, and when the app opens). Tap it, then **Download** (a small patch of a few MB when one fits your installed version, otherwise the whole app; it continues in the background and after a lost connection) and **Install now**.
 The first time, Android asks you to allow installing from Booky: tap the button, switch it on, press Back.
 
 ## If the build fails

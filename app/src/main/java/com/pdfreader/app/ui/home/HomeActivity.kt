@@ -1045,6 +1045,8 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun refreshUpdateBanner() {
         val updates = com.pdfreader.app.update.UpdateRepository(this)
         val offer = updates.pendingOffer()
+        // A download that was waiting (Wi-Fi, internet) or stopped by closing the app continues; never on mobile data.
+        if (offer != null) com.pdfreader.app.update.UpdateEngine.resumeIfNeeded(this)
         if (offer == null) {
             binding.cardUpdateBanner.visibility = View.GONE
         } else {

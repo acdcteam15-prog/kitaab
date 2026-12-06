@@ -2,11 +2,12 @@ package com.pdfreader.app.update
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import com.pdfreader.app.R
 import com.pdfreader.app.databinding.ActivityUpdateBinding
@@ -14,7 +15,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** The Updates screen: version, release notes, check, skip, download and one-tap install. */
+/**
+ * The Updates screen (Settings > App updates), linked to the GitHub releases of the update repository: versions, notes,
+ * the size that will be downloaded (the small update file when there is one), progress with Pause / Resume, and install.
+ * The download itself runs in [UpdateEngine] / [UpdateDownloadService], so it goes on when this screen is closed.
+ */
 class UpdateActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private lateinit var b: ActivityUpdateBinding
@@ -23,7 +28,7 @@ class UpdateActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     /** The newest release we know about (may be the one that is already installed). */
     private var info: UpdateInfo? = null
-    private var busy = false
+    private var checking = false
     private var errorText = ""
     private var waitingForPermission = false
 
@@ -45,10 +50,42 @@ class UpdateActivity : com.pdfreader.app.ui.base.BaseActivity() {
             Toast.makeText(this, R.string.upd_token_saved, Toast.LENGTH_SHORT).show()
             checkNow()
         }
+        b.editRepo.setText(prefs.repoOverride)
+        b.btnSaveRepo.setOnClickListener {
+            prefs.repoOverride = b.editRepo.text?.toString().orEmpty()
+            b.editRepo.setText(prefs.repoOverride)
+            // Another repository means another release: forget the saved one and look again.
+            prefs.cachedReleaseJson = ""
+            prefs.cachedVersionJson = ""
+            info = null
+            UpdateEngine.reset(this)
+            Toast.makeText(this, R.string.upd_repo_saved, Toast.LENGTH_SHORT).show()
+            checkNow()
+        }
         b.btnCheck.setOnClickListener { checkNow() }
-        b.btnInstall.setOnClickListener { startInstall() }
+        b.btnReleases.setOnClickListener {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(repo.releasesPageUrl)))
+            } catch (e: ActivityNotFoundException) {
+                Toast.makeText(this, repo.releasesPageUrl, Toast.LENGTH_LONG).show()
+            }
+        }
+        b.btnInstall.setOnClickListener {
+            if (isReady()) startInstall() else startDownload()
+        }
+        b.btnPause.setOnClickListener {
+            val i = info ?: return@setOnClickListener
+            if (UpdateEngine.ui().phase == Phase.PAUSED) {
+                if (UpdateEngine.networkKind(this) == "mobile") askMobile(i) else UpdateEngine.resume(this, i)
+            } else {
+                UpdateEngine.pause(this, user = true)
+            }
+        }
         b.btnSkip.setOnClickListener {
-            info?.let { prefs.skippedCode = it.versionCode }
+            info?.let {
+                prefs.skippedCode = it.versionCode
+                UpdateEngine.reset(this)
+            }
             render()
         }
         b.btnAllow.setOnClickListener {
@@ -61,6 +98,8 @@ class UpdateActivity : com.pdfreader.app.ui.base.BaseActivity() {
         }
 
         info = repo.cachedUpdate()
+        // Whatever the engine is doing (it keeps running when this screen is closed) is shown live.
+        lifecycleScope.launch { UpdateEngine.state.collect { render() } }
         render()
         if (repo.isConfigured) checkNow()
     }
@@ -77,8 +116,9 @@ class UpdateActivity : com.pdfreader.app.ui.base.BaseActivity() {
         if (waitingForPermission && UpdateInstaller.canInstall(this)) {
             waitingForPermission = false
             b.cardAllow.visibility = View.GONE
-            startInstall()
+            if (isReady()) startInstall()
         }
+        UpdateEngine.resumeIfNeeded(this)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -89,53 +129,80 @@ class UpdateActivity : com.pdfreader.app.ui.base.BaseActivity() {
         return super.onOptionsItemSelected(item)
     }
 
+    private fun isReady(): Boolean {
+        val i = info ?: return false
+        val st = UpdateEngine.ui()
+        return st.phase == Phase.READY && st.versionCode == i.versionCode
+    }
+
     private fun checkNow() {
-        if (busy) return
-        busy = true
+        if (checking) return
+        checking = true
         errorText = ""
-        b.progress.isIndeterminate = true
         render()
         lifecycleScope.launch {
+            val before = info?.versionCode
             when (val r = repo.check()) {
                 is CheckResult.Available -> info = r.info
                 is CheckResult.UpToDate -> info = repo.cachedUpdate()
                 is CheckResult.Failed -> errorText = r.message
                 is CheckResult.NotConfigured -> {}
             }
-            busy = false
+            // A newer version than the one that was being downloaded: start over with the new one.
+            val now = info?.versionCode
+            if (before != null && now != null && before != now) UpdateEngine.reset(this@UpdateActivity)
+            checking = false
             render()
+            // The first look found an update: the background download starts by itself (Wi-Fi only).
+            UpdateEngine.resumeIfNeeded(this@UpdateActivity)
         }
+    }
+
+    /** "Download": asks first when the phone is on mobile data. */
+    private fun startDownload() {
+        val i = info ?: return
+        errorText = ""
+        if (UpdateEngine.networkKind(this) == "mobile") askMobile(i) else UpdateEngine.resume(this, i)
+        render()
+    }
+
+    private fun askMobile(i: UpdateInfo) {
+        val size = UpdateParser.formatSize(repo.downloadSize(i))
+        AlertDialog.Builder(this)
+            .setTitle(R.string.upd_mobile_title)
+            .setMessage(getString(R.string.upd_mobile_body, size.ifEmpty { "?" }))
+            .setPositiveButton(R.string.upd_mobile_yes) { _, _ ->
+                UpdatePrefs(this).userPaused = false
+                UpdateEngine.start(this, i, allowMobile = true)
+            }
+            .setNegativeButton(R.string.upd_mobile_no, null)
+            .show()
     }
 
     private fun startInstall() {
         val i = info ?: return
-        if (busy) return
         if (!UpdateInstaller.canInstall(this)) {
-            // The one-time "Allow installing from Kitaab" step.
+            // The one-time "Allow installing from Booky" step.
             waitingForPermission = true
             b.cardAllow.visibility = View.VISIBLE
             return
         }
-        busy = true
         errorText = ""
-        render()
-        b.progress.isIndeterminate = false
-        b.progress.progress = 0
         lifecycleScope.launch {
+            // Checked once more right before Android gets it: an unchecked file is never installed.
+            val file = withContext(Dispatchers.IO) { UpdateEngine.verifiedApk(this@UpdateActivity, i) }
+            if (file == null) {
+                errorText = getString(R.string.upd_failed)
+                UpdateEngine.reset(this@UpdateActivity)
+                render()
+                UpdateEngine.start(this@UpdateActivity, i)
+                return@launch
+            }
             try {
-                var lastPercent = -1
-                val file = repo.download(i) { done, total ->
-                    val pct = if (total > 0) (done * 100 / total).toInt() else 0
-                    if (pct != lastPercent) {
-                        lastPercent = pct
-                        runOnUiThread {
-                            b.progress.progress = pct
-                            b.tvProgress.text = getString(R.string.upd_downloading, pct)
-                        }
-                    }
-                }
                 b.tvProgress.text = getString(R.string.upd_installing)
                 b.progress.isIndeterminate = true
+                b.progress.visibility = View.VISIBLE
+                b.tvProgress.visibility = View.VISIBLE
                 prefs.lastInstallError = ""
                 UpdateNotifier.cancel(this@UpdateActivity)
                 val started = withContext(Dispatchers.IO) { UpdateInstaller.install(this@UpdateActivity, file) }
@@ -145,31 +212,50 @@ class UpdateActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 }
             } catch (e: ActivityNotFoundException) {
                 errorText = getString(R.string.upd_no_installer)
+                render()
             } catch (e: Exception) {
                 errorText = e.message ?: getString(R.string.upd_failed)
+                render()
             }
-            busy = false
-            render()
         }
     }
 
     private fun render() {
         val installed = repo.installedCode()
         val i = info
+        val st = UpdateEngine.ui()
+        val mine = i != null && st.versionCode == i.versionCode
+        val phase = if (mine) st.phase else Phase.IDLE
         val newer = i != null && UpdateParser.isNewer(i, installed)
         val skipped = i != null && !i.required && i.versionCode == prefs.skippedCode
+        val working = phase == Phase.DOWNLOADING || phase == Phase.APPLYING
 
         b.tvInstalled.text = getString(R.string.upd_installed, repo.installedName(), installed)
 
         // Headline
         b.tvHeadline.text = when {
             !repo.isConfigured -> getString(R.string.upd_not_configured)
-            busy && i == null -> getString(R.string.upd_checking)
+            checking && i == null -> getString(R.string.upd_checking)
             newer -> getString(R.string.upd_available, i!!.versionName)
             else -> getString(R.string.upd_up_to_date)
         }
         b.tvRequired.visibility = if (newer && i!!.required) View.VISIBLE else View.GONE
         b.tvSkipped.visibility = if (newer && skipped) View.VISIBLE else View.GONE
+
+        // Size to download: the small update file when it will be used, else the whole app
+        if (newer && phase != Phase.READY) {
+            val whole = i!!.meta?.size?.takeIf { it > 0 } ?: i.apk.size
+            val small = UpdateFlow.usablePatch(i.meta, installed) != null && UpdateEngine.patchWorks(i.versionCode)
+            val dl = repo.downloadSize(i, small)
+            b.tvSize.text = if (small && dl < whole) {
+                getString(R.string.upd_size_patch, UpdateParser.formatSize(dl), UpdateParser.formatSize(whole))
+            } else {
+                getString(R.string.upd_size_whole, UpdateParser.formatSize(dl))
+            }
+            b.tvSize.visibility = if (dl > 0) View.VISIBLE else View.GONE
+        } else {
+            b.tvSize.visibility = View.GONE
+        }
 
         // Release notes: of the new version, or of the version that was just installed
         val showNotes = i != null && (newer || i.versionCode == installed) && i.notes.isNotEmpty()
@@ -179,26 +265,49 @@ class UpdateActivity : com.pdfreader.app.ui.base.BaseActivity() {
             b.tvNotesMeta.text = listOf(
                 i.versionName,
                 i.publishedAt.take(10),
-                UpdateParser.formatSize(i.apk.size)
-            ).filter { it.isNotEmpty() }.joinToString("  \u00B7  ")
+                UpdateParser.formatSize(i.meta?.size?.takeIf { it > 0 } ?: i.apk.size)
+            ).filter { it.isNotEmpty() }.joinToString("  ·  ")
             b.tvNotes.text = i.notes
         }
 
         // Buttons
-        b.btnInstall.visibility = if (newer) View.VISIBLE else View.GONE
-        b.btnInstall.isEnabled = !busy
-        b.btnSkip.visibility = if (newer && !i!!.required && !skipped) View.VISIBLE else View.GONE
-        b.btnSkip.isEnabled = !busy
+        val ready = phase == Phase.READY
+        b.btnInstall.text = getString(if (ready) R.string.upd_install_now else R.string.upd_download)
+        b.btnInstall.visibility = if (newer && !working && phase != Phase.PAUSED) View.VISIBLE else View.GONE
+        b.btnInstall.isEnabled = !checking
+        b.btnPause.visibility = if (newer && (working || phase == Phase.PAUSED)) View.VISIBLE else View.GONE
+        b.btnPause.text = getString(if (phase == Phase.PAUSED) R.string.upd_resume else R.string.upd_pause)
+        b.btnPause.isEnabled = phase != Phase.APPLYING
+        b.btnSkip.visibility = if (newer && !i!!.required && !skipped && !working) View.VISIBLE else View.GONE
         b.btnCheck.visibility = if (repo.isConfigured) View.VISIBLE else View.GONE
-        b.btnCheck.isEnabled = !busy
+        b.btnCheck.isEnabled = !checking && !working
+        b.btnReleases.visibility = if (repo.isConfigured) View.VISIBLE else View.GONE
 
-        // Progress
-        b.progress.visibility = if (busy) View.VISIBLE else View.GONE
-        b.tvProgress.visibility = if (busy) View.VISIBLE else View.GONE
-        if (busy && b.progress.isIndeterminate) b.tvProgress.text = getString(R.string.upd_checking)
+        // Progress and status line
+        val showBar = checking || working
+        b.progress.visibility = if (showBar) View.VISIBLE else View.GONE
+        b.progress.isIndeterminate = checking || phase == Phase.APPLYING || (working && st.total <= 0)
+        if (!b.progress.isIndeterminate) b.progress.progress = st.percent
+        val status = when {
+            checking -> getString(R.string.upd_checking)
+            phase == Phase.DOWNLOADING -> getString(R.string.upd_downloading, st.percent) +
+                (if (st.total > 0) "  (${UpdateParser.formatSize(st.done).ifEmpty { "0 MB" }} / ${UpdateParser.formatSize(st.total)})" else "")
+            phase == Phase.APPLYING -> getString(R.string.upd_building)
+            phase == Phase.PAUSED -> getString(R.string.upd_paused, st.percent)
+            phase == Phase.WAITING -> getString(if (st.waiting == "mobile") R.string.upd_wait_wifi else R.string.upd_wait_net)
+            phase == Phase.READY -> getString(if (st.viaPatch) R.string.upd_ready_patch else R.string.upd_ready)
+            else -> ""
+        }
+        b.tvProgress.text = status
+        b.tvProgress.visibility = if (status.isNotEmpty()) View.VISIBLE else View.GONE
 
-        // Error
-        b.tvError.visibility = if (errorText.isNotEmpty()) View.VISIBLE else View.GONE
-        b.tvError.text = errorText
+        // Error (an install error, or why the download failed), plus why a small update was not used
+        val engineError = if (phase == Phase.ERROR) st.error else ""
+        val note = prefs.lastPatchNote.takeIf { it.isNotEmpty() && newer && phase != Phase.IDLE }
+            ?.let { getString(R.string.upd_patch_note, it.trim()) }.orEmpty()
+        val err = listOf(errorText, engineError).firstOrNull { it.isNotEmpty() }.orEmpty()
+        val shown = listOf(err, note).filter { it.isNotEmpty() }.joinToString("\n\n")
+        b.tvError.visibility = if (shown.isNotEmpty()) View.VISIBLE else View.GONE
+        b.tvError.text = shown
     }
 }

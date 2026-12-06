@@ -47,6 +47,8 @@ android {
         versionName = appVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "UPDATE_REPO", "\"$updateRepo\"")
+        // 64-bit phones only: the APK is much smaller, and so are the small update files made from it.
+        ndk { abiFilters += "arm64-v8a" }
     }
 
     signingConfigs {

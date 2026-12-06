@@ -3,6 +3,7 @@ package com.pdfreader.app.update
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.util.Log
 import androidx.core.content.pm.PackageInfoCompat
 import com.pdfreader.app.BuildConfig
 import kotlinx.coroutines.Dispatchers
@@ -11,7 +12,6 @@ import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
-import java.security.MessageDigest
 
 sealed class CheckResult {
     /** No GitHub repository is built into this app (a local build). */
@@ -21,7 +21,6 @@ sealed class CheckResult {
     data class Failed(val message: String) : CheckResult()
 }
 
-class UpdateException(message: String) : IOException(message)
 
 /** Check, download and verify. Talks to the GitHub API with plain HttpURLConnection (no extra libraries). */
 class UpdateRepository(context: Context) {
@@ -29,8 +28,10 @@ class UpdateRepository(context: Context) {
     private val appContext = context.applicationContext
     private val prefs = UpdatePrefs(appContext)
 
-    val repo: String get() = BuildConfig.UPDATE_REPO
+    /** The GitHub repository whose releases are read: the one the person set on the update page, else the build's own. */
+    val repo: String get() = prefs.repoOverride.ifEmpty { BuildConfig.UPDATE_REPO }
     val isConfigured: Boolean get() = repo.contains('/')
+    val releasesPageUrl: String get() = "https://github.com/$repo/releases"
 
     fun installedCode(): Long = try {
         PackageInfoCompat.getLongVersionCode(appContext.packageManager.getPackageInfo(appContext.packageName, 0))
@@ -41,7 +42,10 @@ class UpdateRepository(context: Context) {
     } catch (e: Exception) { "" }
 
     /** The release saved by the last successful check, if any. */
-    fun cachedUpdate(): UpdateInfo? = UpdateParser.parseRelease(prefs.cachedReleaseJson)
+    fun cachedUpdate(): UpdateInfo? {
+        val info = UpdateParser.parseRelease(prefs.cachedReleaseJson) ?: return null
+        return UpdateParser.withMeta(info, UpdateParser.parseVersionJson(prefs.cachedVersionJson), installedCode())
+    }
 
     /** What the Home banner and the notification should show right now (null = nothing). */
     fun pendingOffer(): UpdateInfo? {
@@ -54,6 +58,8 @@ class UpdateRepository(context: Context) {
         val now = installedCode()
         val before = prefs.lastRunCode
         prefs.lastRunCode = now
+        // Just updated: the downloaded APK, its parts and the patch are not needed any more.
+        if (before in 1 until now) runCatching { cleanup() }
         return if (before in 1 until now) installedName() else null
     }
 
@@ -69,7 +75,22 @@ class UpdateRepository(context: Context) {
                 return@withContext CheckResult.UpToDate
             }
             prefs.cachedReleaseJson = json
-            if (UpdateParser.isNewer(info, installedCode())) CheckResult.Available(info) else CheckResult.UpToDate
+            // version.json (small update files, checksums). A release without it, or a failed download of it, simply
+            // means "whole APK": the update still works the old way.
+            var withMeta = info
+            var versionText = ""
+            val vAsset = info.versionJsonAsset
+            if (vAsset != null) {
+                try {
+                    versionText = readText(assetUrl(vAsset), json = false)
+                    withMeta = UpdateParser.withMeta(info, UpdateParser.parseVersionJson(versionText), installedCode())
+                } catch (e: Exception) {
+                    versionText = ""
+                    Log.w("Booky-Updater", "version.json not used: ${e.message}")
+                }
+            }
+            prefs.cachedVersionJson = versionText
+            if (UpdateParser.isNewer(withMeta, installedCode())) CheckResult.Available(withMeta) else CheckResult.UpToDate
         } catch (e: UpdateException) {
             CheckResult.Failed(e.message ?: "Update check failed")
         } catch (e: Exception) {
@@ -78,56 +99,54 @@ class UpdateRepository(context: Context) {
     }
 
     /**
-     * Downloads the APK into the cache (or reuses a verified earlier download), then verifies the SHA-256
-     * from the release, the package name and the version code. Returns the verified file.
+     * What to fetch for [info]: checksum and size from version.json (or, for a release made before small updates, from
+     * its .sha256 file), and the small update file when it can be used for the installed build.
      */
-    suspend fun download(info: UpdateInfo, onProgress: (done: Long, total: Long) -> Unit): File =
-        withContext(Dispatchers.IO) {
-            val expected = loadExpectedSha(info)
-            val dir = File(appContext.cacheDir, "updates").apply { mkdirs() }
-            val target = File(dir, info.apk.name)
+    fun buildPlan(info: UpdateInfo, patchAllowed: Boolean = true): FetchPlan {
+        val meta = info.meta
+        val sha = meta?.sha256?.takeIf { it.isNotEmpty() } ?: loadExpectedSha(info)
+        val size = meta?.size?.takeIf { it > 0 } ?: info.apk.size
+        val patch = if (patchAllowed) UpdateFlow.usablePatch(meta, installedCode()) else null
+        val patchUrl = patch?.let { p ->
+            val name = p.url.substringAfterLast('/').substringBefore('?')
+            info.assets.firstOrNull { it.name == name }?.let { assetUrl(it) } ?: p.url
+        } ?: ""
+        return FetchPlan(assetUrl(info.apk), sha, size, patch, patchUrl)
+    }
 
-            if (target.exists() && target.length() > 0) {
-                if (runCatching { verify(target, info, expected) }.isSuccess) {
-                    onProgress(target.length(), target.length())
-                    return@withContext target
-                }
-                target.delete()
-            }
-            dir.listFiles()?.forEach { if (it.name != target.name) it.delete() }
+    /** What will be downloaded for [info]: the small update file when there is one, else the whole app (bytes). */
+    fun downloadSize(info: UpdateInfo, patchAllowed: Boolean = true): Long =
+        (if (patchAllowed) UpdateFlow.usablePatch(info.meta, installedCode())?.size else null)
+            ?: info.meta?.size?.takeIf { it > 0 } ?: info.apk.size
 
-            val part = File(dir, info.apk.name + ".part")
-            val digest = MessageDigest.getInstance("SHA-256")
-            val total = info.apk.size
-            var done = 0L
-            openStream(assetUrl(info.apk)) { input ->
-                part.outputStream().use { out ->
-                    val buf = ByteArray(64 * 1024)
-                    while (true) {
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        out.write(buf, 0, n)
-                        digest.update(buf, 0, n)
-                        done += n
-                        onProgress(done, total)
-                    }
-                }
-            }
-            val got = digest.digest().joinToString("") { "%02x".format(it) }
-            if (got != expected) {
-                part.delete()
-                throw UpdateException("The downloaded file is damaged (checksum mismatch). Try again.")
-            }
-            if (target.exists()) target.delete()
-            if (!part.renameTo(target)) throw UpdateException("Could not save the downloaded update.")
-            verifyPackage(target, info)
-            target
-        }
+    /** The APK of the running app (the base of a small update), or null when it is split or cannot be read. */
+    fun installedApk(): File? {
+        val ai = appContext.applicationInfo
+        if (!ai.splitSourceDirs.isNullOrEmpty()) return null
+        return File(ai.sourceDir).takeIf { it.isFile }
+    }
 
-    /** True when an earlier Wi-Fi download of this exact build is still in the cache. */
+    /** Where finished and partial downloads live. Not the cache folder: Android may empty that during a download. */
+    fun updatesDir(): File = File(appContext.filesDir, "updates").apply { mkdirs() }
+
+    fun newFlow(info: UpdateInfo, log: (String) -> Unit): UpdateFlow = UpdateFlow(
+        net = HttpUpdateNet({ prefs.token }),
+        dir = updatesDir(),
+        installedApk = installedApk(),
+        checkPackage = { f -> verifyPackageFile(f, info.versionCode) },
+        log = log
+    )
+
+    /** True when the verified APK of this exact build is already on the phone. */
     fun hasDownloaded(info: UpdateInfo): Boolean {
-        val f = File(File(appContext.cacheDir, "updates"), info.apk.name)
-        return f.exists() && f.length() > 0 && prefs.predownloadedCode == info.versionCode
+        val f = File(updatesDir(), UpdateFlow.APK_NAME)
+        return f.isFile && f.length() > 0 && prefs.predownloadedCode == info.versionCode
+    }
+
+    /** Removes downloaded files that are not needed any more (an older APK, parts, patches). */
+    fun cleanup() {
+        updatesDir().listFiles()?.forEach { runCatching { it.delete() } }
+        runCatching { File(appContext.cacheDir, "updates").deleteRecursively() } // where 1.4.0 and older kept it
     }
 
     // ---- verification ------------------------------------------------------------------------------
@@ -139,22 +158,8 @@ class UpdateRepository(context: Context) {
             ?: throw UpdateException("The checksum file of this release is not valid.")
     }
 
-    private fun verify(file: File, info: UpdateInfo, expected: String) {
-        val digest = MessageDigest.getInstance("SHA-256")
-        file.inputStream().use { input ->
-            val buf = ByteArray(64 * 1024)
-            while (true) {
-                val n = input.read(buf)
-                if (n < 0) break
-                digest.update(buf, 0, n)
-            }
-        }
-        val got = digest.digest().joinToString("") { "%02x".format(it) }
-        if (got != expected) throw UpdateException("checksum mismatch")
-        verifyPackage(file, info)
-    }
-
-    private fun verifyPackage(file: File, info: UpdateInfo) {
+    /** Package name and build of a finished APK: it must be this app, and the build the release says. */
+    fun verifyPackageFile(file: File, expected: Long) {
         val pm = appContext.packageManager
         @Suppress("DEPRECATION")
         val archive = if (Build.VERSION.SDK_INT >= 33) {
@@ -167,8 +172,8 @@ class UpdateRepository(context: Context) {
             throw UpdateException("The downloaded file belongs to a different app (${pi.packageName}).")
         }
         val code = PackageInfoCompat.getLongVersionCode(pi)
-        if (code != info.versionCode) {
-            throw UpdateException("The downloaded file has build $code but the release says ${info.versionCode}.")
+        if (expected > 0 && code != expected) {
+            throw UpdateException("The downloaded file has build $code but the release says $expected.")
         }
     }
 

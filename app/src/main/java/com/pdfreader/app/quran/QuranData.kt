@@ -9,6 +9,7 @@ import android.content.Context
  *  - muyassar.txt التفسير الميسر, one line per ayah
  *  - intro.txt    the name and aims of every surah (المختصر في التفسير)
  *  - meta.txt     surahs, juz, rub' al-hizb, Madani pages, sajdas
+ *  - pages.txt    the 15-line layout of the printed Madani mushaf (words on each line), see MushafLayout
  * Loaded once per process, on first use, off the main thread by callers.
  */
 object QuranData {
@@ -18,6 +19,7 @@ object QuranData {
     @Volatile private var _search: List<String>? = null
     @Volatile private var _tafsir: List<String>? = null
     @Volatile private var _intro: List<String>? = null
+    @Volatile private var _mushaf: MushafLayout? = null
 
     private fun lines(ctx: Context, name: String): List<String> =
         ctx.assets.open("quran/$name").bufferedReader(Charsets.UTF_8).useLines { seq ->
@@ -26,6 +28,10 @@ object QuranData {
 
     fun index(ctx: Context): QuranIndex = _index ?: synchronized(this) {
         _index ?: QuranIndex(ctx.assets.open("quran/meta.txt").bufferedReader(Charsets.UTF_8).readLines()).also { _index = it }
+    }
+
+    fun mushaf(ctx: Context): MushafLayout = _mushaf ?: synchronized(this) {
+        _mushaf ?: MushafLayout(ctx.assets.open("quran/pages.txt").bufferedReader(Charsets.UTF_8).readLines()).also { _mushaf = it }
     }
 
     fun ayat(ctx: Context): List<String> = _ayat ?: synchronized(this) {

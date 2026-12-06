@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
-    <!-- Downloaded updates live in cache/updates/ (see UpdateRepository). -->
+    <!-- Downloaded updates live in files/updates/ (see UpdateRepository); 1.4.0 and older used cache/updates/. -->
+    <files-path name="updates_files" path="updates/"/>
     <cache-path name="updates" path="updates/"/>
 </paths>

@@ -1,3 +1,42 @@
+# Booky 1.6.0 — change report (Quran: the printed page on one screen)
+
+- **Whole page on one screen**: the Quran page view now shows the printed 15-line Madani page (8 lines on pages 1-2) with every
+  line justified to the same width, surah banner, basmala, end-of-ayah rings, page number and juz/surah header. No more
+  scrolling inside a page. Layout data: the `quran-qcf4` package (MIT licence, Mohamad Hajj Rabee); only the placement of
+  words on lines is used - the text shown is still our own verified Tanzil text, in the Amiri Quran font.
+- **Turn style** (menu): swipe left / right like a book, or scroll up / down. Remembered.
+- **Text size and line spacing** (menu): the text is fitted so the page always fits; you can make it smaller, narrower or tighter.
+- **Keep the screen on** while reading (menu, off by default).
+- **Hide the bars**: tap the margin of the page to hide / show the header, the player and the system bars; or turn on
+  "hide the bars while reading" in the menu so they hide after you turn a page.
+- Tap an ayah for its actions as before; the ayah being recited, the ayah you jumped to and search words are highlighted;
+  bookmarks and notes show as small dots on the ayah ring. Progress and the khatma work as before.
+- The page view is now the default (the continuous list is still in the menu). Page numbers in the page view follow the
+  printed mushaf; a few pages differ by one from the old list-view numbers.
+- Tests: the layout file (604 pages, 15 lines, every word and ring exactly once, surah banners, basmalas) and the
+  line-justification maths.
+
+---
+
+# Booky 1.5.0 — change report (small in-app updates, like AIy)
+
+- **Small updates**: the phone downloads a patch of a few MB instead of the whole APK, builds the new APK from the one
+  already installed, checks it (size + SHA-256) and installs it. If anything is wrong it logs the reason and downloads the
+  whole APK instead; an unchecked file is never installed.
+- **Smaller APK**: the release is built for 64-bit phones (`arm64-v8a`) only. Same signing key as before.
+- **Release workflow**: new steps make bsdiff patches from the last 2 published APKs (skipped over 80% of the APK, never
+  fails the build) and write `version.json` + `patches.json`; the release is created as a draft and made public only when
+  all files are attached.
+- **Background download that resumes**: foreground service with a progress notification and Pause; continues after a lost
+  connection or app restart (HTTP Range); asks before using mobile data.
+- **Update page** (Settings > App updates): installed / new version, notes, size to download (the patch size when a patch
+  is used), progress, Pause / Resume, Install, link to the GitHub releases page, repository and token kept on the phone.
+- Tests: patch apply (made by the real maker), patch refused on a wrong base, hash mismatch falls back to the whole APK,
+  version.json parsing, and resume with HTTP Range.
+- The first release with patches is the one after this; 1.5.0 itself is a whole download (older releases are universal APKs).
+
+---
+
 # Booky — change report (Quran reader redesign)
 
 - **Mushaf paper look**: warm cream page, dark ink, gold banners and ayah rings. Three looks (menu → المظهر): ورقي / أبيض / ليلي.
