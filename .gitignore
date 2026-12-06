@@ -30,3 +30,10 @@ setup/tools/
 # A stray copy of some files that was inside an older zip
 /Booky/
 gradle.log
+
+# PC-only OCR tools: their Python environment and outputs stay on the PC
+tools/ocr/.venv/
+tools/ocr/ocr_report/
+tools/**/__pycache__/
+*.ocr.json
+*.pdf
