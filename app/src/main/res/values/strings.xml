@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Kitaab</string>
+    <string name="app_name">Booky</string>
     <string name="sign_in_google">Continue with Google</string>
     <string name="select_profile">Who\'s reading today?</string>
     <string name="no_books_title">No books found</string>
@@ -23,8 +23,8 @@
     <string name="upd_channel">App updates</string>
     <string name="upd_installed">Installed: %1$s (build %2$d)</string>
     <string name="upd_checking">Checking for updates…</string>
-    <string name="upd_up_to_date">Kitaab is up to date</string>
-    <string name="upd_available">Kitaab %1$s is available</string>
+    <string name="upd_up_to_date">Booky is up to date</string>
+    <string name="upd_available">Booky %1$s is available</string>
     <string name="upd_not_configured">Updates work in the version built by GitHub. This copy was built on a computer, so it cannot check for updates.</string>
     <string name="upd_required">This update is required.</string>
     <string name="upd_skipped">You skipped this version. You can still install it.</string>
@@ -35,10 +35,10 @@
     <string name="upd_check">Check for updates</string>
     <string name="upd_downloading">Downloading… %1$d%%</string>
     <string name="upd_installing">Installing… Android may ask you to confirm.</string>
-    <string name="upd_allow_title">Allow installing from Kitaab</string>
-    <string name="upd_allow_body">Android needs your OK once before Kitaab can install its own updates. Tap the button, switch on "Allow from this source", then press Back to return here. The update continues by itself.</string>
+    <string name="upd_allow_title">Allow installing from Booky</string>
+    <string name="upd_allow_body">Android needs your OK once before Booky can install its own updates. Tap the button, switch on "Allow from this source", then press Back to return here. The update continues by itself.</string>
     <string name="upd_allow_button">Open the Android setting</string>
-    <string name="upd_no_settings">Could not open the Android setting. Open Settings, Apps, Kitaab, Install unknown apps.</string>
+    <string name="upd_no_settings">Could not open the Android setting. Open Settings, Apps, Booky, Install unknown apps.</string>
     <string name="upd_no_installer">This phone has no app installer screen.</string>
     <string name="upd_failed">The update failed. Please try again.</string>
     <string name="upd_auto_check">Check for updates automatically</string>
@@ -47,23 +47,23 @@
     <string name="upd_token_field">Token</string>
     <string name="upd_token_save">Save token</string>
     <string name="upd_token_saved">Token saved</string>
-    <string name="upd_banner">Update available: Kitaab %1$s. Tap to install.</string>
-    <string name="upd_banner_required">Required update: Kitaab %1$s. Tap to install.</string>
-    <string name="upd_notif_title">Kitaab %1$s is available</string>
-    <string name="upd_notif_title_required">Required update: Kitaab %1$s</string>
+    <string name="upd_banner">Update available: Booky %1$s. Tap to install.</string>
+    <string name="upd_banner_required">Required update: Booky %1$s. Tap to install.</string>
+    <string name="upd_notif_title">Booky %1$s is available</string>
+    <string name="upd_notif_title_required">Required update: Booky %1$s</string>
     <string name="upd_notif_text">Tap to read what\'s new and install.</string>
     <string name="upd_notif_ready">Already downloaded. Tap to install.</string>
-    <string name="upd_updated_to">Kitaab was updated to %1$s</string>
-    <string name="upd_menu_summary">Kitaab %1$s</string>
+    <string name="upd_updated_to">Booky was updated to %1$s</string>
+    <string name="upd_menu_summary">Booky %1$s</string>
 
     <!-- Intro, sign-in and name -->
     <string name="intro_skip">Skip</string>
     <string name="intro_next">Next</string>
     <string name="intro_start">Get started</string>
     <string name="intro_1_title">Your books, everywhere</string>
-    <string name="intro_1_body">Kitaab keeps your PDF books and your reading progress in your own Google Drive.</string>
+    <string name="intro_1_body">Booky keeps your PDF books and your reading progress in your own Google Drive.</string>
     <string name="intro_2_title">Sign in with Google</string>
-    <string name="intro_2_body">Sign in once. Kitaab finds the folder \"books\" in your Drive, or creates it for you.</string>
+    <string name="intro_2_body">Sign in once. Booky finds the folder \"books\" in your Drive, or creates it for you.</string>
     <string name="intro_3_title">Your own folder</string>
     <string name="intro_3_body">Type your name. Your books are kept in books / your name, together with one file, progress.json, that holds your reading progress.</string>
     <string name="intro_4_title">Continue on any phone</string>

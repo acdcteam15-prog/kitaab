@@ -90,7 +90,7 @@ jobs:
           VERSION_NAME=$(grep -E '^VERSION_NAME=' version.properties | head -1 | cut -d= -f2- | tr -d '[:space:]')
           OFFSET=$(grep -E '^VERSION_CODE_OFFSET=' version.properties | head -1 | cut -d= -f2- | tr -d '[:space:]')
           CODE=$((OFFSET + GITHUB_RUN_NUMBER))
-          NAME="Kitaab-${VERSION_NAME//./_}-build${CODE}.apk"
+          NAME="Booky-${VERSION_NAME//./_}-build${CODE}.apk"
           SRC=$(ls app/build/outputs/apk/release/*.apk | head -1)
           mkdir -p dist
           cp "$SRC" "dist/$NAME"
@@ -124,18 +124,18 @@ jobs:
           set -euo pipefail
           TAG="v${VERSION}-build${CODE}"
           {
-            if [ -n "$NOTES_INPUT" ]; then printf '%s\n' "$NOTES_INPUT"; else echo "Kitaab ${VERSION}"; fi
+            if [ -n "$NOTES_INPUT" ]; then printf '%s\n' "$NOTES_INPUT"; else echo "Booky ${VERSION}"; fi
           } > dist/notes.md
           # Everything under "[required]" in the notes forces an update on phones that have an older build.
           gh release create "$TAG" "dist/$NAME" "dist/$NAME.sha256" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Kitaab ${VERSION} (build ${CODE})" \
+            --title "Booky ${VERSION} (build ${CODE})" \
             --notes-file dist/notes.md \
             --target "$GITHUB_SHA" \
             --latest
 
       - uses: actions/upload-artifact@v7
         with:
-          name: Kitaab-release-apk
+          name: Booky-release-apk
           path: dist/*
           retention-days: 30

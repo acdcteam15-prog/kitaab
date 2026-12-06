@@ -584,7 +584,7 @@ class QuranReaderActivity : BaseActivity() {
         }
     }
 
-    private fun setPageMode(on: Boolean) {
+    private fun switchPageMode(on: Boolean) {
         val g = currentTopG()
         pageMode = on
         list.visibility = if (on) View.GONE else View.VISIBLE
@@ -598,7 +598,7 @@ class QuranReaderActivity : BaseActivity() {
         val s = idx.surahOf(g)
         val r = Reciters.byId(store.state.reciter)
         val items = listOf<Pair<String, () -> Unit>>(
-            (if (pageMode) "📜  عرض القائمة (تمرير)" else "📄  عرض المصحف (صفحات)") to { setPageMode(!pageMode) },
+            (if (pageMode) "📜  عرض القائمة (تمرير)" else "📄  عرض المصحف (صفحات)") to { switchPageMode(!pageMode) },
             "🔠  تكبير الخط" to { fontSp += 2f; refreshAll() },
             "🔡  تصغير الخط" to { fontSp -= 2f; refreshAll() },
             "🎙  القارئ: ${r.name}" to { chooseReciter() },

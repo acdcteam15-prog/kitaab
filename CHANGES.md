@@ -1,5 +1,8 @@
-# Kitaab — change report (Quran search + home card + page view)
+# Booky — change report (Quran search + home card + page view)
 
+- **Build fix**: the page-view switch clashed with a property setter on the JVM (`setPageMode`); renamed.
+- **Name**: the app is now Booky everywhere you see it (app name, update texts, APK file name `Booky-<version>-build<n>.apk`, wizard, README). Internal code names and the GitHub repo name are unchanged.
+- **No more release-note question**: the wizard reads `RELEASE-NOTES.txt` (written for you with each update zip). Put `[required]` in that file to force every phone to update.
 - **Fixed the search inside the Quran reader**: it only understood references (`2:255`) and said "لم أفهم المرجع" for words. Now one box does both: a reference jumps there, a word shows the matching ayat (up to 500) with the words coloured; tap a result to jump, and the words stay coloured in the text (menu → إزالة التمييز).
 - Word colouring also works on the Quran home search, and finds "الصلاة" inside the Uthmani spelling "ٱلصَّلَوٰةَ".
 - **Quran card at the top of the library**: where you stopped, today's khatma wird, and a "تابع" button.
@@ -7,7 +10,7 @@
 
 ---
 
-# Kitaab — change report (Quran update)
+# Booky — change report (Quran update)
 
 - **New Quran section** (home menu → 📖 القرآن الكريم), fully offline text:
   - Uthmani text (Tanzil 1.1, verified letter-for-letter against the King Fahd Complex text) in the Amiri Quran font; basmala headers, juz / rub' markers, sajda marks, Madani page numbers.
@@ -20,7 +23,7 @@
 
 ---
 
-# Kitaab — change report (Read aloud update)
+# Booky — change report (Read aloud update)
 
 - **Read aloud**: Arabic voice on a book's OCR text. Menu → *Read aloud*. Text comes from `tools/ocr/ocr-book.bat` (Indra OCR on the PC) as `<book>.ocr.json` in the book's Drive folder. Page text is cleaned (page numbers, footnote markers, stray digits, dot runs), cut into sentences, spoken one at a time; pages turn by themselves, and turning a page by hand moves the voice. Floating player: previous / play-pause / next sentence, speed, stop. Footnotes are not read.
 - Reading pauses when you leave the reader (no background playback yet).
@@ -30,7 +33,7 @@
 
 ---
 
-# Kitaab — change report
+# Booky — change report
 
 This zip is the **complete project**. Build outputs (`build/`, `.gradle/`) are left out; Android Studio regenerates them.
 

@@ -1,4 +1,4 @@
-# Kitaab
+# Booky
 
 Android PDF reader with cross-device reading sync (Google Drive + Firebase).
 

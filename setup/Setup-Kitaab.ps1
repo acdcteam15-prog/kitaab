@@ -1,5 +1,5 @@
 <#
-  Kitaab - Windows setup and rebuild wizard.
+  Booky - Windows setup and rebuild wizard.
   Works with Windows PowerShell 5.1. This file is plain ASCII on purpose.
   Started by START-HERE.bat (menu) or Rebuild-APK.bat (one-click rebuild).
 
@@ -206,7 +206,7 @@ function Ensure-Repository {
     Say '  A public repository lets every phone update without a token; the APK file becomes public.' 'Gray'
     $pub = AskYes 'Make it PUBLIC (easiest for in-app updates)?'
     $vis = 'private'; if ($pub) { $vis = 'public' }
-    $r = Invoke-Native 'gh' @('repo', 'create', $full, ('--' + $vis), '--description', 'Kitaab Android app') -Stream
+    $r = Invoke-Native 'gh' @('repo', 'create', $full, ('--' + $vis), '--description', 'Booky Android app') -Stream
     if ($r.Code -ne 0) { throw ('Could not create the repository: ' + $r.Out) }
   }
   Set-St 'repo' $full
@@ -710,11 +710,14 @@ function Get-VersionName {
 }
 
 function Get-ReleaseNotes {
+  # No question any more: the note comes from RELEASE-NOTES.txt (written with every update zip).
+  # A line containing [required] forces every phone to update. Without the file the note is "Booky <version>".
+  $f = Join-Path $ProjectDir 'RELEASE-NOTES.txt'
+  $n = ''
+  if (Test-Path $f) { $n = ((Get-Content -Raw -Encoding UTF8 $f) -as [string]).Trim() }
+  if (-not $n) { $n = 'Booky ' + (Get-VersionName) }
   Say ''
-  Say 'What is new in this build? One short line is enough. It is shown in the app.' 'White'
-  Say 'Add the word [required] to force every phone to update.' 'Gray'
-  $n = Ask 'Release notes (Enter to skip)'
-  if (-not $n) { $n = 'Kitaab ' + (Get-VersionName) }
+  Say ('Release note: ' + $n) 'White'
   return $n
 }
 
@@ -793,7 +796,7 @@ function Save-BuildError([string]$full, [string]$id) {
     if ($ctx -gt 0) { $keep.Add($t); $ctx--; continue }
     if ($t -match $pat) { $keep.Add($t) }
   }
-  $head = @('Kitaab build error report', ('Repository: ' + $full), ('Run: ' + $id), ('Link: https://github.com/' + $full + '/actions/runs/' + $id), ('Time: ' + (Get-Date -Format 's')), '')
+  $head = @('Booky build error report', ('Repository: ' + $full), ('Run: ' + $id), ('Link: https://github.com/' + $full + '/actions/runs/' + $id), ('Time: ' + (Get-Date -Format 's')), '')
   $body = @($keep | Select-Object -Unique | Select-Object -First 90)
   $tail = @($clean | Select-Object -Last 25)
   $out = $head + $body + @('', '--- last lines of the log ---') + $tail
@@ -832,7 +835,7 @@ function Get-Apk([string]$full, [string]$id) {
   $tmp = Join-Path $ApkDir '_download'
   if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
   New-Item -ItemType Directory -Force -Path $tmp | Out-Null
-  $r = Invoke-Native 'gh' @('run', 'download', $id, '--repo', $full, '--name', 'Kitaab-release-apk', '--dir', $tmp) -Stream
+  $r = Invoke-Native 'gh' @('run', 'download', $id, '--repo', $full, '--name', 'Booky-release-apk', '--dir', $tmp) -Stream
   if ($r.Code -ne 0) { throw ('Could not download the APK: ' + $r.Out) }
   $apks = Get-ChildItem -Path $tmp -Filter '*.apk' -Recurse
   if (-not $apks) { throw 'The build finished but no APK was found in it.' }
@@ -851,7 +854,7 @@ function Get-Apk([string]$full, [string]$id) {
   Say ('        ' + $last) 'White'
   Say ''
   Show-Fingerprint
-  Info 'Phones that already have Kitaab 1.1.0 or newer update by themselves (Home banner / notification).'
+  Info 'Phones that already have Booky 1.1.0 or newer update by themselves (Home banner / notification).'
   Info 'The first time, install this APK on the phone by hand. Android keeps your data when the signing key is the same.'
   try { Start-Process explorer.exe $ApkDir } catch { }
   return $last
@@ -932,7 +935,7 @@ function Show-Menu {
   while ($true) {
     Say ''
     Say '  ======================================' 'Cyan'
-    Say '    Kitaab - build and update wizard' 'Cyan'
+    Say '    Booky - build and update wizard' 'Cyan'
     Say '  ======================================' 'Cyan'
     Say '   1) Full setup and build  (first time)' 'White'
     Say '   2) Rebuild APK           (after you changed the app)' 'White'
@@ -958,7 +961,7 @@ function Show-Menu {
 # ------------------------------------------------------------------ entry
 Load-State
 Write-Log ('=== start, mode ' + $Mode)
-Say ('Kitaab wizard ' + $WizardVersion + '   folder: ' + $ProjectDir) 'DarkGray'
+Say ('Booky wizard ' + $WizardVersion + '   folder: ' + $ProjectDir) 'DarkGray'
 try {
   if ($Mode -eq 'menu') { Show-Menu }
   elseif ($Mode -eq 'setup') { Invoke-Setup $false }

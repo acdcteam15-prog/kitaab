@@ -1,10 +1,10 @@
-# Kitaab - build and update setup (no Android Studio needed)
+# Booky - build and update setup (no Android Studio needed)
 
 You only use two files on Windows. Double-click them. Nothing is built on your PC: GitHub builds and signs the app.
 
 ## First time
 
-1. Unzip the project somewhere easy (for example `C:\Kitaab`). Keep `START-HERE.bat` next to the `app` folder.
+1. Unzip the project somewhere easy (for example `C:\Booky`). Keep `START-HERE.bat` next to the `app` folder.
 2. Double-click **START-HERE.bat**.
 3. Choose **1) Full setup and build**. The wizard then asks, one at a time:
    1. It installs **Git** and the **GitHub CLI** if they are missing (a few minutes).
@@ -40,7 +40,7 @@ Google Drive "full access" is a restricted permission. While the app is in testi
 
 Phones that already have version 1.1.0 or newer show an **Update available** banner on the Home screen
 and a notification (checked every 12 hours, and when the app opens). Tap it, then **Download and install**.
-The first time, Android asks you to allow installing from Kitaab: tap the button, switch it on, press Back.
+The first time, Android asks you to allow installing from Booky: tap the button, switch it on, press Back.
 
 ## If the build fails
 

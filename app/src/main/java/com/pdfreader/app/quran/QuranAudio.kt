@@ -55,7 +55,7 @@ object QuranAudio {
 
     fun dataSourceFactory(ctx: Context): CacheDataSource.Factory {
         val http = DefaultHttpDataSource.Factory()
-            .setUserAgent("Kitaab")
+            .setUserAgent("Booky")
             .setConnectTimeoutMs(15_000).setReadTimeoutMs(20_000)
             .setAllowCrossProtocolRedirects(true)
         return CacheDataSource.Factory()

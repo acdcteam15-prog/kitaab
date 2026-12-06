@@ -198,7 +198,7 @@ class UpdateRepository(context: Context) {
                 conn.instanceFollowRedirects = false
                 conn.connectTimeout = 15_000
                 conn.readTimeout = 30_000
-                conn.setRequestProperty("User-Agent", "Kitaab-Updater")
+                conn.setRequestProperty("User-Agent", "Booky-Updater")
                 conn.setRequestProperty("Accept", if (json) "application/vnd.github+json" else "application/octet-stream")
                 if (json) conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
                 val sameHost = URL(current).host == startHost
