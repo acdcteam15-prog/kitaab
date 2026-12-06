@@ -154,7 +154,7 @@ class QuranHomeActivity : BaseActivity() {
             2 -> st.activeBookmarks().map { b ->
                 QRow("🔖 ${idx.label(b.g)}", ayat[b.g], "ص ${ar(idx.pageOf(b.g))}", quranSubtitle = true,
                     onLongClick = { confirmRemoveBookmark(b.g) }) { QuranReaderActivity.open(this, b.g) }
-            }.ifEmpty { listOf(QRow("لا توجد علامات بعد", "اضغط على أي آية ثم «إضافة علامة»، أو اضغط عليها مطولاً") {}) }
+            }.ifEmpty { listOf(QRow("لا توجد علامات بعد", "اضغط على أي آية ثم «إضافة علامة»") {}) }
             else -> st.activeNotes().map { n ->
                 QRow("📝 ${idx.label(n.g)}", n.text) { QuranReaderActivity.open(this, n.g) }
             }.ifEmpty { listOf(QRow("لا توجد ملاحظات بعد", "اضغط على أي آية ثم «إضافة ملاحظة»") {}) }

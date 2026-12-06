@@ -1,3 +1,13 @@
+# Booky — change report (Quran reader redesign)
+
+- **Mushaf paper look**: warm cream page, dark ink, gold banners and ayah rings. Three looks (menu → المظهر): ورقي / أبيض / ليلي.
+- **Flowing text**: ayat now run together and justified like a mushaf page, no more one-ayah-per-row gaps or lonely ayah numbers. Tap an ayah to open its actions.
+- **Floating rounded player** with vector icons (the old emoji buttons are gone), round play button, ayah title and reciter.
+- **Bottom sheets** instead of plain dialogs: an icon grid for ayah actions (play, range, repeat, tafsir, bookmark, note, copy, khatma) and a clean menu list.
+- **Page view** turns with a soft fade/tilt as you swipe.
+
+---
+
 # Booky — change report (Quran search + home card + page view)
 
 - **Build fix**: the page-view switch clashed with a property setter on the JVM (`setPageMode`); renamed.

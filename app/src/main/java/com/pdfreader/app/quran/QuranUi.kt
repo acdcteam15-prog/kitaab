@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.content.res.ResourcesCompat
 import androidx.recyclerview.widget.RecyclerView
@@ -148,4 +149,117 @@ internal class QRowAdapter : RecyclerView.Adapter<QRowAdapter.VH>() {
     }
 
     override fun getItemCount() = rows.size
+}
+
+
+/** The look of the Quran screens: warm "mushaf paper" (default), plain white, or deep night green. */
+internal class QTheme(
+    val id: String, val name: String,
+    val bg: Int, val surface: Int, val ink: Int, val inkSoft: Int, val accent: Int, val banner: Int, val onAccent: Int
+)
+
+internal object QuranThemes {
+    val paper = QTheme("paper", "ورقي", 0xFFF8F1DE.toInt(), 0xFFFFFBEF.toInt(), 0xFF2A2118.toInt(), 0xFF7A6A52.toInt(), 0xFFA8761B.toInt(), 0xFFF0E3BE.toInt(), 0xFFFFFFFF.toInt())
+    val white = QTheme("white", "أبيض", 0xFFFFFFFF.toInt(), 0xFFF4F5F7.toInt(), 0xFF111318.toInt(), 0xFF6B7078.toInt(), 0xFF0E7C66.toInt(), 0xFFE7F3EF.toInt(), 0xFFFFFFFF.toInt())
+    val night = QTheme("night", "ليلي", 0xFF0D1815.toInt(), 0xFF16251F.toInt(), 0xFFEAE4D0.toInt(), 0xFF9AA79F.toInt(), 0xFFD8B24A.toInt(), 0xFF1E3329.toInt(), 0xFF1A1405.toInt())
+    val all = listOf(paper, white, night)
+
+    fun current(ctx: Context): QTheme {
+        val id = ctx.getSharedPreferences("quran_ui", Context.MODE_PRIVATE).getString("theme", "paper")
+        return all.firstOrNull { it.id == id } ?: paper
+    }
+    fun save(ctx: Context, t: QTheme) = ctx.getSharedPreferences("quran_ui", Context.MODE_PRIVATE).edit().putString("theme", t.id).apply()
+    fun next(t: QTheme) = all[(all.indexOf(t) + 1) % all.size]
+}
+
+internal fun rounded(color: Int, radiusDp: Float, ctx: Context, strokeColor: Int? = null, strokeDp: Float = 1.2f) =
+    GradientDrawable().apply {
+        cornerRadius = radiusDp * ctx.resources.displayMetrics.density
+        setColor(color)
+        if (strokeColor != null) setStroke((strokeDp * ctx.resources.displayMetrics.density).toInt(), strokeColor)
+    }
+
+/** A vector icon button (tinted), 44dp touch target. */
+internal fun iconRes(ctx: Context, res: Int, desc: String, tint: Int, sizeDp: Int = 44, onClick: () -> Unit) =
+    android.widget.ImageView(ctx).apply {
+        setImageResource(res)
+        setColorFilter(tint)
+        contentDescription = desc
+        val p = QuranUi.dp(ctx, (sizeDp - 24) / 2f)
+        setPadding(p, p, p, p)
+        layoutParams = LinearLayout.LayoutParams(QuranUi.dp(ctx, sizeDp), QuranUi.dp(ctx, sizeDp))
+        val tv = TypedValue()
+        if (ctx.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tv, true)) setBackgroundResource(tv.resourceId)
+        setOnClickListener { onClick() }
+    }
+
+internal class SheetItem(val icon: Int, val label: String, val onClick: () -> Unit)
+
+/**
+ * A rounded bottom sheet. [grid] = tiles of icon + label, 3 per row; otherwise a list of rows.
+ * Returns the dialog (already shown).
+ */
+internal fun showQuranSheet(ctx: Context, th: QTheme, title: String, subtitle: String?, items: List<SheetItem>, grid: Boolean) {
+    val dlg = com.google.android.material.bottomsheet.BottomSheetDialog(ctx)
+    val d = ctx.resources.displayMetrics.density
+    val box = LinearLayout(ctx).apply {
+        orientation = LinearLayout.VERTICAL
+        layoutDirection = View.LAYOUT_DIRECTION_RTL
+        setPadding((18 * d).toInt(), (10 * d).toInt(), (18 * d).toInt(), (22 * d).toInt())
+        background = GradientDrawable().apply {
+            setColor(th.surface)
+            val r = 26 * d; cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
+        }
+    }
+    box.addView(View(ctx).apply { background = rounded(th.inkSoft and 0x00FFFFFF or 0x55000000, 3f, ctx) },
+        LinearLayout.LayoutParams((44 * d).toInt(), (5 * d).toInt()).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = (12 * d).toInt() })
+    box.addView(TextView(ctx).apply { text = title; setTextColor(th.ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f); setTypeface(typeface, Typeface.BOLD) })
+    if (subtitle != null) box.addView(TextView(ctx).apply { text = subtitle; setTextColor(th.inkSoft); setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f); setPadding(0, (2 * d).toInt(), 0, 0) })
+    box.addView(View(ctx), LinearLayout.LayoutParams(1, (12 * d).toInt()))
+
+    fun click(i: SheetItem): () -> Unit = { dlg.dismiss(); i.onClick() }
+    if (grid) {
+        items.chunked(3).forEach { rowItems ->
+            val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+            rowItems.forEach { it ->
+                val tile = LinearLayout(ctx).apply {
+                    orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+                    background = rounded(th.bg, 16f, ctx, th.inkSoft and 0x00FFFFFF or 0x33000000, 1f)
+                    setPadding(0, (14 * d).toInt(), 0, (12 * d).toInt())
+                    setOnClickListener { click(it)() }
+                }
+                tile.addView(android.widget.ImageView(ctx).apply { setImageResource(it.icon); setColorFilter(th.accent) },
+                    LinearLayout.LayoutParams((26 * d).toInt(), (26 * d).toInt()))
+                tile.addView(TextView(ctx).apply {
+                    text = it.label; setTextColor(th.ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f); gravity = Gravity.CENTER
+                    setPadding((4 * d).toInt(), (6 * d).toInt(), (4 * d).toInt(), 0)
+                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                row.addView(tile, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins((4 * d).toInt(), (4 * d).toInt(), (4 * d).toInt(), (4 * d).toInt()) })
+            }
+            repeat(3 - rowItems.size) { row.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f)) }
+            box.addView(row)
+        }
+    } else {
+        items.forEach { it ->
+            val row = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, (13 * d).toInt(), 0, (13 * d).toInt())
+                val tv = TypedValue()
+                if (ctx.theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true)) setBackgroundResource(tv.resourceId)
+                setOnClickListener { click(it)() }
+            }
+            if (it.icon != 0) row.addView(android.widget.ImageView(ctx).apply { setImageResource(it.icon); setColorFilter(th.accent) },
+                LinearLayout.LayoutParams((22 * d).toInt(), (22 * d).toInt()).apply { marginEnd = (16 * d).toInt() })
+            row.addView(TextView(ctx).apply { text = it.label; setTextColor(th.ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f) },
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            box.addView(row)
+        }
+    }
+    dlg.setContentView(ScrollView(ctx).apply { addView(box); isFillViewport = false })
+    dlg.setOnShowListener {
+        dlg.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.setBackgroundColor(0)
+        dlg.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+        dlg.behavior.skipCollapsed = true
+    }
+    dlg.show()
 }

@@ -1,1 +1,1 @@
-Quran section: search by word with highlight, page view, home-page Quran card, recitation with repeat, khatma and progress sync. Fixed the build.
+Quran reader redesign: mushaf paper look, flowing justified text, floating player, bottom sheets, page-turn effect.
