@@ -22,12 +22,23 @@ object QuranMarks {
 
 data class QNote(var g: Int = 0, var text: String = "", var at: Long = 0, var deleted: Boolean = false)
 
+/** One finished khitma, kept for the history table. */
+data class QKhitma(
+    var startDay: Long = 0, var endDay: Long = 0,
+    var days: Int = 1,           // days it took (start and end day both count)
+    var plannedDays: Int = 0,    // 0 = no target
+    var readSecs: Long = 0,      // time with the reader open while reading or listening
+    var ayat: Int = QuranIndex.TOTAL,
+    var finishedAt: Long = 0
+)
+
 data class Khatma(
     var startDay: Long = 0,      // epoch day the plan started
-    var days: Int = 30,          // planned length
+    var days: Int = 30,          // planned length; 0 = no target, only the progress mark
     var startG: Int = 0,         // first ayah of the plan
     var pos: Int = 0,            // next ayah to read (global index); TOTAL = finished
-    var finishedDay: Long = -1
+    var finishedDay: Long = -1,
+    var readSecs: Long = 0       // time spent on this khitma so far
 ) {
     val finished get() = pos >= QuranIndex.TOTAL
 
@@ -35,6 +46,7 @@ data class Khatma(
 
     /** Where today's wird should end (exclusive) if you follow the plan. */
     fun targetEnd(today: Long): Int {
+        if (days <= 0) return pos
         val span = (QuranIndex.TOTAL - startG).toLong()
         val d = (dayIndex(today) + 1).coerceAtMost(days.toLong())
         return (startG + (span * d + days - 1) / days).toInt().coerceAtMost(QuranIndex.TOTAL)
@@ -45,6 +57,7 @@ data class Khatma(
 
     /** Ayat per day needed from now on to finish on time. */
     fun neededPerDay(today: Long): Int {
+        if (days <= 0) return 0
         val left = QuranIndex.TOTAL - pos
         val daysLeft = (startDay + days - today).coerceAtLeast(1)
         return ((left + daysLeft - 1) / daysLeft).toInt()
@@ -63,7 +76,9 @@ data class QuranState(
     var khatmasDone: Int = 0,
     var wird: MutableMap<String, Int> = HashMap(),   // epoch day -> ayat read that day
     var reciter: String = "",
-    var reciterAt: Long = 0
+    var reciterAt: Long = 0,
+    var khitmas: MutableList<QKhitma> = ArrayList(),   // finished khitmas (history table)
+    var readSecs: MutableMap<String, Long> = HashMap() // epoch day -> seconds spent reading / listening
 ) {
     fun activeBookmarks() = bookmarks.values.filter { !it.deleted }.sortedBy { it.g }
     fun activeNotes() = notes.values.filter { !it.deleted && it.text.isNotBlank() }.sortedBy { it.g }
@@ -95,7 +110,40 @@ data class QuranState(
     }
 
     fun startKhatma(today: Long, days: Int, fromG: Int, now: Long) {
-        khatma = Khatma(today, days.coerceIn(1, 3650), fromG, fromG); khatmaAt = now
+        khatma = Khatma(today, if (days <= 0) 0 else days.coerceIn(1, 3650), fromG, fromG); khatmaAt = now
+    }
+
+    /** The single khitma-progress mark: the last ayah you have read in this khitma, or -1 when there is none. */
+    fun progressG(): Int = khatma?.takeIf { !it.finished && it.pos > it.startG }?.let { it.pos - 1 } ?: -1
+
+    /**
+     * Puts the one progress mark ON ayah [g] (it and everything before it counts as read), replacing the old mark, forward or back.
+     * Returns true when this finished the khitma (the mark reached the last ayah): it is then added to the history.
+     */
+    fun setProgress(g: Int, today: Long, now: Long): Boolean {
+        val k = khatma ?: return false
+        if (k.finished) return false
+        val to = (g + 1).coerceIn(k.startG, QuranIndex.TOTAL)
+        if (to > k.pos) wird[today.toString()] = (wird[today.toString()] ?: 0) + (to - k.pos)
+        k.pos = to; khatmaAt = now
+        if (k.finished) { finishKhatma(k, today, now); return true }
+        return false
+    }
+
+    /** Removes the progress mark (the khitma stays, back at its start). */
+    fun clearProgress(now: Long) { khatma?.let { if (!it.finished) { it.pos = it.startG; khatmaAt = now } } }
+
+    private fun finishKhatma(k: Khatma, today: Long, now: Long) {
+        k.finishedDay = today; khatmasDone++
+        khitmas.add(QKhitma(k.startDay, today, (today - k.startDay + 1).toInt().coerceAtLeast(1), k.days, k.readSecs,
+            QuranIndex.TOTAL - k.startG, now))
+    }
+
+    /** Adds [secs] of reading / listening to today and to the running khitma. */
+    fun addReadTime(today: Long, secs: Long, now: Long) {
+        if (secs <= 0) return
+        readSecs[today.toString()] = (readSecs[today.toString()] ?: 0) + secs
+        khatma?.let { if (!it.finished) it.readSecs += secs }   // not khatmaAt: time must never override a progress mark set on another phone
     }
 
     fun stopKhatma(now: Long) { khatma = null; khatmaAt = now }
@@ -110,7 +158,7 @@ data class QuranState(
         val to = newPos.coerceAtMost(QuranIndex.TOTAL)
         wird[today.toString()] = (wird[today.toString()] ?: 0) + (to - k.pos)
         k.pos = to; khatmaAt = now
-        if (k.finished) { k.finishedDay = today; khatmasDone++; return true }
+        if (k.finished) { finishKhatma(k, today, now); return true }
         return false
     }
 
@@ -128,15 +176,20 @@ data class QuranState(
             val ka = a.khatma; val kb = b.khatma
             when {
                 ka != null && kb != null && ka.startDay == kb.startDay && ka.startG == kb.startG -> {
-                    // Same plan read on two phones: keep the furthest position.
-                    val far = if (ka.pos >= kb.pos) ka else kb
-                    r.khatma = far.copy(days = if (a.khatmaAt >= b.khatmaAt) ka.days else kb.days)
+                    // Same khitma on two phones: the progress mark you set last wins (it can be moved back); time is never lost.
+                    val newer = if (a.khatmaAt >= b.khatmaAt) ka else kb
+                    r.khatma = newer.copy(readSecs = max(ka.readSecs, kb.readSecs))
                     r.khatmaAt = max(a.khatmaAt, b.khatmaAt)
                 }
                 a.khatmaAt >= b.khatmaAt -> { r.khatma = ka?.copy(); r.khatmaAt = a.khatmaAt }
                 else -> { r.khatma = kb?.copy(); r.khatmaAt = b.khatmaAt }
             }
             r.khatmasDone = max(a.khatmasDone, b.khatmasDone)
+            val seen = HashMap<String, QKhitma>()
+            for (x in a.khitmas + b.khitmas) { val key = "${x.startDay}/${x.endDay}"; val o = seen[key]; if (o == null || x.readSecs > o.readSecs) seen[key] = x.copy() }
+            r.khitmas = ArrayList(seen.values.sortedBy { it.endDay })
+            r.readSecs = HashMap(a.readSecs)
+            for ((k, v) in b.readSecs) r.readSecs[k] = max(v, r.readSecs[k] ?: 0L)
             r.wird = HashMap(a.wird)
             for ((k, v) in b.wird) r.wird[k] = max(v, r.wird[k] ?: 0)
             if (a.reciterAt >= b.reciterAt) { r.reciter = a.reciter; r.reciterAt = a.reciterAt } else { r.reciter = b.reciter; r.reciterAt = b.reciterAt }

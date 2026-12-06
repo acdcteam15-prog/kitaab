@@ -10,7 +10,14 @@ The app updates itself from inside (Settings > App updates). To build, double-cl
 - Workflows: `.github/workflows/build.yml` (tests + debug APK) and `release.yml` (signed release).
 - Release notes containing `[required]` make the update required on every phone.
 
+## Khitma progress (since 1.8.0)
+
+One progress mark through the Quran (ayah actions → تقدم الختمة). When it reaches the last ayah the khitma goes into the history table
+(Quran home → الختمات) with days, time spent and averages. Reading time counts only while you touch the screen or listen.
+
 ## Quran marks and full screen (since 1.7.0)
+
+(The colour marks of 1.7.0 were replaced by the progress mark in 1.8.0; full screen, the continue card and the widget stay.)
 
 Marks have 4 colours and are shown on the page (tint, ring, ribbon). Menu → العلامات lists them. Full screen: menu, double tap, or
 tap the margin; Back shows the bars first. «تابع من العلامة» on the main screen and the Quran mark widget open the mushaf at the mark

@@ -16,7 +16,7 @@
     <string name="show_page_number">Show Page Number Overlay</string>
     <string name="reading_stats">Track Reading Time</string>
     <string name="no_bookmarks">No bookmarks yet.\nTap the bookmark icon while reading.</string>
-    <string name="widget_quran_mark_description">Continue the Quran from your last mark</string>
+    <string name="widget_quran_mark_description">Continue your Quran khitma from the progress mark</string>
     <string name="widget_description">Your current book, progress, today\'s goal and streak</string>
 
     <!-- In-app updates -->

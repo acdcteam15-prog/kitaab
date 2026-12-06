@@ -1,1 +1,1 @@
-Quran: coloured marks you can see on the page, a marks list, easy full screen (button, double tap, Back), and Continue from my mark on the home card and as a home-screen widget.
+Quran: khitma progress mark (one mark through the Quran), khitma history table with time spent and averages, reading streak, and the continue card and widget now follow the progress mark.

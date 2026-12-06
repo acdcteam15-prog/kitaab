@@ -14,8 +14,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 /**
- * Home-screen widget: "continue from my mark". Shows the mark you touched last (its colour, place and the ayah) and opens
- * the mushaf right there with one tap. With no marks it continues from where you stopped.
+ * Home-screen widget: "continue my khitma". Shows the khitma-progress mark (percent, place and the ayah) and opens
+ * the mushaf right there with one tap. With no khitma mark it continues from where you stopped.
  */
 class QuranMarkWidget : AppWidgetProvider() {
 
@@ -41,8 +41,8 @@ class QuranMarkWidget : AppWidgetProvider() {
 
         /** What the widget shows, as a key, so a page turn (which only moves the position) does not redraw it. */
         private fun keyOf(st: QuranState): String {
-            val m = st.latestBookmark()
-            return if (m != null) "m${m.g}/${m.color}/${m.at}" else "l${st.lastG}"
+            val g = st.progressG()
+            return if (g >= 0) "m$g/${st.khatma?.percent()}" else "l${st.lastG}"
         }
 
         private fun render(context: Context, manager: AppWidgetManager, ids: IntArray, onlyIfChanged: Boolean = false) {
@@ -53,14 +53,14 @@ class QuranMarkWidget : AppWidgetProvider() {
             val idx = QuranData.index(context)
             val ayat = QuranData.ayat(context)
             val ar = QuranIndex::toArabicDigits
-            val mark = st.latestBookmark()
-            val g = (mark?.g ?: st.lastG).coerceIn(0, QuranIndex.TOTAL - 1)
+            val mark = st.progressG().takeIf { it >= 0 }
+            val g = (mark ?: st.lastG).coerceIn(0, QuranIndex.TOTAL - 1)
 
             val views = RemoteViews(context.packageName, R.layout.widget_quran_mark)
-            views.setTextViewText(R.id.wqLabel, if (mark != null) "المتابعة من العلامة" else "المتابعة من آخر موضع")
+            views.setTextViewText(R.id.wqLabel, if (mark != null) "تقدم الختمة ${ar(st.khatma?.percent() ?: 0)}٪" else "المتابعة من آخر موضع")
             views.setTextViewText(R.id.wqTitle, "${idx.label(g)} · ص ${ar(idx.pageOf(g))}")
             views.setTextViewText(R.id.wqText, ayat[g].let { if (it.length > 90) it.take(90).trimEnd() + "…" else it })
-            views.setInt(R.id.wqStrip, "setBackgroundColor", if (mark != null) QuranMarks.argb(mark.color) else 0xFFD8B24A.toInt())
+            views.setInt(R.id.wqStrip, "setBackgroundColor", QuranMarks.argb(0))
 
             val intent = Intent(context, QuranReaderActivity::class.java)
                 .putExtra(QuranReaderActivity.EXTRA_G, g)

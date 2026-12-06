@@ -24,6 +24,8 @@ class QuranStore private constructor(private val ctx: Context) {
         if (bookmarks == null) bookmarks = HashMap()
         if (notes == null) notes = HashMap()
         if (wird == null) wird = HashMap()
+        if (khitmas == null) khitmas = ArrayList()
+        if (readSecs == null) readSecs = HashMap()
         if (reciter == null) reciter = ""
         lastG = lastG.coerceIn(0, QuranIndex.TOTAL - 1)
     }

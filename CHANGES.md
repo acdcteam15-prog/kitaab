@@ -1,3 +1,23 @@
+# Booky 1.8.0 — change report (Quran: khitma progress mark and history)
+
+- **Khitma progress** (tap an ayah → «تقدم الختمة»): ONE mark through the whole Quran. Setting it deletes the old one and puts the new
+  one there; it is the progress only (it moves only when you set it, forward or back). The first time it asks when the khitma started
+  (today / yesterday / a week / two weeks / a month ago). This replaces the colour marks and «قرأت إلى هنا» in the menus
+  (your old marks stay in the saved data, hidden, nothing is deleted).
+- **Finished = the mark reaches the last ayah**: the khitma is added to the **history table** and a dialog shows days taken, time spent
+  and whether it is your fastest khitma, then offers a new khitma.
+- **Table** (Quran home → tab «الختمات»): the running khitma, number of khitmas, average / fastest / longest days, ayat and pages per day,
+  minutes per day, average time per khitma, reading streak, and every finished khitma with dates and time.
+- **Time spent**: counted while the reader is open and you touch the screen (or a recitation plays); a phone left on the table does not add time.
+- **Motivation line** on the table and in the khitma dialog: milestones at 25 / 50 / 75 %, streak, and today's target when you set one.
+- **Optional target** (khitma dialog → خيارات): choose a number of days or none (default none, so no daily wird nagging).
+- Continue card on the main screen, the reader menu and the home-screen widget now follow the progress mark (% and place).
+- Removed the marks-list button from the page corner; only the "show bars" button stays while the bars are hidden.
+- When two phones set the mark, the one set last wins (it can now be moved back). Reading time is never lost in a merge.
+- Tests: one mark replaces the old one, back moves, finish writes the history, merge, stats, streak, old saved state.
+
+---
+
 # Booky 1.7.0 — change report (Quran: marks, full screen, continue from my mark)
 
 - **Marks you can see**: a marked ayah now has a coloured tint behind it, a coloured ring and a bookmark ribbon on top of the ring

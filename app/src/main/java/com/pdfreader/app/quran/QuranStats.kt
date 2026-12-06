@@ -1,0 +1,77 @@
+package com.pdfreader.app.quran
+
+/** Numbers for the khitma history and the motivation messages. Pure Kotlin, unit-tested. */
+object QuranStats {
+
+    class Summary(
+        val count: Int,                 // khitmas finished
+        val averageDays: Int,           // 0 when there is no record yet
+        val fastestDays: Int, val longestDays: Int,
+        val averageReadSecs: Long,      // per khitma, over the ones with recorded time
+        val ayatPerDay: Int,            // average speed over all recorded khitmas
+        val pagesPerDay: Double,
+        val minutesPerDay: Int          // reading time per day of a khitma
+    )
+
+    fun summary(st: QuranState): Summary {
+        val list = st.khitmas
+        val n = maxOf(st.khatmasDone, list.size)
+        if (list.isEmpty()) return Summary(n, 0, 0, 0, 0, 0, 0.0, 0)
+        val days = list.sumOf { it.days.toLong() }.coerceAtLeast(1)
+        val ayat = list.sumOf { it.ayat.toLong() }
+        val timed = list.filter { it.readSecs > 0 }
+        val timedDays = timed.sumOf { it.days.toLong() }.coerceAtLeast(1)
+        return Summary(
+            count = n,
+            averageDays = Math.round(days.toDouble() / list.size).toInt(),
+            fastestDays = list.minOf { it.days }, longestDays = list.maxOf { it.days },
+            averageReadSecs = if (timed.isEmpty()) 0 else timed.sumOf { it.readSecs } / timed.size,
+            ayatPerDay = (ayat / days).toInt(),
+            pagesPerDay = ayat.toDouble() / QuranIndex.TOTAL * 604.0 / days,
+            minutesPerDay = if (timed.isEmpty()) 0 else (timed.sumOf { it.readSecs } / 60 / timedDays).toInt()
+        )
+    }
+
+    /** Days in a row (ending today, or yesterday if you have not read yet today) with at least a minute of reading. */
+    fun streak(st: QuranState, today: Long): Int {
+        fun read(d: Long) = (st.readSecs[d.toString()] ?: 0L) >= 60 || (st.wird[d.toString()] ?: 0) > 0
+        var d = if (read(today)) today else today - 1
+        var n = 0
+        while (read(d)) { n++; d-- }
+        return n
+    }
+
+    /** Milestone reached by a khitma at [percent] (0, 25, 50, 75 or 100). */
+    fun milestone(percent: Int): Int = when { percent >= 100 -> 100; percent >= 75 -> 75; percent >= 50 -> 50; percent >= 25 -> 25; else -> 0 }
+
+    /** One short, encouraging line for the running khitma. */
+    fun motivation(st: QuranState, today: Long): String {
+        val k = st.khatma
+        val ar = QuranIndex::toArabicDigits
+        val streak = streak(st, today)
+        if (k == null || k.finished || k.pos <= k.startG) {
+            return if (st.khatmasDone > 0) "ابدأ ختمة جديدة — أنجزت ${ar(st.khatmasDone)} ختمة بفضل الله" else "اضغط على آية ثم «تقدم الختمة» لتبدأ تتبع ختمتك"
+        }
+        val p = k.percent()
+        val parts = ArrayList<String>()
+        parts += when (milestone(p)) {
+            75 -> "اقتربت! تجاوزت ٧٥٪ من الختمة"
+            50 -> "أنجزت نصف الختمة، واصل"
+            25 -> "ربع الختمة خلفك، ثابر"
+            else -> "بداية موفقة: ${ar(p)}٪"
+        }
+        if (k.days > 0) {
+            val behind = k.remainingToday(today)
+            parts += if (behind == 0) "أنت على الخطة اليوم" else "بقي ${ar(behind)} آية لورد اليوم"
+        }
+        if (streak >= 2) parts += "${ar(streak)} أيام متتالية"
+        return parts.joinToString(" · ")
+    }
+
+    /** "٣ س ١٢ د" / "٤٥ د" */
+    fun duration(secs: Long): String {
+        val m = secs / 60
+        val ar = QuranIndex::toArabicDigits
+        return if (m >= 60) "${ar((m / 60).toInt())} س ${ar((m % 60).toInt())} د" else "${ar(m.toInt())} د"
+    }
+}

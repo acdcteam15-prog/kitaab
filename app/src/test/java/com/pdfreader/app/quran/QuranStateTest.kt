@@ -49,10 +49,10 @@ class QuranStateTest {
         assertEquals(100, k.percent())
     }
 
-    @Test fun samePlanOnTwoPhonesKeepsFurthest() {
+    @Test fun samePlanOnTwoPhonesKeepsTheMarkSetLast() {
         val a = QuranState(); a.startKhatma(1000, 30, 0, 1)
         val b = a.copy(khatma = a.khatma!!.copy())
         a.advanceKhatma(300, 1000, 5); b.advanceKhatma(500, 1001, 4)
-        assertEquals(500, QuranState.merge(a, b).khatma!!.pos)
+        assertEquals(300, QuranState.merge(a, b).khatma!!.pos)   // a's mark was set later
     }
 }

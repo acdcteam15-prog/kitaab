@@ -223,9 +223,9 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         lifecycleScope.launch {
             val markLine = withContext(Dispatchers.IO) {
                 val st = com.pdfreader.app.quran.QuranStore.get(ctx).state
-                val m = st.latestBookmark() ?: return@withContext null
+                val g = st.progressG().takeIf { it >= 0 } ?: return@withContext null
                 val idx = com.pdfreader.app.quran.QuranData.index(ctx)
-                "🔖 تابع من العلامة: ${idx.label(m.g)}"
+                "🔖 تقدم الختمة ${com.pdfreader.app.quran.QuranIndex.toArabicDigits(st.khatma?.percent() ?: 0)}٪ · ${idx.label(g)}"
             }
             binding.tvQuranMark.visibility = if (markLine == null) View.GONE else View.VISIBLE
             binding.tvQuranMark.text = markLine ?: ""
@@ -234,7 +234,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 val st = com.pdfreader.app.quran.QuranStore.get(ctx).state
                 val ar = com.pdfreader.app.quran.QuranIndex::toArabicDigits
                 val k = st.khatma
-                val wird = if (k == null || k.finished) "" else {
+                val wird = if (k == null || k.finished || k.days <= 0) "" else {
                     val left = k.remainingToday(com.pdfreader.app.quran.QuranStore.today())
                     " · " + if (left == 0) "✅ ورد اليوم" else "الورد: ${ar(left)} آية"
                 }
