@@ -28,6 +28,14 @@ object Themes {
         Entry("black", "Black", R.style.ThemeOverlay_Kitaab_Black)
     )
 
+    private val arabicNames = mapOf(
+        "booky" to "بوكي", "classic" to "كلاسيكي", "paper" to "ورقي", "sky" to "سماوي", "mint" to "نعناعي",
+        "ocean" to "محيطي", "forest" to "غابي", "rose" to "وردي", "graphite" to "رمادي", "black" to "أسود"
+    )
+
+    /** The name shown to the person: Arabic in the Arabic app, English otherwise. */
+    fun label(e: Entry): String = if (L.isAr()) arabicNames[e.key] ?: e.name else e.name
+
     fun entry(key: String): Entry = all.firstOrNull { it.key == key } ?: all[0]
 
     /** The key of the theme chosen in Settings. */

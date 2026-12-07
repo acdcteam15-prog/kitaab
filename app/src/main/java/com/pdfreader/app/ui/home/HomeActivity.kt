@@ -125,6 +125,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         setupRows()
         setupSmartShelves()
         setupGoalRing()
+        setupTiles()
         pendingOpenLast = intent.getBooleanExtra(EXTRA_OPEN_LAST, false)
         setupSwipeRefresh()
         setupContinueReading()
@@ -231,12 +232,14 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val today = com.pdfreader.app.prayer.PrayerCalc.day(date, s)
         val (p, at) = com.pdfreader.app.prayer.PrayerWidget.next(this, now)
         val shown = if (today.millis(com.pdfreader.app.prayer.Prayer.ISHA) <= now) com.pdfreader.app.prayer.PrayerCalc.day(date.plusDays(1), s) else today
-        binding.cardPrayer.setOnClickListener { startActivity(Intent(this, com.pdfreader.app.prayer.PrayerActivity::class.java)) }
         val ramadan = st.ramadanActive(date)
         val name = if (ramadan && p == com.pdfreader.app.prayer.Prayer.MAGHRIB) L.t("Iftar", "الإفطار") else p.label
-        binding.tvPrayerNext.text = L.t("Next prayer\n$name · ${ar(shown.clock(p))}", "الصلاة القادمة\n$name · ${ar(shown.clock(p))}")
+        binding.tvPrayerNext.text = "$name · ${ar(shown.clock(p))}"
         val left = ((at - now) / 1000L).coerceAtLeast(0)
-        binding.tvPrayerCountdown.text = ar("%02d:%02d:%02d".format(left / 3600, left % 3600 / 60, left % 60))
+        val count = ar("%02d:%02d:%02d".format(left / 3600, left % 3600 / 60, left % 60))
+        binding.tvPrayerCountdown.text = count
+        prayerName = name; prayerClock = ar(shown.clock(p)); prayerCount = count; prayerLeft = left
+        updateTodayCard(false)
     }
 
     /** Azkar card: today's progress over the three daily azkar and a button for the ones that fit the time of day. */
@@ -249,32 +252,89 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val ar = com.pdfreader.app.quran.QuranIndex::toArabicDigits
         binding.tvAzkarTitle.text = L.t("Azkar", "الأذكار")
         binding.tvAzkarCount.text = L.t("$done of $total today", "${ar(done)} من ${ar(total)} اليوم")
-        binding.pbAzkar.progress = if (total == 0) 0 else done * 100 / total
-        binding.tvAzkarOpen.text = L.t("Open $name", "فتح $name")
-        binding.cardAzkar.setOnClickListener { com.pdfreader.app.azkar.AzkarActivity.open(ctx) }
-        binding.tvAzkarOpen.setOnClickListener { com.pdfreader.app.azkar.AzkarReaderActivity.open(ctx, section) }
+        binding.tileAzkar.setOnClickListener { com.pdfreader.app.azkar.AzkarActivity.open(ctx) }
+    }
+
+    // ── Today card: one card that follows the time of day ─────────────────────────
+    private var todayMode = ""
+    private var prayerName = ""
+    private var prayerClock = ""
+    private var prayerCount = ""
+    private var prayerLeft = 0L
+    private var quranLineText = ""
+
+    /** Soon before a prayer: the countdown. Morning / evening / night: that azkar. Otherwise: go on with the Quran. */
+    private fun updateTodayCard(force: Boolean) {
+        val ctx = this
+        val h = java.time.LocalTime.now().hour
+        val mode = when {
+            prayerLeft in 1..1800 -> "prayer"
+            h in 3..10 -> "morning"
+            h in 15..20 -> "evening"
+            h >= 21 || h < 3 -> "sleep"
+            else -> "quran"
+        }
+        if (mode == "prayer") {
+            binding.tvTodayTitle.text = L.t("$prayerName in $prayerCount", "$prayerName بعد $prayerCount")
+            if (mode == todayMode && !force) return
+        } else if (mode == todayMode && !force) return
+        val changed = mode != todayMode
+        todayMode = mode
+        val ar = com.pdfreader.app.quran.QuranIndex::toArabicDigits
+        binding.tvTodayLabel.text = L.t("TODAY", "اليوم")
+        when (mode) {
+            "prayer" -> {
+                binding.ivTodayIcon.setImageResource(R.drawable.ic_q_mosque)
+                binding.tvTodaySub.text = L.t("Prayer time at $prayerClock", "موعد الصلاة $prayerClock")
+                binding.pbToday.visibility = View.GONE
+                binding.tvTodayAction.text = L.t("Open prayer times", "فتح مواقيت الصلاة")
+                val go = View.OnClickListener { startActivity(Intent(ctx, com.pdfreader.app.prayer.PrayerActivity::class.java)) }
+                binding.cardToday.setOnClickListener(go); binding.tvTodayAction.setOnClickListener(go)
+            }
+            "quran" -> {
+                binding.ivTodayIcon.setImageResource(R.drawable.ic_q_book)
+                binding.tvTodayTitle.text = L.t("Continue the Quran", "أكمل القرآن")
+                binding.tvTodaySub.text = quranLineText
+                binding.pbToday.visibility = View.GONE
+                binding.tvTodayAction.text = L.t("Continue", "متابعة")
+                binding.cardToday.setOnClickListener { startActivity(Intent(ctx, com.pdfreader.app.quran.QuranHomeActivity::class.java)) }
+                binding.tvTodayAction.setOnClickListener { com.pdfreader.app.quran.QuranReaderActivity.open(ctx) }
+            }
+            else -> {
+                val (done, total) = com.pdfreader.app.azkar.AzkarStore.overall(ctx)
+                val name = com.pdfreader.app.azkar.AzkarSections.get(mode)?.title ?: ""
+                binding.ivTodayIcon.setImageResource(if (mode == "sleep") R.drawable.ic_q_moon else R.drawable.ic_q_sun)
+                binding.tvTodayTitle.text = name
+                binding.tvTodaySub.text = L.t("$done of $total azkar done today", "${ar(done)} من ${ar(total)} من أذكار اليوم")
+                binding.pbToday.visibility = View.VISIBLE
+                binding.pbToday.setProgressCompat(if (total == 0) 0 else done * 100 / total, true)
+                binding.tvTodayAction.text = L.t("Open $name", "فتح $name")
+                binding.cardToday.setOnClickListener { com.pdfreader.app.azkar.AzkarActivity.open(ctx) }
+                binding.tvTodayAction.setOnClickListener { com.pdfreader.app.azkar.AzkarReaderActivity.open(ctx, mode) }
+            }
+        }
+        if (changed) {   // the card's content fades in when the time of day moves on
+            binding.todayBody.alpha = 0.2f
+            binding.todayBody.animate().alpha(1f).setDuration(320).start()
+        }
+    }
+
+    private fun setupTiles() {
+        val ctx = this
+        binding.tvLibraryTitle.text = L.t("Library", "المكتبة")
+        binding.tvQuranTitle.text = L.t("Quran", "القرآن")
+        binding.tvPrayerTitle.text = L.t("Prayer", "الصلاة")
+        binding.tileLibrary.setOnClickListener {
+            binding.appBar.setExpanded(false, true)
+            binding.scrollContent.post { binding.scrollContent.smoothScrollTo(0, binding.sectionLibrary.top) }
+        }
+        binding.tileQuran.setOnClickListener { startActivity(Intent(ctx, com.pdfreader.app.quran.QuranHomeActivity::class.java)) }
+        binding.tilePrayer.setOnClickListener { startActivity(Intent(ctx, com.pdfreader.app.prayer.PrayerActivity::class.java)) }
     }
 
     private fun updateQuranCard() {
         val ctx = this
-        binding.cardQuran.setOnClickListener {
-            startActivity(Intent(ctx, com.pdfreader.app.quran.QuranHomeActivity::class.java))
-        }
-        binding.tvQuranContinue.setOnClickListener {
-            com.pdfreader.app.quran.QuranReaderActivity.open(ctx)
-        }
-        binding.tvQuranMark.setOnClickListener {
-            com.pdfreader.app.quran.QuranReaderActivity.openMark(ctx)
-        }
         lifecycleScope.launch {
-            val markLine = withContext(Dispatchers.IO) {
-                val st = com.pdfreader.app.quran.QuranStore.get(ctx).state
-                val g = st.progressG().takeIf { it >= 0 } ?: return@withContext null
-                val idx = com.pdfreader.app.quran.QuranData.index(ctx)
-                L.t("🔖 Khatma ${st.khatma?.percent() ?: 0}% · ${idx.label(g)}", "🔖 تقدم الختمة ${com.pdfreader.app.quran.QuranIndex.toArabicDigits(st.khatma?.percent() ?: 0)}٪ · ${idx.label(g)}")
-            }
-            binding.tvQuranMark.visibility = if (markLine == null) View.GONE else View.VISIBLE
-            binding.tvQuranMark.text = markLine ?: ""
             val line = withContext(Dispatchers.IO) {
                 val idx = com.pdfreader.app.quran.QuranData.index(ctx)
                 val st = com.pdfreader.app.quran.QuranStore.get(ctx).state
@@ -287,6 +347,8 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 L.t("${idx.label(st.lastG)} · p. ${idx.pageOf(st.lastG)}$wird", "${idx.label(st.lastG)} · ص ${ar(idx.pageOf(st.lastG))}$wird")
             }
             binding.tvQuranLine.text = line
+            quranLineText = line
+            if (todayMode == "quran") updateTodayCard(true)
         }
     }
 
@@ -746,6 +808,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         }
         bookAdapter.submitList(list)
         binding.tvBookCount.text = L.t("${list.size} book${if (list.size == 1) "" else "s"}", "${list.size} كتاب")
+        if (currentSearch.isEmpty()) binding.tvTileLibrary.text = binding.tvBookCount.text
         updateReadingRow(allBooks.filter { it.second?.isFinished != true })
         updateHeaderSubtitle()
         stopSkeleton()
@@ -1078,6 +1141,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         updateStreakBanner()
         updateQuranCard()
         updateAzkarCard()
+        updateTodayCard(true)
         prayerHandler.removeCallbacks(prayerTick); prayerHandler.post(prayerTick)
         refreshUpdateBanner()
         if (hasLoadedOnce) {

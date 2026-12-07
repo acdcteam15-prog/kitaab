@@ -564,7 +564,6 @@ class QuranReaderActivity : BaseActivity() {
         updatePlayerBar()
         if (::pageAdapter.isInitialized) pageAdapter.notifyDataSetChanged()
         backWhenHidden.isEnabled = !show && pageMode
-        pager.setPadding(0, 0, 0, if (show && pageMode) QuranUi.dp(this, 82) else 0)
         val ic = WindowCompat.getInsetsController(window, window.decorView)
         ic.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         if (show) ic.show(WindowInsetsCompat.Type.systemBars()) else ic.hide(WindowInsetsCompat.Type.systemBars())
@@ -576,9 +575,10 @@ class QuranReaderActivity : BaseActivity() {
      */
     private fun updatePlayerBar() {
         val playing = controller?.isPlaying == true
-        val full = !barsShown && pageMode
         playerBar?.visibility = if (barsShown || !pageMode || playing) View.VISIBLE else View.GONE
-        playerBar?.alpha = if (full) 0.78f else 1f
+        // Solid, and the page is lifted above it, so no text is ever hidden behind the player.
+        playerBar?.alpha = 1f
+        pager.setPadding(0, 0, 0, if (pageMode && playerBar?.visibility == View.VISIBLE) QuranUi.dp(this, 82) else 0)
     }
 
     private fun applyKeepOn() {
@@ -760,7 +760,6 @@ class QuranReaderActivity : BaseActivity() {
         pager.visibility = if (on) View.VISIBLE else View.GONE
         if (!on && !barsShown) setBars(true)
         updatePlayerBar()
-        pager.setPadding(0, 0, 0, if (on && barsShown) QuranUi.dp(this, 82) else 0)
         refreshAll()
         jumpTo(g)
     }

@@ -1,1 +1,1 @@
-Azkar: three new sections - Dua from the Quran, Ruqya and Dua from the Sunnah, with counter, favourites, share and resume.
+New home page: a Today card that follows the time of day (prayer countdown, azkar, Quran) and four big tiles for Library, Quran, Azkar and Prayer, with gentle animations.

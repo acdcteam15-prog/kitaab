@@ -69,7 +69,7 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
         group(root, L.t("Appearance", "المظهر")) { card ->
             card.valueRow(R.drawable.ic_q_settings, L.t("Language", "اللغة"), languageName()) { chooseLanguage() }
             val mode = when (prefs.appearance) { "light" -> L.t("Light", "فاتح"); "dark" -> L.t("Dark", "داكن"); else -> L.t("System", "النظام") }
-            card.valueRow(R.drawable.ic_q_sun, L.t("Theme", "السمة"), "${Themes.entry(prefs.colorTheme).name} · $mode") {
+            card.valueRow(R.drawable.ic_q_sun, L.t("Theme", "السمة"), "${Themes.label(Themes.entry(prefs.colorTheme))} · $mode") {
                 AppearanceSheet.show(this)
             }
             val nightBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -107,7 +107,7 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
             card.switchRow(0, getString(R.string.reading_stats), L.t("Time and pages for Reading stats", "الوقت والصفحات لإحصاءات القراءة"), prefs.enableReadingStats) { prefs.enableReadingStats = it }
             card.segmentedRow(
                 getString(R.string.scroll_mode),
-                listOf("VERTICAL" to "Vertical", "HORIZONTAL" to "Horizontal"),
+                listOf("VERTICAL" to L.t("Vertical", "عمودي"), "HORIZONTAL" to L.t("Horizontal", "أفقي")),
                 prefs.pageScrollMode
             ) { prefs.pageScrollMode = it }
         }

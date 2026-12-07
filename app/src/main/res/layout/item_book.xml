@@ -141,8 +141,16 @@
                 android:layout_width="32dp"
                 android:layout_height="32dp"
                 android:visibility="gone"
+                android:insetLeft="0dp"
+                android:insetTop="0dp"
+                android:insetRight="0dp"
+                android:insetBottom="0dp"
+                android:padding="0dp"
                 app:backgroundTint="?attr/kAccent"
-                app:icon="@android:drawable/stat_sys_download"
+                app:icon="@drawable/ic_q_download"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="18dp"
                 app:iconTint="?attr/kTextOnAccent"/>
 
             <com.google.android.material.button.MaterialButton
@@ -151,7 +159,15 @@
                 android:layout_width="32dp"
                 android:layout_height="32dp"
                 android:visibility="gone"
+                android:insetLeft="0dp"
+                android:insetTop="0dp"
+                android:insetRight="0dp"
+                android:insetBottom="0dp"
+                android:padding="0dp"
                 app:icon="@android:drawable/ic_menu_delete"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="18dp"
                 app:iconTint="?attr/kTextSecondary"/>
         </LinearLayout>
     </LinearLayout>

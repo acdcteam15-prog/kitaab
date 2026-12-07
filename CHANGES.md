@@ -1,3 +1,20 @@
+# Booky 1.19.0 — change report (new home page)
+
+- **Today card** at the top: one card that follows the day. Shortly before a prayer it shows the countdown; in the morning, evening and at night it shows that azkar with today's progress (the bar fills when the page opens); around midday it offers to continue the Quran. One big button does the main thing.
+- **Four big tiles** replace the three separate cards: Library, Quran, Azkar, Prayer. Library scrolls to your books and shows the book count; Quran shows where you stopped and the wird; Azkar shows today's progress; Prayer shows the next prayer and the countdown.
+- **Motion**: the tiles pop in one after the other, every tile and the Today card shrink slightly while pressed, and the Today card fades to its new content when the time of day changes.
+- The "Continue reading" card, weekly summary and book rows are unchanged. The Quran card's khatma/bookmark pill is no longer on the home page (it is still inside the Quran screen).
+- Not compiled or tried on a phone.
+
+# Booky 1.18.1 — change report (corrections)
+
+- **Arabic**: the colour names (بوكي، كلاسيكي، ورقي، سماوي، نعناعي، محيطي، غابي، وردي، رمادي، أسود) and the scroll direction buttons (عمودي / أفقي) are now Arabic in the Arabic app. I searched the rest of the app and the string files for English left in Arabic mode; nothing else was found.
+- **Sleep azkar**: the page that explained blowing in the hands and listed the three surahs hid Surah Al-Ikhlas (the verses had no room). It is now two cards: the instruction page with the hadith, then a separate Surah Al-Ikhlas card (3 times), followed by Al-Falaq and An-Nas as before. The sleep list has 19 cards.
+- **Quran player**: it is now solid and the page is lifted above it (also in full screen while reciting), so no text is hidden behind it.
+- **Books, download button**: the arrow was off-centre and cut. The button has no inner padding now, a centred arrow drawn for Booky, and the delete button next to it was fixed the same way.
+- **Finished books**: the summary text and the month letters were white; they now use the theme's text colour on that card (dark on the light Booky card, light on dark themes).
+- Not compiled or tried on a phone.
+
 # Booky 1.18.0 — change report (3 more Azkar sections)
 
 - **Dua from the Quran** (36 cards): the opening praise and salawat page, then the 34 Quranic supplications. The verses come from the app's own mushaf (never retyped), showing only the dua part of a verse where the guide does (for example «ربنا آتنا في الدنيا حسنة…», «رب زدني علما»). Where a verse had to show more than the guide's page (2:286 starts at «ربنا لا تؤاخذنا»), the same range as the guide is used.

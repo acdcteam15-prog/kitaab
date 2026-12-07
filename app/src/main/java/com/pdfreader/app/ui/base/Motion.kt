@@ -53,6 +53,18 @@ object Motion {
         }
         activity.findViewById<RecyclerView>(R.id.rvBooks)?.let { pressChildren(it) }
         activity.findViewById<View>(R.id.cardContinueReading)?.let { press(it) }
+        activity.findViewById<View>(R.id.cardToday)?.let { press(it) }
+        // Home tiles: pop in one after the other, and shrink a little while pressed
+        var tileOrder = 0
+        for (id in intArrayOf(R.id.tileLibrary, R.id.tileQuran, R.id.tileAzkar, R.id.tilePrayer)) {
+            activity.findViewById<View>(id)?.let { t ->
+                press(t)
+                t.scaleX = 0.88f; t.scaleY = 0.88f
+                t.animate().scaleX(1f).scaleY(1f).setStartDelay(260L + tileOrder * 70L).setDuration(460)
+                    .setInterpolator(OvershootInterpolator(1.6f)).start()
+                tileOrder++
+            }
+        }
         activity.findViewById<View>(R.id.cardWeeklySummary)?.let { press(it) }
     }
 

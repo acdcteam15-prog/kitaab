@@ -115,7 +115,7 @@ internal object AppearanceSheet {
                 setPadding(dp(10), dp(10), dp(10), dp(8))
                 background = rounded(c(R.attr.kBackground), 14f, act, if (chosen) th.accent else strokeSoft, if (chosen) 2.5f else 1f)
                 isClickable = true; isFocusable = true
-                contentDescription = e.name
+                contentDescription = Themes.label(e)
                 setOnClickListener {
                     if (!chosen) {
                         prefs.colorTheme = e.key
@@ -135,7 +135,7 @@ internal object AppearanceSheet {
             }
             card.addView(dots)
             card.addView(TextView(act).apply {
-                text = e.name; textSize = 12f; setTextColor(c(R.attr.kTextPrimary)); setPadding(0, dp(6), 0, 0)
+                text = Themes.label(e); textSize = 12f; setTextColor(c(R.attr.kTextPrimary)); setPadding(0, dp(6), 0, 0)
             })
             row.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 .apply { marginEnd = dp(10); marginStart = dp(2) })

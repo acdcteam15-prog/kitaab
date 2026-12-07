@@ -137,7 +137,7 @@ class FinishedShelfActivity : com.pdfreader.app.ui.base.BaseActivity() {
                     .coerceAtLeast((3 * d).toInt()), 1f).apply { marginStart = (3 * d).toInt(); marginEnd = (3 * d).toInt() }
                 background = android.graphics.drawable.GradientDrawable().apply {
                     cornerRadius = 4 * d
-                    setColor(if (perMonth[i] > 0) themeColor(R.attr.kAccent) else 0x33FFFFFF)
+                    setColor(if (perMonth[i] > 0) themeColor(R.attr.kAccent) else ((themeColor(R.attr.kOnPrimarySoft) and 0x00FFFFFF) or 0x33000000))
                 }
                 pivotY = 72 * d
                 scaleY = 0f
@@ -147,7 +147,7 @@ class FinishedShelfActivity : com.pdfreader.app.ui.base.BaseActivity() {
             binding.layoutMonthLabels.addView(TextView(this).apply {
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                 gravity = Gravity.CENTER; text = names[i]; textSize = 10f
-                setTextColor(0xB3FFFFFF.toInt())
+                setTextColor(themeColor(R.attr.kOnPrimarySoft))
             })
         }
 
