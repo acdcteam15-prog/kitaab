@@ -209,6 +209,40 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     // ── Streak banner ─────────────────────────────────────────────────────────
     /** Quran card at the top of the library: where you stopped and today's khatma wird. */
+    // ── Prayer card: next prayer with a live countdown ──────────────────────────
+    private val prayerHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val prayerTick = object : Runnable {
+        override fun run() { updatePrayerCard(); prayerHandler.postDelayed(this, 1000L) }
+    }
+
+    override fun onPause() {
+        prayerHandler.removeCallbacks(prayerTick)
+        super.onPause()
+    }
+
+    private fun updatePrayerCard() {
+        val ar = com.pdfreader.app.prayer.PrayerUi::ar
+        val st = com.pdfreader.app.prayer.PrayerStore(this)
+        val s = st.setup()
+        val now = System.currentTimeMillis()
+        val date = java.time.LocalDate.now(s.zone)
+        val today = com.pdfreader.app.prayer.PrayerCalc.day(date, s)
+        val (p, at) = com.pdfreader.app.prayer.PrayerWidget.next(this, now)
+        val shown = if (today.millis(com.pdfreader.app.prayer.Prayer.ISHA) <= now) com.pdfreader.app.prayer.PrayerCalc.day(date.plusDays(1), s) else today
+        binding.cardPrayer.setOnClickListener { startActivity(Intent(this, com.pdfreader.app.prayer.PrayerActivity::class.java)) }
+        binding.tvPrayerTitle.text = "مواقيت الصلاة · ${st.placeName}"
+        binding.tvPrayerNext.text = "${p.ar}  ${ar(shown.clock(p))}"
+        val left = ((at - now) / 1000L).coerceAtLeast(0)
+        binding.tvPrayerCountdown.text = ar("%02d:%02d:%02d".format(left / 3600, left % 3600 / 60, left % 60))
+        val views = listOf(binding.tvP1, binding.tvP2, binding.tvP3, binding.tvP4, binding.tvP5)
+        val order = listOf(com.pdfreader.app.prayer.Prayer.FAJR, com.pdfreader.app.prayer.Prayer.DHUHR, com.pdfreader.app.prayer.Prayer.ASR,
+            com.pdfreader.app.prayer.Prayer.MAGHRIB, com.pdfreader.app.prayer.Prayer.ISHA)
+        for ((i, q) in order.withIndex()) {
+            views[i].text = q.ar + "\n" + ar(shown.clock(q))
+            views[i].setTextColor(themeColor(if (q == p) R.attr.kAccent else R.attr.kTextSecondary))
+        }
+    }
+
     private fun updateQuranCard() {
         val ctx = this
         binding.cardQuran.setOnClickListener {
@@ -1040,6 +1074,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         applyAutoNightMode()
         updateStreakBanner()
         updateQuranCard()
+        prayerHandler.removeCallbacks(prayerTick); prayerHandler.post(prayerTick)
         refreshUpdateBanner()
         if (hasLoadedOnce) {
             loadBooks()
@@ -1086,7 +1121,6 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
         R.id.action_quran       -> { startActivity(Intent(this, com.pdfreader.app.quran.QuranHomeActivity::class.java)); true }
-        R.id.action_prayer      -> { startActivity(Intent(this, com.pdfreader.app.prayer.PrayerActivity::class.java)); true }
         R.id.action_refresh     -> { app.requestSync("menu-refresh"); loadBooks(); true }
         R.id.action_sort        -> { showSortDialog(); true }
         R.id.action_finished    -> { startActivity(Intent(this, FinishedShelfActivity::class.java)); true }

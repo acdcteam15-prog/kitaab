@@ -110,7 +110,7 @@ internal data class QRow(
     val onClick: () -> Unit
 )
 
-internal class QRowAdapter : RecyclerView.Adapter<QRowAdapter.VH>() {
+internal class QRowAdapter(private val th: QTheme? = null) : RecyclerView.Adapter<QRowAdapter.VH>() {
     var rows: List<QRow> = emptyList()
         set(v) { field = v; notifyDataSetChanged() }
 
@@ -121,8 +121,14 @@ internal class QRowAdapter : RecyclerView.Adapter<QRowAdapter.VH>() {
         val root = QuranUi.horizontal(ctx).apply {
             val p = QuranUi.dp(ctx, 14); setPadding(p, QuranUi.dp(ctx, 12), p, QuranUi.dp(ctx, 12))
             layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            val tv = TypedValue()
-            if (ctx.theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true)) setBackgroundResource(tv.resourceId)
+            if (th != null) {
+                // card rows in the reader's theme
+                background = rounded(th.surface, 16f, ctx, (th.inkSoft and 0x00FFFFFF) or 0x22000000, 1f)
+                (layoutParams as RecyclerView.LayoutParams).setMargins(QuranUi.dp(ctx, 14), QuranUi.dp(ctx, 4), QuranUi.dp(ctx, 14), QuranUi.dp(ctx, 4))
+            } else {
+                val tv = TypedValue()
+                if (ctx.theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true)) setBackgroundResource(tv.resourceId)
+            }
         }
         val col = QuranUi.vertical(ctx)
         val title = QuranUi.text(ctx, sizeSp = 16f, bold = true)
@@ -130,6 +136,10 @@ internal class QRowAdapter : RecyclerView.Adapter<QRowAdapter.VH>() {
         val qsub = QuranUi.quranText(ctx, 18f).apply { maxLines = 3; ellipsize = android.text.TextUtils.TruncateAt.END }
         col.addView(title); col.addView(sub); col.addView(qsub)
         val trail = QuranUi.text(ctx, sizeSp = 13f, secondary = true).apply { setPadding(QuranUi.dp(ctx, 8), 0, 0, 0) }
+        if (th != null) {
+            title.setTextColor(th.ink); sub.setTextColor(th.inkSoft); qsub.setTextColor(th.ink); trail.setTextColor(th.accent)
+            title.textAlignment = View.TEXT_ALIGNMENT_VIEW_START; sub.textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        }
         root.addView(col, QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(trail)
         return VH(root, title, sub, qsub, trail)

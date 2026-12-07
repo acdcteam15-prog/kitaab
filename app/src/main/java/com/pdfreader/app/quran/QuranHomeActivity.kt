@@ -32,12 +32,17 @@ class QuranHomeActivity : BaseActivity() {
     private lateinit var idx: QuranIndex
     private lateinit var ayat: List<String>
     private val store by lazy { QuranStore.get(this) }
-    private val adapter = QRowAdapter()
+    private lateinit var adapter: QRowAdapter
+    private lateinit var th: QTheme
+    private var wholeWord = false
 
     private lateinit var search: EditText
-    private lateinit var whole: CheckBox
-    private lateinit var continueCard: TextView
-    private lateinit var khatmaCard: TextView
+    private lateinit var wholeChip: TextView
+    private lateinit var cMain: TextView
+    private lateinit var cSub: TextView
+    private lateinit var kLabel: TextView
+    private lateinit var kMain: TextView
+    private lateinit var kSub: TextView
     private val tabs = ArrayList<TextView>()
     private var tab = 0
     private var searching = false
@@ -49,6 +54,9 @@ class QuranHomeActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         tab = intent.getIntExtra(EXTRA_TAB, 0).coerceIn(0, 3)
+        th = QuranThemes.current(this)
+        adapter = QRowAdapter(th)
+        com.pdfreader.app.prayer.PrayerUi.themeWindow(this, th)
         setContentView(QuranUi.text(this, "…", 18f).apply { gravity = Gravity.CENTER })
         // Back closes the search results first
         onBackPressedDispatcher.addCallback(this, backFromSearch)
@@ -61,65 +69,89 @@ class QuranHomeActivity : BaseActivity() {
     }
 
     private fun buildUi() {
-        val root = QuranUi.vertical(this).apply {
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setBackgroundColor(QuranUi.color(context, R.attr.kBackground))
-        }
-        val top = QuranUi.horizontal(this).apply {
-            setPadding(QuranUi.dp(context, 4), QuranUi.dp(context, 4), QuranUi.dp(context, 12), QuranUi.dp(context, 4))
-            setBackgroundColor(QuranUi.color(context, R.attr.kSurface))
-        }
-        top.addView(QuranUi.iconButton(this, "→", "رجوع") { finish() })
-        top.addView(QuranUi.quranText(this, 24f).apply { text = "القرآن الكريم"; setLineSpacing(0f, 1f) },
+        val P = com.pdfreader.app.prayer.PrayerUi
+        val root = P.root(this, th)
+        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(P.dp(context, 6), P.dp(context, 6), P.dp(context, 6), P.dp(context, 6)) }
+        top.addView(iconRes(this, R.drawable.ic_q_back, "رجوع", th.ink) { finish() })
+        top.addView(QuranUi.quranText(this, 27f).apply { text = "القرآن الكريم"; setTextColor(th.ink); setLineSpacing(0f, 1f); setPadding(P.dp(context, 6), 0, 0, 0) },
             QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        top.addView(QuranUi.iconButton(this, "🕌", "مواقيت الصلاة") { startActivity(Intent(this, com.pdfreader.app.prayer.PrayerActivity::class.java)) })
-        top.addView(QuranUi.iconButton(this, "📖", "القراءة") { chooseReading() })
-        top.addView(QuranUi.iconButton(this, "🎙", "القارئ") { chooseReciter() })
+        top.addView(iconRes(this, R.drawable.ic_q_book, "القراءة", th.accent) { chooseReading() })
+        top.addView(iconRes(this, R.drawable.ic_q_play, "القارئ", th.accent) { chooseReciter() })
         root.addView(top)
 
-        // Search
-        val sbar = QuranUi.horizontal(this).apply { setPadding(QuranUi.dp(context, 12), QuranUi.dp(context, 8), QuranUi.dp(context, 12), 0) }
+        // Search: one rounded field, a whole-word chip under it
+        val sbox = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
+            background = rounded(th.surface, 18f, context, (th.inkSoft and 0x00FFFFFF) or 0x33000000, 1f)
+            setPadding(P.dp(context, 14), 0, P.dp(context, 4), 0)
+        }
         search = EditText(this).apply {
-            hint = "ابحث بكلمة، أو اكتب: البقرة 255 ، 2:255 ، صفحة 50"
-            isSingleLine = true
+            hint = "ابحث بكلمة أو اذهب: البقرة ٢٥٥ · صفحة ٥٠"
+            setHintTextColor((th.inkSoft and 0x00FFFFFF) or 0xAA000000.toInt()); setTextColor(th.ink); setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f)
+            isSingleLine = true; background = null
             imeOptions = EditorInfo.IME_ACTION_SEARCH
-            textDirection = View.TEXT_DIRECTION_ANY_RTL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL; textDirection = View.TEXT_DIRECTION_ANY_RTL; textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            gravity = Gravity.CENTER_VERTICAL or Gravity.START
+            setPadding(0, P.dp(context, 14), 0, P.dp(context, 14))
             setOnEditorActionListener { _, action, ev ->
                 if (action == EditorInfo.IME_ACTION_SEARCH || ev?.keyCode == KeyEvent.KEYCODE_ENTER) { runSearch(); true } else false
             }
         }
-        sbar.addView(search, QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        sbar.addView(QuranUi.iconButton(this, "🔍", "بحث") { runSearch() })
-        root.addView(sbar)
-        whole = CheckBox(this).apply { text = "كلمة كاملة"; setPadding(QuranUi.dp(context, 4), 0, 0, 0) }
-        root.addView(whole, QuranUi.lp().apply { marginStart = QuranUi.dp(this@QuranHomeActivity, 12) })
+        sbox.addView(search, QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        sbox.addView(iconRes(this, R.drawable.ic_q_search, "بحث", th.accent) { runSearch() })
+        root.addView(sbox, QuranUi.lp().apply { setMargins(P.dp(this@QuranHomeActivity, 14), P.dp(this@QuranHomeActivity, 6), P.dp(this@QuranHomeActivity, 14), 0) })
+        wholeChip = P.pill(this, th, "كلمة كاملة", false) {
+            wholeWord = !wholeWord; styleWhole()
+        }.apply { setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12.5f); setPadding(P.dp(context, 12), P.dp(context, 6), P.dp(context, 12), P.dp(context, 6)) }
+        root.addView(wholeChip, QuranUi.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(P.dp(this@QuranHomeActivity, 14), P.dp(this@QuranHomeActivity, 8), 0, 0) })
 
-        // Cards
-        val cards = QuranUi.horizontal(this).apply { setPadding(QuranUi.dp(context, 12), QuranUi.dp(context, 4), QuranUi.dp(context, 12), QuranUi.dp(context, 8)) }
-        continueCard = cardText().apply { setOnClickListener { QuranReaderActivity.open(this@QuranHomeActivity, store.state.lastG) } }
-        khatmaCard = cardText().apply { setOnClickListener { QuranKhatma.show(this@QuranHomeActivity, store.state.lastG) { refresh() } } }
-        cards.addView(continueCard, QuranUi.lp(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { marginEnd = QuranUi.dp(this@QuranHomeActivity, 8) })
-        cards.addView(khatmaCard, QuranUi.lp(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
-        root.addView(cards)
+        // Two cards: continue reading and the khitma
+        fun infoCard(label: String?, onClick: () -> Unit): Triple<TextView, TextView, TextView> {
+            val c = P.card(this, th, 14, 20f)
+            val l = P.text(this, label ?: "", 12f, th.accent, true)
+            val m = P.text(this, "", 16.5f, th.ink, true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, P.dp(context, 4), 0, 0) }
+            val sub = P.text(this, "", 12.5f, th.inkSoft).apply { maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, P.dp(context, 2), 0, 0) }
+            c.addView(l); c.addView(m); c.addView(sub)
+            c.setOnClickListener { onClick() }
+            c.tag = Triple(l, m, sub)
+            cardsRow.addView(c, QuranUi.lp(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { if (cardsRow.childCount == 0) marginEnd = P.dp(this@QuranHomeActivity, 10) })
+            return Triple(l, m, sub)
+        }
+        cardsRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(P.dp(context, 14), P.dp(context, 12), P.dp(context, 14), P.dp(context, 8)) }
+        val cc = infoCard("متابعة القراءة") { QuranReaderActivity.open(this, store.state.lastG) }
+        cMain = cc.second; cSub = cc.third
+        val kc = infoCard(null) { QuranKhatma.show(this, store.state.lastG) { refresh() } }
+        kLabel = kc.first; kMain = kc.second; kSub = kc.third
+        root.addView(cardsRow)
 
-        // Tabs
-        val tabBar = QuranUi.horizontal(this).apply { setPadding(QuranUi.dp(context, 8), 0, QuranUi.dp(context, 8), 0) }
+        // Tabs as chips
+        val tabBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(P.dp(context, 10), P.dp(context, 4), P.dp(context, 10), P.dp(context, 8)) }
         listOf("السور", "الأجزاء", "الختمات", "الملاحظات").forEachIndexed { i, label ->
-            val t = QuranUi.text(this, label, 15f, bold = true).apply {
-                gravity = Gravity.CENTER
-                setPadding(0, QuranUi.dp(context, 10), 0, QuranUi.dp(context, 10))
+            val t = TextView(this).apply {
+                text = label; gravity = Gravity.CENTER; setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14f)
+                setPadding(0, P.dp(context, 9), 0, P.dp(context, 9))
                 setOnClickListener { tab = i; searching = false; search.setText(""); refresh() }
             }
             tabs += t
-            tabBar.addView(t, QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            tabBar.addView(t, QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(P.dp(this@QuranHomeActivity, 4), 0, P.dp(this@QuranHomeActivity, 4), 0) })
         }
         root.addView(tabBar)
 
         val list = RecyclerView(this)
         list.layoutManager = LinearLayoutManager(this)
         list.adapter = adapter
+        list.clipToPadding = false
+        list.setPadding(0, 0, 0, P.dp(this, 20))
         root.addView(list, QuranUi.lp(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(root)
+        styleWhole()
+    }
+
+    private lateinit var cardsRow: LinearLayout
+
+    private fun styleWhole() {
+        wholeChip.setTextColor(if (wholeWord) th.onAccent else th.ink)
+        wholeChip.background = if (wholeWord) rounded(th.accent, 22f, this) else rounded(th.bg, 22f, this, (th.inkSoft and 0x00FFFFFF) or 0x44000000, 1f)
     }
 
     /** Pop-up to choose the reading (qira'a) the Quran opens in; the reader applies it when it opens. */
@@ -137,28 +169,27 @@ class QuranHomeActivity : BaseActivity() {
             }.setNegativeButton("إلغاء", null).show()
     }
 
-    private fun cardText() = QuranUi.text(this, "", 14f).apply {
-        background = QuranUi.card(context, R.attr.kCardBg, 14, R.attr.kDivider)
-        val p = QuranUi.dp(context, 12); setPadding(p, p, p, p)
-        minLines = 3
-    }
-
     private fun refresh() {
-        if (!::continueCard.isInitialized) return
+        if (!::cMain.isInitialized) return
         val st = store.state
         val ar = QuranIndex::toArabicDigits
-        continueCard.text = "📖 متابعة القراءة\n${idx.label(st.lastG)}\nصفحة ${ar(idx.pageOf(st.lastG))} · الجزء ${ar(idx.juzOf(st.lastG))}"
+        cMain.text = idx.label(st.lastG)
+        cSub.text = "صفحة ${ar(idx.pageOf(st.lastG))} · الجزء ${ar(idx.juzOf(st.lastG))}"
         val k = st.khatma
         val today = QuranStore.today()
-        khatmaCard.text = if (k == null || k.finished) "🎯 الختمة\nابدأ تتبع ختمة\nالختمات: ${ar(st.khatmasDone)}"
-        else {
+        if (k == null || k.finished) {
+            kLabel.text = "الختمة"; kMain.text = "ابدأ تتبع ختمة"; kSub.text = "الختمات المكتملة: ${ar(st.khatmasDone)}"
+        } else {
             val left = k.remainingToday(today)
-            "🎯 الختمة ${ar(k.percent())}٪\n" +
-                (if (k.days <= 0) "اليوم: ${ar(st.readToday(today))} آية" else if (left == 0) "✅ أتممت ورد اليوم" else "ورد اليوم: بقي ${ar(left)} آية") +
-                "\n" + (st.progressG().takeIf { it >= 0 }?.let { "العلامة: ${idx.label(it)}" } ?: "ضع علامة التقدم")
+            kLabel.text = "الختمة ${ar(k.percent())}٪"
+            kMain.text = if (k.days <= 0) "اليوم: ${ar(st.readToday(today))} آية" else if (left == 0) "✅ أتممت ورد اليوم" else "ورد اليوم: بقي ${ar(left)} آية"
+            kSub.text = st.progressG().takeIf { it >= 0 }?.let { "العلامة: ${idx.label(it)}" } ?: "ضع علامة التقدم"
         }
         tabs.forEachIndexed { i, t ->
-            t.setTextColor(QuranUi.color(this, if (i == tab && !searching) R.attr.kAccent else R.attr.kTextSecondary))
+            val on = i == tab && !searching
+            t.setTextColor(if (on) th.onAccent else th.inkSoft)
+            t.background = if (on) rounded(th.accent, 20f, this) else rounded(th.surface, 20f, this)
+            t.setTypeface(null, if (on) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
         }
         if (searching) return
         adapter.rows = when (tab) {
@@ -222,12 +253,11 @@ class QuranHomeActivity : BaseActivity() {
         searching = true
         refresh()
         lifecycleScope.launch {
-            val hits = withContext(Dispatchers.Default) { QuranData.search(this@QuranHomeActivity, q, whole.isChecked) }
+            val hits = withContext(Dispatchers.Default) { QuranData.search(this@QuranHomeActivity, q, wholeWord) }
             val ar = QuranIndex::toArabicDigits
             val head = QRow("نتائج «$q»: ${ar(hits.size)}${if (hits.size >= 500) "+" else ""} آية", null) {}
             val accent = QuranUi.color(this@QuranHomeActivity, R.attr.kAccent)
             val hlc = (accent and 0x00FFFFFF) or 0x66000000
-            val wholeWord = whole.isChecked
             adapter.rows = listOf(head) + hits.map { g ->
                 val t = android.text.SpannableStringBuilder(ayat[g])
                 for (r in ArabicText.highlight(ayat[g], QuranData.searchLine(this@QuranHomeActivity, g), q, wholeWord))

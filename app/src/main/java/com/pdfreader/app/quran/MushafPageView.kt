@@ -161,8 +161,15 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
         small.color = th.ink
         small.isFakeBoldText = true
         if (nm != null && nm.left < cx + 24 * d && nm.right > cx - 24 * d) {
-            small.textAlign = Paint.Align.RIGHT
-            c.drawText(pn, nm.left - 12 * d, baseY, small)
+            // the camera is in the middle: the page number goes next to the Juz' on the left, as a small gold badge
+            small.isFakeBoldText = false
+            val juzW = small.also { it.textAlign = Paint.Align.LEFT }.measureText(src.headerLeft(page))
+            small.isFakeBoldText = true
+            val x = 14 * d + juzW + 14 * d
+            small.textAlign = Paint.Align.LEFT
+            small.color = th.accent
+            if (x + small.measureText(pn) < nm.left - 8 * d) c.drawText(pn, x, baseY, small)
+            else { small.textAlign = Paint.Align.RIGHT; c.drawText(pn, nm.left - 12 * d, baseY, small) }
         } else {
             small.textAlign = Paint.Align.CENTER
             c.drawText(pn, cx, baseY, small)

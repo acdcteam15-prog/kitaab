@@ -18,7 +18,7 @@ built by `tools/quran/build_readings.py`); the khitma mark stays in Hafs numberi
 
 ## Prayer times (since 1.10.0)
 
-Offline calculation (UAE official method matched to the Abu Dhabi table, plus other methods), GPS or city, alerts with adhan, reminder before, silent mode after, Qibla compass, month table and a widget. Settings: menu «🕌 مواقيت الصلاة» → ⚙. To match another printed table use «مطابقة جدول». Code: `prayer/` (`PrayerCalc` is pure Kotlin and unit-tested).
+Offline calculation (UAE official method matched to the Abu Dhabi table, plus other methods), GPS or city, alerts with adhan, reminder before, silent mode after, Qibla compass, month table and a widget. Open it from the card on the main page, then ⚙ for the settings. To match another printed table use «مطابقة جدول». Code: `prayer/` (`PrayerCalc` is pure Kotlin and unit-tested).
 
 ## Full screen (since 1.8.1)
 

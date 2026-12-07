@@ -1,3 +1,12 @@
+# Booky 1.11.0 — change report (Quran home, prayer card on the main page)
+
+- **Prayer times moved out of the Quran**: a card on the main (library) page shows the next prayer, a live countdown and the five times; tap it for
+  the full prayer screen. The 🕌 button on the Quran screen and the menu item are gone (the home-screen widget is unchanged).
+- **Quran home screen redesigned** in the reader's theme (paper / white / night with the gold accent): back and reading/reciter icons instead of emoji,
+  one rounded search field with a whole-word chip, two cards (continue reading, khitma), tabs as chips, and the lists as rounded cards.
+- **Page number next to the Juz'** in the top line when the camera is in the middle of the band (it was hidden behind the camera).
+- Not tested on a phone: the new Quran home and the main-page card.
+
 # Booky 1.10.1 — build fix
 
 - Fixed the compile error in the Qibla compass (a colour value was too large for an Int).
