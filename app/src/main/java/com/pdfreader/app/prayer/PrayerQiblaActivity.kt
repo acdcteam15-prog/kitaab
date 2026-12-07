@@ -26,6 +26,8 @@ import kotlin.math.sin
 
 /** Qibla compass: a dial that turns with the phone, the Kaaba marker at the qibla bearing, green when you face it. */
 class PrayerQiblaActivity : BaseActivity(), SensorEventListener {
+
+    override val autoBars get() = false
     private lateinit var th: QTheme
     private lateinit var dial: CompassView
     private lateinit var info: TextView

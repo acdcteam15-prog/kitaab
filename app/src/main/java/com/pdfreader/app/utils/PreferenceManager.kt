@@ -46,7 +46,7 @@ class PreferenceManager(context: Context) {
     /** Queue downloads until the phone is on Wi-Fi (unmetered). */
     /** Colour theme chosen in Settings (see ui/base/Themes.kt). */
     var colorTheme: String
-        get() = prefs.getString("color_theme", "classic") ?: "classic"
+        get() = prefs.getString("color_theme", "booky") ?: "booky"
         set(v) = prefs.edit().putString("color_theme", v).apply()
 
     /** Light / dark choice made in Settings: "system" (follow the phone), "light" or "dark". */

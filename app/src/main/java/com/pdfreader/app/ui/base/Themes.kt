@@ -16,6 +16,7 @@ object Themes {
     data class Entry(val key: String, val name: String, @StyleRes val overlay: Int)
 
     val all: List<Entry> = listOf(
+        Entry("booky", "Booky", R.style.ThemeOverlay_Kitaab_Booky),
         Entry("classic", "Classic", 0),
         Entry("paper", "Paper", R.style.ThemeOverlay_Kitaab_Paper),
         Entry("sky", "Sky", R.style.ThemeOverlay_Kitaab_Sky),

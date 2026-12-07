@@ -16,7 +16,7 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:titleTextColor="?attr/kTextOnDark"/>
+            app:titleTextColor="?attr/kOnPrimary"/>
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -57,7 +57,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:textColor="#FFFFFF"
+                            android:textColor="?attr/kOnPrimary"
                             android:textSize="20sp"
                             android:textStyle="bold"/>
                         <TextView
@@ -67,7 +67,7 @@
                             android:background="?attr/selectableItemBackgroundBorderless"
                             android:gravity="center"
                             android:text="‹"
-                            android:textColor="#FFFFFF"
+                            android:textColor="?attr/kOnPrimary"
                             android:textSize="24sp"/>
                         <TextView
                             android:id="@+id/tvYearNext"
@@ -76,7 +76,7 @@
                             android:background="?attr/selectableItemBackgroundBorderless"
                             android:gravity="center"
                             android:text="›"
-                            android:textColor="#FFFFFF"
+                            android:textColor="?attr/kOnPrimary"
                             android:textSize="24sp"/>
                     </LinearLayout>
 

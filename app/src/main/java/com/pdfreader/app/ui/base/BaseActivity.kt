@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.AttrRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.WindowCompat
 import com.pdfreader.app.R
 
 /**
@@ -16,6 +17,9 @@ abstract class BaseActivity : AppCompatActivity() {
 
     private var appliedTheme = ""
     private var appliedText = ""
+
+    /** Screens that set their own system bars (the readers, the prayer screens) return false. */
+    protected open val autoBars: Boolean get() = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         Themes.applyAppearance(this)           // light / dark / system, before the window is built
@@ -42,6 +46,12 @@ abstract class BaseActivity : AppCompatActivity() {
     override fun onPostCreate(savedInstanceState: Bundle?) {
         super.onPostCreate(savedInstanceState)
         TextStyle.apply(window.decorView, this)   // toolbar titles exist only now
+        if (autoBars) {
+            // Dark icons on a light header and light icons on a dark one, in every palette
+            val bars = WindowCompat.getInsetsController(window, window.decorView)
+            bars.isAppearanceLightStatusBars = ThemeColors.isLight(themeColor(R.attr.kPrimary))
+            bars.isAppearanceLightNavigationBars = ThemeColors.isLight(themeColor(R.attr.kBackground))
+        }
         // Only on a fresh open, not when the screen is rebuilt for a theme change or rotation
         if (savedInstanceState == null) Motion.enter(this)
     }

@@ -21,6 +21,18 @@
         <item name="kTextOnAccent">#1A1A1A</item>
         <item name="kProgressTrack">#1E3C52</item>
         <item name="kDivider">#1E3C52</item>
+        <item name="kOnPrimary">#FFFFFF</item>
+        <item name="kOnPrimarySoft">#CCFFFFFF</item>
+        <item name="kOnPrimaryFaint">#33FFFFFF</item>
+        <item name="kHeroStart">#0B2233</item>
+        <item name="kHeroEnd">#7CC4F0</item>
+        <item name="kScrim">#FF1C1B2E</item>
+        <item name="kScrimHi">#F21C1B2E</item>
+        <item name="kScrimMid">#D91C1B2E</item>
+        <item name="kScrimLo">#B31C1B2E</item>
+        <item name="kScrimHud">#E61C1B2E</item>
+        <item name="kScrimSheet">#EE1C1B2E</item>
+        <item name="kScrimClear">#001C1B2E</item>
     </style>
     <style name="ThemeOverlay.Kitaab.Forest" parent="">
         <item name="kPrimary">#12281F</item>
@@ -42,6 +54,18 @@
         <item name="kTextOnAccent">#1C1B0E</item>
         <item name="kProgressTrack">#234536</item>
         <item name="kDivider">#234536</item>
+        <item name="kOnPrimary">#FFFFFF</item>
+        <item name="kOnPrimarySoft">#CCFFFFFF</item>
+        <item name="kOnPrimaryFaint">#33FFFFFF</item>
+        <item name="kHeroStart">#12281F</item>
+        <item name="kHeroEnd">#8FDCAB</item>
+        <item name="kScrim">#FF1C1B2E</item>
+        <item name="kScrimHi">#F21C1B2E</item>
+        <item name="kScrimMid">#D91C1B2E</item>
+        <item name="kScrimLo">#B31C1B2E</item>
+        <item name="kScrimHud">#E61C1B2E</item>
+        <item name="kScrimSheet">#EE1C1B2E</item>
+        <item name="kScrimClear">#001C1B2E</item>
     </style>
     <style name="ThemeOverlay.Kitaab.Rose" parent="">
         <item name="kPrimary">#2A1220</item>
@@ -63,6 +87,18 @@
         <item name="kTextOnAccent">#2B1220</item>
         <item name="kProgressTrack">#4A2A41</item>
         <item name="kDivider">#4A2A41</item>
+        <item name="kOnPrimary">#FFFFFF</item>
+        <item name="kOnPrimarySoft">#CCFFFFFF</item>
+        <item name="kOnPrimaryFaint">#33FFFFFF</item>
+        <item name="kHeroStart">#2A1220</item>
+        <item name="kHeroEnd">#F5A3C7</item>
+        <item name="kScrim">#FF1C1B2E</item>
+        <item name="kScrimHi">#F21C1B2E</item>
+        <item name="kScrimMid">#D91C1B2E</item>
+        <item name="kScrimLo">#B31C1B2E</item>
+        <item name="kScrimHud">#E61C1B2E</item>
+        <item name="kScrimSheet">#EE1C1B2E</item>
+        <item name="kScrimClear">#001C1B2E</item>
     </style>
     <style name="ThemeOverlay.Kitaab.Graphite" parent="">
         <item name="kPrimary">#1B1E23</item>
@@ -84,6 +120,18 @@
         <item name="kTextOnAccent">#1B1F24</item>
         <item name="kProgressTrack">#333943</item>
         <item name="kDivider">#333943</item>
+        <item name="kOnPrimary">#FFFFFF</item>
+        <item name="kOnPrimarySoft">#CCFFFFFF</item>
+        <item name="kOnPrimaryFaint">#33FFFFFF</item>
+        <item name="kHeroStart">#1B1E23</item>
+        <item name="kHeroEnd">#8AB4FF</item>
+        <item name="kScrim">#FF1C1B2E</item>
+        <item name="kScrimHi">#F21C1B2E</item>
+        <item name="kScrimMid">#D91C1B2E</item>
+        <item name="kScrimLo">#B31C1B2E</item>
+        <item name="kScrimHud">#E61C1B2E</item>
+        <item name="kScrimSheet">#EE1C1B2E</item>
+        <item name="kScrimClear">#001C1B2E</item>
     </style>
     <style name="ThemeOverlay.Kitaab.Black" parent="">
         <item name="kPrimary">#000000</item>
@@ -105,6 +153,18 @@
         <item name="kTextOnAccent">#1C1B2E</item>
         <item name="kProgressTrack">#262626</item>
         <item name="kDivider">#262626</item>
+        <item name="kOnPrimary">#FFFFFF</item>
+        <item name="kOnPrimarySoft">#CCFFFFFF</item>
+        <item name="kOnPrimaryFaint">#33FFFFFF</item>
+        <item name="kHeroStart">#000000</item>
+        <item name="kHeroEnd">#B4A7FF</item>
+        <item name="kScrim">#FF1C1B2E</item>
+        <item name="kScrimHi">#F21C1B2E</item>
+        <item name="kScrimMid">#D91C1B2E</item>
+        <item name="kScrimLo">#B31C1B2E</item>
+        <item name="kScrimHud">#E61C1B2E</item>
+        <item name="kScrimSheet">#EE1C1B2E</item>
+        <item name="kScrimClear">#001C1B2E</item>
     </style>
     <style name="ThemeOverlay.Kitaab.Paper" parent="">
         <item name="kPrimary">#3A2A1A</item>
@@ -126,6 +186,18 @@
         <item name="kTextOnAccent">#2A1F0E</item>
         <item name="kProgressTrack">#46361F</item>
         <item name="kDivider">#46361F</item>
+        <item name="kOnPrimary">#FFFFFF</item>
+        <item name="kOnPrimarySoft">#CCFFFFFF</item>
+        <item name="kOnPrimaryFaint">#33FFFFFF</item>
+        <item name="kHeroStart">#3A2A1A</item>
+        <item name="kHeroEnd">#E3B27A</item>
+        <item name="kScrim">#FF1C1B2E</item>
+        <item name="kScrimHi">#F21C1B2E</item>
+        <item name="kScrimMid">#D91C1B2E</item>
+        <item name="kScrimLo">#B31C1B2E</item>
+        <item name="kScrimHud">#E61C1B2E</item>
+        <item name="kScrimSheet">#EE1C1B2E</item>
+        <item name="kScrimClear">#001C1B2E</item>
     </style>
     <style name="ThemeOverlay.Kitaab.Sky" parent="">
         <item name="kPrimary">#14264A</item>
@@ -147,6 +219,18 @@
         <item name="kTextOnAccent">#2A1E00</item>
         <item name="kProgressTrack">#223559</item>
         <item name="kDivider">#223559</item>
+        <item name="kOnPrimary">#FFFFFF</item>
+        <item name="kOnPrimarySoft">#CCFFFFFF</item>
+        <item name="kOnPrimaryFaint">#33FFFFFF</item>
+        <item name="kHeroStart">#14264A</item>
+        <item name="kHeroEnd">#8AB4FF</item>
+        <item name="kScrim">#FF1C1B2E</item>
+        <item name="kScrimHi">#F21C1B2E</item>
+        <item name="kScrimMid">#D91C1B2E</item>
+        <item name="kScrimLo">#B31C1B2E</item>
+        <item name="kScrimHud">#E61C1B2E</item>
+        <item name="kScrimSheet">#EE1C1B2E</item>
+        <item name="kScrimClear">#001C1B2E</item>
     </style>
     <style name="ThemeOverlay.Kitaab.Mint" parent="">
         <item name="kPrimary">#0F2E28</item>
@@ -168,5 +252,51 @@
         <item name="kTextOnAccent">#2A140B</item>
         <item name="kProgressTrack">#1F463E</item>
         <item name="kDivider">#1F463E</item>
+        <item name="kOnPrimary">#FFFFFF</item>
+        <item name="kOnPrimarySoft">#CCFFFFFF</item>
+        <item name="kOnPrimaryFaint">#33FFFFFF</item>
+        <item name="kHeroStart">#0F2E28</item>
+        <item name="kHeroEnd">#6FDCC3</item>
+        <item name="kScrim">#FF1C1B2E</item>
+        <item name="kScrimHi">#F21C1B2E</item>
+        <item name="kScrimMid">#D91C1B2E</item>
+        <item name="kScrimLo">#B31C1B2E</item>
+        <item name="kScrimHud">#E61C1B2E</item>
+        <item name="kScrimSheet">#EE1C1B2E</item>
+        <item name="kScrimClear">#001C1B2E</item>
+    </style>
+    <!-- Booky (night): deep green and gold -->
+    <style name="ThemeOverlay.Kitaab.Booky" parent="">
+        <item name="kPrimary">#0D1815</item>
+        <item name="kPrimaryDark">#08110F</item>
+        <item name="kPrimaryLight">#16251F</item>
+        <item name="kBrand">#D8B24A</item>
+        <item name="kOnBrand">#1A1405</item>
+        <item name="kAccent">#D8B24A</item>
+        <item name="kAccentDark">#E6C770</item>
+        <item name="kSuccess">#5BCB8A</item>
+        <item name="kBackground">#0D1815</item>
+        <item name="kSurface">#16251F</item>
+        <item name="kCardBg">#16251F</item>
+        <item name="kSurfaceVariant">#1E3329</item>
+        <item name="kSkeleton">#1E3329</item>
+        <item name="kTextPrimary">#EAE4D0</item>
+        <item name="kTextSecondary">#9AA79F</item>
+        <item name="kTextOnDark">#FFFFFF</item>
+        <item name="kTextOnAccent">#1A1405</item>
+        <item name="kProgressTrack">#26382F</item>
+        <item name="kDivider">#26382F</item>
+        <item name="kOnPrimary">#EAE4D0</item>
+        <item name="kOnPrimarySoft">#B3EAE4D0</item>
+        <item name="kOnPrimaryFaint">#22EAE4D0</item>
+        <item name="kHeroStart">#1E3329</item>
+        <item name="kHeroEnd">#28463A</item>
+        <item name="kScrim">#FF0D1815</item>
+        <item name="kScrimHi">#F20D1815</item>
+        <item name="kScrimMid">#D90D1815</item>
+        <item name="kScrimLo">#B30D1815</item>
+        <item name="kScrimHud">#E60D1815</item>
+        <item name="kScrimSheet">#EE0D1815</item>
+        <item name="kScrimClear">#000D1815</item>
     </style>
 </resources>

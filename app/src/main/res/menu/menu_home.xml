@@ -6,30 +6,28 @@
         android:icon="@drawable/ic_toolbar_search"
         app:actionViewClass="androidx.appcompat.widget.SearchView"
         app:showAsAction="always|collapseActionView"/>
+    <item android:id="@+id/action_finished"
+        android:title="Finished books"
+        android:icon="@drawable/ic_toolbar_trophy"
+        app:showAsAction="always"/>
     <item android:id="@+id/action_refresh"
         android:title="Refresh"
-        android:icon="@android:drawable/ic_menu_rotate"
+        android:icon="@drawable/ic_q_sync"
+        app:iconTint="?attr/kOnPrimary"
         app:showAsAction="ifRoom"/>
-    <item android:id="@+id/action_quran"
-        android:title="📖 القرآن الكريم"
-        app:showAsAction="never"/>
     <!-- Library -->
     <item android:id="@+id/action_sort"
         android:title="Sort books"
         app:showAsAction="never"/>
-    <item android:id="@+id/action_finished"
-        android:title="Finished shelf"
-        android:icon="@drawable/ic_toolbar_trophy"
-        app:showAsAction="always"/>
     <item android:id="@+id/action_shelves"
         android:title="My shelves"
         app:showAsAction="never"/>
-    <!-- Reading -->
-    <item android:id="@+id/action_heatmap"
-        android:title="Reading heatmap"
-        app:showAsAction="never"/>
+    <!-- Reading stats and the heatmap live on one screen -->
     <item android:id="@+id/action_stats"
         android:title="Reading stats"
+        app:showAsAction="never"/>
+    <item android:id="@+id/action_appearance"
+        android:title="Appearance"
         app:showAsAction="never"/>
     <!-- Wi-Fi only, Backup &amp; restore, Sync history and Switch user are in Settings -->
     <item android:id="@+id/action_settings"

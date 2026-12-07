@@ -138,7 +138,8 @@ class PdfEditActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 else android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
             window.attributes = lp
         }
-        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars =
+            com.pdfreader.app.ui.base.ThemeColors.isLight(themeColor(R.attr.kPrimary))
         window.navigationBarColor = themeColor(R.attr.kSurface)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())

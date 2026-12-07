@@ -31,6 +31,8 @@ import java.time.LocalDate
 /** Prayer times: the next prayer with a live countdown, the day's six times with an alert choice for each, day by day. */
 class PrayerActivity : BaseActivity() {
 
+    override val autoBars get() = false
+
     private lateinit var th: QTheme
     private lateinit var store: PrayerStore
     private var day: LocalDate = LocalDate.now()

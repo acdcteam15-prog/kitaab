@@ -23,6 +23,18 @@
         <item name="kTextOnAccent">@color/text_on_accent</item>
         <item name="kProgressTrack">@color/progress_track</item>
         <item name="kDivider">@color/divider</item>
+        <item name="kOnPrimary">#FFFFFF</item>
+        <item name="kOnPrimarySoft">#CCFFFFFF</item>
+        <item name="kOnPrimaryFaint">#33FFFFFF</item>
+        <item name="kHeroStart">@color/primary</item>
+        <item name="kHeroEnd">@color/brand</item>
+        <item name="kScrim">#FF1C1B2E</item>
+        <item name="kScrimHi">#F21C1B2E</item>
+        <item name="kScrimMid">#D91C1B2E</item>
+        <item name="kScrimLo">#B31C1B2E</item>
+        <item name="kScrimHud">#E61C1B2E</item>
+        <item name="kScrimSheet">#EE1C1B2E</item>
+        <item name="kScrimClear">#001C1B2E</item>
         <item name="colorPrimary">?attr/kBrand</item>
         <item name="colorOnPrimary">?attr/kOnBrand</item>
         <item name="colorPrimaryContainer">?attr/kSurfaceVariant</item>
@@ -63,7 +75,7 @@
 
     <!-- Typography -->
     <style name="Kitaab.Text.Display" parent="TextAppearance.Material3.HeadlineSmall">
-        <item name="android:textColor">?attr/kTextOnDark</item>
+        <item name="android:textColor">?attr/kOnPrimary</item>
         <item name="android:textStyle">bold</item>
     </style>
     <style name="Kitaab.Text.Section" parent="TextAppearance.Material3.TitleMedium">
@@ -83,6 +95,13 @@
 
     <!-- Used by home/stats toolbar popupTheme -->
     <style name="ToolbarTheme" parent="ThemeOverlay.Material3.Dark.ActionBar">
+        <item name="android:textColorPrimary">?attr/kOnPrimary</item>
+        <item name="android:textColorSecondary">?attr/kOnPrimarySoft</item>
+        <item name="colorControlNormal">?attr/kOnPrimary</item>
+    </style>
+
+    <!-- The PDF reader's overlay toolbar sits on a dark scrim, so its icons and title stay light -->
+    <style name="ToolbarThemeDark" parent="ThemeOverlay.Material3.Dark.ActionBar">
         <item name="android:textColorPrimary">#FFFFFF</item>
         <item name="android:textColorSecondary">#AAFFFFFF</item>
         <item name="colorControlNormal">#FFFFFF</item>
@@ -100,7 +119,7 @@
     <!-- Used by activity_reader.xml -->
     <style name="DarkPopupTheme" parent="ThemeOverlay.Material3.Dark">
         <item name="android:textColor">#FFFFFF</item>
-        <item name="android:background">#1C1B2E</item>
+        <item name="android:background">?attr/kScrim</item>
     </style>
 
     <!-- Home building blocks -->
@@ -132,14 +151,14 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:text">0</item>
-        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textColor">?attr/kOnPrimary</item>
         <item name="android:textSize">22sp</item>
         <item name="android:textStyle">bold</item>
     </style>
     <style name="Widget.Kitaab.YearLabel" parent="">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:textColor">#B3FFFFFF</item>
+        <item name="android:textColor">?attr/kOnPrimarySoft</item>
         <item name="android:textSize">11sp</item>
     </style>
     <style name="Widget.Kitaab.StatCell" parent="">

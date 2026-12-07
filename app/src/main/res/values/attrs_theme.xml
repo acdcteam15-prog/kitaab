@@ -20,4 +20,17 @@
     <attr name="kTextOnAccent" format="color|reference"/>
     <attr name="kProgressTrack" format="color|reference"/>
     <attr name="kDivider" format="color|reference"/>
+    <!-- Text, icons and tracks that sit on the header band / hero card (kPrimary) -->
+    <attr name="kOnPrimary" format="color|reference"/>
+    <attr name="kOnPrimarySoft" format="color|reference"/>
+    <attr name="kOnPrimaryFaint" format="color|reference"/>
+    <attr name="kHeroStart" format="color|reference"/>
+    <attr name="kHeroEnd" format="color|reference"/>
+    <attr name="kScrim" format="color|reference"/>
+    <attr name="kScrimHi" format="color|reference"/>
+    <attr name="kScrimMid" format="color|reference"/>
+    <attr name="kScrimLo" format="color|reference"/>
+    <attr name="kScrimHud" format="color|reference"/>
+    <attr name="kScrimSheet" format="color|reference"/>
+    <attr name="kScrimClear" format="color|reference"/>
 </resources>

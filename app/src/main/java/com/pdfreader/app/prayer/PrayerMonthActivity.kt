@@ -15,6 +15,8 @@ import java.time.LocalDate
 
 /** The whole month's table: one row per day, the six times, today highlighted; month by month. */
 class PrayerMonthActivity : BaseActivity() {
+
+    override val autoBars get() = false
     private lateinit var th: QTheme
     private lateinit var store: PrayerStore
     private var month: LocalDate = LocalDate.now().withDayOfMonth(1)

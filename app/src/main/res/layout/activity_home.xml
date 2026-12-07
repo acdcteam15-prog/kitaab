@@ -61,7 +61,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:textColor="#CCFFFFFF"
+                            android:textColor="?attr/kOnPrimarySoft"
                             android:textSize="13sp"/>
                     </LinearLayout>
 
@@ -83,7 +83,7 @@
                 android:layout_height="?attr/actionBarSize"
                 android:background="@android:color/transparent"
                 app:layout_collapseMode="pin"
-                app:titleTextColor="?attr/kTextOnDark"
+                app:titleTextColor="?attr/kOnPrimary"
                 app:popupTheme="@style/OverflowMenuStyle"/>
 
         </com.google.android.material.appbar.CollapsingToolbarLayout>
@@ -146,153 +146,265 @@
                     android:textSize="12sp"
                     android:visibility="gone"/>
 
-                <!-- Quran card: continue reading + khatma -->
+                <!-- ═══ Hero: Continue reading ═══ -->
                 <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardQuran"
+                    android:id="@+id/cardContinueReading"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="@dimen/space_m"
                     android:layout_marginTop="@dimen/space_m"
                     android:clickable="true"
                     android:focusable="true"
-                    app:cardBackgroundColor="?attr/kCardBg"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="@android:color/transparent"
                     app:cardCornerRadius="@dimen/radius_hero"
-                    app:cardElevation="2dp"
-                    app:strokeColor="?attr/kAccent"
-                    app:strokeWidth="1dp">
+                    app:cardElevation="6dp">
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layoutDirection="rtl"
+                        android:background="@drawable/bg_hero"
+                        android:baselineAligned="false"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:padding="14dp">
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="📖"
-                            android:textSize="34sp"/>
+                        android:padding="@dimen/space_m">
+
+                        <com.google.android.material.imageview.ShapeableImageView
+                            android:id="@+id/ivContinueCover"
+                            android:layout_width="92dp"
+                            android:layout_height="136dp"
+                            android:background="?attr/kPrimaryLight"
+                            android:elevation="4dp"
+                            android:scaleType="centerCrop"
+                            android:transitionName="book_cover"
+                            android:contentDescription="Book cover"
+                            app:shapeAppearanceOverlay="@style/Kitaab.Shape.Medium"/>
+
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginHorizontal="12dp"
                             android:layout_weight="1"
+                            android:layout_marginStart="@dimen/space_m"
                             android:orientation="vertical">
+
                             <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="CONTINUE READING"
+                                android:letterSpacing="0.1"
+                                android:textColor="?attr/kOnPrimarySoft"
+                                android:textSize="10sp"
+                                android:textStyle="bold"/>
+
+                            <TextView
+                                android:id="@+id/tvContinueTitle"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="القرآن الكريم"
-                                android:textColor="?attr/kTextPrimary"
-                                android:textSize="18sp"
+                                android:layout_marginTop="6dp"
+                                android:ellipsize="end"
+                                android:maxLines="2"
+                                android:textColor="?attr/kOnPrimary"
+                                android:textSize="17sp"
                                 android:textStyle="bold"/>
+
+                            <TextView
+                                android:id="@+id/tvContinuePage"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:textColor="?attr/kOnPrimarySoft"
+                                android:textSize="12sp"/>
+
+                            <com.google.android.material.progressindicator.LinearProgressIndicator
+                                android:id="@+id/progressContinue"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="10dp"
+                                android:max="100"
+                                app:indicatorColor="?attr/kAccent"
+                                app:trackColor="?attr/kOnPrimaryFaint"
+                                app:trackCornerRadius="4dp"
+                                app:trackThickness="6dp"
+                                app:indicatorTrackGapSize="0dp"
+                                app:trackStopIndicatorSize="0dp"/>
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnContinueReading"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:minHeight="40dp"
+                                android:layout_marginTop="12dp"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:paddingHorizontal="20dp"
+                                android:paddingVertical="8dp"
+                                android:text="Continue  ›"
+                                android:textColor="?attr/kTextOnAccent"
+                                android:textSize="13sp"
+                                android:textStyle="bold"
+                                app:backgroundTint="?attr/kAccent"
+                                app:cornerRadius="20dp"/>
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Quran + prayer: two compact cards side by side (right to left, like the text) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/space_m"
+                    android:layout_marginTop="@dimen/space_m"
+                    android:baselineAligned="false"
+                    android:layoutDirection="rtl"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardQuran"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:cardBackgroundColor="?attr/kCardBg"
+                        app:cardCornerRadius="20dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="?attr/kDivider"
+                        app:strokeWidth="1dp">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layoutDirection="rtl"
+                            android:orientation="vertical"
+                            android:padding="14dp">
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+                                <ImageView
+                                    android:layout_width="36dp"
+                                    android:layout_height="36dp"
+                                    android:background="@drawable/bg_icon_chip"
+                                    android:contentDescription="@null"
+                                    android:padding="7dp"
+                                    android:src="@drawable/ic_q_book"
+                                    app:tint="?attr/kAccentDark"/>
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="10dp"
+                                    android:layout_weight="1"
+                                    android:maxLines="1"
+                                    android:text="القرآن الكريم"
+                                    android:textColor="?attr/kTextPrimary"
+                                    android:textSize="16sp"
+                                    android:textStyle="bold"/>
+                            </LinearLayout>
                             <TextView
                                 android:id="@+id/tvQuranLine"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:layout_marginTop="10dp"
+                                android:ellipsize="end"
+                                android:maxLines="2"
+                                android:minLines="2"
                                 android:textColor="?attr/kTextSecondary"
-                                android:textSize="13sp"/>
+                                android:textSize="12sp"/>
                             <TextView
                                 android:id="@+id/tvQuranMark"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="6dp"
                                 android:background="@drawable/bg_pill"
+                                android:ellipsize="end"
+                                android:maxLines="1"
                                 android:paddingHorizontal="10dp"
-                                android:paddingVertical="5dp"
-                                android:textColor="?attr/kAccent"
-                                android:textSize="13sp"
+                                android:paddingVertical="4dp"
+                                android:textColor="?attr/kAccentDark"
+                                android:textSize="11sp"
                                 android:textStyle="bold"
                                 android:visibility="gone"/>
+                            <TextView
+                                android:id="@+id/tvQuranContinue"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="10dp"
+                                android:background="@drawable/bg_btn_accent"
+                                android:gravity="center"
+                                android:paddingVertical="8dp"
+                                android:text="تابع"
+                                android:textColor="?attr/kTextOnAccent"
+                                android:textStyle="bold"/>
                         </LinearLayout>
-                        <TextView
-                            android:id="@+id/tvQuranContinue"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/bg_offline_banner"
-                            android:backgroundTint="?attr/kAccent"
-                            android:paddingHorizontal="14dp"
-                            android:paddingVertical="8dp"
-                            android:text="تابع"
-                            android:textColor="?attr/kTextOnAccent"
-                            android:textStyle="bold"/>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                    </com.google.android.material.card.MaterialCardView>
 
-                <!-- Prayer times: next prayer, countdown, the five times -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardPrayer"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/space_m"
-                    android:layout_marginTop="@dimen/space_s"
-                    android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="?attr/kCardBg"
-                    app:cardCornerRadius="@dimen/radius_hero"
-                    app:cardElevation="2dp"
-                    app:strokeColor="?attr/kAccent"
-                    app:strokeWidth="1dp">
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layoutDirection="rtl"
-                        android:orientation="vertical"
-                        android:padding="14dp">
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardPrayer"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:cardBackgroundColor="?attr/kCardBg"
+                        app:cardCornerRadius="20dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="?attr/kDivider"
+                        app:strokeWidth="1dp">
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="🕌"
-                                android:textSize="30sp"/>
+                            android:layoutDirection="rtl"
+                            android:orientation="vertical"
+                            android:padding="14dp">
                             <LinearLayout
-                                android:layout_width="0dp"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginHorizontal="12dp"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+                                <ImageView
+                                    android:layout_width="36dp"
+                                    android:layout_height="36dp"
+                                    android:background="@drawable/bg_icon_chip"
+                                    android:contentDescription="@null"
+                                    android:padding="7dp"
+                                    android:src="@drawable/ic_q_mosque"
+                                    app:tint="?attr/kAccentDark"/>
                                 <TextView
                                     android:id="@+id/tvPrayerTitle"
-                                    android:layout_width="match_parent"
+                                    android:layout_width="0dp"
                                     android:layout_height="wrap_content"
+                                    android:layout_marginStart="10dp"
+                                    android:layout_weight="1"
                                     android:maxLines="1"
-                                    android:textColor="?attr/kTextSecondary"
-                                    android:textSize="12sp"/>
-                                <TextView
-                                    android:id="@+id/tvPrayerNext"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
+                                    android:text="مواقيت الصلاة"
                                     android:textColor="?attr/kTextPrimary"
-                                    android:textSize="18sp"
+                                    android:textSize="16sp"
                                     android:textStyle="bold"/>
                             </LinearLayout>
                             <TextView
-                                android:id="@+id/tvPrayerCountdown"
-                                android:layout_width="wrap_content"
+                                android:id="@+id/tvPrayerNext"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:background="@drawable/bg_pill"
-                                android:paddingHorizontal="12dp"
-                                android:paddingVertical="6dp"
-                                android:textColor="?attr/kAccent"
-                                android:textSize="14sp"
+                                android:layout_marginTop="10dp"
+                                android:minLines="2"
+                                android:textColor="?attr/kTextSecondary"
+                                android:textSize="12sp"/>
+                            <TextView
+                                android:id="@+id/tvPrayerCountdown"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="10dp"
+                                android:background="@drawable/bg_btn_soft"
+                                android:gravity="center"
+                                android:paddingVertical="8dp"
+                                android:textColor="?attr/kAccentDark"
+                                android:textSize="15sp"
                                 android:textStyle="bold"/>
                         </LinearLayout>
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:orientation="horizontal">
-                            <TextView android:id="@+id/tvP1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="11sp" android:textColor="?attr/kTextSecondary"/>
-                            <TextView android:id="@+id/tvP2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="11sp" android:textColor="?attr/kTextSecondary"/>
-                            <TextView android:id="@+id/tvP3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="11sp" android:textColor="?attr/kTextSecondary"/>
-                            <TextView android:id="@+id/tvP4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="11sp" android:textColor="?attr/kTextSecondary"/>
-                            <TextView android:id="@+id/tvP5" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="11sp" android:textColor="?attr/kTextSecondary"/>
-                        </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
 
                 <!-- Status pills: sync + streak -->
                 <LinearLayout
@@ -357,108 +469,6 @@
                             android:layout_marginStart="6dp" android:background="@drawable/bg_skeleton"/>
                     </LinearLayout>
                 </LinearLayout>
-
-                <!-- ═══ Hero: Continue reading ═══ -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardContinueReading"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/space_m"
-                    android:layout_marginTop="@dimen/space_m"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:visibility="gone"
-                    app:cardBackgroundColor="@android:color/transparent"
-                    app:cardCornerRadius="@dimen/radius_hero"
-                    app:cardElevation="6dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_hero"
-                        android:baselineAligned="false"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:padding="@dimen/space_m">
-
-                        <com.google.android.material.imageview.ShapeableImageView
-                            android:id="@+id/ivContinueCover"
-                            android:layout_width="92dp"
-                            android:layout_height="136dp"
-                            android:background="?attr/kPrimaryLight"
-                            android:elevation="4dp"
-                            android:scaleType="centerCrop"
-                            android:transitionName="book_cover"
-                            android:contentDescription="Book cover"
-                            app:shapeAppearanceOverlay="@style/Kitaab.Shape.Medium"/>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="@dimen/space_m"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="CONTINUE READING"
-                                android:letterSpacing="0.1"
-                                android:textColor="#B3FFFFFF"
-                                android:textSize="10sp"
-                                android:textStyle="bold"/>
-
-                            <TextView
-                                android:id="@+id/tvContinueTitle"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
-                                android:ellipsize="end"
-                                android:maxLines="2"
-                                android:textColor="#FFFFFF"
-                                android:textSize="17sp"
-                                android:textStyle="bold"/>
-
-                            <TextView
-                                android:id="@+id/tvContinuePage"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:textColor="#CCFFFFFF"
-                                android:textSize="12sp"/>
-
-                            <com.google.android.material.progressindicator.LinearProgressIndicator
-                                android:id="@+id/progressContinue"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="10dp"
-                                android:max="100"
-                                app:indicatorColor="?attr/kAccent"
-                                app:trackColor="#33FFFFFF"
-                                app:trackCornerRadius="4dp"
-                                app:trackThickness="6dp"
-                                app:indicatorTrackGapSize="0dp"
-                                app:trackStopIndicatorSize="0dp"/>
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnContinueReading"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:minHeight="40dp"
-                                android:layout_marginTop="12dp"
-                                android:insetTop="0dp"
-                                android:insetBottom="0dp"
-                                android:paddingHorizontal="20dp"
-                                android:paddingVertical="8dp"
-                                android:text="Continue  ›"
-                                android:textColor="?attr/kTextOnAccent"
-                                android:textSize="13sp"
-                                android:textStyle="bold"
-                                app:backgroundTint="?attr/kAccent"
-                                app:cornerRadius="20dp"/>
-                        </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
 
                 <!-- ═══ This week ═══ -->
                 <com.google.android.material.card.MaterialCardView

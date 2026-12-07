@@ -71,6 +71,8 @@ import kotlinx.coroutines.withContext
  */
 class QuranReaderActivity : BaseActivity() {
 
+    override val autoBars get() = false
+
     private lateinit var idx: QuranIndex
     private lateinit var ayat: List<String>
     private val store by lazy { QuranStore.get(this) }
@@ -820,7 +822,7 @@ class QuranReaderActivity : BaseActivity() {
         items += SheetItem(R.drawable.ic_q_check, "الختمة") { QuranKhatma.show(this, g) { refreshAll() } }
         items += SheetItem(R.drawable.ic_q_play, "القارئ", recName) { chooseReciter() }
         items += SheetItem(R.drawable.ic_q_book, "طريقة العرض", if (pageMode) "صفحة كاملة" else "قائمة") { switchPageMode(!pageMode) }
-        items += SheetItem(R.drawable.ic_q_note, "المظهر", th.name) { QuranThemes.save(this, QuranThemes.next(th)); recreate() }
+        items += SheetItem(R.drawable.ic_q_sun, "المظهر", th.name) { com.pdfreader.app.ui.base.AppearanceSheet.show(this, true) }
         if (pageMode) {
             items += SheetItem(R.drawable.ic_q_range, "حجم الخط والتباعد") { showPageLook() }
             items += SheetItem(R.drawable.ic_q_next, "التقليب", if (turnStyle == "v") "أعلى / أسفل" else "يمين / يسار") { chooseTurnStyle() }

@@ -1,4 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Booky outline icon: 24 grid, thin round stroke, faint shadow above and below (generated) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#FF000000" android:pathData="M8,5v14l11,-7z"/>
+    <group android:translateY="-0.7">
+        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeAlpha="0.22" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M8,5.5v13a.8,.8 0 0 0 1.2,.7l10,-6.5a.8,.8 0 0 0 0,-1.4l-10,-6.5A.8,.8 0 0 0 8,5.5z"/>
+    </group>
+    <group android:translateY="0.7">
+        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeAlpha="0.22" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M8,5.5v13a.8,.8 0 0 0 1.2,.7l10,-6.5a.8,.8 0 0 0 0,-1.4l-10,-6.5A.8,.8 0 0 0 8,5.5z"/>
+    </group>
+    <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeAlpha="1.0" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M8,5.5v13a.8,.8 0 0 0 1.2,.7l10,-6.5a.8,.8 0 0 0 0,-1.4l-10,-6.5A.8,.8 0 0 0 8,5.5z"/>
 </vector>

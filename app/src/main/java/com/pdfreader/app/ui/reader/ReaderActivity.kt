@@ -53,6 +53,8 @@ import kotlin.math.roundToInt
 
 class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
+    override val autoBars get() = false
+
     private lateinit var binding: ActivityReaderBinding
     private lateinit var prefs: PreferenceManager
     private val extras by lazy { com.pdfreader.app.utils.ReaderPrefs(this) }

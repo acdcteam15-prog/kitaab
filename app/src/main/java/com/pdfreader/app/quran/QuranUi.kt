@@ -168,18 +168,24 @@ internal class QTheme(
     val bg: Int, val surface: Int, val ink: Int, val inkSoft: Int, val accent: Int, val banner: Int, val onAccent: Int
 )
 
+/**
+ * The Quran and prayer screens do not have a look of their own any more: they read the app's colour theme
+ * (Settings > Appearance), so the library, the PDF reader, the Quran and the prayer screens always match.
+ */
 internal object QuranThemes {
-    val paper = QTheme("paper", "ورقي", 0xFFF8F1DE.toInt(), 0xFFFFFBEF.toInt(), 0xFF2A2118.toInt(), 0xFF7A6A52.toInt(), 0xFFA8761B.toInt(), 0xFFF0E3BE.toInt(), 0xFFFFFFFF.toInt())
-    val white = QTheme("white", "أبيض", 0xFFFFFFFF.toInt(), 0xFFF4F5F7.toInt(), 0xFF111318.toInt(), 0xFF6B7078.toInt(), 0xFF0E7C66.toInt(), 0xFFE7F3EF.toInt(), 0xFFFFFFFF.toInt())
-    val night = QTheme("night", "ليلي", 0xFF0D1815.toInt(), 0xFF16251F.toInt(), 0xFFEAE4D0.toInt(), 0xFF9AA79F.toInt(), 0xFFD8B24A.toInt(), 0xFF1E3329.toInt(), 0xFF1A1405.toInt())
-    val all = listOf(paper, white, night)
-
     fun current(ctx: Context): QTheme {
-        val id = ctx.getSharedPreferences("quran_ui", Context.MODE_PRIVATE).getString("theme", "paper")
-        return all.firstOrNull { it.id == id } ?: paper
+        fun c(attr: Int) = ThemeColors.get(ctx, attr)
+        val bg = c(R.attr.kBackground)
+        val dark = !ThemeColors.isLight(bg)
+        val accent = c(R.attr.kAccentDark)          // the readable accent: deeper by day, lighter by night
+        return QTheme(
+            id = if (dark) "night" else "light",
+            name = if (dark) "داكن" else "فاتح",
+            bg = bg, surface = c(R.attr.kSurface), ink = c(R.attr.kTextPrimary), inkSoft = c(R.attr.kTextSecondary),
+            accent = accent, banner = c(R.attr.kSurfaceVariant),
+            onAccent = if (ThemeColors.isLight(accent)) 0xFF1A1405.toInt() else 0xFFFFFFFF.toInt()
+        )
     }
-    fun save(ctx: Context, t: QTheme) = ctx.getSharedPreferences("quran_ui", Context.MODE_PRIVATE).edit().putString("theme", t.id).apply()
-    fun next(t: QTheme) = all[(all.indexOf(t) + 1) % all.size]
 }
 
 internal fun rounded(color: Int, radiusDp: Float, ctx: Context, strokeColor: Int? = null, strokeDp: Float = 1.2f) =

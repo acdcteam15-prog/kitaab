@@ -1,1 +1,1 @@
-Main page: magnifier and trophy buttons in the toolbar, smaller header, Finished shelf moved to the trophy button. Removed whole-word option in Quran search.
+One look for the whole app: new Booky theme, Appearance sheet, new outline icons, simpler main page, one Settings page and rebuilt Reading stats.

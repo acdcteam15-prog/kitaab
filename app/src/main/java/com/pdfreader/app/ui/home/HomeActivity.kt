@@ -230,17 +230,9 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val (p, at) = com.pdfreader.app.prayer.PrayerWidget.next(this, now)
         val shown = if (today.millis(com.pdfreader.app.prayer.Prayer.ISHA) <= now) com.pdfreader.app.prayer.PrayerCalc.day(date.plusDays(1), s) else today
         binding.cardPrayer.setOnClickListener { startActivity(Intent(this, com.pdfreader.app.prayer.PrayerActivity::class.java)) }
-        binding.tvPrayerTitle.text = "مواقيت الصلاة · ${st.placeName}"
-        binding.tvPrayerNext.text = "${p.ar}  ${ar(shown.clock(p))}"
+        binding.tvPrayerNext.text = "الصلاة القادمة\n${p.ar} · ${ar(shown.clock(p))}"
         val left = ((at - now) / 1000L).coerceAtLeast(0)
         binding.tvPrayerCountdown.text = ar("%02d:%02d:%02d".format(left / 3600, left % 3600 / 60, left % 60))
-        val views = listOf(binding.tvP1, binding.tvP2, binding.tvP3, binding.tvP4, binding.tvP5)
-        val order = listOf(com.pdfreader.app.prayer.Prayer.FAJR, com.pdfreader.app.prayer.Prayer.DHUHR, com.pdfreader.app.prayer.Prayer.ASR,
-            com.pdfreader.app.prayer.Prayer.MAGHRIB, com.pdfreader.app.prayer.Prayer.ISHA)
-        for ((i, q) in order.withIndex()) {
-            views[i].text = q.ar + "\n" + ar(shown.clock(q))
-            views[i].setTextColor(themeColor(if (q == p) R.attr.kAccent else R.attr.kTextSecondary))
-        }
     }
 
     private fun updateQuranCard() {
@@ -1128,13 +1120,12 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
-        R.id.action_quran       -> { startActivity(Intent(this, com.pdfreader.app.quran.QuranHomeActivity::class.java)); true }
         R.id.action_refresh     -> { app.requestSync("menu-refresh"); loadBooks(); true }
         R.id.action_sort        -> { showSortDialog(); true }
         R.id.action_finished    -> { startActivity(Intent(this, FinishedShelfActivity::class.java)); true }
         R.id.action_shelves     -> { startActivity(Intent(this, com.pdfreader.app.ui.shelves.ShelvesActivity::class.java)); true }
         R.id.action_stats       -> { startActivity(Intent(this, StatsActivity::class.java)); true }
-        R.id.action_heatmap     -> { startActivity(Intent(this, com.pdfreader.app.ui.stats.HeatmapActivity::class.java)); true }
+        R.id.action_appearance  -> { com.pdfreader.app.ui.base.AppearanceSheet.show(this); true }
         R.id.action_settings    -> { startActivity(Intent(this, SettingsActivity::class.java)); true }
         else -> super.onOptionsItemSelected(item)
     }

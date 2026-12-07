@@ -1,3 +1,23 @@
+# Booky 1.12.0 — change report (one look for the whole app)
+
+- **One theme everywhere.** The library, PDF reader, Quran, prayer screens, stats and settings now share the same colours. The Quran and prayer screens
+  no longer have a look of their own: they read the app theme. New default palette **Booky** (cream and gold by day, deep green and gold by night);
+  the other eight palettes are still there. Light / Dark / System and the palette are chosen in one place: **Appearance** (library menu, Settings,
+  Quran reader menu «المظهر»). If you had picked a palette before, it is kept; only an untouched install switches to Booky.
+- **Flat headers.** In Booky the header band, status bar and navigation bar match the page; the bar icons switch between dark and light by themselves
+  in every palette. The PDF reader's overlay bars and the goal ring follow the theme too.
+- **New outline icon set** (37 icons): thin round strokes with a faint shadow above and below, same style on every screen; the emoji on the main-page
+  cards and the old system icons are replaced.
+- **Simpler main page**: Continue reading first, then the Quran and Prayer cards side by side (Prayer shows the next prayer and a live countdown; the
+  five times are on the prayer screen), then the library. The menu is shorter: Search, Finished (trophy), Refresh, then Sort, Shelves, Reading stats,
+  Appearance, Settings. The «القرآن» menu item and the separate heatmap item are gone (the heatmap opens from Reading stats).
+- **One Settings page** with sections: Appearance, Reading, Quran and prayer, Sync and storage, Account and updates. Same controls as before, plus one-tap
+  links to the Quran, prayer times and prayer alerts/calculation.
+- **Reading stats** rebuilt: streak, this week, total time, books finished, Quran streak and khatmas, a 7-day Quran minutes chart, one card per book with a
+  progress bar, and the heatmap link.
+- Not compiled here (no Android SDK) and not seen on a phone: the Booky palette in dark and light, the flat header on every screen, the new Settings
+  and Stats pages, the home cards, and the PDF reader overlay colours. PDF reading has no per-day record, so the 7-day chart is for the Quran only.
+
 # Booky 1.11.1 — change report (lighter main page)
 
 - **Library header**: the search bar is gone; a magnifier in the toolbar opens a search field over the toolbar (the library filters as you type, closing it clears the filter).

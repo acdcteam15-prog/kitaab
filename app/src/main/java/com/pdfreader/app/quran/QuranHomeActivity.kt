@@ -29,6 +29,8 @@ import kotlinx.coroutines.withContext
  */
 class QuranHomeActivity : BaseActivity() {
 
+    override val autoBars get() = false
+
     private lateinit var idx: QuranIndex
     private lateinit var ayat: List<String>
     private val store by lazy { QuranStore.get(this) }

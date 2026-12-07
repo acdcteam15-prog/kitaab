@@ -28,6 +28,8 @@ import kotlin.concurrent.thread
 
 /** Everything about prayer times in one scrolling page: place, calculation, alerts, sounds, and the permissions the alarms need. */
 class PrayerSettingsActivity : BaseActivity() {
+
+    override val autoBars get() = false
     private lateinit var th: QTheme
     private lateinit var store: PrayerStore
     private lateinit var content: LinearLayout

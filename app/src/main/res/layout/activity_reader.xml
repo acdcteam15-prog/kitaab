@@ -60,7 +60,7 @@
         android:layout_gravity="top|center_horizontal"
         android:layout_marginTop="100dp"
         android:visibility="gone"
-        app:cardBackgroundColor="#F21C1B2E"
+        app:cardBackgroundColor="?attr/kScrimHi"
         app:cardCornerRadius="28dp"
         app:cardElevation="12dp">
         <LinearLayout
@@ -103,7 +103,7 @@
         android:layout_gravity="bottom|center_horizontal"
         android:layout_marginBottom="28dp"
         android:visibility="gone"
-        app:cardBackgroundColor="#F21C1B2E"
+        app:cardBackgroundColor="?attr/kScrimHi"
         app:cardCornerRadius="24dp"
         app:cardElevation="12dp">
         <LinearLayout
@@ -231,7 +231,7 @@
         android:minHeight="?attr/actionBarSize"
         android:background="@drawable/bg_reader_top"
         android:elevation="4dp"
-        android:theme="@style/ToolbarTheme"
+        android:theme="@style/ToolbarThemeDark"
         app:popupTheme="@style/DarkPopupTheme"/>
 
     <!-- Seekbar page preview: floats above the thumb while dragging -->
@@ -242,7 +242,7 @@
         android:layout_gravity="bottom|start"
         android:alpha="0"
         android:visibility="gone"
-        app:cardBackgroundColor="#F21C1B2E"
+        app:cardBackgroundColor="?attr/kScrimHi"
         app:cardCornerRadius="14dp"
         app:cardElevation="10dp">
         <LinearLayout
@@ -306,7 +306,7 @@
         android:layout_width="280dp"
         android:layout_height="match_parent"
         android:layout_gravity="end"
-        android:background="#EE1C1B2E"
+        android:background="?attr/kScrimSheet"
         android:orientation="vertical"
         android:padding="12dp"
         android:visibility="gone">
