@@ -24,6 +24,7 @@ import android.text.style.RelativeSizeSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.CheckBox
@@ -505,8 +506,6 @@ class QuranReaderActivity : BaseActivity() {
                 layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 onAyahTap = { showAyahActions(it) }
                 onHeaderTap = { showIntro(it) }
-                onBlankTap = { if (pageMode) setBars(!barsShown) }
-                onDoubleTap = { if (pageMode) setBars(!barsShown) }
             }
             return object : RecyclerView.ViewHolder(v) {}
         }
@@ -523,13 +522,25 @@ class QuranReaderActivity : BaseActivity() {
     private fun setBars(show: Boolean) {
         barsShown = show
         val v = if (show) View.VISIBLE else View.GONE
-        topBar?.visibility = v; topLineView?.visibility = v; playerBar?.visibility = v
-        floatBtns?.visibility = if (!show && pageMode) View.VISIBLE else View.GONE
+        topBar?.visibility = v; topLineView?.visibility = v
+        updatePlayerBar()
         backWhenHidden.isEnabled = !show && pageMode
         pager.setPadding(0, 0, 0, if (show && pageMode) QuranUi.dp(this, 82) else 0)
         val ic = WindowCompat.getInsetsController(window, window.decorView)
         ic.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         if (show) ic.show(WindowInsetsCompat.Type.systemBars()) else ic.hide(WindowInsetsCompat.Type.systemBars())
+    }
+
+    /**
+     * The player shows with the bars, and also in full screen while a recitation is playing, then see-through so the text behind it
+     * can be read. The "show bars" corner button appears in full screen only when the player is not there.
+     */
+    private fun updatePlayerBar() {
+        val playing = controller?.isPlaying == true
+        val full = !barsShown && pageMode
+        playerBar?.visibility = if (barsShown || !pageMode || playing) View.VISIBLE else View.GONE
+        playerBar?.alpha = if (full) 0.78f else 1f
+        floatBtns?.visibility = if (full && !playing) View.VISIBLE else View.GONE
     }
 
     private fun applyKeepOn() {
@@ -742,7 +753,7 @@ class QuranReaderActivity : BaseActivity() {
         list.visibility = if (on) View.GONE else View.VISIBLE
         pager.visibility = if (on) View.VISIBLE else View.GONE
         if (!on && !barsShown) setBars(true)
-        floatBtns?.visibility = View.GONE
+        updatePlayerBar()
         pager.setPadding(0, 0, 0, if (on && barsShown) QuranUi.dp(this, 82) else 0)
         refreshAll()
         jumpTo(g)
@@ -940,11 +951,12 @@ class QuranReaderActivity : BaseActivity() {
             c.addListener(playerListener)
             syncFromPlayer(c.currentMediaItem)
             playBtn.setImageResource(if (c.isPlaying) R.drawable.ic_q_pause else R.drawable.ic_q_play)
+            updatePlayerBar()
         }, ContextCompat.getMainExecutor(this))
     }
 
     private val playerListener = object : Player.Listener {
-        override fun onIsPlayingChanged(isPlaying: Boolean) { playBtn.setImageResource(if (isPlaying) R.drawable.ic_q_pause else R.drawable.ic_q_play) }
+        override fun onIsPlayingChanged(isPlaying: Boolean) { playBtn.setImageResource(if (isPlaying) R.drawable.ic_q_pause else R.drawable.ic_q_play); updatePlayerBar() }
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = syncFromPlayer(mediaItem)
         override fun onPlayerError(error: PlaybackException) {
             Toast.makeText(this@QuranReaderActivity,
@@ -1066,8 +1078,26 @@ class QuranReaderActivity : BaseActivity() {
         store.edit(push = false) { st -> st.addReadTime(QuranStore.today(), secs, System.currentTimeMillis()) }
     }
 
+    // Double tap ANYWHERE on the reader screen (text, margins, player) turns full screen on / off. It is watched here, not in one view,
+    // so it works wherever the finger lands; the page view holds back its single tap for the same time (MushafPageView.DOUBLE_TAP_MS).
+    private var dtDownX = 0f; private var dtDownY = 0f; private var dtDownT = 0L; private var dtMoved = false
+    private var dtLastUpT = 0L; private var dtLastX = 0f; private var dtLastY = 0f
+
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
         lastTouch = System.currentTimeMillis()
+        when (ev.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> { dtDownX = ev.rawX; dtDownY = ev.rawY; dtDownT = ev.eventTime; dtMoved = false }
+            android.view.MotionEvent.ACTION_MOVE -> if (Math.hypot((ev.rawX - dtDownX).toDouble(), (ev.rawY - dtDownY).toDouble()) > ViewConfiguration.get(this).scaledTouchSlop) dtMoved = true
+            android.view.MotionEvent.ACTION_POINTER_DOWN -> dtMoved = true
+            android.view.MotionEvent.ACTION_UP -> {
+                val tap = !dtMoved && ev.eventTime - dtDownT < 300
+                val near = Math.hypot((ev.rawX - dtLastX).toDouble(), (ev.rawY - dtLastY).toDouble()) < 100 * resources.displayMetrics.density
+                if (tap && pageMode && ::pager.isInitialized && dtLastUpT > 0 && ev.eventTime - dtLastUpT < MushafPageView.DOUBLE_TAP_MS && near) {
+                    dtLastUpT = 0
+                    setBars(!barsShown)
+                } else if (tap) { dtLastUpT = ev.eventTime; dtLastX = ev.rawX; dtLastY = ev.rawY } else dtLastUpT = 0
+            }
+        }
         return super.dispatchTouchEvent(ev)
     }
 

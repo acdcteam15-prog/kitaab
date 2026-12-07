@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
-import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
 
@@ -34,7 +33,6 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
     var onAyahTap: (Int) -> Unit = {}
     var onHeaderTap: (Int) -> Unit = {}
     var onBlankTap: () -> Unit = {}
-    var onDoubleTap: () -> Unit = {}
     var sizeScale = 1f
     var spaceScale = 1f
 
@@ -57,11 +55,12 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
     private var colW = 0f
     private var hl = HashMap<Int, BooleanArray?>()
 
-    private val taps = GestureDetector(ctx, object : GestureDetector.SimpleOnGestureListener() {
-        override fun onDown(e: MotionEvent) = true
-        override fun onSingleTapConfirmed(e: MotionEvent): Boolean { handleTap(e.x, e.y); return true }
-        override fun onDoubleTap(e: MotionEvent): Boolean { this@MushafPageView.onDoubleTap.invoke(); return true }
-    })
+    // A single tap is acted on only after [DOUBLE_TAP_MS]; a second tap in that time is a double tap, which the reader
+    // handles for the whole screen (full screen on / off), so the first tap must not open the ayah actions.
+    private var downX = 0f; private var downY = 0f; private var downT = 0L; private var moved = false
+    private var pending: Runnable? = null
+    private var pendX = 0f; private var pendY = 0f
+    private val slop = android.view.ViewConfiguration.get(ctx).scaledTouchSlop
 
     fun setPage(p: Int) {
         page = p
@@ -258,6 +257,33 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
         onBlankTap()
     }
 
-    override fun onTouchEvent(e: MotionEvent): Boolean = taps.onTouchEvent(e)
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> { downX = e.x; downY = e.y; downT = e.eventTime; moved = false }
+            MotionEvent.ACTION_MOVE -> if (Math.hypot((e.x - downX).toDouble(), (e.y - downY).toDouble()) > slop) moved = true
+            MotionEvent.ACTION_POINTER_DOWN -> moved = true
+            MotionEvent.ACTION_UP -> if (!moved && e.eventTime - downT < 300) {
+                val prev = pending
+                if (prev != null) {
+                    removeCallbacks(prev); pending = null
+                    // two taps far apart are two single taps, not a double tap
+                    if (Math.hypot((e.x - pendX).toDouble(), (e.y - pendY).toDouble()) > 100 * d) { handleTap(pendX, pendY); schedule(e.x, e.y) }
+                } else schedule(e.x, e.y)
+            }
+        }
+        return true
+    }
+
+    private fun schedule(x: Float, y: Float) {
+        pendX = x; pendY = y
+        val r = Runnable { pending = null; handleTap(x, y) }
+        pending = r
+        postDelayed(r, DOUBLE_TAP_MS)
+    }
+
+    override fun onDetachedFromWindow() { pending?.let { removeCallbacks(it) }; pending = null; super.onDetachedFromWindow() }
+
+    companion object { const val DOUBLE_TAP_MS = 380L }
+
     override fun performClick(): Boolean = super.performClick()
 }

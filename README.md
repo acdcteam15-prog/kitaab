@@ -10,6 +10,10 @@ The app updates itself from inside (Settings > App updates). To build, double-cl
 - Workflows: `.github/workflows/build.yml` (tests + debug APK) and `release.yml` (signed release).
 - Release notes containing `[required]` make the update required on every phone.
 
+## Full screen (since 1.8.1)
+
+Double tap anywhere toggles full screen. While a recitation plays, the player shows over the page, see-through. When nothing plays, the corner button brings the bars back.
+
 ## Khitma progress (since 1.8.0)
 
 One progress mark through the Quran (ayah actions → تقدم الختمة). When it reaches the last ayah the khitma goes into the history table

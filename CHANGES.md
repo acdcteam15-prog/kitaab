@@ -1,3 +1,15 @@
+# Booky 1.8.1 — change report (Quran full screen: double tap anywhere, see-through player)
+
+- **Double tap anywhere** now turns full screen off (and on again): on the text, the margins, the page header/footer, over the player.
+  It is watched for the whole reader screen, not by one view, so a slow double tap (up to about 0.4 s) works too. Before, the page held
+  back nothing, so a slow double tap was read as two single taps and nothing visible happened.
+- A single tap on an ayah now waits about 0.4 s before opening its actions, so the first tap of a double tap never opens the sheet.
+- **Player in full screen**: while a recitation plays, the player bar (previous / play-pause / next / stop / repeat) shows over the page,
+  see-through (78 %) so the text behind can be read. When nothing plays it hides again and the small "show bars" corner button returns.
+- With the bars shown the player is solid as before; the bottom padding of the pages is unchanged.
+
+---
+
 # Booky 1.8.0 — change report (Quran: khitma progress mark and history)
 
 - **Khitma progress** (tap an ayah → «تقدم الختمة»): ONE mark through the whole Quran. Setting it deletes the old one and puts the new

@@ -1,1 +1,1 @@
-Quran: khitma progress mark (one mark through the Quran), khitma history table with time spent and averages, reading streak, and the continue card and widget now follow the progress mark.
+Quran full screen: double tap anywhere to exit or enter it, and a see-through player appears over the page while a recitation plays.
