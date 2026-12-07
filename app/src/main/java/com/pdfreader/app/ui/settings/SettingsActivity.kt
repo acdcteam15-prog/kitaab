@@ -117,6 +117,9 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
             card.valueRow(R.drawable.ic_q_mosque, "Prayer times", null) {
                 startActivity(Intent(this, com.pdfreader.app.prayer.PrayerActivity::class.java))
             }
+            card.valueRow(R.drawable.ic_q_book, "Tafsir and translation", if (com.pdfreader.app.tafsir.TafsirDb.ready(this)) "Downloaded, works offline" else "Muyassar built in, more to download") {
+                com.pdfreader.app.tafsir.TafsirActivity.open(this)
+            }
             card.valueRow(R.drawable.ic_q_bell, "Prayer alerts and calculation", "Method, adhan, location") {
                 startActivity(Intent(this, com.pdfreader.app.prayer.PrayerSettingsActivity::class.java))
             }

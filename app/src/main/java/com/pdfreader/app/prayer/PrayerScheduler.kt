@@ -20,7 +20,7 @@ import java.time.LocalDate
 
 /** One moment the alarm machinery must act on. */
 class PrayerEvent(val kind: Int, val prayer: Prayer, val at: Long) {
-    companion object { const val TIME = 0; const val PRE = 1; const val SILENT_START = 2; const val SILENT_END = 3 }
+    companion object { const val TIME = 0; const val PRE = 1; const val SILENT_START = 2; const val SILENT_END = 3; const val SUHOOR = 4; const val IMSAK = 5 }
 }
 
 /**
@@ -44,7 +44,14 @@ object PrayerScheduler {
         val silentOk = st.silentMinutes > 0 && hasPolicyAccess(ctx)
         val first = LocalDate.now(s.zone).minusDays(1)
         for (k in 0..3) {
-            val day = PrayerCalc.day(first.plusDays(k.toLong()), s)
+            val date = first.plusDays(k.toLong())
+            val day = PrayerCalc.day(date, s)
+            if (st.ramadanActive(date)) {
+                // Ramadan: suhoor reminder, then imsak, whatever the Fajr alert is set to
+                val imsak = Ramadan.imsakMillis(day, st.imsakMinutes)
+                if (st.suhoorMinutes > 0) out += PrayerEvent(PrayerEvent.SUHOOR, Prayer.FAJR, imsak - st.suhoorMinutes * MINUTE)
+                if (st.imsakMinutes > 0) out += PrayerEvent(PrayerEvent.IMSAK, Prayer.FAJR, imsak)
+            }
             for (p in Prayer.values()) {
                 val t = day.millis(p)
                 out += PrayerEvent(PrayerEvent.TIME, p, t)                       // always: the widget and the screen follow it
@@ -101,14 +108,16 @@ object PrayerScheduler {
         nm.createNotificationChannel(NotificationChannel(CH_ADHAN, "الأذان", NotificationManager.IMPORTANCE_LOW).apply {
             description = "إشعار أثناء تشغيل الأذان مع زر إيقاف"; setSound(null, null)
         })
-        nm.createNotificationChannel(NotificationChannel(CH_BEEP, "تنبيه وقت الصلاة", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "نغمة قصيرة عند دخول وقت الصلاة"; setSound(chimeUri(ctx), alarmAttrs); enableVibration(true)
-            vibrationPattern = longArrayOf(0, 300, 200, 300)
-        })
-        nm.createNotificationChannel(NotificationChannel(CH_PRE, "التذكير قبل الصلاة", NotificationManager.IMPORTANCE_DEFAULT).apply {
-            description = "تذكير قبل دخول الوقت"
-        })
+        // channels of earlier versions, replaced by one channel per tone
+        nm.deleteNotificationChannel(CH_BEEP); nm.deleteNotificationChannel(CH_PRE)
+        // Each chosen tone has its own channel (a channel's sound cannot be changed later)
+        val st = PrayerStore(ctx)
+        alertChannel(ctx, st); preChannel(ctx, st)
+        PrayerTones.cleanChannels(ctx, setOf(st.alertTone, st.preTone))
     }
+
+    private fun alertChannel(ctx: Context, st: PrayerStore) = PrayerTones.ensureChannel(ctx, st.alertTone, "تنبيه وقت الصلاة")
+    private fun preChannel(ctx: Context, st: PrayerStore) = PrayerTones.ensureChannel(ctx, st.preTone, "التذكيرات")
 
     fun open(ctx: Context): PendingIntent =
         PendingIntent.getActivity(ctx, 7101, Intent(ctx, PrayerActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -123,32 +132,48 @@ object PrayerScheduler {
                 if (!e.prayer.isPrayer && st.mode(e.prayer) == PrayerMode.OFF) return
                 when (st.mode(e.prayer)) {
                     PrayerMode.ADHAN -> startAdhan(ctx, e.prayer)
-                    PrayerMode.BEEP -> notify(ctx, e.prayer, CH_BEEP, "حان الآن وقت ${e.prayer.ar}", PrayerStore(ctx).today().clock(e.prayer))
+                    PrayerMode.BEEP -> notify(ctx, e.prayer, alertChannel(ctx, st), timeTitle(ctx, e.prayer), st.today().clock(e.prayer))
                 }
             }
             PrayerEvent.PRE -> {
-                notify(ctx, e.prayer, CH_PRE, "بعد ${st.preMinutes} دقيقة: ${e.prayer.ar}", PrayerStore(ctx).today().clock(e.prayer))
+                notify(ctx, e.prayer, preChannel(ctx, st), "بعد ${st.preMinutes} دقيقة: ${if (e.prayer == Prayer.MAGHRIB && st.ramadanActive(java.time.LocalDate.now(st.setup().zone))) "الإفطار" else e.prayer.ar}", st.today().clock(e.prayer))
+            }
+            PrayerEvent.SUHOOR -> {
+                val t = st.today()
+                notify(ctx, e.prayer, preChannel(ctx, st), "وقت السحور", "الإمساك بعد ${PrayerUi.ar(st.suhoorMinutes.toString())} دقيقة · ${PrayerUi.ar(PrayerCalc.clock(t.minute(Prayer.FAJR) - st.imsakMinutes))}", 7210)
+            }
+            PrayerEvent.IMSAK -> {
+                val t = st.today()
+                notify(ctx, e.prayer, preChannel(ctx, st), "الإمساك", "أذان الفجر ${PrayerUi.ar(t.clock(Prayer.FAJR))}", 7211)
             }
             PrayerEvent.SILENT_START -> silence(ctx, true)
             PrayerEvent.SILENT_END -> silence(ctx, false)
         }
     }
 
-    private fun notify(ctx: Context, p: Prayer, channel: String, title: String, text: String) {
+    /** "حان الآن وقت المغرب", or the iftar wording in Ramadan. */
+    fun timeTitle(ctx: Context, p: Prayer): String {
+        val st = PrayerStore(ctx)
+        val iftar = p == Prayer.MAGHRIB && st.ramadanActive(java.time.LocalDate.now(st.setup().zone))
+        return if (iftar) "حان وقت الإفطار" else "حان الآن وقت ${p.ar}"
+    }
+
+    private fun notify(ctx: Context, p: Prayer, channel: String, title: String, text: String, id: Int = 7200 + p.ordinal) {
         if (!canNotify(ctx)) return
         val n = NotificationCompat.Builder(ctx, channel)
             .setSmallIcon(R.drawable.ic_stat_prayer)
             .setContentTitle(title).setContentText(text)
             .setCategory(NotificationCompat.CATEGORY_REMINDER).setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true).setContentIntent(open(ctx)).build()
-        try { NotificationManagerCompat.from(ctx).notify(7200 + p.ordinal, n) } catch (_: SecurityException) {}
+        try { NotificationManagerCompat.from(ctx).notify(id, n) } catch (_: SecurityException) {}
     }
 
     fun startAdhan(ctx: Context, p: Prayer) {
         val i = Intent(ctx, PrayerAdhanService::class.java).putExtra(EXTRA_PRAYER, p.ordinal)
         try { ContextCompat.startForegroundService(ctx, i) } catch (e: Exception) {
             // The system refused a background start: fall back to the notification with the chime
-            notify(ctx, p, CH_BEEP, "حان الآن وقت ${p.ar}", PrayerStore(ctx).today().clock(p))
+            val st = PrayerStore(ctx)
+            notify(ctx, p, alertChannel(ctx, st), timeTitle(ctx, p), st.today().clock(p))
         }
     }
 

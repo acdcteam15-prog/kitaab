@@ -603,7 +603,7 @@ class QuranReaderActivity : BaseActivity() {
             SheetItem(R.drawable.ic_q_play, "تشغيل من هنا") { play(QuranAudio.Plan(g, QuranIndex.TOTAL - 1, 1, 1, st.reciter)) },
             SheetItem(R.drawable.ic_q_range, "تشغيل مقطع") { showRangeDialog(g) },
             SheetItem(R.drawable.ic_q_repeat_one, "تكرار الآية") { showRepeatOne(g) },
-            SheetItem(R.drawable.ic_q_book, "التفسير الميسر") { showTafsir(g) },
+            SheetItem(R.drawable.ic_q_book, "التفسير والترجمة") { com.pdfreader.app.tafsir.TafsirActivity.open(this, g) },
             SheetItem(R.drawable.ic_q_bookmark, if (g == st.progressG()) "تقدم الختمة (هنا)" else "تقدم الختمة") { setKhitmaProgress(g) },
             SheetItem(R.drawable.ic_q_note, if (st.noteOf(g) != null) "تعديل الملاحظة" else "ملاحظة") { editNote(g) },
             SheetItem(R.drawable.ic_q_copy, "نسخ الآية") { copyAyah(g) }

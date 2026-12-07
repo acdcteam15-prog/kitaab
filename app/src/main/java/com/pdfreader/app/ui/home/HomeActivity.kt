@@ -230,7 +230,9 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val (p, at) = com.pdfreader.app.prayer.PrayerWidget.next(this, now)
         val shown = if (today.millis(com.pdfreader.app.prayer.Prayer.ISHA) <= now) com.pdfreader.app.prayer.PrayerCalc.day(date.plusDays(1), s) else today
         binding.cardPrayer.setOnClickListener { startActivity(Intent(this, com.pdfreader.app.prayer.PrayerActivity::class.java)) }
-        binding.tvPrayerNext.text = "الصلاة القادمة\n${p.ar} · ${ar(shown.clock(p))}"
+        val ramadan = st.ramadanActive(date)
+        val name = if (ramadan && p == com.pdfreader.app.prayer.Prayer.MAGHRIB) "الإفطار" else p.ar
+        binding.tvPrayerNext.text = "الصلاة القادمة\n$name · ${ar(shown.clock(p))}"
         val left = ((at - now) / 1000L).coerceAtLeast(0)
         binding.tvPrayerCountdown.text = ar("%02d:%02d:%02d".format(left / 3600, left % 3600 / 60, left % 60))
     }

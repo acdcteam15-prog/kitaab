@@ -58,7 +58,30 @@ class PrayerStore(ctx: Context) {
         get() = sp.getInt("silent", 0)
         set(v) = sp.edit().putInt("silent", v).apply()
 
-    /** Adhan files copied into the app's own folder; null = the built-in chime. */
+    /** The short tone used for "short tone" alerts, and the one for reminders (before a prayer, suhoor, imsak). See [PrayerTones]. */
+    var alertTone: String
+        get() = sp.getString("tone_alert", "chime") ?: "chime"
+        set(v) = sp.edit().putString("tone_alert", v).apply()
+    var preTone: String
+        get() = sp.getString("tone_pre", "soft") ?: "soft"
+        set(v) = sp.edit().putString("tone_pre", v).apply()
+
+    /** Ramadan mode: [Ramadan.AUTO] (from the Hijri date), [Ramadan.ON] or [Ramadan.OFF]. */
+    var ramadanMode: Int
+        get() = sp.getInt("ramadan_mode", Ramadan.AUTO)
+        set(v) = sp.edit().putInt("ramadan_mode", v).apply()
+    /** Imsak this many minutes before Fajr; 0 = no imsak alert (the fast then starts at Fajr). */
+    var imsakMinutes: Int
+        get() = sp.getInt("imsak_min", 10)
+        set(v) = sp.edit().putInt("imsak_min", v).apply()
+    /** Suhoor reminder this many minutes before imsak; 0 = none. */
+    var suhoorMinutes: Int
+        get() = sp.getInt("suhoor_min", 30)
+        set(v) = sp.edit().putInt("suhoor_min", v).apply()
+
+    fun ramadanActive(date: LocalDate): Boolean = Ramadan.active(ramadanMode, date, hijriShift)
+
+    /** Adhan files copied into the app's own folder; null = the chosen tone. */
     var adhanFile: String?
         get() = sp.getString("adhan", null)
         set(v) = sp.edit().putString("adhan", v).apply()

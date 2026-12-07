@@ -44,6 +44,9 @@ class PrayerActivity : BaseActivity() {
     private lateinit var nextTime: TextView
     private lateinit var countdown: TextView
     private lateinit var progress: ProgressBar
+    private lateinit var ramadanCard: LinearLayout
+    private lateinit var ramadanTitle: TextView
+    private lateinit var ramadanLeft: TextView
     private lateinit var hijriTv: TextView
     private lateinit var gregTv: TextView
     private lateinit var rows: LinearLayout
@@ -96,6 +99,13 @@ class PrayerActivity : BaseActivity() {
             setOnClickListener { startActivity(Intent(ctx, PrayerSettingsActivity::class.java)) }
         }
         body.addView(warning, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = PrayerUi.dp(ctx, 10) })
+
+        // Ramadan: day of the month, then the time left to iftar (while fasting) or to imsak
+        ramadanCard = PrayerUi.card(ctx, th, 14, 20f).apply { visibility = View.GONE }
+        ramadanTitle = PrayerUi.text(ctx, "", 14f, th.inkSoft)
+        ramadanLeft = PrayerUi.text(ctx, "", 24f, th.accent, true)
+        ramadanCard.addView(ramadanTitle); ramadanCard.addView(ramadanLeft)
+        body.addView(ramadanCard, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = PrayerUi.dp(ctx, 10) })
 
         // Hero: where, the next prayer, its time, the countdown and how much of the wait has passed
         val hero = PrayerUi.card(ctx, th, 20, 26f)
@@ -195,7 +205,19 @@ class PrayerActivity : BaseActivity() {
         countdown.text = "متبقي  " + PrayerUi.ar("%02d:%02d:%02d".format(left / 3600, left % 3600 / 60, left % 60))
         // how far between the previous time and the next one
         val prev = (listOf(PrayerCalc.day(LocalDate.now(s.zone).minusDays(1), s), today).flatMap { d -> Prayer.values().map { d.millis(it) } }).filter { it <= now }.maxOrNull() ?: (at - 6 * 3600_000L)
+        updateRamadan(s, now)
         progress.progress = (((now - prev).toDouble() / (at - prev).coerceAtLeast(1L)) * 1000).toInt().coerceIn(0, 1000)
+    }
+
+    private fun updateRamadan(s: PrayerSetup, now: Long) {
+        val date = LocalDate.now(s.zone)
+        if (!store.ramadanActive(date)) { ramadanCard.visibility = View.GONE; return }
+        val ph = Ramadan.phase(s, store.imsakMinutes, now)
+        val d = Ramadan.dayOfRamadan(date, store.hijriShift)
+        val left = ((ph.target - now) / 1000L).coerceAtLeast(0)
+        ramadanCard.visibility = View.VISIBLE
+        ramadanTitle.text = "رمضان" + (if (d != null) PrayerUi.ar("  ·  اليوم $d") else "") + "  ·  " + (if (ph.fasting) "الإفطار" else "الإمساك") + " " + PrayerUi.ar(PrayerCalc.clock(((ph.target - date.atStartOfDay(s.zone).toInstant().toEpochMilli()) / 60_000L).toInt()))
+        ramadanLeft.text = (if (ph.fasting) "للإفطار  " else "للإمساك  ") + PrayerUi.ar("%02d:%02d:%02d".format(left / 3600, left % 3600 / 60, left % 60))
     }
 
     private fun updateWarning() {
@@ -209,7 +231,7 @@ class PrayerActivity : BaseActivity() {
     private fun chooseMode(p: Prayer) {
         showQuranSheet(this, th, "تنبيه ${p.ar}", null, listOf(
             SheetItem(R.drawable.ic_q_bell, "الأذان") { store.setMode(p, PrayerMode.ADHAN); changed() },
-            SheetItem(R.drawable.ic_q_volume, "نغمة قصيرة") { store.setMode(p, PrayerMode.BEEP); changed() },
+            SheetItem(R.drawable.ic_q_volume, "نغمة قصيرة", PrayerTones.label(this, store.alertTone)) { store.setMode(p, PrayerMode.BEEP); changed() },
             SheetItem(R.drawable.ic_q_bell_off, "بدون تنبيه") { store.setMode(p, PrayerMode.OFF); changed() },
             SheetItem(R.drawable.ic_q_play, "تجربة الصوت الآن") { PrayerScheduler.startAdhan(this, p) }
         ), grid = false)

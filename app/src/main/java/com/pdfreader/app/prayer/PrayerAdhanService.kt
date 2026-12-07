@@ -17,7 +17,7 @@ import java.io.File
 
 /**
  * Plays the adhan at prayer time with the screen off: a foreground service with a Stop button. The sound is the chosen adhan file
- * (a separate one for Fajr if set), or the built-in chime when none was chosen. It plays on the alarm volume.
+ * (a separate one for Fajr if set), or the chosen alert tone when none was chosen. It plays on the alarm volume.
  */
 class PrayerAdhanService : Service() {
     private var player: MediaPlayer? = null
@@ -33,7 +33,7 @@ class PrayerAdhanService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n: Notification = NotificationCompat.Builder(this, PrayerScheduler.CH_ADHAN)
             .setSmallIcon(R.drawable.ic_stat_prayer)
-            .setContentTitle("حان الآن وقت ${p.ar}")
+            .setContentTitle(PrayerScheduler.timeTitle(this, p))
             .setContentText(PrayerStore(this).today().clock(p))
             .setCategory(NotificationCompat.CATEGORY_ALARM).setOngoing(true)
             .setContentIntent(PrayerScheduler.open(this))
@@ -53,7 +53,7 @@ class PrayerAdhanService : Service() {
         try {
             mp.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
             if (file != null) mp.setDataSource(file.absolutePath)
-            else resources.openRawResourceFd(R.raw.prayer_chime).use { mp.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+            else PrayerTones.load(this, mp, st.alertTone)
             mp.setOnCompletionListener { stopSelf() }
             mp.setOnErrorListener { _, _, _ -> stopSelf(); true }
             mp.prepare(); mp.start()

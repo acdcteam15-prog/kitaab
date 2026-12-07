@@ -108,6 +108,17 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <!-- Downloads the tafsir database once (progress and Pause in the notification). -->
+        <service
+            android:name=".tafsir.TafsirDownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <activity
+            android:name=".tafsir.TafsirActivity"
+            android:exported="false"
+            android:label="التفسير" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.updates"

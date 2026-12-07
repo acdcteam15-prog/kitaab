@@ -38,6 +38,12 @@ class PrayerSettingsActivity : BaseActivity() {
 
     private val askLocation = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) detect() }
     private val askNotify = registerForActivityResult(ActivityResultContracts.RequestPermission()) { render() }
+    private var toneForPre = false
+    private val pickSystemTone = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val u: Uri? = if (Build.VERSION.SDK_INT >= 33) r.data?.getParcelableExtra(android.media.RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
+                      else @Suppress("DEPRECATION") r.data?.getParcelableExtra(android.media.RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+        if (u != null) { setTone(toneForPre, PrayerTones.SYS + u) }
+    }
     private val pickFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) importAdhan(uri, pickForFajr) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -95,6 +101,15 @@ class PrayerSettingsActivity : BaseActivity() {
             row("تعديل دقائق كل وقت", adjustSummary()) { chooseAdjust() }
         ))
 
+        // ── Ramadan
+        content.addView(PrayerUi.section(this, th, "رمضان"))
+        content.addView(group(
+            row("وضع رمضان", when (store.ramadanMode) { Ramadan.ON -> "مفعّل"; Ramadan.OFF -> "متوقف"; else -> "تلقائي (من التاريخ الهجري)" }) { chooseRamadan() },
+            row("الإمساك قبل الفجر", if (store.imsakMinutes == 0) "بدون" else PrayerUi.ar("${store.imsakMinutes} دقائق")) { chooseImsak() },
+            row("تذكير السحور", if (store.suhoorMinutes == 0) "بدون" else PrayerUi.ar("قبل الإمساك بـ ${store.suhoorMinutes} دقيقة")) { chooseSuhoor() }
+        ))
+        content.addView(PrayerUi.text(this, "في رمضان يظهر عدّاد الإفطار والإمساك في شاشة الصلاة، وتُسمّى صلاة المغرب «الإفطار» في التنبيهات.", 12f, th.inkSoft).apply { setPadding(PrayerUi.dp(context, 6), PrayerUi.dp(context, 6), PrayerUi.dp(context, 6), 0) })
+
         // ── Alerts
         content.addView(PrayerUi.section(this, th, "التنبيهات"))
         val modeRows = Prayer.values().map { p -> row(p.ar, modeName(store.mode(p))) { chooseMode(p) } }
@@ -105,10 +120,17 @@ class PrayerSettingsActivity : BaseActivity() {
             row("كتم الهاتف بعد الأذان", if (store.silentMinutes == 0) "بدون" else PrayerUi.ar("${store.silentMinutes} دقيقة")) { chooseSilent() }
         ))
 
+        // ── Tones
+        content.addView(PrayerUi.section(this, th, "النغمات"))
+        content.addView(group(
+            row("نغمة التنبيه القصير", PrayerTones.label(this, store.alertTone)) { chooseTone(false) },
+            row("نغمة التذكيرات (قبل الصلاة، السحور، الإمساك)", PrayerTones.label(this, store.preTone)) { chooseTone(true) }
+        ))
+
         // ── Sounds
         content.addView(PrayerUi.section(this, th, "صوت الأذان"))
         content.addView(group(
-            row("أذان الصلوات", if (store.adhanFile != null) "ملف مخصص" else "النغمة المدمجة") { chooseSound(false) },
+            row("أذان الصلوات", if (store.adhanFile != null) "ملف مخصص" else "النغمة المختارة") { chooseSound(false) },
             row("أذان الفجر", if (store.fajrAdhanFile != null) "ملف مخصص" else "مثل بقية الصلوات") { chooseSound(true) },
             row("تجربة الأذان الآن", null) { PrayerScheduler.startAdhan(this, Prayer.DHUHR) }
         ))
@@ -234,11 +256,69 @@ class PrayerSettingsActivity : BaseActivity() {
             }.setNegativeButton("إلغاء", null).show()
     }
 
+    // ── Ramadan
+    private fun chooseRamadan() {
+        val vals = intArrayOf(Ramadan.AUTO, Ramadan.ON, Ramadan.OFF)
+        AlertDialog.Builder(this).setTitle("وضع رمضان")
+            .setSingleChoiceItems(arrayOf("تلقائي (من التاريخ الهجري)", "مفعّل دائمًا", "متوقف"), vals.indexOf(store.ramadanMode).coerceAtLeast(0)) { d, i -> d.dismiss(); store.ramadanMode = vals[i]; changed() }
+            .setNegativeButton("إلغاء", null).show()
+    }
+
+    private fun chooseImsak() {
+        val vals = intArrayOf(0, 5, 10, 15)
+        AlertDialog.Builder(this).setTitle("الإمساك قبل الفجر")
+            .setSingleChoiceItems(vals.map { if (it == 0) "بدون" else PrayerUi.ar("$it دقائق") }.toTypedArray(), vals.indexOf(store.imsakMinutes).coerceAtLeast(0)) { d, i -> d.dismiss(); store.imsakMinutes = vals[i]; changed() }
+            .setNegativeButton("إلغاء", null).show()
+    }
+
+    private fun chooseSuhoor() {
+        val vals = intArrayOf(0, 15, 30, 45, 60)
+        AlertDialog.Builder(this).setTitle("تذكير السحور")
+            .setSingleChoiceItems(vals.map { if (it == 0) "بدون" else PrayerUi.ar("قبل الإمساك بـ $it دقيقة") }.toTypedArray(), vals.indexOf(store.suhoorMinutes).coerceAtLeast(0)) { d, i -> d.dismiss(); store.suhoorMinutes = vals[i]; changed() }
+            .setNegativeButton("إلغاء", null).show()
+    }
+
+    // ── tones
+    private fun setTone(pre: Boolean, key: String) {
+        if (pre) store.preTone = key else store.alertTone = key
+        PrayerScheduler.ensureChannels(this)
+        changed()
+    }
+
+    /** Tap a tone to hear it, then choose. The last entry opens the phone's own notification sounds. */
+    private fun chooseTone(pre: Boolean) {
+        val cur = if (pre) store.preTone else store.alertTone
+        val keys = PrayerTones.all.map { it.key }
+        var picked = keys.indexOf(cur)
+        val names = (PrayerTones.all.map { it.ar } + "نغمة من الهاتف…").toTypedArray()
+        AlertDialog.Builder(this).setTitle(if (pre) "نغمة التذكيرات" else "نغمة التنبيه القصير")
+            .setSingleChoiceItems(names, picked) { _, i ->
+                picked = i
+                if (i < keys.size) PrayerTones.preview(this, keys[i]) else PrayerTones.stopPreview()
+            }
+            .setPositiveButton("اختيار") { _, _ ->
+                PrayerTones.stopPreview()
+                if (picked in keys.indices) setTone(pre, keys[picked])
+                else {
+                    toneForPre = pre
+                    val it = Intent(android.media.RingtoneManager.ACTION_RINGTONE_PICKER)
+                        .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_TYPE, android.media.RingtoneManager.TYPE_NOTIFICATION)
+                        .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                        .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                    if (PrayerTones.isSystem(cur)) it.putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(cur.removePrefix(PrayerTones.SYS)))
+                    runCatching { pickSystemTone.launch(it) }
+                }
+            }
+            .setNegativeButton("إلغاء", null)
+            .setOnDismissListener { PrayerTones.stopPreview() }
+            .show()
+    }
+
     // ── alerts
     private fun chooseMode(p: Prayer) {
         val modes = intArrayOf(PrayerMode.ADHAN, PrayerMode.BEEP, PrayerMode.OFF)
         AlertDialog.Builder(this).setTitle("تنبيه ${p.ar}")
-            .setSingleChoiceItems(arrayOf("الأذان", "نغمة قصيرة", "بدون تنبيه"), modes.indexOf(store.mode(p)).coerceAtLeast(0)) { d, i -> d.dismiss(); store.setMode(p, modes[i]); changed() }
+            .setSingleChoiceItems(arrayOf("الأذان", "نغمة قصيرة (${PrayerTones.label(this, store.alertTone)})", "بدون تنبيه"), modes.indexOf(store.mode(p)).coerceAtLeast(0)) { d, i -> d.dismiss(); store.setMode(p, modes[i]); changed() }
             .setNegativeButton("إلغاء", null).show()
     }
 

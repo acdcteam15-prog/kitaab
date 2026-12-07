@@ -1,3 +1,21 @@
+# Booky 1.13.0 — change report (Ramadan, tafsir and translation, alert tones)
+
+- **Ramadan mode** (Prayer settings → رمضان): automatic from the Hijri date, or always on / off. In Ramadan the prayer screen shows the day of Ramadan and a live
+  countdown to iftar (while fasting) or imsak; Maghrib is called «الإفطار» in the alerts, the reminder and the home card. Optional **imsak** alert (0, 5, 10 or
+  15 minutes before Fajr, default 10) and **suhoor** reminder (0 to 60 minutes before imsak, default 30). They use the reminder tone and work offline.
+- **Tafsir and translation**, new screen opened from an ayah's menu («التفسير والترجمة») and from Settings. Sources: التفسير الميسر (inside the app, always
+  offline), السعدي, ابن كثير, الطبري, البغوي, المختصر في التفسير in Arabic, a concise English commentary, a concise Bengali commentary, and أسباب النزول. Next /
+  previous ayah, jump to a surah, the last source is remembered.
+- **Offline**: the sources other than Muyassar come from one database (about 214 MB) that the app downloads once, in the background, with a notification and
+  Pause. It continues where it stopped (also after closing the app), the whole file is checked (SHA-256) before use, and it is kept in the app's private
+  storage. After that no internet is needed. It is not inside the update zip because of its size. Source: Tafsir Center for Quranic Studies (tafsir.net),
+  CC BY 4.0, shown on the screen. The English and Bengali entries are short commentaries, not word-for-word translations.
+- **Alert tones**: ten new short tones made for this app (glass, bell, crystal, harp, marimba, soft, triple, echo, drop, pop) next to the old chime. Pick one for
+  the short alert and one for reminders (before a prayer, suhoor, imsak); tap a name to hear it. «نغمة من الهاتف…» opens the phone's own notification sounds
+  (that is where a Samsung or other phone's message tones are). The adhan service uses the chosen short tone when no adhan file was picked.
+- Not compiled here (no Android SDK) and not tried on a phone: all of the above. The database table and column names come from the project's published notes
+  and were not checked against the real file. Apple's and Samsung's own tones cannot be bundled; the new tones are original, in the same simple style.
+
 # Booky 1.12.0 — change report (one look for the whole app)
 
 - **One theme everywhere.** The library, PDF reader, Quran, prayer screens, stats and settings now share the same colours. The Quran and prayer screens
