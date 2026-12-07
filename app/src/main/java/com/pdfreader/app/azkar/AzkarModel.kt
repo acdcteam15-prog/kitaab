@@ -59,6 +59,9 @@ internal object AzkarSections {
         AzkarSection("travel", "دعاء السفر", "Travel supplications", com.pdfreader.app.R.drawable.ic_q_compass),
         AzkarSection("istikhara", "دعاء الاستخارة", "Istikhara prayer", com.pdfreader.app.R.drawable.ic_q_book),
         AzkarSection("newborn", "التهنئة بالمولود", "Congratulating on a newborn", com.pdfreader.app.R.drawable.ic_q_note),
+        AzkarSection("dua_quran", "الدعاء من القرآن", "Dua from the Quran", com.pdfreader.app.R.drawable.ic_q_book),
+        AzkarSection("ruqya", "الرقية الشرعية", "Ruqya", com.pdfreader.app.R.drawable.ic_q_note),
+        AzkarSection("dua_sunnah", "الدعاء من السنة", "Dua from the Sunnah", com.pdfreader.app.R.drawable.ic_q_star),
         AzkarSection("salah", "كيفية الصلاة", "How to pray (guide)", com.pdfreader.app.R.drawable.ic_q_mosque, guideFile = "azkar-guide-salah.pdf", guideMb = 13),
         AzkarSection("hajj", "دليل الحج", "Hajj guide", com.pdfreader.app.R.drawable.ic_q_mosque, guideFile = "azkar-guide-hajj.pdf", guideMb = 36),
         AzkarSection("umrah", "دليل العمرة", "Umrah guide", com.pdfreader.app.R.drawable.ic_q_mosque, guideFile = "azkar-guide-umrah.pdf", guideMb = 3)
@@ -81,11 +84,19 @@ internal object AzkarCards {
     /** The big text of a card: the mushaf verses with their end marks, or the typed text. */
     fun mainText(ctx: Context, c: ACard): String {
         val q = c.q
-        if (q != null && q.size == 3) {
+        if (q != null && q.size >= 3) {
             val idx = QuranData.index(ctx)
+            // Optional 4th/5th numbers: first word of the first ayah, and how many words of the last ayah to keep (0 = all).
+            val from = if (q.size > 3) q[3].coerceAtLeast(1) else 1
+            val keep = if (q.size > 4) q[4].coerceAtLeast(0) else 0
             val sb = StringBuilder("﴿")
             for (a in q[1]..q[2]) {
-                sb.append(QuranData.ayah(ctx, idx.global(q[0], a))).append(" ۝").append(QuranIndex.toArabicDigits(a))
+                var words = QuranData.ayah(ctx, idx.global(q[0], a)).trim().split(' ').filter { it.isNotEmpty() }
+                if (a == q[1] && from > 1) words = words.drop(from - 1)
+                var whole = true
+                if (a == q[2] && keep in 1 until words.size) { words = words.take(keep); whole = false }
+                sb.append(words.joinToString(" "))
+                if (whole) sb.append(" ۝").append(QuranIndex.toArabicDigits(a))
                 if (a < q[2]) sb.append(' ')
             }
             return sb.append("﴾").toString()
@@ -96,7 +107,7 @@ internal object AzkarCards {
     /** "[الإخلاص: ١ – ٤]" under the verses. */
     fun sourceLine(ctx: Context, c: ACard): String? {
         val q = c.q ?: return null
-        if (q.size != 3) return null
+        if (q.size < 3) return null
         val name = QuranData.index(ctx).let { it.surahOf(it.global(q[0], q[1])).name }
         val a = QuranIndex.toArabicDigits(q[1]); val z = QuranIndex.toArabicDigits(q[2])
         return if (q[1] == q[2]) "[$name: $a]" else "[$name: $a – $z]"

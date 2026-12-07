@@ -1,3 +1,13 @@
+# Booky 1.18.0 — change report (3 more Azkar sections)
+
+- **Dua from the Quran** (36 cards): the opening praise and salawat page, then the 34 Quranic supplications. The verses come from the app's own mushaf (never retyped), showing only the dua part of a verse where the guide does (for example «ربنا آتنا في الدنيا حسنة…», «رب زدني علما»). Where a verse had to show more than the guide's page (2:286 starts at «ربنا لا تؤاخذنا»), the same range as the guide is used.
+- **Ruqya** (35 cards): the Quranic ruqya verses (Fatiha, Baqara 1–5, 164, 255, 285–286, and the rest from the guide), the three Quls with the note box and the count (3), then the ruqya from the Sunnah (scorpion, Hasan and Husayn, Jibril's ruqya, «بسم الله الذي لا يضر…» ×3, «بسم الله» ×3 + «أعوذ بالله…» ×7, visiting the sick, the dust ruqya), the sidr leaves and Fatiha-in-water treatments, and the notes page.
+- **Dua from the Sunnah** (45 cards): 42 duas, each with its hadith box and footnote, then the pages «times and places where du'a is answered» (20), «etiquette of du'a» (17) and «obstacles to the answer» (9). A dua that continued over two pages in the guide is one card here.
+- Same card design, counter, vibration, favourites, share and resume as the other sections. They are supplications, so they do not count in the daily progress ring.
+- New card feature: a Quran card can show only part of a verse (`q` has two optional numbers: first word, and how many words of the last verse to keep).
+- **Please check**: all typed texts (everything except the Quran verses) were typed from page images. Read them once. Spots I could not read well: the small footnote (5) of the «كلمات الله التامة» card (I wrote the standard reference Bukhari 3371), item 9 of «obstacles to the answer» (tiny text), the gap in item 6, and the Aisha/Ibn Abbas wording in the long hadith boxes. Not compiled, not tried on a phone.
+- Files: `assets/azkar/dua_quran.json`, `ruqya.json`, `dua_sunnah.json`, `AzkarModel.kt`. Version 1.18.0 (offset stays 5000).
+
 # Booky 1.17.0 — change report (new Azkar section)
 
 - **Build fix**: the release step no longer stops when the runner has no `apksigner`; it verifies the signature with the apksig library (same one Gradle signs with) and prints the certificate SHA-1 as before. If even that is impossible it only warns.
