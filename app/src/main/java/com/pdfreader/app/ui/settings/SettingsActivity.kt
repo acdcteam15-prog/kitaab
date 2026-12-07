@@ -81,13 +81,13 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
             start.setOnClickListener {
                 TimePickerDialog(this, { _, h, _ ->
                     prefs.nightModeStartHour = h
-                    (start.getChildAt(start.childCount - 2) as TextView).text = hours(h)
+                    start.findViewWithTag<TextView>("val").text = hours(h)
                 }, prefs.nightModeStartHour, 0, true).show()
             }
             end.setOnClickListener {
                 TimePickerDialog(this, { _, h, _ ->
                     prefs.nightModeEndHour = h
-                    (end.getChildAt(end.childCount - 2) as TextView).text = hours(h)
+                    end.findViewWithTag<TextView>("val").text = hours(h)
                 }, prefs.nightModeEndHour, 0, true).show()
             }
             card.switchRow(R.drawable.ic_q_clock, L.t("Auto night mode", "الوضع الليلي التلقائي"), L.t("Switch the reader to dark at night", "تحويل القارئ إلى الداكن ليلًا"), prefs.autoNightMode) {
@@ -227,13 +227,16 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
         onClick: () -> Unit
     ): LinearLayout {
         val row = rowBox(icon)
-        row.addView(titleBlock(title, null, danger), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        row.addView(TextView(this@SettingsActivity).apply {
-            text = value ?: ""; textSize = 13f; setTextColor(th.inkSoft); maxLines = 1
-            ellipsize = android.text.TextUtils.TruncateAt.END; maxWidth = dp(190)
-            visibility = if (value == null) View.GONE else View.VISIBLE
+        // the title with its value under it, smaller
+        val block = titleBlock(title, null, danger)
+        block.addView(TextView(this@SettingsActivity).apply {
+            tag = "val"
+            text = value ?: ""; textSize = 11.5f; setTextColor(th.inkSoft); maxLines = 2
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            visibility = if (value.isNullOrEmpty()) View.GONE else View.VISIBLE
         })
-        // always keep the value view at index (childCount - 2) and the chevron last, so a caller can update the value
+        row.addView(block, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        // the value view has the tag "val" so a caller can update it
         row.addView(ImageView(this@SettingsActivity).apply {
             setImageResource(R.drawable.ic_q_chevron); setColorFilter(th.inkSoft)
             visibility = if (chevron) View.VISIBLE else View.GONE

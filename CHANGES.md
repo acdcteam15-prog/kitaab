@@ -1,3 +1,10 @@
+# Booky 1.16.1 — change report
+
+- **Build fix**: the GitHub build stopped at "apksigner was not found". The signing check now looks for apksigner in every place the Android SDK can be, and installs the Android build-tools itself if they are missing (`.github/workflows/release.yml`).
+- **Update page**: the "Update repository" and "GitHub token" sections are removed. The app keeps updating from the repository it was built from.
+- **Rows**: in Settings, Quran and prayer, prayer settings, the Quran sheets and the reader menu, the current value ("Downloaded, works offline", "Method, adhan, location"...) is now under the title, in smaller text. Long titles no longer break into pieces.
+- Not tested on a phone.
+
 # Booky 1.16.0 — change report (language step 2, widgets)
 
 - **Language, step 2 of 2**: the Quran (home, reader, search, khatma, memorise, audio), prayer times (screen, settings, Qibla, month table, notifications), azkar and tafsir screens now follow the app language (Settings → Language). In English mode the labels, prayer names, Hijri/Gregorian dates, calculation methods, tones, cities and numbers are English; the Quran, tafsir and azkar texts and surah/reciter names stay Arabic.

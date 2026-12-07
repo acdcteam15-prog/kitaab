@@ -236,68 +236,6 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"/>
             </LinearLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/upd_repo_title"
-                android:textAppearance="@style/Kitaab.Text.Section"/>
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="@string/upd_repo_hint"
-                android:textAppearance="@style/Kitaab.Text.Caption"/>
-            <EditText
-                android:id="@+id/editRepo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:autofillHints="username"
-                android:hint="@string/upd_repo_field"
-                android:importantForAutofill="no"
-                android:inputType="textUri"
-                android:minHeight="48dp"
-                android:textColor="?attr/kTextPrimary"/>
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSaveRepo"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="6dp"
-                android:text="@string/upd_repo_save"/>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/upd_token_title"
-                android:textAppearance="@style/Kitaab.Text.Section"/>
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="@string/upd_token_hint"
-                android:textAppearance="@style/Kitaab.Text.Caption"/>
-            <EditText
-                android:id="@+id/editToken"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:autofillHints="password"
-                android:hint="@string/upd_token_field"
-                android:importantForAutofill="no"
-                android:inputType="textPassword"
-                android:minHeight="48dp"
-                android:textColor="?attr/kTextPrimary"/>
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSaveToken"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="6dp"
-                android:text="@string/upd_token_save"/>
         </LinearLayout>
     </ScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

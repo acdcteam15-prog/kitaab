@@ -96,10 +96,30 @@ jobs:
           cp "$SRC" "dist/$NAME"
           (cd dist && sha256sum "$NAME" > "$NAME.sha256")
 
-          # apksigner comes with the Android build-tools that AGP downloaded.
-          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
+          # apksigner comes with the Android build-tools. Look in every place the SDK can be, and install the tools if they are missing.
+          find_signer() {
+            for root in "${ANDROID_HOME:-}" "${ANDROID_SDK_ROOT:-}" /usr/local/lib/android/sdk "$HOME/Android/Sdk"; do
+              [ -n "$root" ] && [ -d "$root/build-tools" ] || continue
+              f=$(ls "$root"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
+              if [ -n "$f" ]; then echo "$f"; return; fi
+            done
+            f=$(find / -type f -name apksigner -path '*build-tools*' 2>/dev/null | sort -V | tail -1)
+            echo "$f"
+          }
+          APKSIGNER=$(find_signer)
+          if [ -z "$APKSIGNER" ]; then
+            echo "apksigner not found, installing the Android build-tools..."
+            SDKM=$(ls "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -1)
+            [ -z "$SDKM" ] && SDKM=$(command -v sdkmanager || true)
+            if [ -n "$SDKM" ]; then
+              yes | "$SDKM" --licenses >/dev/null 2>&1 || true
+              "$SDKM" "build-tools;35.0.0" >/dev/null 2>&1 || "$SDKM" "build-tools;34.0.0" >/dev/null 2>&1 || true
+            fi
+            APKSIGNER=$(find_signer)
+          fi
           if [ -z "$APKSIGNER" ]; then
             echo "::error::apksigner was not found in the Android build-tools."
+            echo "Content of the SDK build-tools folder:"; ls -la "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" 2>&1 || true
             exit 1
           fi
           "$APKSIGNER" verify --verbose --print-certs "dist/$NAME" | tee dist/signature.txt

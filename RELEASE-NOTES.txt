@@ -1,1 +1,1 @@
-Arabic / English now covers the whole app, including Quran, prayer times, azkar and tafsir. Prayer, ayah and khatma widgets are one line.
+Settings rows show their value under the title in small text. The update page no longer has repository and token boxes. Build signing step fixed.

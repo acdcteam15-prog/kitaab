@@ -44,24 +44,6 @@ class UpdateActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
         b.switchAutoCheck.isChecked = prefs.autoCheck
         b.switchAutoCheck.setOnCheckedChangeListener { _, on -> prefs.autoCheck = on }
-        b.editToken.setText(prefs.token)
-        b.btnSaveToken.setOnClickListener {
-            prefs.token = b.editToken.text?.toString().orEmpty()
-            Toast.makeText(this, R.string.upd_token_saved, Toast.LENGTH_SHORT).show()
-            checkNow()
-        }
-        b.editRepo.setText(prefs.repoOverride)
-        b.btnSaveRepo.setOnClickListener {
-            prefs.repoOverride = b.editRepo.text?.toString().orEmpty()
-            b.editRepo.setText(prefs.repoOverride)
-            // Another repository means another release: forget the saved one and look again.
-            prefs.cachedReleaseJson = ""
-            prefs.cachedVersionJson = ""
-            info = null
-            UpdateEngine.reset(this)
-            Toast.makeText(this, R.string.upd_repo_saved, Toast.LENGTH_SHORT).show()
-            checkNow()
-        }
         b.btnCheck.setOnClickListener { checkNow() }
         b.btnReleases.setOnClickListener {
             try {

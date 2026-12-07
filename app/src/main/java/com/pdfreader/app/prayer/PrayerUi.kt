@@ -69,7 +69,7 @@ internal object PrayerUi {
         setPadding(dp(ctx, 6), dp(ctx, 18), dp(ctx, 6), dp(ctx, 6))
     }
 
-    /** One settings row: title on the start side, current value in grey on the other. */
+    /** One settings row: title with its current value in small grey text under it. */
     fun row(ctx: Context, th: QTheme, title: String, value: String?, onClick: () -> Unit): View {
         val r = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
@@ -78,9 +78,10 @@ internal object PrayerUi {
             if (ctx.theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true)) setBackgroundResource(tv.resourceId)
             setOnClickListener { onClick() }
         }
-        r.addView(text(ctx, title, 15.5f, th.ink), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        if (value != null) r.addView(text(ctx, value, 13f, th.inkSoft).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(dp(ctx, 10), 0, 0, 0) },
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val block = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        block.addView(text(ctx, title, 15.5f, th.ink))
+        if (!value.isNullOrEmpty()) block.addView(text(ctx, value, 12f, th.inkSoft).apply { maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, dp(ctx, 2), 0, 0) })
+        r.addView(block, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         return r
     }
 

@@ -1761,6 +1761,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         fun row(icon: String, label: String, value: String = "", click: () -> Unit) {
             val r = com.pdfreader.app.databinding.ItemMenuRowBinding.inflate(inflater, sheet.layoutActions, false)
             r.tvRowIcon.text = icon; r.tvRowLabel.text = label; r.tvRowValue.text = value
+            r.tvRowValue.visibility = if (value.isEmpty()) View.GONE else View.VISIBLE
             r.root.setOnClickListener { dialog.dismiss(); click() }
             sheet.layoutActions.addView(r.root)
         }
@@ -1776,18 +1777,18 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
             if (voiceOn) "" else if (ocrStore.has(bookId)) L.t("Arabic voice", "صوت عربي") else L.t("needs book text", "يحتاج نص الكتاب")) {
             if (voiceOn) stopVoice() else startVoice()
         }
-        row("📑", "Bookmarks") { toggleBookmarkPanel(true) }
+        row("📑", L.t("Bookmarks", "الإشارات المرجعية")) { toggleBookmarkPanel(true) }
         row("🎯", L.t("Reading goal & timer", "هدف القراءة والمؤقت"),
-            if (extras.dailyMinuteGoal > 0) L.t("${todayMs() / 60_000} / ${extras.dailyMinuteGoal} min", "${todayMs() / 60_000} / ${extras.dailyMinuteGoal} د") else "Off") { showTimeGoalDialog() }
+            if (extras.dailyMinuteGoal > 0) L.t("${todayMs() / 60_000} / ${extras.dailyMinuteGoal} min", "${todayMs() / 60_000} / ${extras.dailyMinuteGoal} د") else L.t("Off", "متوقف")) { showTimeGoalDialog() }
         row("🔤", L.t("Text style", "نمط النص"), com.pdfreader.app.ui.base.TextStyle.fontLabel(extras.fontFamily)) { showTextStyleDialog() }
-        row("⏱", L.t("Sleep timer", "مؤقت النوم"), if (sleepTimerMinutes > 0) L.t("$sleepTimerMinutes min", "$sleepTimerMinutes د") else "Off") { showSleepTimerDialog() }
+        row("⏱", L.t("Sleep timer", "مؤقت النوم"), if (sleepTimerMinutes > 0) L.t("$sleepTimerMinutes min", "$sleepTimerMinutes د") else L.t("Off", "متوقف")) { showSleepTimerDialog() }
         if (prefs.screenBrightness >= 0f || prefs.readerDim > 0f)
             row("☀️", L.t("Brightness: follow phone", "السطوع: حسب الهاتف")) {
                 brightness.followSystem()
                 Toast.makeText(this, L.t("Brightness follows the phone again", "السطوع يتبع الهاتف من جديد"), Toast.LENGTH_SHORT).show()
             }
         row(if (isFinished) "↩️" else "✅", if (isFinished) L.t("Read again", "قراءة من جديد") else L.t("Mark as finished", "تعليم كمنتهٍ")) { toggleFinished() }
-        row("⚙️", "Settings") {
+        row("⚙️", L.t("Settings", "الإعدادات")) {
             startActivity(android.content.Intent(this, com.pdfreader.app.ui.settings.SettingsActivity::class.java))
         }
 
