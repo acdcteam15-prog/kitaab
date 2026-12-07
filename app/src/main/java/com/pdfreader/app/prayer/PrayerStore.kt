@@ -79,6 +79,14 @@ class PrayerStore(ctx: Context) {
         get() = sp.getInt("suhoor_min", 30)
         set(v) = sp.edit().putInt("suhoor_min", v).apply()
 
+    /** Azkar reminders: the morning one 40 minutes after Fajr, the evening one 30 minutes after Asr. */
+    var azkarMorning: Boolean
+        get() = sp.getBoolean("azkar_am", false)
+        set(v) = sp.edit().putBoolean("azkar_am", v).apply()
+    var azkarEvening: Boolean
+        get() = sp.getBoolean("azkar_pm", false)
+        set(v) = sp.edit().putBoolean("azkar_pm", v).apply()
+
     fun ramadanActive(date: LocalDate): Boolean = Ramadan.active(ramadanMode, date, hijriShift)
 
     /** Adhan files copied into the app's own folder; null = the chosen tone. */

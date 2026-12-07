@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wide widget: the three books read most recently -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wbRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_quran"
+    android:orientation="horizontal"
+    android:padding="8dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:layout_margin="4dp" android:gravity="center_horizontal" android:orientation="vertical">
+            <ImageView android:id="@+id/wb1" android:layout_width="match_parent" android:layout_height="0dp"
+                android:layout_weight="1" android:scaleType="centerCrop" android:src="@drawable/ic_pdf_placeholder"
+                android:contentDescription="Book cover"/>
+            <TextView android:id="@+id/wt1" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="10sp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:layout_margin="4dp" android:gravity="center_horizontal" android:orientation="vertical">
+            <ImageView android:id="@+id/wb2" android:layout_width="match_parent" android:layout_height="0dp"
+                android:layout_weight="1" android:scaleType="centerCrop" android:src="@drawable/ic_pdf_placeholder"
+                android:contentDescription="Book cover"/>
+            <TextView android:id="@+id/wt2" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="10sp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:layout_margin="4dp" android:gravity="center_horizontal" android:orientation="vertical">
+            <ImageView android:id="@+id/wb3" android:layout_width="match_parent" android:layout_height="0dp"
+                android:layout_weight="1" android:scaleType="centerCrop" android:src="@drawable/ic_pdf_placeholder"
+                android:contentDescription="Book cover"/>
+            <TextView android:id="@+id/wt3" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:ellipsize="end" android:gravity="center" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="10sp"/>
+        </LinearLayout>
+</LinearLayout>

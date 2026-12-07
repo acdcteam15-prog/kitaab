@@ -10,6 +10,11 @@ The app updates itself from inside (Settings > App updates). To build, double-cl
 - Workflows: `.github/workflows/build.yml` (tests + debug APK) and `release.yml` (signed release).
 - Release notes containing `[required]` make the update required on every phone.
 
+## Widgets, azkar and memorisation (since 1.14.0)
+
+Eight home-screen widgets in all (next prayer, prayer list, streak, ayah of the day, library shelf, plus the earlier prayer, continue-reading and Quran mark),
+an offline azkar screen with optional reminders, and a memorisation mode for the Quran. Details in CHANGES.md.
+
 ## Ramadan, tafsir and tones (since 1.13.0)
 
 Ramadan mode with imsak, suhoor and iftar (Prayer settings), a Tafsir screen with nine sources (Muyassar built in, the rest from a one-time 214 MB in-app

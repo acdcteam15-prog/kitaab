@@ -1,1 +1,1 @@
-Smaller book cards (3 per row), cleaner tafsir text.
+Five new widgets, azkar with reminders, memorisation mode.

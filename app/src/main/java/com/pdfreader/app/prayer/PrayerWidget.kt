@@ -22,6 +22,7 @@ class PrayerWidget : AppWidgetProvider() {
             val manager = AppWidgetManager.getInstance(app)
             val ids = manager.getAppWidgetIds(ComponentName(app, PrayerWidget::class.java))
             if (ids.isNotEmpty()) render(app, manager, ids)
+            com.pdfreader.app.widget.WidgetKit.refreshPrayerWidgets(app)
         }
 
         /** The next time after now: today's, or tomorrow's Fajr once Isha has passed. Returns the prayer and its moment. */

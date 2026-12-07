@@ -18,6 +18,11 @@
     <string name="no_bookmarks">No bookmarks yet.\nTap the bookmark icon while reading.</string>
     <string name="widget_prayer_description">Next prayer with a live countdown and the five prayer times</string>
     <string name="widget_quran_mark_description">Continue your Quran khitma from the progress mark</string>
+    <string name="widget_next_prayer_description">The next prayer, or iftar and imsak in Ramadan, with a live countdown</string>
+    <string name="widget_streak_description">Your reading streak and today\'s page goal</string>
+    <string name="widget_ayah_description">One ayah a day; tap for its tafsir</string>
+    <string name="widget_shelf_description">The three books you read most recently</string>
+    <string name="widget_prayer_list_description">The five prayer times, the next one highlighted with the time left</string>
     <string name="widget_description">Your current book, progress, today\'s goal and streak</string>
 
     <!-- In-app updates -->

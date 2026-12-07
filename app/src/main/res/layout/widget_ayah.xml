@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wide widget: one ayah a day; tap opens its tafsir -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wyRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_quran"
+    android:layoutDirection="rtl"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <TextView android:id="@+id/wyLabel" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="آية اليوم" android:textColor="#D8B24A" android:textSize="11sp" android:textStyle="bold"/>
+    <TextView android:id="@+id/wyText" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:layout_marginTop="4dp" android:ellipsize="end" android:gravity="center_vertical"
+        android:lineSpacingMultiplier="1.3" android:maxLines="5" android:textColor="#FFFFFF" android:textSize="17sp"/>
+    <TextView android:id="@+id/wyRef" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="#B3FFFFFF" android:textSize="12sp"/>
+</LinearLayout>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tall widget: the five prayer times; the next one is highlighted and shows the time left -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wlRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_quran"
+    android:layoutDirection="rtl"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+    <TextView android:id="@+id/wlHead" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:maxLines="1" android:paddingHorizontal="8dp" android:paddingBottom="4dp"
+        android:textColor="#B3FFFFFF" android:textSize="11sp" android:textStyle="bold"/>
+    <LinearLayout android:id="@+id/wl0Row" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="8dp">
+        <TextView android:id="@+id/wl0Name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:textColor="#CCFFFFFF" android:textSize="14sp"/>
+        <Chronometer android:id="@+id/wl0Chrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp" android:textColor="#D8B24A" android:textSize="12sp" android:textStyle="bold"/>
+        <TextView android:id="@+id/wl0Time" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#CCFFFFFF" android:textSize="14sp"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/wl1Row" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="8dp">
+        <TextView android:id="@+id/wl1Name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:textColor="#CCFFFFFF" android:textSize="14sp"/>
+        <Chronometer android:id="@+id/wl1Chrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp" android:textColor="#D8B24A" android:textSize="12sp" android:textStyle="bold"/>
+        <TextView android:id="@+id/wl1Time" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#CCFFFFFF" android:textSize="14sp"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/wl2Row" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="8dp">
+        <TextView android:id="@+id/wl2Name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:textColor="#CCFFFFFF" android:textSize="14sp"/>
+        <Chronometer android:id="@+id/wl2Chrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp" android:textColor="#D8B24A" android:textSize="12sp" android:textStyle="bold"/>
+        <TextView android:id="@+id/wl2Time" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#CCFFFFFF" android:textSize="14sp"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/wl3Row" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="8dp">
+        <TextView android:id="@+id/wl3Name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:textColor="#CCFFFFFF" android:textSize="14sp"/>
+        <Chronometer android:id="@+id/wl3Chrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp" android:textColor="#D8B24A" android:textSize="12sp" android:textStyle="bold"/>
+        <TextView android:id="@+id/wl3Time" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#CCFFFFFF" android:textSize="14sp"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/wl4Row" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="8dp">
+        <TextView android:id="@+id/wl4Name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:textColor="#CCFFFFFF" android:textSize="14sp"/>
+        <Chronometer android:id="@+id/wl4Chrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp" android:textColor="#D8B24A" android:textSize="12sp" android:textStyle="bold"/>
+        <TextView android:id="@+id/wl4Time" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#CCFFFFFF" android:textSize="14sp"/>
+    </LinearLayout>
+</LinearLayout>

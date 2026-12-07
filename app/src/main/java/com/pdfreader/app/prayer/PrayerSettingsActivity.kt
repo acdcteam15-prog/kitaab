@@ -120,6 +120,14 @@ class PrayerSettingsActivity : BaseActivity() {
             row("كتم الهاتف بعد الأذان", if (store.silentMinutes == 0) "بدون" else PrayerUi.ar("${store.silentMinutes} دقيقة")) { chooseSilent() }
         ))
 
+        // ── Azkar
+        content.addView(PrayerUi.section(this, th, "الأذكار"))
+        content.addView(group(
+            row("تذكير أذكار الصباح", if (store.azkarMorning) "مفعّل (بعد الفجر بـ ٤٠ دقيقة)" else "متوقف") { store.azkarMorning = !store.azkarMorning; changed() },
+            row("تذكير أذكار المساء", if (store.azkarEvening) "مفعّل (بعد العصر بـ ٣٠ دقيقة)" else "متوقف") { store.azkarEvening = !store.azkarEvening; changed() },
+            row("فتح الأذكار", null) { com.pdfreader.app.azkar.AzkarActivity.open(this) }
+        ))
+
         // ── Tones
         content.addView(PrayerUi.section(this, th, "النغمات"))
         content.addView(group(

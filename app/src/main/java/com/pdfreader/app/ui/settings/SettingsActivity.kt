@@ -120,6 +120,12 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
             card.valueRow(R.drawable.ic_q_book, "Tafsir and translation", if (com.pdfreader.app.tafsir.TafsirDb.ready(this)) "Downloaded, works offline" else "Muyassar built in, more to download") {
                 com.pdfreader.app.tafsir.TafsirActivity.open(this)
             }
+            card.valueRow(R.drawable.ic_q_repeat_one, "Memorisation", "Hide words, repeat, track what you know") {
+                com.pdfreader.app.quran.MemorizeActivity.open(this)
+            }
+            card.valueRow(R.drawable.ic_q_sun, "Azkar", "Morning and evening, offline") {
+                com.pdfreader.app.azkar.AzkarActivity.open(this)
+            }
             card.valueRow(R.drawable.ic_q_bell, "Prayer alerts and calculation", "Method, adhan, location") {
                 startActivity(Intent(this, com.pdfreader.app.prayer.PrayerSettingsActivity::class.java))
             }

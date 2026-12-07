@@ -23,7 +23,6 @@ object TafsirSources {
     const val DB_URL = "https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data/resolve/main/quran.db"
     const val DB_SHA256 = "10e61f615ab5e6a3440e8ecc8ba1dc2273d12cd9048752760fe53a44d191cc27"
     const val DB_BYTES_APPROX = 214L * 1024 * 1024
-    const val ATTRIBUTION = "المصدر: مركز تفسير للدراسات القرآنية (tafsir.net) — الترخيص CC BY 4.0. النصوص للقراءة والدراسة، وليست مصدرًا للفتوى."
 
     val all = listOf(
         TafsirSource("muyassar", "التفسير الميسر", "مجمع الملك فهد · مضمّن في التطبيق", builtIn = true),

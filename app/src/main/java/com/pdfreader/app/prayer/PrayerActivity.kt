@@ -87,6 +87,7 @@ class PrayerActivity : BaseActivity() {
         val ctx = this
         val root = PrayerUi.root(ctx, th)
         root.addView(PrayerUi.topBar(ctx, th, "مواقيت الصلاة", { finish() },
+            iconRes(ctx, R.drawable.ic_q_sun, "الأذكار", th.ink) { com.pdfreader.app.azkar.AzkarActivity.open(ctx) },
             iconRes(ctx, R.drawable.ic_q_compass, "القبلة", th.ink) { startActivity(Intent(ctx, PrayerQiblaActivity::class.java)) },
             iconRes(ctx, R.drawable.ic_q_range, "الشهر", th.ink) { startActivity(Intent(ctx, PrayerMonthActivity::class.java)) },
             iconRes(ctx, R.drawable.ic_tune, "الإعدادات", th.ink) { startActivity(Intent(ctx, PrayerSettingsActivity::class.java)) }))

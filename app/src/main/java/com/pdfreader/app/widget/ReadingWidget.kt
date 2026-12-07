@@ -40,6 +40,7 @@ class ReadingWidget : AppWidgetProvider() {
         fun refresh(context: Context) {
             val app = context.applicationContext
             val manager = AppWidgetManager.getInstance(app)
+            WidgetKit.refreshReadingWidgets(app)
             val ids = manager.getAppWidgetIds(ComponentName(app, ReadingWidget::class.java))
             if (ids.isEmpty()) return
             scope.launch { render(app, manager, ids) }

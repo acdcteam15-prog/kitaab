@@ -114,6 +114,9 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <activity android:name=".azkar.AzkarActivity" android:exported="false" android:label="الأذكار" />
+        <activity android:name=".quran.MemorizeActivity" android:exported="false" android:label="الحفظ" />
+
         <activity
             android:name=".tafsir.TafsirActivity"
             android:exported="false"
@@ -151,6 +154,42 @@
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quran_mark_info" />
+        </receiver>
+
+        <!-- More home-screen widgets -->
+        <receiver android:name=".widget.NextPrayerWidget" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_next_prayer_info" />
+        </receiver>
+
+        <receiver android:name=".widget.StreakWidget" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_streak_info" />
+        </receiver>
+
+        <receiver android:name=".widget.AyahWidget" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_ayah_info" />
+        </receiver>
+
+        <receiver android:name=".widget.ShelfWidget" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_shelf_info" />
+        </receiver>
+
+        <receiver android:name=".widget.PrayerListWidget" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_prayer_list_info" />
         </receiver>
 
         <!-- WorkManager -->

@@ -20,7 +20,7 @@ import java.time.LocalDate
 
 /** One moment the alarm machinery must act on. */
 class PrayerEvent(val kind: Int, val prayer: Prayer, val at: Long) {
-    companion object { const val TIME = 0; const val PRE = 1; const val SILENT_START = 2; const val SILENT_END = 3; const val SUHOOR = 4; const val IMSAK = 5 }
+    companion object { const val TIME = 0; const val PRE = 1; const val SILENT_START = 2; const val SILENT_END = 3; const val SUHOOR = 4; const val IMSAK = 5; const val AZKAR_AM = 6; const val AZKAR_PM = 7 }
 }
 
 /**
@@ -52,6 +52,8 @@ object PrayerScheduler {
                 if (st.suhoorMinutes > 0) out += PrayerEvent(PrayerEvent.SUHOOR, Prayer.FAJR, imsak - st.suhoorMinutes * MINUTE)
                 if (st.imsakMinutes > 0) out += PrayerEvent(PrayerEvent.IMSAK, Prayer.FAJR, imsak)
             }
+            if (st.azkarMorning) out += PrayerEvent(PrayerEvent.AZKAR_AM, Prayer.FAJR, day.millis(Prayer.FAJR) + 40 * MINUTE)
+            if (st.azkarEvening) out += PrayerEvent(PrayerEvent.AZKAR_PM, Prayer.ASR, day.millis(Prayer.ASR) + 30 * MINUTE)
             for (p in Prayer.values()) {
                 val t = day.millis(p)
                 out += PrayerEvent(PrayerEvent.TIME, p, t)                       // always: the widget and the screen follow it
@@ -146,6 +148,10 @@ object PrayerScheduler {
                 val t = st.today()
                 notify(ctx, e.prayer, preChannel(ctx, st), "الإمساك", "أذان الفجر ${PrayerUi.ar(t.clock(Prayer.FAJR))}", 7211)
             }
+            PrayerEvent.AZKAR_AM -> notify(ctx, e.prayer, preChannel(ctx, st), "أذكار الصباح", "اضغط لفتح الأذكار", 7212,
+                azkarIntent(ctx, true))
+            PrayerEvent.AZKAR_PM -> notify(ctx, e.prayer, preChannel(ctx, st), "أذكار المساء", "اضغط لفتح الأذكار", 7213,
+                azkarIntent(ctx, false))
             PrayerEvent.SILENT_START -> silence(ctx, true)
             PrayerEvent.SILENT_END -> silence(ctx, false)
         }
@@ -158,13 +164,18 @@ object PrayerScheduler {
         return if (iftar) "حان وقت الإفطار" else "حان الآن وقت ${p.ar}"
     }
 
-    private fun notify(ctx: Context, p: Prayer, channel: String, title: String, text: String, id: Int = 7200 + p.ordinal) {
+    private fun azkarIntent(ctx: Context, morning: Boolean): PendingIntent =
+        PendingIntent.getActivity(ctx, if (morning) 7102 else 7103,
+            Intent(ctx, com.pdfreader.app.azkar.AzkarActivity::class.java).putExtra(com.pdfreader.app.azkar.AzkarActivity.EXTRA_MORNING, morning),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+    private fun notify(ctx: Context, p: Prayer, channel: String, title: String, text: String, id: Int = 7200 + p.ordinal, tap: PendingIntent? = null) {
         if (!canNotify(ctx)) return
         val n = NotificationCompat.Builder(ctx, channel)
             .setSmallIcon(R.drawable.ic_stat_prayer)
             .setContentTitle(title).setContentText(text)
             .setCategory(NotificationCompat.CATEGORY_REMINDER).setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setAutoCancel(true).setContentIntent(open(ctx)).build()
+            .setAutoCancel(true).setContentIntent(tap ?: open(ctx)).build()
         try { NotificationManagerCompat.from(ctx).notify(id, n) } catch (_: SecurityException) {}
     }
 

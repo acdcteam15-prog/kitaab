@@ -1,3 +1,27 @@
+# Booky 1.14.0 — change report (widgets, azkar, memorisation)
+
+- **Five new home-screen widgets** (long-press the home screen → Widgets → Booky), all in the dark-green Quran style:
+  - **Next prayer** (2×1): name, time and a live countdown; in Ramadan it shows the next imsak or iftar instead.
+  - **Prayer times** (3×3): the five times, the next one highlighted with the time left; Maghrib reads «المغرب · الإفطار» in Ramadan.
+  - **Reading streak** (2×2): streak days, today's page goal with a bar.
+  - **Ayah of the day** (4×2): one ayah a day (from the shorter ayahs so it fits); tap opens its tafsir.
+  - **Library shelf** (4×2): the three books read most recently; tap opens the library.
+  The existing Prayer, Continue reading and Quran mark widgets are unchanged.
+- **Azkar** (new screen: Settings → Azkar, the sun icon on the prayer screen, or the reminder): morning and evening lists, offline, tap a card to count
+  it down, counts kept for the day, progress at the top. Ayat al-Kursi and the last three surahs come from the bundled mushaf text; the rest are the
+  well-known supplications in short form. Optional reminders (Prayer settings → الأذكار): morning 40 minutes after Fajr, evening 30 minutes after Asr.
+- **Memorisation** (ayah menu «الحفظ», or Settings → Memorisation): one ayah at a time; «إخفاء كلمات» hides more words step by step (every third, every
+  second, all), tap a hidden word to check it, a repetition counter, «حفظتها» marks the ayah; what you memorised is counted per surah (shown in the surah list).
+- Not compiled here (no Android SDK) and not tried on a phone: all of the above, especially the widget layouts on your launcher. Check the azkar wording
+  against a trusted book (such as Hisn al-Muslim) before relying on it. The memorised marks are kept on this phone only (not synced).
+
+# Booky 1.13.3 — change report (menu look)
+
+- **Overflow menus** (library, Stats, Settings, Shelves and the other toolbars) are now a rounded card in the theme's card colour with a thin edge, a soft lift
+  and slightly smaller text, opening just under the button. They follow light, dark and every palette.
+- The source line is removed from the tafsir code as well (it was already off the screen in 1.13.2; if you still saw it, that build was not installed yet).
+- Not tried on a phone: how the menu looks on each palette.
+
 # Booky 1.13.2 — change report (smaller books, cleaner tafsir)
 
 - **Library**: three books per row instead of two, with smaller badges, text and buttons.
