@@ -47,6 +47,7 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionToken
 import androidx.activity.OnBackPressedCallback
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -108,7 +109,9 @@ class QuranReaderActivity : BaseActivity() {
     private var topLineView: View? = null
     private var playerBar: View? = null
     private var barsShown = true
-    private var floatBtns: View? = null
+    private var cutTop = 0                       // px of the top camera band, used by the page header in full screen
+    private var cutRect: android.graphics.RectF? = null
+    private var statusH = 0
     private val backWhenHidden = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() { setBars(true) }   // first Back brings the bars back, the next one leaves
     }
@@ -296,26 +299,22 @@ class QuranReaderActivity : BaseActivity() {
             .apply { setMargins((14 * d).toInt(), 0, (14 * d).toInt(), (14 * d).toInt()) })
         playerBar = bar
         onBackPressedDispatcher.addCallback(this, backWhenHidden)
-        val dens = resources.displayMetrics.density
-        fun round(icon: Int, desc: String, onClick: () -> Unit) = android.widget.ImageView(this).apply {
-            setImageResource(icon); setColorFilter(th.accent); contentDescription = desc
-            val pad = (7 * dens).toInt(); setPadding(pad, pad, pad, pad)
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor((th.surface and 0x00FFFFFF) or 0xE6000000.toInt()); setStroke((1 * dens).toInt(), (th.accent and 0x00FFFFFF) or 0x66000000) }
-            elevation = 3 * dens
-            setOnClickListener { onClick() }
-        }
-        val floats = FrameLayout(this)
-        // bottom corners, inside the page footer, so they never cover a line of text
-        floats.addView(round(R.drawable.ic_q_fullscreen_exit, "إظهار الأشرطة") { setBars(true) },
-            FrameLayout.LayoutParams((34 * dens).toInt(), (34 * dens).toInt(), Gravity.BOTTOM or Gravity.START).apply { setMargins((8 * dens).toInt(), 0, 0, (3 * dens).toInt()) })
-        floats.visibility = View.GONE
-        frame.addView(floats, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        floats.isClickable = false
-        floatBtns = floats
         pager.clipToPadding = true
         pager.setPadding(0, 0, 0, if (pageMode) QuranUi.dp(this, 82) else 0)
         applyKeepOn()
 
+        // draw into the camera cutout, and keep its size so the page's top line can use that band in full screen
+        if (android.os.Build.VERSION.SDK_INT >= 28) window.attributes = window.attributes.apply { layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES }
+        ViewCompat.setOnApplyWindowInsetsListener(frame) { _, ins ->
+            val bars = ins.getInsets(WindowInsetsCompat.Type.statusBars())
+            if (bars.top > 0) statusH = bars.top
+            val cut = ins.displayCutout
+            val r = cut?.boundingRects?.firstOrNull { it.top <= 0 && it.bottom > 0 }
+            val newTop = maxOf(cut?.safeInsetTop ?: 0, statusH)
+            val newRect = r?.let { android.graphics.RectF(it) }
+            if (newTop != cutTop || newRect != cutRect) { cutTop = newTop; cutRect = newRect; if (!barsShown) pageAdapter.notifyDataSetChanged() }
+            ins
+        }
         setContentView(frame)
         connectPlayer()
     }
@@ -487,6 +486,8 @@ class QuranReaderActivity : BaseActivity() {
         override val layout get() = layoutNow
         override val typeface get() = readingFont
         override val basmala get() = reading?.basmala ?: QuranData.BASMALA
+        override val topBand get() = if (!barsShown && pageMode) (if (cutTop > 0) cutTop else QuranUi.dp(this@QuranReaderActivity, 24)) else 0
+        override val notch get() = if (!barsShown && pageMode) cutRect else null
         override val theme get() = th
         override fun words(g: Int): List<String> = wordCache[g] ?: (reading?.ayat ?: ayat)[g].split(' ').also { wordCache[g] = it }
         override fun ayahNumber(g: Int) = reading?.ayahNumber(g) ?: idx.ayahOf(g)
@@ -550,6 +551,7 @@ class QuranReaderActivity : BaseActivity() {
         val v = if (show) View.VISIBLE else View.GONE
         topBar?.visibility = v; topLineView?.visibility = v
         updatePlayerBar()
+        if (::pageAdapter.isInitialized) pageAdapter.notifyDataSetChanged()
         backWhenHidden.isEnabled = !show && pageMode
         pager.setPadding(0, 0, 0, if (show && pageMode) QuranUi.dp(this, 82) else 0)
         val ic = WindowCompat.getInsetsController(window, window.decorView)
@@ -559,14 +561,13 @@ class QuranReaderActivity : BaseActivity() {
 
     /**
      * The player shows with the bars, and also in full screen while a recitation is playing, then see-through so the text behind it
-     * can be read. The "show bars" corner button appears in full screen only when the player is not there.
+     * can be read. Full screen ends with a double tap or the Back button.
      */
     private fun updatePlayerBar() {
         val playing = controller?.isPlaying == true
         val full = !barsShown && pageMode
         playerBar?.visibility = if (barsShown || !pageMode || playing) View.VISIBLE else View.GONE
         playerBar?.alpha = if (full) 0.78f else 1f
-        floatBtns?.visibility = if (full && !playing) View.VISIBLE else View.GONE
     }
 
     private fun applyKeepOn() {
@@ -695,82 +696,45 @@ class QuranReaderActivity : BaseActivity() {
 
     /** One box: a reference (2:255, البقرة 255, يس, صفحة 50) jumps there; anything else is searched as words. */
     private fun showGoTo() {
-        val input = EditText(this).apply {
-            hint = "كلمة للبحث، أو مرجع: البقرة 255 ، 2:255 ، يس ، صفحة 50"
-            isSingleLine = true
-            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
-            textDirection = View.TEXT_DIRECTION_ANY_RTL
-            setText(hlQuery ?: "")
-            setSelectAllOnFocus(true)
-        }
-        val whole = CheckBox(this).apply { text = "كلمة كاملة"; isChecked = hlWhole }
-        val box = QuranUi.vertical(this, 16).apply {
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            addView(input); addView(whole)
-        }
-        val dlg = AlertDialog.Builder(this).setTitle("بحث / انتقال").setView(box)
-            .setPositiveButton("بحث", null)
-            .setNeutralButton("السور") { _, _ ->
+        QuranSearchUi.showSearch(this, th, hlQuery ?: "", hlWhole,
+            onGo = { q, whole ->
+                val ref = idx.parseReference(q)
+                if (ref != null) jumpTo(ref, flash = true) else runWordSearch(q, whole)
+            },
+            onSurahs = {
                 AlertDialog.Builder(this).setTitle("السور")
                     .setItems(idx.surahs.map { "${QuranIndex.toArabicDigits(it.number)}. ${it.name}" }.toTypedArray()) { _, i -> jumpTo(idx.surahs[i].start) }
                     .show()
-            }
-            .setNegativeButton("الأجزاء") { _, _ ->
+            },
+            onJuz = {
                 AlertDialog.Builder(this).setTitle("الأجزاء")
                     .setItems(Array(30) { "الجزء ${QuranIndex.toArabicDigits(it + 1)} — ${idx.label(idx.juzStarts[it])}" }) { _, i -> jumpTo(idx.juzStarts[i]) }
                     .show()
-            }.create()
-        fun go() {
-            val q = input.text.toString().trim()
-            if (q.isEmpty()) return
-            val ref = idx.parseReference(q)
-            if (ref != null) { dlg.dismiss(); jumpTo(ref, flash = true); return }
-            dlg.dismiss()
-            runWordSearch(q, whole.isChecked)
-        }
-        dlg.setOnShowListener {
-            dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { go() }
-            input.setOnEditorActionListener { _, _, _ -> go(); true }
-            input.requestFocus()
-            dlg.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
-        }
-        dlg.show()
+            })
     }
 
     private fun runWordSearch(q: String, whole: Boolean) {
         lifecycleScope.launch {
             val hits = withContext(Dispatchers.Default) { QuranData.search(this@QuranReaderActivity, q, whole) }
-            val ar = QuranIndex::toArabicDigits
             if (hits.isEmpty()) {
                 Toast.makeText(this@QuranReaderActivity, "لا توجد نتائج لـ «$q»", Toast.LENGTH_LONG).show()
                 showGoTo(); return@launch
             }
             val accent = QuranUi.color(this@QuranReaderActivity, R.attr.kAccent)
             val hl = (accent and 0x00FFFFFF) or 0x66000000
-            val adapter = QRowAdapter()
-            var dlg: AlertDialog? = null
-            adapter.rows = hits.map { g ->
+            val rows = hits.map { g ->
                 val t = SpannableStringBuilder(ayat[g])
                 for (r in ArabicText.highlight(ayat[g], QuranData.searchLine(this@QuranReaderActivity, g), q, whole))
                     t.setSpan(BackgroundColorSpan(hl), r.first, r.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                QRow(idx.label(g), t, "ص ${ar(pageNoOf(g))}", quranSubtitle = true) {
+                SearchHit(idx.surahOf(g).name, idx.ayahOf(g), pageNoOf(g), t) {
                     hlQuery = q; hlWhole = whole
-                    dlg?.dismiss()
                     refreshAll()
                     jumpTo(g, flash = true)
                 }
             }
-            val rv = RecyclerView(this@QuranReaderActivity).apply {
-                layoutManager = LinearLayoutManager(context)
-                this.adapter = adapter
-                layoutDirection = View.LAYOUT_DIRECTION_RTL
-            }
-            dlg = AlertDialog.Builder(this@QuranReaderActivity)
-                .setTitle("«$q»: ${ar(hits.size)}${if (hits.size >= 500) "+" else ""} آية")
-                .setView(rv)
-                .setPositiveButton("تمييز الكلمات في المصحف") { _, _ -> hlQuery = q; hlWhole = whole; refreshAll() }
-                .setNegativeButton("بحث جديد") { _, _ -> showGoTo() }
-                .show()
+            QuranSearchUi.showResults(this@QuranReaderActivity, th, q, rows, hits.size >= 500,
+                onHighlight = { hlQuery = q; hlWhole = whole; refreshAll() },
+                onNew = { showGoTo() })
         }
     }
 
@@ -842,35 +806,34 @@ class QuranReaderActivity : BaseActivity() {
         val s = idx.surahOf(g)
         val r = Reciters.byId(store.state.reciter)
         val recName = readingReciter()?.name ?: if (reading != null) "لا يوجد صوت لهذه القراءة بعد" else r.name
-        val items = (if (pageMode) listOf(SheetItem(R.drawable.ic_q_fullscreen, "ملء الشاشة (إخفاء الأشرطة)") { setBars(false) }) else emptyList()) + listOf(
-            SheetItem(R.drawable.ic_q_book, "القراءة: ${Readings.byId(readingId).name}") { chooseReading() },
-            SheetItem(R.drawable.ic_q_check, "الختمة: التقدم والسجل") { QuranKhatma.show(this, g) { refreshAll() } },
-            SheetItem(R.drawable.ic_q_book, if (pageMode) "عرض القائمة (تمرير)" else "عرض المصحف (صفحة كاملة)") { switchPageMode(!pageMode) },
-            SheetItem(R.drawable.ic_q_note, "المظهر: ${th.name} (اضغط للتغيير)") { QuranThemes.save(this, QuranThemes.next(th)); recreate() },
-        ) + (if (pageMode) listOf(
-            SheetItem(R.drawable.ic_q_range, "حجم الخط وتباعد الأسطر") { showPageLook() },
-            SheetItem(R.drawable.ic_q_next, "طريقة التقليب: ${if (turnStyle == "v") "تمرير أعلى / أسفل" else "سحب يمين / يسار"}") { chooseTurnStyle() },
-            SheetItem(R.drawable.ic_q_check, "إخفاء الأشرطة أثناء القراءة: ${if (autoHide) "مفعّل" else "متوقف"} (اضغط هامش الصفحة لإخفائها أو إظهارها)") {
+        fun onOff(b: Boolean) = if (b) "مفعّل" else "متوقف"
+        val items = ArrayList<SheetItem>()
+        if (pageMode) items += SheetItem(R.drawable.ic_q_fullscreen, "ملء الشاشة") { setBars(false) }
+        items += SheetItem(R.drawable.ic_q_book, "القراءة", Readings.byId(readingId).short) { chooseReading() }
+        items += SheetItem(R.drawable.ic_q_check, "الختمة") { QuranKhatma.show(this, g) { refreshAll() } }
+        items += SheetItem(R.drawable.ic_q_play, "القارئ", recName) { chooseReciter() }
+        items += SheetItem(R.drawable.ic_q_book, "طريقة العرض", if (pageMode) "صفحة كاملة" else "قائمة") { switchPageMode(!pageMode) }
+        items += SheetItem(R.drawable.ic_q_note, "المظهر", th.name) { QuranThemes.save(this, QuranThemes.next(th)); recreate() }
+        if (pageMode) {
+            items += SheetItem(R.drawable.ic_q_range, "حجم الخط والتباعد") { showPageLook() }
+            items += SheetItem(R.drawable.ic_q_next, "التقليب", if (turnStyle == "v") "أعلى / أسفل" else "يمين / يسار") { chooseTurnStyle() }
+            items += SheetItem(R.drawable.ic_q_check, "إخفاء الأشرطة بلمس الهامش", onOff(autoHide)) {
                 autoHide = !autoHide; if (!autoHide && !barsShown) setBars(true)
-            },
-        ) else listOf(
-            SheetItem(R.drawable.ic_q_range, "تكبير الخط") { fontSp += 2f; refreshAll() },
-            SheetItem(R.drawable.ic_q_range, "تصغير الخط") { fontSp -= 2f; refreshAll() },
-        )) + listOf(
-            SheetItem(R.drawable.ic_q_check, "إبقاء الشاشة مضاءة أثناء القراءة: ${if (keepOn) "مفعّل" else "متوقف"}") { keepOn = !keepOn; applyKeepOn() },
-            SheetItem(R.drawable.ic_q_play, "القارئ: $recName") { chooseReciter() },
-            SheetItem(R.drawable.ic_q_search, "إزالة تمييز كلمات البحث") { hlQuery = null; refreshAll() },
-        ) + (if (reading == null) listOf(
-            SheetItem(R.drawable.ic_q_next, "تنزيل سورة ${s.name} للاستماع بلا إنترنت") { downloadSurah(s) },
-        ) else emptyList()) + listOf(
-            SheetItem(R.drawable.ic_q_book, "تعريف بسورة ${s.name}") { showIntro(s.number) },
-            SheetItem(R.drawable.ic_q_note, "مصادر القراءات والتسجيلات") { showReadingCredits() },
-            SheetItem(R.drawable.ic_q_stop, "حذف التلاوات المحفوظة (${QuranAudio.cachedBytes(this) / (1024 * 1024)} م.ب)") {
-                AlertDialog.Builder(this).setMessage("حذف كل التلاوات المحفوظة على الهاتف؟")
-                    .setPositiveButton("حذف") { _, _ -> controller?.stop(); lifecycleScope.launch(Dispatchers.IO) { QuranAudio.clear(this@QuranReaderActivity) } }
-                    .setNegativeButton("إلغاء", null).show()
             }
-        )
+        } else {
+            items += SheetItem(R.drawable.ic_q_range, "تكبير الخط") { fontSp += 2f; refreshAll() }
+            items += SheetItem(R.drawable.ic_q_range, "تصغير الخط") { fontSp -= 2f; refreshAll() }
+        }
+        items += SheetItem(R.drawable.ic_q_check, "إبقاء الشاشة مضاءة", onOff(keepOn)) { keepOn = !keepOn; applyKeepOn() }
+        if (hlQuery != null) items += SheetItem(R.drawable.ic_q_search, "إزالة تمييز البحث") { hlQuery = null; refreshAll() }
+        if (reading == null) items += SheetItem(R.drawable.ic_q_next, "تنزيل سورة ${s.name}", "بلا إنترنت") { downloadSurah(s) }
+        items += SheetItem(R.drawable.ic_q_book, "تعريف بسورة ${s.name}") { showIntro(s.number) }
+        items += SheetItem(R.drawable.ic_q_note, "المصادر") { showReadingCredits() }
+        items += SheetItem(R.drawable.ic_q_stop, "حذف التلاوات المحفوظة", "${QuranAudio.cachedBytes(this) / (1024 * 1024)} م.ب") {
+            AlertDialog.Builder(this).setMessage("حذف كل التلاوات المحفوظة على الهاتف؟")
+                .setPositiveButton("حذف") { _, _ -> controller?.stop(); lifecycleScope.launch(Dispatchers.IO) { QuranAudio.clear(this@QuranReaderActivity) } }
+                .setNegativeButton("إلغاء", null).show()
+        }
         showQuranSheet(this, th, "القائمة", "${s.name} · ${QuranIndex.toArabicDigits(pageNoOf(g))}", items, grid = false)
     }
 

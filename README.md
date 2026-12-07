@@ -18,7 +18,7 @@ built by `tools/quran/build_readings.py`); the khitma mark stays in Hafs numberi
 
 ## Full screen (since 1.8.1)
 
-Double tap anywhere toggles full screen. While a recitation plays, the player shows over the page, see-through. When nothing plays, the corner button brings the bars back.
+Double tap anywhere toggles full screen. While a recitation plays, the player shows over the page, see-through. Full screen ends with a double tap or the Back button. The page's top line (surah, page number, Juz') uses the camera band in full screen.
 
 ## Khitma progress (since 1.8.0)
 

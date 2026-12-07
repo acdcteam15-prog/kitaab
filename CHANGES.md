@@ -1,3 +1,13 @@
+# Booky 1.9.1 — change report (Quran: top line, search, menu)
+
+- The corner full-screen button is **removed**. Full screen ends with a double tap anywhere, or the Back button (it shows the bars).
+- **One top line on the page**: surah on the right, Juz' on the left, the page number in the middle. In full screen the line uses the camera
+  band (the page draws into the display cutout); with a camera in the middle the page number sits beside it. The bottom page number is gone.
+- **Search** is a dark bottom sheet in the reader theme: a clean RTL field, a small grey hint, chips for «كلمة كاملة», السور and الأجزاء, and a «بحث» button.
+- **Results** are cards: the surah name is a bold gold chip, the ayah number and page are small grey, the ayah is in the Quran font with the found words marked.
+- **Menu** is shorter: short labels with the current value on the left (reading, reciter, view, theme, turn style), no long hints.
+- Not tested on a phone: the camera band on different notch shapes, the sheets' look and keyboard behaviour.
+
 # Booky 1.9.0 — change report (Quran: other readings)
 
 - **Four more readings** next to Hafs: ورش عن نافع، قالون عن نافع، الدوري عن أبي عمرو، شعبة عن عاصم. Choose with 📖 on the Quran home screen

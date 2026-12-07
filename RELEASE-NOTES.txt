@@ -1,1 +1,1 @@
-Quran: new readings Warsh, Qalun, Al-Duri and Shu'ba as printed pages with their own fonts, one shared khitma progress mark, and recitation for Warsh, Qalun and Shu'ba (choose with the book icon on the Quran screen).
+Quran: page number in the top line beside the camera, corner full-screen button removed, modern search and results sheets, simpler menu.

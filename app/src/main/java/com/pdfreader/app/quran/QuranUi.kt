@@ -193,7 +193,7 @@ internal fun iconRes(ctx: Context, res: Int, desc: String, tint: Int, sizeDp: In
         setOnClickListener { onClick() }
     }
 
-internal class SheetItem(val icon: Int, val label: String, val onClick: () -> Unit)
+internal class SheetItem(val icon: Int, val label: String, val value: String? = null, val onClick: () -> Unit)
 
 /**
  * A rounded bottom sheet. [grid] = tiles of icon + label, 3 per row; otherwise a list of rows.
@@ -243,15 +243,17 @@ internal fun showQuranSheet(ctx: Context, th: QTheme, title: String, subtitle: S
         items.forEach { item ->
             val row = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, (13 * d).toInt(), 0, (13 * d).toInt())
+                setPadding(0, (12 * d).toInt(), 0, (12 * d).toInt())
                 val tv = TypedValue()
                 if (ctx.theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true)) setBackgroundResource(tv.resourceId)
                 setOnClickListener { click(item)() }
             }
             if (item.icon != 0) row.addView(android.widget.ImageView(ctx).apply { setImageResource(item.icon); setColorFilter(th.accent) },
                 LinearLayout.LayoutParams((22 * d).toInt(), (22 * d).toInt()).apply { marginEnd = (16 * d).toInt() })
-            row.addView(TextView(ctx).apply { text = item.label; setTextColor(th.ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f) },
+            row.addView(TextView(ctx).apply { text = item.label; setTextColor(th.ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f) },
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            if (item.value != null) row.addView(TextView(ctx).apply { text = item.value; setTextColor(th.inkSoft); setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END },
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = (10 * d).toInt() })
             box.addView(row)
         }
     }

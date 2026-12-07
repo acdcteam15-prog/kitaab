@@ -23,6 +23,8 @@ internal interface MushafSource {
     fun headerRight(page: Int): String     // e.g. "البقرة"
     val typeface: android.graphics.Typeface?   // the reading's own font, or null for the default Amiri Quran
     val basmala: String                    // the basmala row as written in this reading
+    val topBand: Int                       // px of camera cutout the header line uses in full screen (0 when the bars are shown)
+    val notch: RectF?                      // the camera cutout at the top edge in full screen, else null
 }
 
 /**
@@ -97,7 +99,9 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
         hl.clear()
         val rows = src.layout.pages[page]
         val n = rows.size
-        val headH = 26 * d; val footH = 38 * d
+        val band = src.topBand
+        val headH = if (band > 0) band + 6 * d else 26 * d
+        val footH = 12 * d
         val availH = h - headH - footH
         rowH = if (n >= 15) availH / 15f * spaceScale else availH * spaceScale / (n + 3)
         val top0 = headH + (availH - rowH * n) / 2f
@@ -143,12 +147,27 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
         // header and footer, like the printed page
         small.textSize = 11.5f * d
         small.color = th.inkSoft
+        // One line: surah on the right, Juz on the left, the page number in the middle. In full screen the line sits in the camera
+        // band; a camera in the middle pushes the page number to its side.
+        val band = src.topBand
+        val baseY = if (band > 0) band / 2f + small.textSize * 0.35f else 18 * d
         small.textAlign = Paint.Align.RIGHT
-        c.drawText(src.headerRight(page), width - 14 * d, 18 * d, small)
+        c.drawText(src.headerRight(page), width - 14 * d, baseY, small)
         small.textAlign = Paint.Align.LEFT
-        c.drawText(src.headerLeft(page), 14 * d, 18 * d, small)
-        small.textAlign = Paint.Align.CENTER
-        c.drawText(QuranIndex.toArabicDigits(page + 1), width / 2f, height - 8 * d, small)
+        c.drawText(src.headerLeft(page), 14 * d, baseY, small)
+        val pn = QuranIndex.toArabicDigits(page + 1)
+        val cx = width / 2f
+        val nm = src.notch
+        small.color = th.ink
+        small.isFakeBoldText = true
+        if (nm != null && nm.left < cx + 24 * d && nm.right > cx - 24 * d) {
+            small.textAlign = Paint.Align.RIGHT
+            c.drawText(pn, nm.left - 12 * d, baseY, small)
+        } else {
+            small.textAlign = Paint.Align.CENTER
+            c.drawText(pn, cx, baseY, small)
+        }
+        small.isFakeBoldText = false
 
         val playing = src.playingG; val flash = src.flashG
         for (ln in lines) {
