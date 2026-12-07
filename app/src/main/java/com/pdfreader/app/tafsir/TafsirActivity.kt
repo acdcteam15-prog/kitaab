@@ -1,5 +1,7 @@
 package com.pdfreader.app.tafsir
 
+import com.pdfreader.app.ui.base.L
+
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -73,7 +75,7 @@ class TafsirActivity : BaseActivity() {
     private fun build() {
         val ctx = this
         val root = PrayerUi.root(ctx, th)
-        root.addView(PrayerUi.topBar(ctx, th, "التفسير", { finish() }))
+        root.addView(PrayerUi.topBar(ctx, th, L.t("Tafsir", "التفسير"), { finish() }))
 
         chips = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(PrayerUi.dp(ctx, 10), PrayerUi.dp(ctx, 2), PrayerUi.dp(ctx, 10), PrayerUi.dp(ctx, 6)) }
         root.addView(HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; layoutDirection = View.LAYOUT_DIRECTION_RTL; addView(chips) })
@@ -82,7 +84,7 @@ class TafsirActivity : BaseActivity() {
         downloadBox = PrayerUi.card(ctx, th, 14, 18f)
         dlText = PrayerUi.text(ctx, "", 14f, th.ink)
         dlBar = ProgressBar(ctx, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
-        dlButton = PrayerUi.pill(ctx, th, "تنزيل", true) { onDownloadTap() }
+        dlButton = PrayerUi.pill(ctx, th, L.t("Download", "تنزيل"), true) { onDownloadTap() }
         downloadBox.addView(dlText)
         downloadBox.addView(dlBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, PrayerUi.dp(ctx, 8)).apply { topMargin = PrayerUi.dp(ctx, 8) })
         downloadBox.addView(dlButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = PrayerUi.dp(ctx, 10) })
@@ -98,8 +100,8 @@ class TafsirActivity : BaseActivity() {
 
         // previous / next
         val nav = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; gravity = Gravity.CENTER; setPadding(PrayerUi.dp(ctx, 14), PrayerUi.dp(ctx, 8), PrayerUi.dp(ctx, 14), PrayerUi.dp(ctx, 12)) }
-        nav.addView(PrayerUi.pill(ctx, th, "› الآية السابقة", false) { if (g > 0) { g--; show() } }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = PrayerUi.dp(ctx, 8) })
-        nav.addView(PrayerUi.pill(ctx, th, "الآية التالية ‹", true) { if (g < QuranIndex.TOTAL - 1) { g++; show() } }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        nav.addView(PrayerUi.pill(ctx, th, L.t("› Previous ayah", "› الآية السابقة"), false) { if (g > 0) { g--; show() } }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = PrayerUi.dp(ctx, 8) })
+        nav.addView(PrayerUi.pill(ctx, th, L.t("Next ayah ‹", "الآية التالية ‹"), true) { if (g < QuranIndex.TOTAL - 1) { g++; show() } }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(nav)
         setContentView(root)
         buildChips()
@@ -110,7 +112,7 @@ class TafsirActivity : BaseActivity() {
         val ready = TafsirDb.ready(this)
         for (src in TafsirSources.all) {
             val sel = src.key == key
-            val label = if (!src.builtIn && !ready) src.ar + " ⇩" else src.ar
+            val label = if (!src.builtIn && !ready) src.title + " ⇩" else src.title
             chips.addView(PrayerUi.pill(this, th, label, sel) { choose(src) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = PrayerUi.dp(this@TafsirActivity, 6) })
         }
     }
@@ -124,10 +126,10 @@ class TafsirActivity : BaseActivity() {
     private fun show() {
         if (!::idx.isInitialized) return
         val src = TafsirSources.byKey(key)
-        title.text = idx.label(g) + "  ·  " + src.ar
+        title.text = idx.label(g) + "  ·  " + src.title
         ayahTv.text = QuranData.ayah(this, g) + " ۝" + QuranIndex.toArabicDigits(idx.ayahOf(g))
         val needsDb = !src.builtIn && !TafsirDb.ready(this)
-        if (needsDb) { tafTv.text = "هذا المصدر يعمل بلا إنترنت بعد تنزيله مرة واحدة (نحو ٢١٤ ميجابايت). اضغط «تنزيل» في الأعلى."; return }
+        if (needsDb) { tafTv.text = L.t("This source works offline after a one-time download (about 214 MB). Tap “Download” at the top.", "هذا المصدر يعمل بلا إنترنت بعد تنزيله مرة واحدة (نحو ٢١٤ ميجابايت). اضغط «تنزيل» في الأعلى."); return }
         tafTv.text = "…"
         val mine = g; val mineKey = key
         lifecycleScope.launch {
@@ -135,13 +137,13 @@ class TafsirActivity : BaseActivity() {
             if (mine != g || mineKey != key) return@launch
             tafTv.textDirection = if (src.rtl) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
             tafTv.gravity = Gravity.START
-            tafTv.text = t.ifBlank { if (src.key == "nozool") "لا يوجد سبب نزول مروي لهذه الآية في هذا المصدر." else "لا يوجد نص لهذه الآية في هذا المصدر." }
+            tafTv.text = t.ifBlank { if (src.key == "nozool") L.t("No narrated reason of revelation for this ayah in this source.", "لا يوجد سبب نزول مروي لهذه الآية في هذا المصدر.") else L.t("No text for this ayah in this source.", "لا يوجد نص لهذه الآية في هذا المصدر.") }
         }
     }
 
     private fun jumpDialog() {
         val names = idx.surahs.map { "${QuranIndex.toArabicDigits(it.number)}. ${it.name}" }.toTypedArray()
-        AlertDialog.Builder(this).setTitle("اختر السورة").setItems(names) { _, i -> g = idx.surahs[i].start; show() }.show()
+        AlertDialog.Builder(this).setTitle(L.t("Choose a surah", "اختر السورة")).setItems(names) { _, i -> g = idx.surahs[i].start; show() }.show()
     }
 
     // ── download
@@ -151,17 +153,17 @@ class TafsirActivity : BaseActivity() {
             return
         }
         downloadBox.visibility = View.VISIBLE
-        val mb = { b: Long -> QuranIndex.toArabicDigits((b / (1024 * 1024)).toInt()) }
+        val mb = { b: Long -> (b / (1024 * 1024)).toInt().let { if (L.isAr()) QuranIndex.toArabicDigits(it) else it.toString() } }
         when (s.phase) {
-            TafsirDownloadService.Phase.DOWNLOADING -> { dlText.text = "جارٍ التنزيل… ${mb(s.done)} من ${mb(s.total)} ميجابايت"; dlBar.progress = s.percent; dlButton.text = "إيقاف مؤقت" }
-            TafsirDownloadService.Phase.VERIFYING -> { dlText.text = "جارٍ التحقق من الملف…"; dlBar.progress = 100; dlButton.text = "…" }
-            TafsirDownloadService.Phase.PAUSED -> { dlText.text = "متوقف مؤقتًا عند ${mb(s.done)} ميجابايت"; dlBar.progress = s.percent; dlButton.text = "متابعة" }
-            TafsirDownloadService.Phase.FAILED -> { dlText.text = s.message ?: "تعذّر التنزيل"; dlBar.progress = s.percent; dlButton.text = "متابعة" }
+            TafsirDownloadService.Phase.DOWNLOADING -> { dlText.text = L.t("Downloading… ${mb(s.done)} of ${mb(s.total)} MB", "جارٍ التنزيل… ${mb(s.done)} من ${mb(s.total)} ميجابايت"); dlBar.progress = s.percent; dlButton.text = L.t("Pause", "إيقاف مؤقت") }
+            TafsirDownloadService.Phase.VERIFYING -> { dlText.text = L.t("Verifying the file…", "جارٍ التحقق من الملف…"); dlBar.progress = 100; dlButton.text = "…" }
+            TafsirDownloadService.Phase.PAUSED -> { dlText.text = L.t("Paused at ${mb(s.done)} MB", "متوقف مؤقتًا عند ${mb(s.done)} ميجابايت"); dlBar.progress = s.percent; dlButton.text = L.t("Resume", "متابعة") }
+            TafsirDownloadService.Phase.FAILED -> { dlText.text = s.message ?: L.t("Download failed", "تعذّر التنزيل"); dlBar.progress = s.percent; dlButton.text = L.t("Resume", "متابعة") }
             else -> {
                 val have = TafsirDb.part(this).length()
-                dlText.text = "لقراءة ابن كثير والطبري والبغوي والسعدي والمختصر بالعربية والإنجليزية والبنغالية وأسباب النزول بلا إنترنت، نزّلها مرة واحدة (نحو ٢١٤ ميجابايت، يُفضّل واي فاي)." + if (have > 0) "\nتم تنزيل ${mb(have)} ميجابايت سابقًا." else ""
+                dlText.text = L.t("To read Ibn Kathir, al-Tabari, al-Baghawi, al-Sa'di, al-Mukhtasar (Arabic, English, Bengali) and the reasons of revelation offline, download them once (about 214 MB, Wi-Fi recommended).", "لقراءة ابن كثير والطبري والبغوي والسعدي والمختصر بالعربية والإنجليزية والبنغالية وأسباب النزول بلا إنترنت، نزّلها مرة واحدة (نحو ٢١٤ ميجابايت، يُفضّل واي فاي).") + if (have > 0) L.t("\n${mb(have)} MB already downloaded.", "\nتم تنزيل ${mb(have)} ميجابايت سابقًا.") else ""
                 dlBar.progress = if (have > 0) ((have * 100) / TafsirSources.DB_BYTES_APPROX).toInt().coerceIn(0, 100) else 0
-                dlButton.text = if (have > 0) "متابعة" else "تنزيل"
+                dlButton.text = if (have > 0) L.t("Resume", "متابعة") else L.t("Download", "تنزيل")
             }
         }
     }
@@ -172,8 +174,8 @@ class TafsirActivity : BaseActivity() {
             TafsirDownloadService.Phase.VERIFYING -> {}
             else -> {
                 if (isMetered()) {
-                    AlertDialog.Builder(this).setMessage("الملف نحو ٢١٤ ميجابايت وأنت على شبكة بيانات الهاتف. هل تريد المتابعة؟")
-                        .setPositiveButton("متابعة") { _, _ -> TafsirDownloadService.start(this) }.setNegativeButton("إلغاء", null).show()
+                    AlertDialog.Builder(this).setMessage(L.t("The file is about 214 MB and you are on mobile data. Continue?", "الملف نحو ٢١٤ ميجابايت وأنت على شبكة بيانات الهاتف. هل تريد المتابعة؟"))
+                        .setPositiveButton(L.t("Resume", "متابعة")) { _, _ -> TafsirDownloadService.start(this) }.setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
                 } else TafsirDownloadService.start(this)
             }
         }

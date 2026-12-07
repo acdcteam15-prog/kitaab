@@ -1,5 +1,7 @@
 package com.pdfreader.app.prayer
 
+import com.pdfreader.app.ui.base.L
+
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -30,7 +32,7 @@ class PrayerMonthActivity : BaseActivity() {
         PrayerUi.themeWindow(this, th)
         month = LocalDate.now(store.setup().zone).withDayOfMonth(1)
         val root = PrayerUi.root(this, th)
-        root.addView(PrayerUi.topBar(this, th, "جدول الشهر", { finish() }))
+        root.addView(PrayerUi.topBar(this, th, L.t("Month table", "جدول الشهر"), { finish() }))
         val nav = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
         fun arrow(label: String, onClick: () -> Unit) = PrayerUi.text(this, label, 30f, th.ink).apply {
             gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER; minWidth = PrayerUi.dp(context, 56); minHeight = PrayerUi.dp(context, 48); setOnClickListener { onClick() }
@@ -53,11 +55,11 @@ class PrayerMonthActivity : BaseActivity() {
     private fun render() {
         val s = store.setup()
         val today = LocalDate.now(s.zone)
-        title.text = PrayerUi.ar("${PrayerHijri.gregorianMonths[month.monthValue - 1]} ${month.year}") + "  ·  " + store.placeName
+        title.text = PrayerUi.ar("${PrayerHijri.gregorianMonths[month.monthValue - 1]} ${month.year}") + "  ·  " + store.placeLabel
         table.removeAllViews()
         val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(0, PrayerUi.dp(context, 8), 0, PrayerUi.dp(context, 8)) }
-        head.addView(cell("اليوم", 1.5f, th.accent, true, 12f))
-        for (p in Prayer.values()) head.addView(cell(p.ar, 1f, th.accent, true, 12f))
+        head.addView(cell(L.t("Today", "اليوم"), 1.5f, th.accent, true, 12f))
+        for (p in Prayer.values()) head.addView(cell(p.label, 1f, th.accent, true, 12f))
         table.addView(head)
         for (d in 1..month.lengthOfMonth()) {
             val date = month.withDayOfMonth(d)

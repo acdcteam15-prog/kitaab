@@ -46,28 +46,40 @@ class QuranMarkWidget : AppWidgetProvider() {
         }
 
         private fun render(context: Context, manager: AppWidgetManager, ids: IntArray, onlyIfChanged: Boolean = false) {
-            val st = QuranStore.get(context).state
-            val key = keyOf(st)
-            if (onlyIfChanged && key == lastKey) return
-            lastKey = key
-            val idx = QuranData.index(context)
-            val ayat = QuranData.ayat(context)
-            val ar = QuranIndex::toArabicDigits
-            val mark = st.progressG().takeIf { it >= 0 }
-            val g = (mark ?: st.lastG).coerceIn(0, QuranIndex.TOTAL - 1)
+            try {
+                val st = QuranStore.get(context).state
+                val key = keyOf(st) + com.pdfreader.app.ui.base.L.isAr()
+                if (onlyIfChanged && key == lastKey) return
+                val idx = QuranData.index(context)
+                val ayat = QuranData.ayat(context)
+                val ar = QuranIndex::toArabicDigits
+                val mark = st.progressG().takeIf { it >= 0 }
+                val g = (mark ?: st.lastG).coerceIn(0, QuranIndex.TOTAL - 1)
+                val pct = st.khatma?.percent() ?: 0
 
-            val views = RemoteViews(context.packageName, R.layout.widget_quran_mark)
-            views.setTextViewText(R.id.wqLabel, if (mark != null) "تقدم الختمة ${ar(st.khatma?.percent() ?: 0)}٪" else "المتابعة من آخر موضع")
-            views.setTextViewText(R.id.wqTitle, "${idx.label(g)} · ص ${ar(idx.pageOf(g))}")
-            views.setTextViewText(R.id.wqText, ayat[g].let { if (it.length > 90) it.take(90).trimEnd() + "…" else it })
-            views.setInt(R.id.wqStrip, "setBackgroundColor", QuranMarks.argb(0))
-
-            val intent = Intent(context, QuranReaderActivity::class.java)
-                .putExtra(QuranReaderActivity.EXTRA_G, g)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            views.setOnClickPendingIntent(R.id.wqRoot, PendingIntent.getActivity(
-                context, 8, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
-            manager.updateAppWidget(ids, views)
+                val views = RemoteViews(context.packageName, R.layout.widget_quran_mark)
+                views.setTextViewText(R.id.wqLabel, if (mark != null)
+                    com.pdfreader.app.ui.base.L.t("Khatma progress $pct%", "تقدم الختمة ${ar(pct)}٪")
+                else com.pdfreader.app.ui.base.L.t("Continue from the last position", "المتابعة من آخر موضع"))
+                views.setTextViewText(R.id.wqTitle, "${idx.label(g)} · ${com.pdfreader.app.ui.base.L.t("p.", "ص")} ${ar(idx.pageOf(g))}")
+                views.setTextViewText(R.id.wqText, ayat.getOrNull(g)?.let { if (it.length > 90) it.take(90).trimEnd() + "…" else it } ?: "")
+                views.setInt(R.id.wqStrip, "setBackgroundColor", QuranMarks.argb(0))
+                views.setOnClickPendingIntent(R.id.wqRoot, open(context, 8, Intent(context, QuranReaderActivity::class.java)
+                    .putExtra(QuranReaderActivity.EXTRA_G, g)))
+                manager.updateAppWidget(ids, views)
+                lastKey = key
+            } catch (t: Throwable) {
+                // Never leave the widget blank or broken: show a plain button that opens the Quran
+                val views = RemoteViews(context.packageName, R.layout.widget_quran_mark)
+                views.setTextViewText(R.id.wqTitle, com.pdfreader.app.ui.base.L.t("Open the Quran", "افتح المصحف"))
+                views.setTextViewText(R.id.wqText, "")
+                views.setOnClickPendingIntent(R.id.wqRoot, open(context, 8, Intent(context, QuranHomeActivity::class.java)))
+                runCatching { manager.updateAppWidget(ids, views) }
+            }
         }
+
+        private fun open(context: Context, code: Int, intent: Intent): PendingIntent =
+            PendingIntent.getActivity(context, code, intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 }

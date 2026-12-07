@@ -1,5 +1,7 @@
 package com.pdfreader.app.update
 
+import com.pdfreader.app.ui.base.L
+
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
@@ -150,7 +152,7 @@ class UpdateFlow(
         net.download(plan.apkUrl, out, cancel) { done -> onProgress(done, plan.apkSize) }
         if (!isGood(out, plan)) {
             out.delete()
-            throw UpdateException("The downloaded file is damaged (checksum mismatch). Try again.")
+            throw UpdateException(L.t("The downloaded file is damaged (checksum mismatch). Try again.", "الملف الذي تم تنزيله تالف (اختلاف في البصمة). أعد المحاولة."))
         }
         return FetchResult(out, false)
     }

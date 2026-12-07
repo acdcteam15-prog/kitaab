@@ -1,5 +1,7 @@
 package com.pdfreader.app.quran
 
+import com.pdfreader.app.ui.base.L
+
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -61,7 +63,7 @@ class MemorizeActivity : BaseActivity() {
     private fun build() {
         val ctx = this
         val root = PrayerUi.root(ctx, th)
-        root.addView(PrayerUi.topBar(ctx, th, "الحفظ", { finish() }))
+        root.addView(PrayerUi.topBar(ctx, th, L.t("Memorise", "الحفظ"), { finish() }))
         title = PrayerUi.text(ctx, "", 17f, th.accent, true).apply { setPadding(PrayerUi.dp(ctx, 20), PrayerUi.dp(ctx, 4), PrayerUi.dp(ctx, 20), 0); setOnClickListener { pickSurah() } }
         info = PrayerUi.text(ctx, "", 13f, th.inkSoft).apply { setPadding(PrayerUi.dp(ctx, 20), 0, PrayerUi.dp(ctx, 20), PrayerUi.dp(ctx, 8)) }
         ayahTv = QuranUi.quranText(ctx, 28f).apply {
@@ -76,15 +78,15 @@ class MemorizeActivity : BaseActivity() {
             setPadding(PrayerUi.dp(ctx, 14), PrayerUi.dp(ctx, 4), PrayerUi.dp(ctx, 14), PrayerUi.dp(ctx, 4))
             v.forEachIndexed { i, x -> addView(x, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { if (i > 0) marginStart = PrayerUi.dp(ctx, 8) }) }
         }
-        hideBtn = PrayerUi.pill(ctx, th, "إخفاء كلمات", true) { level = (level + 1) % 4; shown.clear(); render() }
-        val revealBtn = PrayerUi.pill(ctx, th, "إظهار الكل", false) { level = 0; shown.clear(); render() }
-        repeatBtn = PrayerUi.pill(ctx, th, "كرّرت ٠", false) { reps++; repeatBtn.text = "كرّرت ${QuranIndex.toArabicDigits(reps)}" }
-        doneBtn = PrayerUi.pill(ctx, th, "حفظتها", false) { toggleDone() }
+        hideBtn = PrayerUi.pill(ctx, th, L.t("Hide words", "إخفاء كلمات"), true) { level = (level + 1) % 4; shown.clear(); render() }
+        val revealBtn = PrayerUi.pill(ctx, th, L.t("Show all", "إظهار الكل"), false) { level = 0; shown.clear(); render() }
+        repeatBtn = PrayerUi.pill(ctx, th, L.t("Repeated 0", "كرّرت ٠"), false) { reps++; repeatBtn.text = L.t("Repeated $reps", "كرّرت ${QuranIndex.toArabicDigits(reps)}") }
+        doneBtn = PrayerUi.pill(ctx, th, L.t("Memorised", "حفظتها"), false) { toggleDone() }
         root.addView(row(hideBtn, revealBtn))
         root.addView(row(repeatBtn, doneBtn))
         root.addView(row(
-            PrayerUi.pill(ctx, th, "› السابقة", false) { go(g - 1) },
-            PrayerUi.pill(ctx, th, "التالية ‹", true) { go(g + 1) }))
+            PrayerUi.pill(ctx, th, L.t("› Previous", "› السابقة"), false) { go(g - 1) },
+            PrayerUi.pill(ctx, th, L.t("Next ‹", "التالية ‹"), true) { go(g + 1) }))
         root.addView(View(ctx), LinearLayout.LayoutParams(1, PrayerUi.dp(ctx, 12)))
         setContentView(root)
     }
@@ -94,7 +96,7 @@ class MemorizeActivity : BaseActivity() {
     private fun show() {
         if (!::idx.isInitialized) return
         sp.edit().putInt("last", g).apply()
-        repeatBtn.text = "كرّرت ${QuranIndex.toArabicDigits(reps)}"
+        repeatBtn.text = L.t("Repeated $reps", "كرّرت ${QuranIndex.toArabicDigits(reps)}")
         render()
     }
 
@@ -102,7 +104,7 @@ class MemorizeActivity : BaseActivity() {
     private fun render() {
         val ar = QuranIndex::toArabicDigits
         val s = idx.surahOf(g)
-        title.text = "${s.name} · آية ${ar(idx.ayahOf(g))}"
+        title.text = L.t("${s.name} · Ayah ${idx.ayahOf(g)}", "${s.name} · آية ${ar(idx.ayahOf(g))}")
         val words = QuranData.ayah(this, g).split(' ').filter { it.isNotEmpty() }
         val sb = SpannableStringBuilder()
         words.forEachIndexed { i, w ->
@@ -121,9 +123,9 @@ class MemorizeActivity : BaseActivity() {
         ayahTv.text = sb
         val mem = done()
         val inSurah = (s.start..s.end).count { mem.contains(it.toString()) }
-        info.text = "حفظت ${ar(inSurah)} من ${ar(s.ayahCount)} في هذه السورة · المستوى ${ar(level)} من ٣"
+        info.text = L.t("Memorised $inSurah of ${s.ayahCount} in this surah · Level $level of 3", "حفظت ${ar(inSurah)} من ${ar(s.ayahCount)} في هذه السورة · المستوى ${ar(level)} من ٣")
         val has = mem.contains(g.toString())
-        doneBtn.text = if (has) "✓ محفوظة" else "حفظتها"
+        doneBtn.text = if (has) L.t("✓ Memorised", "✓ محفوظة") else L.t("Memorised", "حفظتها")
         doneBtn.background = if (has) rounded(th.accent, 22f, this) else rounded(th.bg, 22f, this, (th.inkSoft and 0x00FFFFFF) or 0x44000000, 1f)
         doneBtn.setTextColor(if (has) th.onAccent else th.ink)
     }
@@ -138,7 +140,7 @@ class MemorizeActivity : BaseActivity() {
     private fun pickSurah() {
         val mem = done()
         val names = idx.surahs.map { s -> "${QuranIndex.toArabicDigits(s.number)}. ${s.name}  ·  ${QuranIndex.toArabicDigits((s.start..s.end).count { mem.contains(it.toString()) })}/${QuranIndex.toArabicDigits(s.ayahCount)}" }.toTypedArray()
-        AlertDialog.Builder(this).setTitle("اختر السورة").setItems(names) { _, i -> go(idx.surahs[i].start) }.show()
+        AlertDialog.Builder(this).setTitle(L.t("Choose a surah", "اختر السورة")).setItems(names) { _, i -> go(idx.surahs[i].start) }.show()
     }
 
     companion object {

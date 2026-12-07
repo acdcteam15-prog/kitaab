@@ -1,5 +1,7 @@
 package com.pdfreader.app.ui.upload
 
+import com.pdfreader.app.ui.base.L
+
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -85,7 +87,7 @@ class PdfEditActivity : com.pdfreader.app.ui.base.BaseActivity() {
         setContentView(binding.root)
         setupInsets()
 
-        binding.toolbar.title = "Preview & edit"
+        binding.toolbar.title = L.t("Preview & edit", "معاينة وتعديل")
         binding.toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() { if (!saving) confirmDiscard() }
@@ -98,13 +100,13 @@ class PdfEditActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val r = try {
             PageRenderer(source)
         } catch (e: SecurityException) {
-            showPreviewUnavailable("This PDF is password-protected."); return
+            showPreviewUnavailable(L.t("This PDF is password-protected.", "هذا الملف محمي بكلمة مرور.")); return
         } catch (e: Exception) {
             showPreviewUnavailable("It couldn't be opened for preview (${e.message ?: "unknown error"})."); return
         }
         renderer = r
         total = r.pageCount
-        if (total == 0) { showPreviewUnavailable("It has no pages."); return }
+        if (total == 0) { showPreviewUnavailable(L.t("It has no pages.", "لا يحتوي صفحات.")); return }
         pages.addAll(0 until total)
 
         adapter = PageAdapter()
@@ -158,22 +160,22 @@ class PdfEditActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun updateInfo() {
         val removed = total - pages.size
         binding.tvInfo.text =
-            if (removed > 0) "${pages.size} of $total pages  ·  $removed removed" else "$total pages"
+            if (removed > 0) L.t("${pages.size} of $total pages  ·  $removed removed", "${pages.size} من $total صفحة  ·  حُذف $removed") else L.t("$total pages", "$total صفحة")
     }
 
     private fun deleteAt(pos: Int) {
         if (pos !in pages.indices) return
         if (pages.size <= 1) {
-            Toast.makeText(this, "A book needs at least one page", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, L.t("A book needs at least one page", "يحتاج الكتاب إلى صفحة واحدة على الأقل"), Toast.LENGTH_SHORT).show()
             return
         }
         val orig = pages.removeAt(pos)
         adapter.notifyItemRemoved(pos)
         adapter.refreshNumbers()
         updateInfo()
-        Snackbar.make(binding.root, "Page deleted", Snackbar.LENGTH_LONG)
+        Snackbar.make(binding.root, L.t("Page deleted", "حُذفت الصفحة"), Snackbar.LENGTH_LONG)
             .setAnchorView(binding.bottomBar)
-            .setAction("Undo") {
+            .setAction(L.t("Undo", "تراجع")) {
                 val at = pos.coerceAtMost(pages.size)
                 pages.add(at, orig)
                 adapter.notifyItemInserted(at)
@@ -223,10 +225,10 @@ class PdfEditActivity : com.pdfreader.app.ui.base.BaseActivity() {
             addView(iv, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         AlertDialog.Builder(this)
-            .setTitle("Page ${pos + 1} of ${pages.size}")
+            .setTitle(L.t("Page ${pos + 1} of ${pages.size}", "صفحة ${pos + 1} من ${pages.size}"))
             .setView(frame)
-            .setNegativeButton("Close", null)
-            .setNeutralButton("🗑 Delete page") { _, _ ->
+            .setNegativeButton(L.t("Close", "إغلاق"), null)
+            .setNeutralButton(L.t("🗑 Delete page", "🗑 حذف الصفحة")) { _, _ ->
                 pages.indexOf(orig).takeIf { it >= 0 }?.let { deleteAt(it) }
             }
             .show()
@@ -248,7 +250,7 @@ class PdfEditActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val name   = currentName()
         val order  = pages.toList()
         val edited = hasPageChanges()
-        setBusy(true, if (edited) "Saving your edits…" else "Preparing upload…")
+        setBusy(true, if (edited) L.t("Saving your edits…", "جارٍ حفظ تعديلاتك…") else L.t("Preparing upload…", "جارٍ تجهيز الرفع…"))
 
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
@@ -269,10 +271,10 @@ class PdfEditActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 onFailure = { e ->
                     setBusy(false)
                     AlertDialog.Builder(this@PdfEditActivity)
-                        .setTitle("Couldn't apply your edits")
-                        .setMessage("${e.message ?: "Unknown error"}\n\nYou can upload the original PDF instead.")
-                        .setPositiveButton("Upload original") { _, _ -> uploadOriginalAndFinish() }
-                        .setNegativeButton("Back to editing", null)
+                        .setTitle(L.t("Couldn't apply your edits", "تعذّر تطبيق تعديلاتك"))
+                        .setMessage(L.t("${e.message ?: "Unknown error"}\n\nYou can upload the original PDF instead.", "${e.message ?: "خطأ غير معروف"}\n\nيمكنك رفع ملف PDF الأصلي بدلًا من ذلك."))
+                        .setPositiveButton(L.t("Upload original", "رفع الأصلي")) { _, _ -> uploadOriginalAndFinish() }
+                        .setNegativeButton(L.t("Back to editing", "العودة للتعديل"), null)
                         .show()
                 }
             )
@@ -288,10 +290,10 @@ class PdfEditActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun confirmDiscard() {
         if (!hasPageChanges() && currentName() == initialName) { discardAndFinish(); return }
         AlertDialog.Builder(this)
-            .setTitle("Discard your edits?")
-            .setMessage("The PDF won't be uploaded.")
-            .setPositiveButton("Discard") { _, _ -> discardAndFinish() }
-            .setNegativeButton("Keep editing", null)
+            .setTitle(L.t("Discard your edits?", "تجاهل تعديلاتك؟"))
+            .setMessage(L.t("The PDF won't be uploaded.", "لن يُرفع الملف."))
+            .setPositiveButton(L.t("Discard", "تجاهل")) { _, _ -> discardAndFinish() }
+            .setNegativeButton(L.t("Keep editing", "متابعة التعديل"), null)
             .show()
     }
 
@@ -304,11 +306,11 @@ class PdfEditActivity : com.pdfreader.app.ui.base.BaseActivity() {
     /** Password-protected / damaged PDFs can't be previewed — offer a plain upload instead. */
     private fun showPreviewUnavailable(reason: String) {
         AlertDialog.Builder(this)
-            .setTitle("Can't preview this PDF")
-            .setMessage("$reason\n\nYou can still upload it as it is.")
+            .setTitle(L.t("Can't preview this PDF", "تعذّرت معاينة هذا الملف"))
+            .setMessage(L.t("$reason\n\nYou can still upload it as it is.", "$reason\n\nما زال بإمكانك رفعه كما هو."))
             .setCancelable(false)
-            .setPositiveButton("Upload as is") { _, _ -> uploadOriginalAndFinish() }
-            .setNegativeButton("Cancel") { _, _ -> discardAndFinish() }
+            .setPositiveButton(L.t("Upload as is", "رفع كما هو")) { _, _ -> uploadOriginalAndFinish() }
+            .setNegativeButton(L.t("Cancel", "إلغاء")) { _, _ -> discardAndFinish() }
             .show()
     }
 

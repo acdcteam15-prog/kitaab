@@ -1,5 +1,7 @@
 package com.pdfreader.app.worker
 
+import com.pdfreader.app.ui.base.L
+
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -41,11 +43,11 @@ class GoalReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWork
             Intent(ctx, HomeActivity::class.java).putExtra(HomeActivity.EXTRA_OPEN_LAST, true)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val text = if (streak >= 2) "$pagesLeft pages to go — keep your $streak-day streak 🔥"
-                   else "$pagesLeft pages to reach today's goal"
+        val text = if (streak >= 2) L.t("$pagesLeft pages to go — keep your $streak-day streak 🔥", "بقي $pagesLeft صفحة — حافظ على تتابعك $streak يومًا 🔥")
+                   else L.t("$pagesLeft pages to reach today's goal", "بقي $pagesLeft صفحة لبلوغ هدف اليوم")
         val n = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_bookmark_filled)
-            .setContentTitle("📖 Time to read")
+            .setContentTitle(L.t("📖 Time to read", "📖 حان وقت القراءة"))
             .setContentText(text)
             .setContentIntent(open)
             .setAutoCancel(true)
@@ -62,8 +64,8 @@ class GoalReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWork
         fun ensureChannel(ctx: Context) {
             val nm = ctx.getSystemService(NotificationManager::class.java)
             if (nm.getNotificationChannel(CHANNEL) == null)
-                nm.createNotificationChannel(NotificationChannel(CHANNEL, "Reading goal", NotificationManager.IMPORTANCE_DEFAULT)
-                    .apply { description = "Daily reminder when today's reading goal isn't reached" })
+                nm.createNotificationChannel(NotificationChannel(CHANNEL, L.t("Reading goal", "هدف القراءة"), NotificationManager.IMPORTANCE_DEFAULT)
+                    .apply { description = L.t("Daily reminder when today's reading goal isn't reached", "تذكير يومي عندما لا يتحقق هدف القراءة") })
         }
 
         /** (Re)schedule for the chosen time every day, or cancel if disabled. */

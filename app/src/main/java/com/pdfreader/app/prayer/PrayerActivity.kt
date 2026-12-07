@@ -1,5 +1,7 @@
 package com.pdfreader.app.prayer
 
+import com.pdfreader.app.ui.base.L
+
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -54,7 +56,7 @@ class PrayerActivity : BaseActivity() {
     private lateinit var methodTv: TextView
 
     private val askLocation = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) detect() else Toast.makeText(this, "لم يُمنح إذن الموقع", Toast.LENGTH_LONG).show()
+        if (ok) detect() else Toast.makeText(this, L.t("Location permission was not granted", "لم يُمنح إذن الموقع"), Toast.LENGTH_LONG).show()
     }
     private val askNotify = registerForActivityResult(ActivityResultContracts.RequestPermission()) { refresh() }
 
@@ -86,11 +88,11 @@ class PrayerActivity : BaseActivity() {
     private fun build() {
         val ctx = this
         val root = PrayerUi.root(ctx, th)
-        root.addView(PrayerUi.topBar(ctx, th, "مواقيت الصلاة", { finish() },
-            iconRes(ctx, R.drawable.ic_q_sun, "الأذكار", th.ink) { com.pdfreader.app.azkar.AzkarActivity.open(ctx) },
-            iconRes(ctx, R.drawable.ic_q_compass, "القبلة", th.ink) { startActivity(Intent(ctx, PrayerQiblaActivity::class.java)) },
-            iconRes(ctx, R.drawable.ic_q_range, "الشهر", th.ink) { startActivity(Intent(ctx, PrayerMonthActivity::class.java)) },
-            iconRes(ctx, R.drawable.ic_tune, "الإعدادات", th.ink) { startActivity(Intent(ctx, PrayerSettingsActivity::class.java)) }))
+        root.addView(PrayerUi.topBar(ctx, th, L.t("Prayer times", "مواقيت الصلاة"), { finish() },
+            iconRes(ctx, R.drawable.ic_q_sun, L.t("Azkar", "الأذكار"), th.ink) { com.pdfreader.app.azkar.AzkarActivity.open(ctx) },
+            iconRes(ctx, R.drawable.ic_q_compass, L.t("Qibla", "القبلة"), th.ink) { startActivity(Intent(ctx, PrayerQiblaActivity::class.java)) },
+            iconRes(ctx, R.drawable.ic_q_range, L.t("Month", "الشهر"), th.ink) { startActivity(Intent(ctx, PrayerMonthActivity::class.java)) },
+            iconRes(ctx, R.drawable.ic_tune, L.t("Settings", "الإعدادات"), th.ink) { startActivity(Intent(ctx, PrayerSettingsActivity::class.java)) }))
 
         val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(PrayerUi.dp(ctx, 14), 0, PrayerUi.dp(ctx, 14), PrayerUi.dp(ctx, 24)) }
 
@@ -111,7 +113,7 @@ class PrayerActivity : BaseActivity() {
         // Hero: where, the next prayer, its time, the countdown and how much of the wait has passed
         val hero = PrayerUi.card(ctx, th, 20, 26f)
         placeTv = PrayerUi.text(ctx, "", 14f, th.inkSoft).apply { setOnClickListener { chooseLocation() } }
-        nextLabel = PrayerUi.text(ctx, "الصلاة القادمة", 13f, th.inkSoft).apply { setPadding(0, PrayerUi.dp(ctx, 10), 0, 0) }
+        nextLabel = PrayerUi.text(ctx, L.t("Next prayer", "الصلاة القادمة"), 13f, th.inkSoft).apply { setPadding(0, PrayerUi.dp(ctx, 10), 0, 0) }
         nextName = PrayerUi.text(ctx, "", 32f, th.accent, true)
         nextTime = PrayerUi.text(ctx, "", 46f, th.ink, true)
         countdown = PrayerUi.text(ctx, "", 16f, th.inkSoft)
@@ -133,14 +135,14 @@ class PrayerActivity : BaseActivity() {
             minWidth = PrayerUi.dp(ctx, 48); minHeight = PrayerUi.dp(ctx, 48); setOnClickListener { onClick() }
         }
         val dateRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
-        dateRow.addView(arrow("›", "اليوم السابق") { day = day.minusDays(1); refresh() })
+        dateRow.addView(arrow("›", L.t("Previous day", "اليوم السابق")) { day = day.minusDays(1); refresh() })
         val mid = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         hijriTv = PrayerUi.text(ctx, "", 16f, th.ink, true).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }
         gregTv = PrayerUi.text(ctx, "", 13f, th.inkSoft).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }
         mid.addView(hijriTv); mid.addView(gregTv)
         mid.setOnClickListener { day = LocalDate.now(store.setup().zone); refresh() }
         dateRow.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        dateRow.addView(arrow("‹", "اليوم التالي") { day = day.plusDays(1); refresh() })
+        dateRow.addView(arrow("‹", L.t("Next day", "اليوم التالي")) { day = day.plusDays(1); refresh() })
         body.addView(dateRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = PrayerUi.dp(ctx, 8); bottomMargin = PrayerUi.dp(ctx, 4) })
 
         rows = PrayerUi.card(ctx, th, 6, 22f)
@@ -157,10 +159,10 @@ class PrayerActivity : BaseActivity() {
         val today = LocalDate.now(s.zone)
         val times = PrayerCalc.day(day, s)
         val tomorrow = PrayerCalc.day(day.plusDays(1), s)
-        placeTv.text = "📍 ${store.placeName}"
+        placeTv.text = "📍 ${store.placeLabel}"
         hijriTv.text = PrayerUi.ar(PrayerHijri.hijriText(day, store.hijriShift))
-        gregTv.text = PrayerUi.ar(PrayerHijri.gregorianText(day)) + if (day == today) "  ·  اليوم" else ""
-        methodTv.text = "طريقة الحساب: ${PrayerMethods.byId(store.methodId).name}  ·  اضغط للتعديل"
+        gregTv.text = PrayerUi.ar(PrayerHijri.gregorianText(day)) + if (day == today) L.t("  ·  Today", "  ·  اليوم") else ""
+        methodTv.text = L.t("Method: ${PrayerMethods.byId(store.methodId).name}  ·  tap to change", "طريقة الحساب: ${PrayerMethods.byId(store.methodId).name}  ·  اضغط للتعديل")
         val nextP = PrayerWidget.next(this).first
         rows.removeAllViews()
         val now = System.currentTimeMillis()
@@ -173,11 +175,11 @@ class PrayerActivity : BaseActivity() {
                 if (isNext) background = rounded((th.accent and 0x00FFFFFF) or 0x26000000, 16f, context, th.accent, 1.2f)
                 alpha = if (passed && day == today && !isNext) 0.55f else 1f
             }
-            r.addView(PrayerUi.text(this, p.ar, 18f, if (isNext) th.accent else th.ink, isNext), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            r.addView(PrayerUi.text(this, p.label, 18f, if (isNext) th.accent else th.ink, isNext), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             r.addView(PrayerUi.text(this, PrayerUi.ar(times.clock(p)), 22f, th.ink, true).apply { textDirection = View.TEXT_DIRECTION_LTR })
             val mode = store.mode(p)
             val icon = when (mode) { PrayerMode.ADHAN -> R.drawable.ic_q_bell; PrayerMode.BEEP -> R.drawable.ic_q_volume; else -> R.drawable.ic_q_bell_off }
-            r.addView(iconRes(this, icon, "التنبيه", if (mode == PrayerMode.OFF) th.inkSoft else th.accent) { chooseMode(p) })
+            r.addView(iconRes(this, icon, L.t("Alert", "التنبيه"), if (mode == PrayerMode.OFF) th.inkSoft else th.accent) { chooseMode(p) })
             rows.addView(r, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, PrayerUi.dp(this, 56)))
             if (i < 5) rows.addView(PrayerUi.divider(this, th), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { marginStart = PrayerUi.dp(this@PrayerActivity, 14); marginEnd = PrayerUi.dp(this@PrayerActivity, 14) })
         }
@@ -189,7 +191,7 @@ class PrayerActivity : BaseActivity() {
             addView(PrayerUi.text(context, label, 14f, th.inkSoft), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             addView(PrayerUi.text(context, PrayerUi.ar(PrayerCalc.clock(m)), 15f, th.inkSoft).apply { textDirection = View.TEXT_DIRECTION_LTR })
         }
-        rows.addView(extra("منتصف الليل", mid)); rows.addView(extra("الثلث الأخير من الليل", third))
+        rows.addView(extra(L.t("Midnight", "منتصف الليل"), mid)); rows.addView(extra(L.t("Last third of the night", "الثلث الأخير من الليل"), third))
         updateHero()
         updateWarning()
     }
@@ -200,10 +202,10 @@ class PrayerActivity : BaseActivity() {
         val today = PrayerCalc.day(LocalDate.now(s.zone), s)
         val (p, at) = PrayerWidget.next(this, now)
         val shown = if (today.millis(Prayer.ISHA) <= now) PrayerCalc.day(LocalDate.now(s.zone).plusDays(1), s) else today
-        nextName.text = p.ar
+        nextName.text = p.label
         nextTime.text = PrayerUi.ar(shown.clock(p))
         val left = ((at - now) / 1000L).coerceAtLeast(0)
-        countdown.text = "متبقي  " + PrayerUi.ar("%02d:%02d:%02d".format(left / 3600, left % 3600 / 60, left % 60))
+        countdown.text = L.t("Left  ", "متبقي  ") + PrayerUi.ar("%02d:%02d:%02d".format(left / 3600, left % 3600 / 60, left % 60))
         // how far between the previous time and the next one
         val prev = (listOf(PrayerCalc.day(LocalDate.now(s.zone).minusDays(1), s), today).flatMap { d -> Prayer.values().map { d.millis(it) } }).filter { it <= now }.maxOrNull() ?: (at - 6 * 3600_000L)
         updateRamadan(s, now)
@@ -217,33 +219,33 @@ class PrayerActivity : BaseActivity() {
         val d = Ramadan.dayOfRamadan(date, store.hijriShift)
         val left = ((ph.target - now) / 1000L).coerceAtLeast(0)
         ramadanCard.visibility = View.VISIBLE
-        ramadanTitle.text = "رمضان" + (if (d != null) PrayerUi.ar("  ·  اليوم $d") else "") + "  ·  " + (if (ph.fasting) "الإفطار" else "الإمساك") + " " + PrayerUi.ar(PrayerCalc.clock(((ph.target - date.atStartOfDay(s.zone).toInstant().toEpochMilli()) / 60_000L).toInt()))
-        ramadanLeft.text = (if (ph.fasting) "للإفطار  " else "للإمساك  ") + PrayerUi.ar("%02d:%02d:%02d".format(left / 3600, left % 3600 / 60, left % 60))
+        ramadanTitle.text = L.t("Ramadan", "رمضان") + (if (d != null) PrayerUi.ar(L.t("  ·  Day $d", "  ·  اليوم $d")) else "") + "  ·  " + (if (ph.fasting) L.t("Iftar", "الإفطار") else L.t("Imsak", "الإمساك")) + " " + PrayerUi.ar(PrayerCalc.clock(((ph.target - date.atStartOfDay(s.zone).toInstant().toEpochMilli()) / 60_000L).toInt()))
+        ramadanLeft.text = (if (ph.fasting) L.t("To iftar  ", "للإفطار  ") else L.t("To imsak  ", "للإمساك  ")) + PrayerUi.ar("%02d:%02d:%02d".format(left / 3600, left % 3600 / 60, left % 60))
     }
 
     private fun updateWarning() {
         val problems = ArrayList<String>()
-        if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) problems += "الإشعارات مغلقة"
-        if (!PrayerScheduler.canExact(this)) problems += "إذن المنبّه الدقيق غير ممنوح"
+        if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) problems += L.t("Notifications are off", "الإشعارات مغلقة")
+        if (!PrayerScheduler.canExact(this)) problems += L.t("Exact alarm permission not granted", "إذن المنبّه الدقيق غير ممنوح")
         warning.visibility = if (problems.isEmpty()) View.GONE else View.VISIBLE
-        warning.text = "⚠ " + problems.joinToString(" · ") + " — اضغط لإصلاح التنبيهات"
+        warning.text = "⚠ " + problems.joinToString(" · ") + L.t(" — tap to fix alerts", " — اضغط لإصلاح التنبيهات")
     }
 
     private fun chooseMode(p: Prayer) {
-        showQuranSheet(this, th, "تنبيه ${p.ar}", null, listOf(
-            SheetItem(R.drawable.ic_q_bell, "الأذان") { store.setMode(p, PrayerMode.ADHAN); changed() },
-            SheetItem(R.drawable.ic_q_volume, "نغمة قصيرة", PrayerTones.label(this, store.alertTone)) { store.setMode(p, PrayerMode.BEEP); changed() },
-            SheetItem(R.drawable.ic_q_bell_off, "بدون تنبيه") { store.setMode(p, PrayerMode.OFF); changed() },
-            SheetItem(R.drawable.ic_q_play, "تجربة الصوت الآن") { PrayerScheduler.startAdhan(this, p) }
+        showQuranSheet(this, th, L.t("Alert: ${p.label}", "تنبيه ${p.label}"), null, listOf(
+            SheetItem(R.drawable.ic_q_bell, L.t("Adhan", "الأذان")) { store.setMode(p, PrayerMode.ADHAN); changed() },
+            SheetItem(R.drawable.ic_q_volume, L.t("Short tone", "نغمة قصيرة"), PrayerTones.label(this, store.alertTone)) { store.setMode(p, PrayerMode.BEEP); changed() },
+            SheetItem(R.drawable.ic_q_bell_off, L.t("No alert", "بدون تنبيه")) { store.setMode(p, PrayerMode.OFF); changed() },
+            SheetItem(R.drawable.ic_q_play, L.t("Test the sound now", "تجربة الصوت الآن")) { PrayerScheduler.startAdhan(this, p) }
         ), grid = false)
     }
 
     private fun changed() { PrayerScheduler.schedule(this); refresh() }
 
     private fun chooseLocation() {
-        showQuranSheet(this, th, "الموقع", store.placeName, listOf(
-            SheetItem(R.drawable.ic_q_search, "تحديد موقعي تلقائيًا") { detect() },
-            SheetItem(R.drawable.ic_q_book, "اختيار مدينة") { PrayerUi.citySheet(this, th) { c -> pick(c) } }
+        showQuranSheet(this, th, L.t("Location", "الموقع"), store.placeLabel, listOf(
+            SheetItem(R.drawable.ic_q_search, L.t("Detect my location", "تحديد موقعي تلقائيًا")) { detect() },
+            SheetItem(R.drawable.ic_q_book, L.t("Choose a city", "اختيار مدينة")) { PrayerUi.citySheet(this, th) { c -> pick(c) } }
         ), grid = false)
     }
 
@@ -257,9 +259,9 @@ class PrayerActivity : BaseActivity() {
 
     private fun detect(quiet: Boolean = false) {
         if (!PrayerLocation.has(this)) { askLocation.launch(Manifest.permission.ACCESS_FINE_LOCATION); return }
-        if (!quiet) Toast.makeText(this, "جارٍ تحديد الموقع…", Toast.LENGTH_SHORT).show()
+        if (!quiet) Toast.makeText(this, L.t("Finding your location…", "جارٍ تحديد الموقع…"), Toast.LENGTH_SHORT).show()
         PrayerLocation.locate(this) { loc ->
-            if (loc == null) { if (!quiet) Toast.makeText(this, "تعذّر تحديد الموقع، فعّل GPS أو اختر مدينة", Toast.LENGTH_LONG).show(); return@locate }
+            if (loc == null) { if (!quiet) Toast.makeText(this, L.t("Could not find your location. Turn on GPS or choose a city", "تعذّر تحديد الموقع، فعّل GPS أو اختر مدينة"), Toast.LENGTH_LONG).show(); return@locate }
             PrayerLocation.apply(this, loc)
             store.autoLocate = true
             day = LocalDate.now(store.setup().zone)

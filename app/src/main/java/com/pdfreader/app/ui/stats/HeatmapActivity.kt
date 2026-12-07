@@ -1,5 +1,7 @@
 package com.pdfreader.app.ui.stats
 
+import com.pdfreader.app.ui.base.L
+
 import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
@@ -29,7 +31,7 @@ class HeatmapActivity : com.pdfreader.app.ui.base.BaseActivity() {
         setContentView(binding.root)
         prefs = PreferenceManager(this)
         setSupportActionBar(binding.toolbar)
-        supportActionBar?.apply { title = "Reading Heatmap"; setDisplayHomeAsUpEnabled(true) }
+        supportActionBar?.apply { title = L.t("Reading Heatmap", "خريطة القراءة الحرارية"); setDisplayHomeAsUpEnabled(true) }
         loadHeatmap()
     }
 
@@ -109,7 +111,7 @@ class HeatmapActivity : com.pdfreader.app.ui.base.BaseActivity() {
                         val date = Date(epochDay * 86_400_000L)
                         android.widget.Toast.makeText(
                             this@HeatmapActivity,
-                            "${sdf.format(date)}: $activity book(s) read",
+                            L.t("${sdf.format(date)}: $activity book(s) read", "${sdf.format(date)}: قُرئ $activity كتاب"),
                             android.widget.Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -122,7 +124,7 @@ class HeatmapActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val totalReadDays  = readDays.size
         val currentStreak  = prefs.readingStreakDays
         binding.tvHeatmapSummary.text =
-            "📚 $totalReadDays days read in the last 6 months  •  🔥 $currentStreak day streak"
+            L.t("📚 $totalReadDays days read in the last 6 months  •  🔥 $currentStreak day streak", "📚 $totalReadDays يومًا قراءة في آخر ٦ أشهر  •  🔥 $currentStreak يومًا متتاليًا")
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

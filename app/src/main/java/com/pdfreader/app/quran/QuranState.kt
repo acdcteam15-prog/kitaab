@@ -16,7 +16,7 @@ data class QBookmark(var g: Int = 0, var label: String = "", var at: Long = 0, v
 /** The colours a mark can have. */
 object QuranMarks {
     val colors = intArrayOf(0xFFE0A81C.toInt(), 0xFF2FA36B.toInt(), 0xFFD9534F.toInt(), 0xFF3B82C4.toInt())
-    val names = arrayOf("ذهبي", "أخضر", "أحمر", "أزرق")
+    val names: Array<String> get() = if (com.pdfreader.app.ui.base.L.isAr()) arrayOf("ذهبي", "أخضر", "أحمر", "أزرق") else arrayOf("Gold", "Green", "Red", "Blue")
     fun argb(i: Int): Int = colors[i.coerceIn(0, colors.size - 1)]
 }
 

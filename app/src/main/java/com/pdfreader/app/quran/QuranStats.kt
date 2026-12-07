@@ -1,5 +1,7 @@
 package com.pdfreader.app.quran
 
+import com.pdfreader.app.ui.base.L
+
 /** Numbers for the khitma history and the motivation messages. Pure Kotlin, unit-tested. */
 object QuranStats {
 
@@ -50,21 +52,21 @@ object QuranStats {
         val ar = QuranIndex::toArabicDigits
         val streak = streak(st, today)
         if (k == null || k.finished || k.pos <= k.startG) {
-            return if (st.khatmasDone > 0) "ابدأ ختمة جديدة — أنجزت ${ar(st.khatmasDone)} ختمة بفضل الله" else "اضغط على آية ثم «تقدم الختمة» لتبدأ تتبع ختمتك"
+            return if (st.khatmasDone > 0) L.t("Start a new khatma — you have completed ${st.khatmasDone} by God's grace", "ابدأ ختمة جديدة — أنجزت ${ar(st.khatmasDone)} ختمة بفضل الله") else L.t("Tap an ayah, then “Khatma progress” to start tracking your khatma", "اضغط على آية ثم «تقدم الختمة» لتبدأ تتبع ختمتك")
         }
         val p = k.percent()
         val parts = ArrayList<String>()
         parts += when (milestone(p)) {
-            75 -> "اقتربت! تجاوزت ٧٥٪ من الختمة"
-            50 -> "أنجزت نصف الختمة، واصل"
-            25 -> "ربع الختمة خلفك، ثابر"
-            else -> "بداية موفقة: ${ar(p)}٪"
+            75 -> L.t("Almost there! You passed 75% of the khatma", "اقتربت! تجاوزت ٧٥٪ من الختمة")
+            50 -> L.t("Half of the khatma is done, keep going", "أنجزت نصف الختمة، واصل")
+            25 -> L.t("A quarter of the khatma is behind you, keep it up", "ربع الختمة خلفك، ثابر")
+            else -> L.t("A good start: $p%", "بداية موفقة: ${ar(p)}٪")
         }
         if (k.days > 0) {
             val behind = k.remainingToday(today)
-            parts += if (behind == 0) "أنت على الخطة اليوم" else "بقي ${ar(behind)} آية لورد اليوم"
+            parts += if (behind == 0) L.t("You are on plan today", "أنت على الخطة اليوم") else L.t("$behind ayat left for today's wird", "بقي ${ar(behind)} آية لورد اليوم")
         }
-        if (streak >= 2) parts += "${ar(streak)} أيام متتالية"
+        if (streak >= 2) parts += L.t("$streak days in a row", "${ar(streak)} أيام متتالية")
         return parts.joinToString(" · ")
     }
 
@@ -72,6 +74,6 @@ object QuranStats {
     fun duration(secs: Long): String {
         val m = secs / 60
         val ar = QuranIndex::toArabicDigits
-        return if (m >= 60) "${ar((m / 60).toInt())} س ${ar((m % 60).toInt())} د" else "${ar(m.toInt())} د"
+        return if (!L.isAr()) (if (m >= 60) "${m / 60} h ${m % 60} min" else "$m min") else if (m >= 60) "${ar((m / 60).toInt())} س ${ar((m % 60).toInt())} د" else "${ar(m.toInt())} د"
     }
 }

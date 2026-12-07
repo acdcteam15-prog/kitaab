@@ -1,5 +1,7 @@
 package com.pdfreader.app.quran
 
+import com.pdfreader.app.ui.base.L
+
 import android.content.Context
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -95,12 +97,12 @@ object ReadingAudio {
             val name = idx.surahs[s - 1].name
             val url = rr.chapterUrl(s)
             if (a == 0) {                                   // the unnumbered basmala of Al-Fatiha
-                t.basmala[1]?.let { out += clip(url, "g:$g", "$name — البسملة", rr, it) }
+                t.basmala[1]?.let { out += clip(url, "g:$g", L.t("$name — Basmala", "$name — البسملة"), rr, it) }
                 continue
             }
-            if (a == 1 && QuranData.hasBasmalaHeader(s)) t.basmala[s]?.let { out += clip(url, "b:$g", "$name — البسملة", rr, it) }
+            if (a == 1 && QuranData.hasBasmalaHeader(s)) t.basmala[s]?.let { out += clip(url, "b:$g", L.t("$name — Basmala", "$name — البسملة"), rr, it) }
             val span = t.verses[VerseTimings.key(s, a)] ?: continue
-            val title = "$name — آية ${QuranIndex.toArabicDigits(a)}"
+            val title = L.t("$name — Ayah $a", "$name — آية ${QuranIndex.toArabicDigits(a)}")
             repeat(plan.ayahRepeat.coerceIn(1, 50)) { out += clip(url, "g:$g", title, rr, span) }
         }
         return out
@@ -109,6 +111,6 @@ object ReadingAudio {
     private fun clip(url: String, id: String, title: String, r: ReadingReciter, span: LongArray) = MediaItem.Builder()
         .setUri(url).setMediaId(id).setCustomCacheKey(url)
         .setClippingConfiguration(MediaItem.ClippingConfiguration.Builder().setStartPositionMs(span[0]).setEndPositionMs(span[1]).build())
-        .setMediaMetadata(MediaMetadata.Builder().setTitle(title).setArtist(r.name).setAlbumTitle("القرآن الكريم").build())
+        .setMediaMetadata(MediaMetadata.Builder().setTitle(title).setArtist(r.name).setAlbumTitle(L.t("The Holy Quran", "القرآن الكريم")).build())
         .build()
 }

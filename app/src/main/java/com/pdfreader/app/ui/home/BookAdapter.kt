@@ -1,5 +1,7 @@
 package com.pdfreader.app.ui.home
 
+import com.pdfreader.app.ui.base.L
+
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
@@ -55,11 +57,11 @@ class BookAdapter(
             val pct = progress?.percent ?: 0
             if (progress != null && progress.totalPages > 0) {
                 binding.progressBar.setProgressCompat(pct, false)
-                binding.tvProgressText.text  = "p. ${progress.currentPage + 1} / ${progress.totalPages}  •  $pct%"
+                binding.tvProgressText.text  = L.t("p. ${progress.currentPage + 1} / ${progress.totalPages}  •  $pct%", "ص ${progress.currentPage + 1} / ${progress.totalPages}  •  $pct%")
                 binding.progressBar.visibility = View.VISIBLE
             } else {
                 binding.progressBar.visibility = View.INVISIBLE
-                binding.tvProgressText.text = if (isDownloaded) "Not started" else "☁ In Drive"
+                binding.tvProgressText.text = if (isDownloaded) L.t("Not started", "لم يبدأ") else L.t("☁ In Drive", "☁ في Drive")
             }
 
             val isFinished = progress?.isFinished == true
@@ -68,9 +70,9 @@ class BookAdapter(
 
             binding.btnRead.alpha     = if (isDownloaded) 1f else 0.6f
             binding.btnRead.text      = when {
-                !isDownloaded -> "Download"
-                progress != null && progress.currentPage > 0 -> "Continue ›"
-                else -> "Start reading ›"
+                !isDownloaded -> L.t("Download", "تنزيل")
+                progress != null && progress.currentPage > 0 -> L.t("Continue ›", "متابعة ‹")
+                else -> L.t("Start reading ›", "ابدأ القراءة ‹")
             }
             binding.btnRead.setOnClickListener { if (isDownloaded) onReadClick(book, progress) else onDownloadClick(book) }
 
@@ -80,8 +82,8 @@ class BookAdapter(
                 binding.progressBar.visibility = View.VISIBLE
                 binding.progressBar.isIndeterminate = false
                 binding.progressBar.setProgressCompat(dl.coerceAtLeast(0), true)
-                binding.tvProgressText.text = if (dl < 0) "⏳ Waiting for Wi-Fi…" else "⬇ Downloading $dl%"
-                binding.btnRead.text = "Cancel"
+                binding.tvProgressText.text = if (dl < 0) L.t("⏳ Waiting for Wi-Fi…", "⏳ بانتظار الواي فاي…") else L.t("⬇ Downloading $dl%", "⬇ جارٍ التنزيل $dl%")
+                binding.btnRead.text = L.t("Cancel", "إلغاء")
             }
 
             binding.btnDownload.visibility = if (isDownloaded || dl != null) View.GONE else View.VISIBLE

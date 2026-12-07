@@ -39,7 +39,7 @@
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Book name"
+                android:hint="@string/ui_035"
                 app:endIconMode="clear_text">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -64,7 +64,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Tap a page to preview it · hold &amp; drag to reorder · 🗑 to delete"
+                android:text="@string/ui_036"
                 android:textAppearance="@style/Kitaab.Text.Caption"
                 android:textSize="12sp"/>
         </LinearLayout>
@@ -94,7 +94,7 @@
                 android:id="@+id/btnSave"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
-                android:text="Save &amp; upload"
+                android:text="@string/ui_037"
                 android:textColor="?attr/kTextOnAccent"
                 android:textSize="15sp"
                 android:textStyle="bold"

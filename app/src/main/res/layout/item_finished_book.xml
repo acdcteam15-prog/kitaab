@@ -23,7 +23,7 @@
             android:layout_height="88dp"
             android:background="?attr/kPrimaryLight"
             android:scaleType="centerCrop"
-            android:contentDescription="Book cover"/>
+            android:contentDescription="@string/ui_018"/>
 
         <LinearLayout
             android:layout_width="0dp"

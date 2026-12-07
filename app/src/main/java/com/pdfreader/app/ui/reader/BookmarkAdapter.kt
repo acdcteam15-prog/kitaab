@@ -1,5 +1,7 @@
 package com.pdfreader.app.ui.reader
 
+import com.pdfreader.app.ui.base.L
+
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
@@ -20,7 +22,7 @@ class BookmarkAdapter(
     inner class VH(val binding: ItemBookmarkBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(bookmark: Bookmark) {
             binding.tvBookmarkLabel.text = bookmark.label
-            binding.tvBookmarkPage.text  = "Page ${bookmark.pageNumber + 1}"
+            binding.tvBookmarkPage.text  = L.t("Page ${bookmark.pageNumber + 1}", "صفحة ${bookmark.pageNumber + 1}")
             binding.tvBookmarkDate.text  = sdf.format(Date(bookmark.createdAt))
             binding.root.setOnClickListener { onItemClick(bookmark) }
             binding.root.setOnLongClickListener { onItemLongClick(bookmark); true }

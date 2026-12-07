@@ -1,5 +1,7 @@
 package com.pdfreader.app.prayer
 
+import com.pdfreader.app.ui.base.L
+
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -48,8 +50,8 @@ class PrayerQiblaActivity : BaseActivity(), SensorEventListener {
         bearing = PrayerCalc.qibla(st.lat, st.lng).toFloat()
         declination = GeomagneticField(st.lat.toFloat(), st.lng.toFloat(), 0f, System.currentTimeMillis()).declination
         val root = PrayerUi.root(this, th)
-        root.addView(PrayerUi.topBar(this, th, "اتجاه القبلة", { finish() }))
-        root.addView(PrayerUi.text(this, st.placeName, 14f, th.inkSoft).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER })
+        root.addView(PrayerUi.topBar(this, th, L.t("Qibla direction", "اتجاه القبلة"), { finish() }))
+        root.addView(PrayerUi.text(this, st.placeLabel, 14f, th.inkSoft).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER })
         dial = CompassView(this, th, bearing)
         root.addView(dial, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply { setMargins(PrayerUi.dp(this@PrayerQiblaActivity, 24), PrayerUi.dp(this@PrayerQiblaActivity, 8), PrayerUi.dp(this@PrayerQiblaActivity, 24), 0) })
         info = PrayerUi.text(this, "", 18f, th.ink, true).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }
@@ -57,15 +59,15 @@ class PrayerQiblaActivity : BaseActivity(), SensorEventListener {
         root.addView(info); root.addView(hint)
         setContentView(root)
         val km = PrayerCalc.kaabaKm(st.lat, st.lng)
-        info.text = "القبلة ${PrayerUi.ar("%.0f".format(bearing))}° من الشمال · ${PrayerUi.ar("%,.0f".format(km))} كم"
-        hint.text = "ضع الهاتف أفقيًا وأدِر جسمك حتى يتطابق السهم الذهبي مع الأعلى"
+        info.text = L.t("Qibla ${"%.0f".format(bearing)}° from north · ${"%,.0f".format(km)} km", "القبلة ${PrayerUi.ar("%.0f".format(bearing))}° من الشمال · ${PrayerUi.ar("%,.0f".format(km))} كم")
+        hint.text = L.t("Hold the phone flat and turn until the gold arrow points up", "ضع الهاتف أفقيًا وأدِر جسمك حتى يتطابق السهم الذهبي مع الأعلى")
     }
 
     override fun onResume() {
         super.onResume()
         sm = getSystemService(Context.SENSOR_SERVICE) as SensorManager
         val s = sm?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
-        if (s == null) hint.text = "هذا الهاتف لا يملك حساس البوصلة. اتجاه القبلة ${PrayerUi.ar("%.0f".format(bearing))}° من الشمال (استعمل بوصلة خارجية)."
+        if (s == null) hint.text = L.t("This phone has no compass sensor. The Qibla is ${"%.0f".format(bearing)}° from north (use an outside compass).", "هذا الهاتف لا يملك حساس البوصلة. اتجاه القبلة ${PrayerUi.ar("%.0f".format(bearing))}° من الشمال (استعمل بوصلة خارجية).")
         else sm?.registerListener(this, s, SensorManager.SENSOR_DELAY_GAME)
     }
 
@@ -93,10 +95,10 @@ class PrayerQiblaActivity : BaseActivity(), SensorEventListener {
         aligned = now; dial.aligned = now
         dial.invalidate()
         hint.text = when {
-            now -> "أنت تواجه القبلة"
-            accuracy <= SensorManager.SENSOR_STATUS_ACCURACY_LOW -> "الحساس غير دقيق: حرّك الهاتف على شكل ٨ وابتعد عن المعادن والمغناطيس"
-            diff > 0 -> "أدِر الهاتف ${PrayerUi.ar("%.0f".format(abs(diff)))}° إلى اليمين"
-            else -> "أدِر الهاتف ${PrayerUi.ar("%.0f".format(abs(diff)))}° إلى اليسار"
+            now -> L.t("You are facing the Qibla", "أنت تواجه القبلة")
+            accuracy <= SensorManager.SENSOR_STATUS_ACCURACY_LOW -> L.t("The sensor is not accurate: move the phone in a figure 8 and keep away from metal and magnets", "الحساس غير دقيق: حرّك الهاتف على شكل ٨ وابتعد عن المعادن والمغناطيس")
+            diff > 0 -> L.t("Turn the phone ${"%.0f".format(abs(diff))}° to the right", "أدِر الهاتف ${PrayerUi.ar("%.0f".format(abs(diff)))}° إلى اليمين")
+            else -> L.t("Turn the phone ${"%.0f".format(abs(diff))}° to the left", "أدِر الهاتف ${PrayerUi.ar("%.0f".format(abs(diff)))}° إلى اليسار")
         }
     }
 

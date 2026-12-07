@@ -1,5 +1,7 @@
 package com.pdfreader.app.update
 
+import com.pdfreader.app.ui.base.L
+
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -26,7 +28,7 @@ class InstallResultReceiver : BroadcastReceiver() {
                     try {
                         context.startActivity(confirm)
                     } catch (e: Exception) {
-                        prefs.lastInstallError = "Android could not open the install window."
+                        prefs.lastInstallError = L.t("Android could not open the install window.", "تعذّر على أندرويد فتح نافذة التثبيت.")
                     }
                 }
             }
@@ -35,7 +37,7 @@ class InstallResultReceiver : BroadcastReceiver() {
                 prefs.lastInstallError = ""
             }
             PackageInstaller.STATUS_FAILURE_ABORTED -> {
-                prefs.lastInstallError = "The installation was cancelled."
+                prefs.lastInstallError = L.t("The installation was cancelled.", "تم إلغاء التثبيت.")
             }
             else -> {
                 val msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "unknown error"

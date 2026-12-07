@@ -1,5 +1,7 @@
 package com.pdfreader.app.update
 
+import com.pdfreader.app.ui.base.L
+
 import java.io.File
 import java.io.IOException
 import java.io.RandomAccessFile
@@ -27,11 +29,11 @@ class HttpUpdateNet(
             when (attempt(url, part, have, cancel, onProgress)) {
                 Attempt.DONE -> {
                     if (target.exists()) target.delete()
-                    if (!part.renameTo(target)) throw UpdateException("Could not save the downloaded update.")
+                    if (!part.renameTo(target)) throw UpdateException(L.t("Could not save the downloaded update.", "تعذّر حفظ التحديث الذي تم تنزيله."))
                     return
                 }
                 Attempt.RESTART -> {
-                    if (retriedFromZero) throw UpdateException("The server did not send the file correctly.")
+                    if (retriedFromZero) throw UpdateException(L.t("The server did not send the file correctly.", "لم يرسل الخادم الملف بشكل صحيح."))
                     retriedFromZero = true
                     part.delete()
                 }
@@ -47,7 +49,7 @@ class HttpUpdateNet(
         var hops = 0
         while (true) {
             if (!(current.startsWith("https://") || (allowHttp && current.startsWith("http://")))) {
-                throw UpdateException("The update address is not https.")
+                throw UpdateException(L.t("The update address is not https.", "عنوان التحديث ليس https."))
             }
             val conn = URL(current).openConnection() as HttpURLConnection
             cancel.setHook { conn.disconnect() }
@@ -71,8 +73,8 @@ class HttpUpdateNet(
                 }
                 when {
                     code in listOf(301, 302, 303, 307, 308) -> {
-                        val loc = conn.getHeaderField("Location") ?: throw UpdateException("Bad redirect from GitHub.")
-                        if (++hops > 6) throw UpdateException("Too many redirects.")
+                        val loc = conn.getHeaderField("Location") ?: throw UpdateException(L.t("Bad redirect from GitHub.", "إعادة توجيه غير صالحة من GitHub."))
+                        if (++hops > 6) throw UpdateException(L.t("Too many redirects.", "إعادة توجيه كثيرة جدًا."))
                         current = URL(URL(current), loc).toString()
                     }
                     code == 416 -> {
@@ -128,12 +130,12 @@ class HttpUpdateNet(
                     }
                     code == 404 -> throw HttpStatusException(
                         code,
-                        if (token().isEmpty()) "No release found. If the repository is private, add a GitHub token below."
-                        else "No release found (or the token cannot read this repository)."
+                        if (token().isEmpty()) L.t("No release found. If the repository is private, add a GitHub token below.", "لم يتم العثور على إصدار. إذا كان المستودع خاصًا فأضف رمز GitHub بالأسفل.")
+                        else L.t("No release found (or the token cannot read this repository).", "لم يتم العثور على إصدار (أو أن الرمز لا يستطيع قراءة المستودع).")
                     )
-                    code == 401 -> throw HttpStatusException(code, "GitHub refused the token. Check it and try again.")
-                    code == 403 || code == 429 -> throw HttpStatusException(code, "GitHub is limiting requests right now. Try again in a while.")
-                    else -> throw HttpStatusException(code, "GitHub answered with error $code.")
+                    code == 401 -> throw HttpStatusException(code, L.t("GitHub refused the token. Check it and try again.", "رفض GitHub الرمز. تحقق منه وأعد المحاولة."))
+                    code == 403 || code == 429 -> throw HttpStatusException(code, L.t("GitHub is limiting requests right now. Try again in a while.", "يحدّ GitHub الطلبات حاليًا. أعد المحاولة بعد قليل."))
+                    else -> throw HttpStatusException(code, L.t("GitHub answered with error $code.", "ردّ GitHub بالخطأ $code."))
                 }
             } finally {
                 cancel.setHook(null)

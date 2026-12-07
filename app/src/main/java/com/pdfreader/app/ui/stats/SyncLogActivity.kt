@@ -1,5 +1,7 @@
 package com.pdfreader.app.ui.stats
 
+import com.pdfreader.app.ui.base.L
+
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.Menu
@@ -42,7 +44,7 @@ class SyncLogActivity : com.pdfreader.app.ui.base.BaseActivity() {
         prefs = PreferenceManager(this)
         repo  = ProgressRepository(this)
         setSupportActionBar(binding.toolbar)
-        supportActionBar?.apply { title = "☁ Sync History"; setDisplayHomeAsUpEnabled(true) }
+        supportActionBar?.apply { title = L.t("☁ Sync History", "☁ سجل المزامنة"); setDisplayHomeAsUpEnabled(true) }
 
         binding.rvSyncLog.layoutManager = LinearLayoutManager(this)
         binding.rvSyncLog.adapter = adapter
@@ -50,25 +52,25 @@ class SyncLogActivity : com.pdfreader.app.ui.base.BaseActivity() {
         lifecycleScope.launch {
             repo.syncEventsFlow(prefs.currentUser).collectLatest { events ->
                 adapter.submitList(events)
-                supportActionBar?.subtitle = if (events.isEmpty()) "No sync activity yet" else "${events.size} events"
+                supportActionBar?.subtitle = if (events.isEmpty()) L.t("No sync activity yet", "لا نشاط مزامنة بعد") else L.t("${events.size} events", "${events.size} حدثًا")
             }
         }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menu.add(0, 1, 0, "Sync now").setIcon(android.R.drawable.ic_popup_sync)
+        menu.add(0, 1, 0, L.t("Sync now", "مزامنة الآن")).setIcon(android.R.drawable.ic_popup_sync)
             .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
-        menu.add(0, 2, 1, "Clear history")
+        menu.add(0, 2, 1, L.t("Clear history", "مسح السجل"))
         return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             android.R.id.home -> onBackPressedDispatcher.onBackPressed()
-            1 -> (application as KitaabApplication).requestSync("manual (history)")
-            2 -> AlertDialog.Builder(this).setTitle("Clear sync history?")
-                .setPositiveButton("Clear") { _, _ -> lifecycleScope.launch { repo.clearSyncHistory(prefs.currentUser) } }
-                .setNegativeButton("Cancel", null).show()
+            1 -> (application as KitaabApplication).requestSync(L.t("manual (history)", "يدوي (السجل)"))
+            2 -> AlertDialog.Builder(this).setTitle(L.t("Clear sync history?", "مسح سجل المزامنة؟"))
+                .setPositiveButton(L.t("Clear", "مسح")) { _, _ -> lifecycleScope.launch { repo.clearSyncHistory(prefs.currentUser) } }
+                .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
         }
         return true
     }
@@ -87,13 +89,13 @@ class SyncEventAdapter : ListAdapter<SyncEvent, SyncEventAdapter.VH>(Diff()) {
         val e = getItem(position)
         val ctx = holder.b.root.context
         val (label, color) = when (e.type) {
-            "PUSH"     -> "⬆ Sent"       to com.pdfreader.app.ui.base.ThemeColors.get(ctx, R.attr.kBrand)
-            "PULL"     -> "⬇ Received"   to com.pdfreader.app.ui.base.ThemeColors.get(ctx, R.attr.kSuccess)
-            "CONFLICT" -> "⚖ Merged"     to com.pdfreader.app.ui.base.ThemeColors.get(ctx, R.attr.kAccentDark)
-            "ERROR"    -> "⚠ Failed"     to ctx.getColor(android.R.color.holo_red_light)
-            else       -> "↻ Sync"       to com.pdfreader.app.ui.base.ThemeColors.get(ctx, R.attr.kTextSecondary)
+            "PUSH"     -> L.t("⬆ Sent", "⬆ أُرسل")       to com.pdfreader.app.ui.base.ThemeColors.get(ctx, R.attr.kBrand)
+            "PULL"     -> L.t("⬇ Received", "⬇ استُلم")   to com.pdfreader.app.ui.base.ThemeColors.get(ctx, R.attr.kSuccess)
+            "CONFLICT" -> L.t("⚖ Merged", "⚖ تم الدمج")     to com.pdfreader.app.ui.base.ThemeColors.get(ctx, R.attr.kAccentDark)
+            "ERROR"    -> L.t("⚠ Failed", "⚠ فشل")     to ctx.getColor(android.R.color.holo_red_light)
+            else       -> L.t("↻ Sync", "↻ مزامنة")       to com.pdfreader.app.ui.base.ThemeColors.get(ctx, R.attr.kTextSecondary)
         }
-        holder.b.tvSyncBookName.text = e.bookName.ifEmpty { if (e.type == "ERROR") "Sync error" else "Library" }
+        holder.b.tvSyncBookName.text = e.bookName.ifEmpty { if (e.type == "ERROR") L.t("Sync error", "خطأ مزامنة") else L.t("Library", "المكتبة") }
             .removePrefix("Emailing ").replace('_', ' ')
         holder.b.tvSyncPage.text   = e.detail
         holder.b.tvSyncStatus.text = label

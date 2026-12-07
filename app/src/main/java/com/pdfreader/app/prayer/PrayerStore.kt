@@ -25,6 +25,17 @@ class PrayerStore(ctx: Context) {
     var placeName: String
         get() = sp.getString("place", "أبوظبي") ?: "أبوظبي"
         set(v) = sp.edit().putString("place", v).apply()
+    /** The saved place name (stored in Arabic) shown in the app language. */
+    val placeLabel: String get() {
+        val n = placeName
+        if (com.pdfreader.app.ui.base.L.isAr()) return n
+        fun city(a: String) = PrayerCities.all.firstOrNull { it.ar == a }?.en ?: a
+        return when {
+            n.startsWith("موقعي · ") -> "My location · " + city(n.removePrefix("موقعي · "))
+            n.startsWith("إحداثيات (") -> "Coordinates (" + n.removePrefix("إحداثيات (").removeSuffix(")").map { if (it in '٠'..'٩') '0' + (it - '٠') else if (it == '،') ',' else it }.joinToString("") + ")"
+            else -> city(n)
+        }
+    }
     /** The place follows the phone's location (checked when the app opens). */
     var autoLocate: Boolean
         get() = sp.getBoolean("auto", false)

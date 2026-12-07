@@ -15,14 +15,25 @@ import kotlin.math.tan
 
 /** The six times of a day, in the order they are stored and shown. */
 enum class Prayer(val ar: String, val isPrayer: Boolean) {
-    FAJR("الفجر", true), SUNRISE("الشروق", false), DHUHR("الظهر", true), ASR("العصر", true), MAGHRIB("المغرب", true), ISHA("العشاء", true)
+    FAJR("الفجر", true), SUNRISE("الشروق", false), DHUHR("الظهر", true), ASR("العصر", true), MAGHRIB("المغرب", true), ISHA("العشاء", true);
+
+    /** The name in the app language. */
+    val label: String get() = if (com.pdfreader.app.ui.base.L.isAr()) ar else when (this) {
+        FAJR -> "Fajr"; SUNRISE -> "Sunrise"; DHUHR -> "Dhuhr"; ASR -> "Asr"; MAGHRIB -> "Maghrib"; ISHA -> "Isha"
+    }
 }
 
 /**
  * A calculation method: the sun's angle below the horizon for Fajr and Isha (or Isha a fixed time after Maghrib), and the small
  * per-time minute offsets a country's official table adds. [offsets] follows [Prayer] order.
  */
-class PrayerMethod(val id: String, val name: String, val fajr: Double, val isha: Double, val ishaAfterMaghrib: Int, val offsets: IntArray)
+class PrayerMethod(val id: String, val arName: String, val fajr: Double, val isha: Double, val ishaAfterMaghrib: Int, val offsets: IntArray) {
+    val name: String get() = if (com.pdfreader.app.ui.base.L.isAr()) arName else when (id) {
+        "uae" -> "UAE (General Authority of Islamic Affairs)"; "mwl" -> "Muslim World League"; "makkah" -> "Umm al-Qura (Makkah)"
+        "egypt" -> "Egyptian General Authority of Survey"; "karachi" -> "University of Islamic Sciences, Karachi"; "isna" -> "North America (ISNA)"
+        "kuwait" -> "Kuwait"; "qatar" -> "Qatar"; "gulf" -> "Arabian Gulf"; "singapore" -> "Singapore and Malaysia"; "turkey" -> "Turkey (Diyanet)"; else -> arName
+    }
+}
 
 object PrayerMethods {
     // UAE: the official table (General Authority of Islamic Affairs); offsets fitted so Abu Dhabi on 7 Dec 2026 reads

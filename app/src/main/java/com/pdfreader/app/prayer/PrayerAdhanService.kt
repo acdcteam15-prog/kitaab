@@ -1,5 +1,7 @@
 package com.pdfreader.app.prayer
 
+import com.pdfreader.app.ui.base.L
+
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.Service
@@ -37,7 +39,7 @@ class PrayerAdhanService : Service() {
             .setContentText(PrayerStore(this).today().clock(p))
             .setCategory(NotificationCompat.CATEGORY_ALARM).setOngoing(true)
             .setContentIntent(PrayerScheduler.open(this))
-            .addAction(0, "إيقاف الأذان", stop).build()
+            .addAction(0, L.t("Stop adhan", "إيقاف الأذان"), stop).build()
         if (Build.VERSION.SDK_INT >= 29) startForeground(7300, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK) else startForeground(7300, n)
         play(p)
         return START_NOT_STICKY

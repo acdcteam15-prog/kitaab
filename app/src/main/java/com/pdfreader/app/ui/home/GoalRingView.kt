@@ -1,5 +1,7 @@
 package com.pdfreader.app.ui.home
 
+import com.pdfreader.app.ui.base.L
+
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.*
@@ -35,7 +37,7 @@ class GoalRingView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
     fun set(pagesToday: Int, dailyGoal: Int, animate: Boolean = true) {
         pages = pagesToday; goal = dailyGoal.coerceAtLeast(1)
         val target = (pages.toFloat() / goal).coerceIn(0f, 1f)
-        contentDescription = "$pages of $goal pages today"
+        contentDescription = L.t("$pages of $goal pages today", "$pages من $goal صفحة اليوم")
         if (!animate) { shown = target; invalidate(); return }
         ValueAnimator.ofFloat(shown, target).apply {
             duration = 700; interpolator = DecelerateInterpolator()

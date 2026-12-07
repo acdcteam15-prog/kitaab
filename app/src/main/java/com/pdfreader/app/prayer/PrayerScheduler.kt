@@ -1,5 +1,7 @@
 package com.pdfreader.app.prayer
 
+import com.pdfreader.app.ui.base.L
+
 import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -107,8 +109,8 @@ object PrayerScheduler {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val alarmAttrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
-        nm.createNotificationChannel(NotificationChannel(CH_ADHAN, "الأذان", NotificationManager.IMPORTANCE_LOW).apply {
-            description = "إشعار أثناء تشغيل الأذان مع زر إيقاف"; setSound(null, null)
+        nm.createNotificationChannel(NotificationChannel(CH_ADHAN, L.t("Adhan", "الأذان"), NotificationManager.IMPORTANCE_LOW).apply {
+            description = L.t("Shown while the adhan plays, with a stop button", "إشعار أثناء تشغيل الأذان مع زر إيقاف"); setSound(null, null)
         })
         // channels of earlier versions, replaced by one channel per tone
         nm.deleteNotificationChannel(CH_BEEP); nm.deleteNotificationChannel(CH_PRE)
@@ -118,8 +120,8 @@ object PrayerScheduler {
         PrayerTones.cleanChannels(ctx, setOf(st.alertTone, st.preTone))
     }
 
-    private fun alertChannel(ctx: Context, st: PrayerStore) = PrayerTones.ensureChannel(ctx, st.alertTone, "تنبيه وقت الصلاة")
-    private fun preChannel(ctx: Context, st: PrayerStore) = PrayerTones.ensureChannel(ctx, st.preTone, "التذكيرات")
+    private fun alertChannel(ctx: Context, st: PrayerStore) = PrayerTones.ensureChannel(ctx, st.alertTone, L.t("Prayer time alert", "تنبيه وقت الصلاة"))
+    private fun preChannel(ctx: Context, st: PrayerStore) = PrayerTones.ensureChannel(ctx, st.preTone, L.t("Reminders", "التذكيرات"))
 
     fun open(ctx: Context): PendingIntent =
         PendingIntent.getActivity(ctx, 7101, Intent(ctx, PrayerActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -138,19 +140,19 @@ object PrayerScheduler {
                 }
             }
             PrayerEvent.PRE -> {
-                notify(ctx, e.prayer, preChannel(ctx, st), "بعد ${st.preMinutes} دقيقة: ${if (e.prayer == Prayer.MAGHRIB && st.ramadanActive(java.time.LocalDate.now(st.setup().zone))) "الإفطار" else e.prayer.ar}", st.today().clock(e.prayer))
+                notify(ctx, e.prayer, preChannel(ctx, st), L.t("In ${st.preMinutes} min: ", "بعد ${st.preMinutes} دقيقة: ") + (if (e.prayer == Prayer.MAGHRIB && st.ramadanActive(java.time.LocalDate.now(st.setup().zone))) L.t("Iftar", "الإفطار") else e.prayer.label), st.today().clock(e.prayer))
             }
             PrayerEvent.SUHOOR -> {
                 val t = st.today()
-                notify(ctx, e.prayer, preChannel(ctx, st), "وقت السحور", "الإمساك بعد ${PrayerUi.ar(st.suhoorMinutes.toString())} دقيقة · ${PrayerUi.ar(PrayerCalc.clock(t.minute(Prayer.FAJR) - st.imsakMinutes))}", 7210)
+                notify(ctx, e.prayer, preChannel(ctx, st), L.t("Suhoor time", "وقت السحور"), L.t("Imsak in ${st.suhoorMinutes} min · ${PrayerCalc.clock(t.minute(Prayer.FAJR) - st.imsakMinutes)}", "الإمساك بعد ${PrayerUi.ar(st.suhoorMinutes.toString())} دقيقة · ${PrayerUi.ar(PrayerCalc.clock(t.minute(Prayer.FAJR) - st.imsakMinutes))}"), 7210)
             }
             PrayerEvent.IMSAK -> {
                 val t = st.today()
-                notify(ctx, e.prayer, preChannel(ctx, st), "الإمساك", "أذان الفجر ${PrayerUi.ar(t.clock(Prayer.FAJR))}", 7211)
+                notify(ctx, e.prayer, preChannel(ctx, st), L.t("Imsak", "الإمساك"), L.t("Fajr adhan ${t.clock(Prayer.FAJR)}", "أذان الفجر ${PrayerUi.ar(t.clock(Prayer.FAJR))}"), 7211)
             }
-            PrayerEvent.AZKAR_AM -> notify(ctx, e.prayer, preChannel(ctx, st), "أذكار الصباح", "اضغط لفتح الأذكار", 7212,
+            PrayerEvent.AZKAR_AM -> notify(ctx, e.prayer, preChannel(ctx, st), L.t("Morning azkar", "أذكار الصباح"), L.t("Tap to open the azkar", "اضغط لفتح الأذكار"), 7212,
                 azkarIntent(ctx, true))
-            PrayerEvent.AZKAR_PM -> notify(ctx, e.prayer, preChannel(ctx, st), "أذكار المساء", "اضغط لفتح الأذكار", 7213,
+            PrayerEvent.AZKAR_PM -> notify(ctx, e.prayer, preChannel(ctx, st), L.t("Evening azkar", "أذكار المساء"), L.t("Tap to open the azkar", "اضغط لفتح الأذكار"), 7213,
                 azkarIntent(ctx, false))
             PrayerEvent.SILENT_START -> silence(ctx, true)
             PrayerEvent.SILENT_END -> silence(ctx, false)
@@ -161,7 +163,7 @@ object PrayerScheduler {
     fun timeTitle(ctx: Context, p: Prayer): String {
         val st = PrayerStore(ctx)
         val iftar = p == Prayer.MAGHRIB && st.ramadanActive(java.time.LocalDate.now(st.setup().zone))
-        return if (iftar) "حان وقت الإفطار" else "حان الآن وقت ${p.ar}"
+        return if (iftar) L.t("It is time for iftar", "حان وقت الإفطار") else L.t("It is time for ${p.label}", "حان الآن وقت ${p.label}")
     }
 
     private fun azkarIntent(ctx: Context, morning: Boolean): PendingIntent =

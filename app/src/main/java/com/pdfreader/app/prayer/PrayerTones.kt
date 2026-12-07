@@ -1,5 +1,7 @@
 package com.pdfreader.app.prayer
 
+import com.pdfreader.app.ui.base.L
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
@@ -16,7 +18,12 @@ import com.pdfreader.app.R
  * A tone is stored as a key: a built-in name, or "sys:" followed by the phone sound's address.
  */
 object PrayerTones {
-    class Tone(val key: String, val ar: String, val res: Int)
+    class Tone(val key: String, val ar: String, val res: Int) {
+        val name: String get() = if (com.pdfreader.app.ui.base.L.isAr()) ar else when (key) {
+            "chime" -> "Soft chime"; "glass" -> "Glass"; "bell" -> "Bell"; "crystal" -> "Crystal"; "harp" -> "Harp"; "marimba" -> "Marimba"
+            "soft" -> "Gentle"; "triple" -> "Triple tone"; "echo" -> "Echo"; "drop" -> "Drop"; "pop" -> "Pop"; else -> ar
+        }
+    }
 
     const val SYS = "sys:"
 
@@ -44,9 +51,9 @@ object PrayerTones {
 
     /** The name to show for a tone. */
     fun label(ctx: Context, key: String): String {
-        if (!isSystem(key)) return builtIn(key).ar
+        if (!isSystem(key)) return builtIn(key).name
         return runCatching { RingtoneManager.getRingtone(ctx, Uri.parse(key.removePrefix(SYS)))?.getTitle(ctx) }.getOrNull()
-            ?: "نغمة من الهاتف"
+            ?: L.t("Phone ringtone", "نغمة من الهاتف")
     }
 
     private const val PREFIX = "prayer_tone_"
@@ -60,7 +67,7 @@ object PrayerTones {
         if (nm.getNotificationChannel(id) == null) {
             val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
             nm.createNotificationChannel(NotificationChannel(id, "$title · ${label(ctx, key)}", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "نغمة قصيرة"; setSound(uri(ctx, key), attrs); enableVibration(true)
+                description = L.t("Short tone", "نغمة قصيرة"); setSound(uri(ctx, key), attrs); enableVibration(true)
                 vibrationPattern = longArrayOf(0, 300, 200, 300)
             })
         }

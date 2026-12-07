@@ -1,5 +1,7 @@
 package com.pdfreader.app.widget
 
+import com.pdfreader.app.ui.base.L
+
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -55,9 +57,9 @@ class ReadingWidget : AppWidgetProvider() {
 
             val views = RemoteViews(context.packageName, R.layout.widget_reading)
             if (progress != null && !progress.isFinished) {
-                views.setTextViewText(R.id.wTitle, prettyTitle(progress.bookName.ifEmpty { "Your book" }))
+                views.setTextViewText(R.id.wTitle, prettyTitle(progress.bookName.ifEmpty { L.t("Your book", "كتابك") }))
                 views.setProgressBar(R.id.wProgress, 100, progress.percent, false)
-                views.setTextViewText(R.id.wPage, "Page ${progress.currentPage + 1} / ${progress.totalPages}  •  ${progress.percent}%")
+                views.setTextViewText(R.id.wPage, L.t("Page ${progress.currentPage + 1} / ${progress.totalPages}  •  ${progress.percent}%", "صفحة ${progress.currentPage + 1} / ${progress.totalPages}  •  ${progress.percent}%"))
                 views.setViewVisibility(R.id.wProgress, View.VISIBLE)
                 val thumb = File(File(context.getExternalFilesDir(null), "thumbs"), "$bookId.png")
                 if (thumb.exists()) {
@@ -65,14 +67,14 @@ class ReadingWidget : AppWidgetProvider() {
                     BitmapFactory.decodeFile(thumb.absolutePath, opts)?.let { views.setImageViewBitmap(R.id.wCover, it) }
                 }
             } else {
-                views.setTextViewText(R.id.wTitle, "Pick your next book")
+                views.setTextViewText(R.id.wTitle, L.t("Pick your next book", "اختر كتابك التالي"))
                 views.setTextViewText(R.id.wPage, "")
                 views.setViewVisibility(R.id.wProgress, View.GONE)
             }
             val today = prefs.pagesToday; val goal = prefs.dailyPageGoal
             val streak = prefs.readingStreakDays
             views.setTextViewText(R.id.wToday, buildString {
-                append(if (today >= goal) "✓ Goal done ($today pages)" else "Today: $today / $goal pages")
+                append(if (today >= goal) L.t("✓ Goal done ($today pages)", "✓ تحقق الهدف ($today صفحة)") else L.t("Today: $today / $goal pages", "اليوم: $today / $goal صفحة"))
                 if (streak >= 2) append("   🔥 $streak")
             })
 

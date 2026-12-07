@@ -25,7 +25,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:background="?attr/kSurfaceVariant"
-                android:contentDescription="Book cover"
+                android:contentDescription="@string/ui_018"
                 android:scaleType="centerCrop"/>
             <View
                 android:layout_width="7dp"
@@ -39,7 +39,7 @@
                 android:layout_margin="4dp"
                 android:background="@drawable/bg_badge_done"
                 android:paddingHorizontal="5dp"
-                android:text="record"
+                android:text="@string/ui_059"
                 android:textColor="#FFFFFF"
                 android:textSize="9sp"
                 android:visibility="gone"/>

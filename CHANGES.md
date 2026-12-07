@@ -1,3 +1,19 @@
+# Booky 1.16.0 — change report (language step 2, widgets)
+
+- **Language, step 2 of 2**: the Quran (home, reader, search, khatma, memorise, audio), prayer times (screen, settings, Qibla, month table, notifications), azkar and tafsir screens now follow the app language (Settings → Language). In English mode the labels, prayer names, Hijri/Gregorian dates, calculation methods, tones, cities and numbers are English; the Quran, tafsir and azkar texts and surah/reciter names stay Arabic.
+- **Prayer widget** is now one line (countdown + the five times, next one in gold; resizable to 4×1).
+- **Ayah of the day widget** is one line (a short ayah, tap opens its tafsir).
+- **Khatma widget** rewritten: it can no longer fail silently (if anything goes wrong it shows an "Open the Quran" button), it redraws when the language changes, and it is compact (4×1).
+- Not tested on a phone: all widgets on the launcher, the khatma widget fix (the cause of "not working" could not be reproduced without a device log), right-to-left/left-to-right mirroring in English mode, and the wording of the English texts.
+
+# Booky 1.15.0 — change report (language: Arabic / English)
+
+- **One language for the whole app**: Settings → Appearance → Language: *Follow the phone* (default), *العربية* or *English*. The app restarts in the chosen language; on Android 13+ it also appears in the phone's per-app language settings.
+- **Step 1 of 2**: library, reader, settings, stats, shelves, finished shelf, upload/edit, backup, login, menus, dialogs, goal reminder, reading widget and update messages are translated.
+- In English mode the Quran, prayer and azkar screens still show their Arabic labels (step 2, version 1.16); Arabic texts (ayat, tafsir, azkar) always stay Arabic.
+- The Appearance sheet, prayer names (Fajr…Isha) and digits now follow the app language.
+- Not tested on a phone: RTL mirroring of library screens in Arabic mode, widgets/notifications language on Android 12 and below.
+
 # Booky 1.14.0 — change report (widgets, azkar, memorisation)
 
 - **Five new home-screen widgets** (long-press the home screen → Widgets → Booky), all in the dark-green Quran style:

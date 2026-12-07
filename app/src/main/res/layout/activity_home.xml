@@ -54,7 +54,7 @@
                             android:layout_height="wrap_content"
                             android:textAppearance="@style/Kitaab.Text.Display"
                             android:textSize="22sp"
-                            android:text="Welcome back"/>
+                            android:text="@string/ui_016"/>
 
                         <TextView
                             android:id="@+id/tvHeaderSubtitle"
@@ -141,7 +141,7 @@
                     android:background="@drawable/bg_offline_banner"
                     android:gravity="center"
                     android:padding="10dp"
-                    android:text="📶 Offline — changes will sync when you're back online"
+                    android:text="@string/ui_017"
                     android:textColor="#FFFFFF"
                     android:textSize="12sp"
                     android:visibility="gone"/>
@@ -177,7 +177,7 @@
                             android:elevation="4dp"
                             android:scaleType="centerCrop"
                             android:transitionName="book_cover"
-                            android:contentDescription="Book cover"
+                            android:contentDescription="@string/ui_018"
                             app:shapeAppearanceOverlay="@style/Kitaab.Shape.Medium"/>
 
                         <LinearLayout
@@ -190,7 +190,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="CONTINUE READING"
+                                android:text="@string/ui_019"
                                 android:letterSpacing="0.1"
                                 android:textColor="?attr/kOnPrimarySoft"
                                 android:textSize="10sp"
@@ -238,7 +238,7 @@
                                 android:insetBottom="0dp"
                                 android:paddingHorizontal="20dp"
                                 android:paddingVertical="8dp"
-                                android:text="Continue  ›"
+                                android:text="@string/ui_020"
                                 android:textColor="?attr/kTextOnAccent"
                                 android:textSize="13sp"
                                 android:textStyle="bold"
@@ -296,7 +296,7 @@
                                     android:layout_marginStart="10dp"
                                     android:layout_weight="1"
                                     android:maxLines="1"
-                                    android:text="القرآن الكريم"
+                                    android:text="@string/ui_021"
                                     android:textColor="?attr/kTextPrimary"
                                     android:textSize="16sp"
                                     android:textStyle="bold"/>
@@ -333,7 +333,7 @@
                                 android:background="@drawable/bg_btn_accent"
                                 android:gravity="center"
                                 android:paddingVertical="8dp"
-                                android:text="تابع"
+                                android:text="@string/ui_022"
                                 android:textColor="?attr/kTextOnAccent"
                                 android:textStyle="bold"/>
                         </LinearLayout>
@@ -378,7 +378,7 @@
                                     android:layout_marginStart="10dp"
                                     android:layout_weight="1"
                                     android:maxLines="1"
-                                    android:text="مواقيت الصلاة"
+                                    android:text="@string/ui_023"
                                     android:textColor="?attr/kTextPrimary"
                                     android:textSize="16sp"
                                     android:textStyle="bold"/>
@@ -421,7 +421,7 @@
                         android:background="@drawable/bg_pill"
                         android:paddingHorizontal="12dp"
                         android:paddingVertical="5dp"
-                        android:text="✓ All changes synced"
+                        android:text="@string/ui_024"
                         android:textSize="11sp"
                         android:textStyle="bold"/>
 
@@ -491,7 +491,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="@dimen/space_m"
                             android:layout_marginBottom="8dp"
-                            android:text="THIS WEEK"
+                            android:text="@string/ui_025"
                             android:letterSpacing="0.12"
                             android:textColor="?attr/kTextSecondary"
                             android:textSize="10sp"
@@ -504,19 +504,19 @@
 
                         <LinearLayout style="@style/Widget.Kitaab.StatCell">
                             <TextView android:id="@+id/tvWeekPages" style="@style/Widget.Kitaab.StatValue" android:text="0"/>
-                            <TextView style="@style/Widget.Kitaab.StatLabel" android:text="pages this week"/>
+                            <TextView style="@style/Widget.Kitaab.StatLabel" android:text="@string/ui_026"/>
                         </LinearLayout>
                         <View android:layout_width="1dp" android:layout_height="36dp"
                             android:layout_gravity="center_vertical" android:background="?attr/kDivider"/>
                         <LinearLayout style="@style/Widget.Kitaab.StatCell">
                             <TextView android:id="@+id/tvWeekMinutes" style="@style/Widget.Kitaab.StatValue" android:text="0"/>
-                            <TextView style="@style/Widget.Kitaab.StatLabel" android:text="minutes"/>
+                            <TextView style="@style/Widget.Kitaab.StatLabel" android:text="@string/ui_027"/>
                         </LinearLayout>
                         <View android:layout_width="1dp" android:layout_height="36dp"
                             android:layout_gravity="center_vertical" android:background="?attr/kDivider"/>
                         <LinearLayout style="@style/Widget.Kitaab.StatCell">
                             <TextView android:id="@+id/tvWeekDays" style="@style/Widget.Kitaab.StatValue" android:text="0"/>
-                            <TextView style="@style/Widget.Kitaab.StatLabel" android:text="days active"/>
+                            <TextView style="@style/Widget.Kitaab.StatLabel" android:text="@string/ui_028"/>
                         </LinearLayout>
 </LinearLayout>
                     </LinearLayout>
@@ -532,7 +532,7 @@
 
                     <TextView
                         style="@style/Widget.Kitaab.SectionHeader"
-                        android:text="Currently reading"/>
+                        android:text="@string/ui_029"/>
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/rvReading"
@@ -560,7 +560,7 @@
                             style="@style/Widget.Kitaab.SectionHeader"
                             android:layout_width="0dp"
                             android:layout_weight="1"
-                            android:text="🏆 Finished"/>
+                            android:text="@string/ui_030"/>
                         <TextView
                             android:id="@+id/tvFinishedHeader"
                             android:layout_width="wrap_content"
@@ -569,7 +569,7 @@
                             android:background="?attr/selectableItemBackgroundBorderless"
                             android:padding="8dp"
                             android:layout_marginEnd="8dp"
-                            android:text="See all ›"
+                            android:text="@string/ui_031"
                             android:textColor="?attr/kBrand"
                             android:textSize="13sp"
                             android:textStyle="bold"/>
@@ -595,7 +595,7 @@
                         style="@style/Widget.Kitaab.SectionHeader"
                         android:layout_width="0dp"
                         android:layout_weight="1"
-                        android:text="Library"/>
+                        android:text="@string/ui_032"/>
                     <TextView
                         android:id="@+id/tvBookCount"
                         android:layout_width="wrap_content"
@@ -678,7 +678,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="@dimen/space_m"
-        android:contentDescription="Add PDF"
+        android:contentDescription="@string/ui_033"
         android:src="@drawable/ic_add"
         app:backgroundTint="?attr/kAccent"
         app:tint="?attr/kTextOnAccent"/>

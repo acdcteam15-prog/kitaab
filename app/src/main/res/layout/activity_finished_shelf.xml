@@ -88,19 +88,19 @@
                         android:orientation="horizontal">
                         <LinearLayout style="@style/Widget.Kitaab.StatCell">
                             <TextView android:id="@+id/tvYBooks" style="@style/Widget.Kitaab.YearValue"/>
-                            <TextView style="@style/Widget.Kitaab.YearLabel" android:text="books"/>
+                            <TextView style="@style/Widget.Kitaab.YearLabel" android:text="@string/ui_001"/>
                         </LinearLayout>
                         <LinearLayout style="@style/Widget.Kitaab.StatCell">
                             <TextView android:id="@+id/tvYPages" style="@style/Widget.Kitaab.YearValue"/>
-                            <TextView style="@style/Widget.Kitaab.YearLabel" android:text="pages"/>
+                            <TextView style="@style/Widget.Kitaab.YearLabel" android:text="@string/ui_002"/>
                         </LinearLayout>
                         <LinearLayout style="@style/Widget.Kitaab.StatCell">
                             <TextView android:id="@+id/tvYHours" style="@style/Widget.Kitaab.YearValue"/>
-                            <TextView style="@style/Widget.Kitaab.YearLabel" android:text="hours"/>
+                            <TextView style="@style/Widget.Kitaab.YearLabel" android:text="@string/ui_003"/>
                         </LinearLayout>
                         <LinearLayout style="@style/Widget.Kitaab.StatCell">
                             <TextView android:id="@+id/tvYStreak" style="@style/Widget.Kitaab.YearValue"/>
-                            <TextView style="@style/Widget.Kitaab.YearLabel" android:text="best streak"/>
+                            <TextView style="@style/Widget.Kitaab.YearLabel" android:text="@string/ui_004"/>
                         </LinearLayout>
                     </LinearLayout>
 
@@ -133,7 +133,7 @@
             <TextView
                 style="@style/Widget.Kitaab.SectionHeader"
                 android:paddingTop="4dp"
-                android:text="Your bookcase"/>
+                android:text="@string/ui_005"/>
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvFinished"
@@ -161,7 +161,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="No finished books yet"
+                    android:text="@string/ui_006"
                     android:textColor="?attr/kTextPrimary"
                     android:textSize="18sp"
                     android:textStyle="bold"/>
@@ -170,7 +170,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:gravity="center"
-                    android:text="When you reach the last page, choose “Move to Finished”. The record stays here even after you delete the PDF."
+                    android:text="@string/ui_007"
                     android:textColor="?attr/kTextSecondary"
                     android:textSize="13sp"/>
             </LinearLayout>

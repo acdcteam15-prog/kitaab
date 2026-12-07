@@ -1,70 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home-screen widget: next prayer, countdown and the five times -->
+<!-- Home-screen widget, one line: countdown to the next prayer, then the five times (next one in gold) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/wpRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_widget_quran"
+    android:gravity="center_vertical"
     android:layoutDirection="rtl"
-    android:orientation="vertical"
-    android:padding="14dp">
-
-    <TextView
-        android:id="@+id/wpPlace"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:maxLines="1"
-        android:textColor="#B3FFFFFF"
-        android:textSize="11sp"
-        android:textStyle="bold"/>
+    android:orientation="horizontal"
+    android:paddingStart="10dp"
+    android:paddingEnd="10dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
 
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1.35"
+        android:gravity="center"
+        android:orientation="vertical">
 
-        <LinearLayout
-            android:layout_width="0dp"
+        <TextView
+            android:id="@+id/wpName"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/wpName"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="#D8B24A"
-                android:textSize="22sp"
-                android:textStyle="bold"/>
-
-            <TextView
-                android:id="@+id/wpTime"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="#FFFFFF"
-                android:textSize="15sp"/>
-        </LinearLayout>
+            android:maxLines="1"
+            android:textColor="#D8B24A"
+            android:textSize="12sp"
+            android:textStyle="bold"/>
 
         <Chronometer
             android:id="@+id/wpChrono"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:maxLines="1"
             android:textColor="#FFFFFF"
-            android:textSize="24sp"
+            android:textSize="16sp"
             android:textStyle="bold"/>
     </LinearLayout>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
+    <View android:layout_width="1dp" android:layout_height="28dp" android:background="#33FFFFFF"/>
 
-        <TextView android:id="@+id/wp1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="11sp" android:textColor="#CCFFFFFF"/>
-        <TextView android:id="@+id/wp2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="11sp" android:textColor="#CCFFFFFF"/>
-        <TextView android:id="@+id/wp3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="11sp" android:textColor="#CCFFFFFF"/>
-        <TextView android:id="@+id/wp4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="11sp" android:textColor="#CCFFFFFF"/>
-        <TextView android:id="@+id/wp5" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="11sp" android:textColor="#CCFFFFFF"/>
-    </LinearLayout>
+    <TextView android:id="@+id/wp1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="11sp" android:textColor="#CCFFFFFF"/>
+    <TextView android:id="@+id/wp2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="11sp" android:textColor="#CCFFFFFF"/>
+    <TextView android:id="@+id/wp3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="11sp" android:textColor="#CCFFFFFF"/>
+    <TextView android:id="@+id/wp4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="11sp" android:textColor="#CCFFFFFF"/>
+    <TextView android:id="@+id/wp5" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="11sp" android:textColor="#CCFFFFFF"/>
 </LinearLayout>

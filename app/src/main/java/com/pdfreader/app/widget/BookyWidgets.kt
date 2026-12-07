@@ -1,5 +1,7 @@
 package com.pdfreader.app.widget
 
+import com.pdfreader.app.ui.base.L
+
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -78,8 +80,8 @@ class NextPrayerWidget : AppWidgetProvider() {
             if (st.ramadanActive(date)) {
                 val ph = Ramadan.phase(s, st.imsakMinutes, now)
                 at = ph.target
-                v.setTextViewText(R.id.wnTag, "رمضان")
-                v.setTextViewText(R.id.wnName, if (ph.fasting) "الإفطار" else "الإمساك")
+                v.setTextViewText(R.id.wnTag, L.t("Ramadan", "رمضان"))
+                v.setTextViewText(R.id.wnName, if (ph.fasting) L.t("Iftar", "الإفطار") else L.t("Imsak", "الإمساك"))
                 val mins = ((at - date.atStartOfDay(s.zone).toInstant().toEpochMilli()) / 60_000L).toInt()
                 v.setTextViewText(R.id.wnTime, PrayerCalc.clock(mins))
             } else {
@@ -87,8 +89,8 @@ class NextPrayerWidget : AppWidgetProvider() {
                 at = t
                 val today = PrayerCalc.day(date, s)
                 val shown = if (today.millis(Prayer.ISHA) <= now) PrayerCalc.day(date.plusDays(1), s) else today
-                v.setTextViewText(R.id.wnTag, "الصلاة القادمة")
-                v.setTextViewText(R.id.wnName, p.ar)
+                v.setTextViewText(R.id.wnTag, L.t("Next prayer", "الصلاة القادمة"))
+                v.setTextViewText(R.id.wnName, p.label)
                 v.setTextViewText(R.id.wnTime, shown.clock(p))
             }
             v.setChronometerCountDown(R.id.wnChrono, true)
@@ -128,10 +130,10 @@ class PrayerListWidget : AppWidgetProvider() {
             val times = intArrayOf(R.id.wl0Time, R.id.wl1Time, R.id.wl2Time, R.id.wl3Time, R.id.wl4Time)
             val chronos = intArrayOf(R.id.wl0Chrono, R.id.wl1Chrono, R.id.wl2Chrono, R.id.wl3Chrono, R.id.wl4Chrono)
             val v = RemoteViews(ctx.packageName, R.layout.widget_prayer_list)
-            v.setTextViewText(R.id.wlHead, st.placeName)
+            v.setTextViewText(R.id.wlHead, st.placeLabel)
             for ((i, p) in order.withIndex()) {
                 val isNext = p == next
-                v.setTextViewText(names[i], if (ramadan && p == Prayer.MAGHRIB) "المغرب · الإفطار" else p.ar)
+                v.setTextViewText(names[i], if (ramadan && p == Prayer.MAGHRIB) L.t("Maghrib · Iftar", "المغرب · الإفطار") else p.label)
                 v.setTextViewText(times[i], shownDay.clock(p))
                 v.setTextColor(names[i], if (isNext) WidgetKit.GOLD else WidgetKit.SOFT)
                 v.setTextColor(times[i], if (isNext) WidgetKit.GOLD else WidgetKit.SOFT)
@@ -165,9 +167,9 @@ class StreakWidget : AppWidgetProvider() {
             val goal = prefs.dailyPageGoal.coerceAtLeast(1); val today = prefs.pagesToday; val streak = prefs.readingStreakDays
             val v = RemoteViews(ctx.packageName, R.layout.widget_streak)
             v.setTextViewText(R.id.wsStreak, "🔥 " + PrayerUi.ar(streak.toString()))
-            v.setTextViewText(R.id.wsLabel, if (streak == 1) "يوم متتالٍ" else "أيام متتالية")
+            v.setTextViewText(R.id.wsLabel, if (streak == 1) L.t("day streak", "يوم متتالٍ") else L.t("days streak", "أيام متتالية"))
             v.setProgressBar(R.id.wsBar, 100, (today * 100 / goal).coerceIn(0, 100), false)
-            v.setTextViewText(R.id.wsToday, if (today >= goal) "✓ أنجزت هدف اليوم" else "اليوم ${PrayerUi.ar(today.toString())} من ${PrayerUi.ar(goal.toString())} صفحة")
+            v.setTextViewText(R.id.wsToday, if (today >= goal) L.t("✓ Today's goal done", "✓ أنجزت هدف اليوم") else L.t("Today $today of $goal pages", "اليوم ${PrayerUi.ar(today.toString())} من ${PrayerUi.ar(goal.toString())} صفحة"))
             v.setOnClickPendingIntent(R.id.wsRoot, WidgetKit.open(ctx, 11, Intent(ctx, HomeActivity::class.java)))
             manager.updateAppWidget(ids, v)
         }
@@ -192,8 +194,9 @@ class AyahWidget : AppWidgetProvider() {
         /** Today's ayah, the same for the whole day. */
         fun todayG(ctx: Context): Int {
             val ayat = QuranData.ayat(ctx)
-            val pool = ayat.indices.filter { ayat[it].length in 40..140 }
+            val pool = ayat.indices.filter { ayat[it].length in 18..58 }
             val day = LocalDate.now().toEpochDay()
+            if (pool.isEmpty()) return 0
             return pool[((day * 7919L) % pool.size).toInt()]
         }
 
@@ -203,6 +206,7 @@ class AyahWidget : AppWidgetProvider() {
             val v = RemoteViews(ctx.packageName, R.layout.widget_ayah)
             v.setTextViewText(R.id.wyText, QuranData.ayah(ctx, g))
             v.setTextViewText(R.id.wyRef, "${idx.label(g)} ۝")
+            v.setTextViewText(R.id.wyLabel, com.pdfreader.app.ui.base.L.t("Ayah of the day", "آية اليوم"))
             v.setOnClickPendingIntent(R.id.wyRoot, WidgetKit.open(ctx, 12, Intent(ctx, TafsirActivity::class.java).putExtra(TafsirActivity.EXTRA_G, g)))
             manager.updateAppWidget(ids, v)
         }

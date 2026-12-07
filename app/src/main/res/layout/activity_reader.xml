@@ -76,7 +76,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="10dp"
-                android:text="🖍 Drag across lines"
+                android:text="@string/ui_038"
                 android:textColor="#FFFFFF"
                 android:textSize="13sp"/>
             <!-- colour dots are added in code -->
@@ -88,7 +88,7 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:gravity="center"
                 android:paddingHorizontal="14dp"
-                android:text="Done"
+                android:text="@string/ui_039"
                 android:textColor="#F5A623"
                 android:textSize="14sp"
                 android:textStyle="bold"/>
@@ -117,7 +117,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="📎 Drag the line to where the footnotes start"
+                android:text="@string/ui_040"
                 android:textColor="#FFFFFF"
                 android:textSize="13sp"/>
             <LinearLayout
@@ -131,7 +131,7 @@
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:gravity="center"
                     android:paddingHorizontal="10dp"
-                    android:text="Cancel"
+                    android:text="@string/ui_041"
                     android:textColor="#BBFFFFFF"
                     android:textSize="13sp"/>
                 <TextView
@@ -141,7 +141,7 @@
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:gravity="center"
                     android:paddingHorizontal="10dp"
-                    android:text="None here"
+                    android:text="@string/ui_042"
                     android:textColor="#FFFFFF"
                     android:textSize="13sp"/>
                 <TextView
@@ -151,7 +151,7 @@
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:gravity="center"
                     android:paddingHorizontal="10dp"
-                    android:text="All pages"
+                    android:text="@string/ui_043"
                     android:textColor="#FFFFFF"
                     android:textSize="13sp"/>
                 <TextView
@@ -161,7 +161,7 @@
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:gravity="center"
                     android:paddingHorizontal="10dp"
-                    android:text="This page"
+                    android:text="@string/ui_044"
                     android:textColor="#F5A623"
                     android:textSize="14sp"
                     android:textStyle="bold"/>
@@ -257,7 +257,7 @@
                 android:layout_height="150dp"
                 android:background="#FFFFFF"
                 android:scaleType="fitCenter"
-                android:contentDescription="Page preview"/>
+                android:contentDescription="@string/ui_045"/>
             <TextView
                 android:id="@+id/tvSeekPreview"
                 android:layout_width="wrap_content"
@@ -314,7 +314,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Bookmarks"
+            android:text="@string/ui_046"
             android:textColor="#FFFFFF"
             android:textSize="18sp"
             android:textStyle="bold"
@@ -325,7 +325,7 @@
             android:id="@+id/tvNoBookmarks"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="No bookmarks yet.\nTap the bookmark icon while reading."
+            android:text="@string/ui_047"
             android:textColor="#88FFFFFF"
             android:textSize="13sp"
             android:lineSpacingExtra="4dp"

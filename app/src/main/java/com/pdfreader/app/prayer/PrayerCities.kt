@@ -1,7 +1,10 @@
 package com.pdfreader.app.prayer
 
 /** A city of the offline list: names, place, time zone and the method most used there. */
-class PrayerCity(val ar: String, val en: String, val lat: Double, val lng: Double, val tz: String, val method: String)
+class PrayerCity(val ar: String, val en: String, val lat: Double, val lng: Double, val tz: String, val method: String) {
+    /** The name in the app language. */
+    val label: String get() = if (com.pdfreader.app.ui.base.L.isAr()) ar else en
+}
 
 object PrayerCities {
     val all: List<PrayerCity> = listOf(

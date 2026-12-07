@@ -1,5 +1,7 @@
 package com.pdfreader.app.quran
 
+import com.pdfreader.app.ui.base.L
+
 import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -217,11 +219,11 @@ class QuranReaderActivity : BaseActivity() {
             setPadding((6 * d).toInt(), (6 * d).toInt(), (6 * d).toInt(), (6 * d).toInt())
             setBackgroundColor(th.bg)
         }
-        top.addView(iconRes(this, R.drawable.ic_q_back, "رجوع", th.ink) { finish() })
+        top.addView(iconRes(this, R.drawable.ic_q_back, L.t("Back", "رجوع"), th.ink) { finish() })
         titleView = TextView(this).apply { setTextColor(th.ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); maxLines = 2; setPadding((6 * d).toInt(), 0, (6 * d).toInt(), 0) }
         top.addView(titleView, QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        top.addView(iconRes(this, R.drawable.ic_q_search, "بحث وانتقال", th.ink) { showGoTo() })
-        top.addView(iconRes(this, R.drawable.ic_q_more, "القائمة", th.ink) { showMenu() })
+        top.addView(iconRes(this, R.drawable.ic_q_search, L.t("Search and go to", "بحث وانتقال"), th.ink) { showGoTo() })
+        top.addView(iconRes(this, R.drawable.ic_q_more, L.t("Menu", "القائمة"), th.ink) { showMenu() })
         col.addView(top)
         val topLine = View(this).apply { setBackgroundColor(th.inkSoft and 0x00FFFFFF or 0x22000000) }
         col.addView(topLine, QuranUi.lp(ViewGroup.LayoutParams.MATCH_PARENT, 1))
@@ -285,22 +287,22 @@ class QuranReaderActivity : BaseActivity() {
             elevation = 12 * d
         }
         // RTL: the first view is on the right. "Next" points left, so it uses the ⏮-shaped icon.
-        bar.addView(iconRes(this, R.drawable.ic_q_next, "الآية السابقة", th.ink, 40) { skip(-1) })
-        playBtn = iconRes(this, R.drawable.ic_q_play, "تشغيل", th.onAccent, 48) { togglePlay() }.apply {
+        bar.addView(iconRes(this, R.drawable.ic_q_next, L.t("Previous ayah", "الآية السابقة"), th.ink, 40) { skip(-1) })
+        playBtn = iconRes(this, R.drawable.ic_q_play, L.t("Play", "تشغيل"), th.onAccent, 48) { togglePlay() }.apply {
             background = rounded(th.accent, 24f, this@QuranReaderActivity)
             val p = (12 * d).toInt(); setPadding(p, p, p, p)
             (layoutParams as LinearLayout.LayoutParams).setMargins((4 * d).toInt(), 0, (4 * d).toInt(), 0)
         }
         bar.addView(playBtn)
-        bar.addView(iconRes(this, R.drawable.ic_q_prev, "الآية التالية", th.ink, 40) { skip(+1) })
+        bar.addView(iconRes(this, R.drawable.ic_q_prev, L.t("Next ayah", "الآية التالية"), th.ink, 40) { skip(+1) })
         nowText = TextView(this).apply {
             setTextColor(th.inkSoft); setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f); maxLines = 2
             setPadding((10 * d).toInt(), 0, (10 * d).toInt(), 0)
             setOnClickListener { if (playingG >= 0) jumpTo(playingG) }
         }
         bar.addView(nowText, QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        bar.addView(iconRes(this, R.drawable.ic_q_repeat, "تشغيل مقطع مع تكرار", th.accent, 40) { showRangeDialog(currentTopG()) })
-        bar.addView(iconRes(this, R.drawable.ic_q_stop, "إيقاف", th.inkSoft, 40) { controller?.stop(); controller?.clearMediaItems() })
+        bar.addView(iconRes(this, R.drawable.ic_q_repeat, L.t("Play a passage with repeat", "تشغيل مقطع مع تكرار"), th.accent, 40) { showRangeDialog(currentTopG()) })
+        bar.addView(iconRes(this, R.drawable.ic_q_stop, L.t("Stop", "إيقاف"), th.inkSoft, 40) { controller?.stop(); controller?.clearMediaItems() })
         frame.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
             .apply { setMargins((14 * d).toInt(), 0, (14 * d).toInt(), (14 * d).toInt()) })
         playerBar = bar
@@ -333,12 +335,12 @@ class QuranReaderActivity : BaseActivity() {
         val s = idx.surahOf(g)
         val q = idx.quarterOf(g)
         val ar = QuranIndex::toArabicDigits
-        val sb = SpannableStringBuilder("سورة ${s.name}\n")
+        val sb = SpannableStringBuilder(L.t("Surah ${s.name}\n", "سورة ${s.name}\n"))
         sb.setSpan(StyleSpan(android.graphics.Typeface.BOLD), 0, sb.length - 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         sb.setSpan(RelativeSizeSpan(1.12f), 0, sb.length - 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         val st = sb.length
         val pageNo = if (pageMode) pageIndexNow() + 1 else idx.pageOf(g)
-        sb.append("الجزء ${ar(idx.juzOf(g))} · الحزب ${ar((q - 1) / 4 + 1)} · صفحة ${ar(pageNo)}")
+        sb.append(L.t("Juz ${idx.juzOf(g)} · Hizb ${(q - 1) / 4 + 1} · page $pageNo", "الجزء ${ar(idx.juzOf(g))} · الحزب ${ar((q - 1) / 4 + 1)} · صفحة ${ar(pageNo)}"))
         sb.setSpan(ForegroundColorSpan(th.inkSoft), st, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         sb.setSpan(RelativeSizeSpan(0.8f), st, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         titleView.text = sb
@@ -440,9 +442,9 @@ class QuranReaderActivity : BaseActivity() {
             if (v < 0) {
                 val s = idx.surahs[-v - 1]
                 val box = h.itemView as LinearLayout
-                (box.getChildAt(0) as TextView).text = "سورة ${s.name}"
+                (box.getChildAt(0) as TextView).text = L.t("Surah ${s.name}", "سورة ${s.name}")
                 (box.getChildAt(1) as TextView).text =
-                    "${if (s.meccan) "مكية" else "مدنية"} · آياتها ${QuranIndex.toArabicDigits(s.ayahCount)} · ترتيبها ${QuranIndex.toArabicDigits(s.number)}"
+                    L.t("${if (s.meccan) "Meccan" else "Medinan"} · ${s.ayahCount} ayat · number ${s.number}", "${if (s.meccan) "مكية" else "مدنية"} · آياتها ${QuranIndex.toArabicDigits(s.ayahCount)} · ترتيبها ${QuranIndex.toArabicDigits(s.number)}")
                 val b = box.getChildAt(2) as TextView
                 b.visibility = if (QuranData.hasBasmalaHeader(s.number)) View.VISIBLE else View.GONE
                 b.text = QuranData.BASMALA
@@ -466,7 +468,7 @@ class QuranReaderActivity : BaseActivity() {
         val begin = sb.length
         if (idx.quarterStarts.binarySearch(g) >= 0 && g != 0) {
             val q = idx.quarterOf(g)
-            val label = if ((q - 1) % 8 == 0) "۞ الجزء ${QuranIndex.toArabicDigits(idx.juzOf(g))} " else "۞ "
+            val label = if ((q - 1) % 8 == 0) L.t("۞ Juz ${idx.juzOf(g)} ", "۞ الجزء ${QuranIndex.toArabicDigits(idx.juzOf(g))} ") else "۞ "
             sb.append(label, ForegroundColorSpan(accent), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         val textStart = sb.length
@@ -526,7 +528,7 @@ class QuranReaderActivity : BaseActivity() {
             }
             return out
         }
-        override fun headerLeft(page: Int) = "الجزء ${QuranIndex.toArabicDigits(reading?.pageJuz(page) ?: idx.juzOf(mushaf.startAyah[page]))}"
+        override fun headerLeft(page: Int) = L.t("Juz ${reading?.pageJuz(page) ?: idx.juzOf(mushaf.startAyah[page])}", "الجزء ${QuranIndex.toArabicDigits(reading?.pageJuz(page) ?: idx.juzOf(mushaf.startAyah[page]))}")
         override fun headerRight(page: Int) = reading?.let { idx.surahs[it.pageSurah(page) - 1].name } ?: idx.surahOf(mushaf.startAyah[page]).name
     }
 
@@ -600,17 +602,17 @@ class QuranReaderActivity : BaseActivity() {
     private fun showAyahActions(g: Int) {
         val st = store.state
         val items = mutableListOf(
-            SheetItem(R.drawable.ic_q_play, "تشغيل من هنا") { play(QuranAudio.Plan(g, QuranIndex.TOTAL - 1, 1, 1, st.reciter)) },
-            SheetItem(R.drawable.ic_q_range, "تشغيل مقطع") { showRangeDialog(g) },
-            SheetItem(R.drawable.ic_q_repeat_one, "تكرار الآية") { showRepeatOne(g) },
-            SheetItem(R.drawable.ic_q_book, "التفسير والترجمة") { com.pdfreader.app.tafsir.TafsirActivity.open(this, g) },
-            SheetItem(R.drawable.ic_q_repeat_one, "الحفظ") { MemorizeActivity.open(this, g) },
-            SheetItem(R.drawable.ic_q_bookmark, if (g == st.progressG()) "تقدم الختمة (هنا)" else "تقدم الختمة") { setKhitmaProgress(g) },
-            SheetItem(R.drawable.ic_q_note, if (st.noteOf(g) != null) "تعديل الملاحظة" else "ملاحظة") { editNote(g) },
-            SheetItem(R.drawable.ic_q_copy, "نسخ الآية") { copyAyah(g) }
+            SheetItem(R.drawable.ic_q_play, L.t("Play from here", "تشغيل من هنا")) { play(QuranAudio.Plan(g, QuranIndex.TOTAL - 1, 1, 1, st.reciter)) },
+            SheetItem(R.drawable.ic_q_range, L.t("Play a passage", "تشغيل مقطع")) { showRangeDialog(g) },
+            SheetItem(R.drawable.ic_q_repeat_one, L.t("Repeat the ayah", "تكرار الآية")) { showRepeatOne(g) },
+            SheetItem(R.drawable.ic_q_book, L.t("Tafsir and translation", "التفسير والترجمة")) { com.pdfreader.app.tafsir.TafsirActivity.open(this, g) },
+            SheetItem(R.drawable.ic_q_repeat_one, L.t("Memorise", "الحفظ")) { MemorizeActivity.open(this, g) },
+            SheetItem(R.drawable.ic_q_bookmark, if (g == st.progressG()) L.t("Khatma progress (here)", "تقدم الختمة (هنا)") else L.t("Khatma progress", "تقدم الختمة")) { setKhitmaProgress(g) },
+            SheetItem(R.drawable.ic_q_note, if (st.noteOf(g) != null) L.t("Edit the note", "تعديل الملاحظة") else L.t("Note", "ملاحظة")) { editNote(g) },
+            SheetItem(R.drawable.ic_q_copy, L.t("Copy the ayah", "نسخ الآية")) { copyAyah(g) }
         )
         val ar = QuranIndex::toArabicDigits
-        showQuranSheet(this, th, idx.label(g), "صفحة ${ar(pageNoOf(g))} · الجزء ${ar(idx.juzOf(g))}", items, grid = true)
+        showQuranSheet(this, th, idx.label(g), L.t("Page ${pageNoOf(g)} · Juz ${idx.juzOf(g)}", "صفحة ${ar(pageNoOf(g))} · الجزء ${ar(idx.juzOf(g))}"), items, grid = true)
     }
 
     // ── Khitma progress: the one mark through the Quran ───────────────────────
@@ -630,19 +632,19 @@ class QuranReaderActivity : BaseActivity() {
         refreshAyah(g)
         if (done) { refreshAll(); khitmaFinished(); return }
         val pct = store.state.khatma?.percent() ?: 0
-        Toast.makeText(this, "تقدم الختمة ${QuranIndex.toArabicDigits(pct)}٪ — ${idx.label(g)}", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, L.t("Khatma progress $pct% — ${idx.label(g)}", "تقدم الختمة ${QuranIndex.toArabicDigits(pct)}٪ — ${idx.label(g)}"), Toast.LENGTH_SHORT).show()
     }
 
     /** No khitma is being tracked yet: ask when it started, then put the mark. */
     private fun startKhitmaAt(g: Int) {
-        val opts = arrayOf("اليوم", "أمس", "قبل أسبوع", "قبل أسبوعين", "قبل شهر")
+        val opts = arrayOf(L.t("Today", "اليوم"), L.t("Yesterday", "أمس"), L.t("A week ago", "قبل أسبوع"), L.t("Two weeks ago", "قبل أسبوعين"), L.t("A month ago", "قبل شهر"))
         val back = longArrayOf(0, 1, 7, 14, 30)
-        AlertDialog.Builder(this).setTitle("متى بدأت هذه الختمة؟")
+        AlertDialog.Builder(this).setTitle(L.t("When did you start this khatma?", "متى بدأت هذه الختمة؟"))
             .setItems(opts) { _, i ->
                 store.edit { st -> st.startKhatma(QuranStore.today() - back[i], 0, 0, System.currentTimeMillis()) }
                 applyProgress(g)
             }
-            .setNegativeButton("إلغاء", null).show()
+            .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
     }
 
     private fun editNote(g: Int) {
@@ -651,17 +653,17 @@ class QuranReaderActivity : BaseActivity() {
             textDirection = View.TEXT_DIRECTION_ANY_RTL
         }
         val box = QuranUi.vertical(this, 16).apply { addView(input) }
-        AlertDialog.Builder(this).setTitle("ملاحظة على ${idx.label(g)}").setView(box)
-            .setPositiveButton("حفظ") { _, _ -> store.edit { it.setNote(g, input.text.toString(), System.currentTimeMillis()) }; refreshAyah(g) }
-            .setNeutralButton("حذف") { _, _ -> store.edit { it.setNote(g, "", System.currentTimeMillis()) }; refreshAyah(g) }
-            .setNegativeButton("إلغاء", null).show()
+        AlertDialog.Builder(this).setTitle(L.t("Note on ${idx.label(g)}", "ملاحظة على ${idx.label(g)}")).setView(box)
+            .setPositiveButton(L.t("Save", "حفظ")) { _, _ -> store.edit { it.setNote(g, input.text.toString(), System.currentTimeMillis()) }; refreshAyah(g) }
+            .setNeutralButton(L.t("Delete", "حذف")) { _, _ -> store.edit { it.setNote(g, "", System.currentTimeMillis()) }; refreshAyah(g) }
+            .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
     }
 
     private fun copyAyah(g: Int) {
         val s = idx.surahOf(g)
         val text = "${ayat[g]} ﴿${s.name}: ${QuranIndex.toArabicDigits(idx.ayahOf(g))}﴾"
         (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("آية", text))
-        Toast.makeText(this, "نُسخت الآية", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, L.t("Ayah copied", "نُسخت الآية"), Toast.LENGTH_SHORT).show()
     }
 
     private fun showTafsir(start: Int) {
@@ -673,11 +675,11 @@ class QuranReaderActivity : BaseActivity() {
             addView(ayahTv); addView(View(context), QuranUi.lp(ViewGroup.LayoutParams.MATCH_PARENT, QuranUi.dp(context, 12))); addView(tafTv)
         }
         val dlg = AlertDialog.Builder(this).setView(ScrollView(this).apply { addView(box) })
-            .setPositiveButton("إغلاق", null)
-            .setNeutralButton("الآية التالية", null)
-            .setNegativeButton("السابقة", null).create()
+            .setPositiveButton(L.t("Close", "إغلاق"), null)
+            .setNeutralButton(L.t("Next ayah", "الآية التالية"), null)
+            .setNegativeButton(L.t("Previous", "السابقة"), null).create()
         fun show() {
-            dlg.setTitle("التفسير الميسر · ${idx.label(g)}")
+            dlg.setTitle(L.t("Simplified tafsir · ${idx.label(g)}", "التفسير الميسر · ${idx.label(g)}"))
             ayahTv.text = ayat[g] + " ۝" + QuranIndex.toArabicDigits(idx.ayahOf(g))
             tafTv.text = "…"
             lifecycleScope.launch {
@@ -696,9 +698,9 @@ class QuranReaderActivity : BaseActivity() {
         lifecycleScope.launch {
             val t = withContext(Dispatchers.IO) { QuranData.intro(this@QuranReaderActivity, surah) }
             val tv = QuranUi.text(this@QuranReaderActivity, t, 16f).apply { setLineSpacing(0f, 1.35f); setTextIsSelectable(true) }
-            AlertDialog.Builder(this@QuranReaderActivity).setTitle("سورة ${idx.surahs[surah - 1].name}")
+            AlertDialog.Builder(this@QuranReaderActivity).setTitle(L.t("Surah ${idx.surahs[surah - 1].name}", "سورة ${idx.surahs[surah - 1].name}"))
                 .setView(ScrollView(this@QuranReaderActivity).apply { addView(QuranUi.vertical(context, 18).apply { addView(tv) }) })
-                .setPositiveButton("إغلاق", null).show()
+                .setPositiveButton(L.t("Close", "إغلاق"), null).show()
         }
     }
 
@@ -712,13 +714,13 @@ class QuranReaderActivity : BaseActivity() {
                 if (ref != null) jumpTo(ref, flash = true) else runWordSearch(q, whole)
             },
             onSurahs = {
-                AlertDialog.Builder(this).setTitle("السور")
+                AlertDialog.Builder(this).setTitle(L.t("Surahs", "السور"))
                     .setItems(idx.surahs.map { "${QuranIndex.toArabicDigits(it.number)}. ${it.name}" }.toTypedArray()) { _, i -> jumpTo(idx.surahs[i].start) }
                     .show()
             },
             onJuz = {
-                AlertDialog.Builder(this).setTitle("الأجزاء")
-                    .setItems(Array(30) { "الجزء ${QuranIndex.toArabicDigits(it + 1)} — ${idx.label(idx.juzStarts[it])}" }) { _, i -> jumpTo(idx.juzStarts[i]) }
+                AlertDialog.Builder(this).setTitle(L.t("Juz", "الأجزاء"))
+                    .setItems(Array(30) { L.t("Juz ${it + 1} — ${idx.label(idx.juzStarts[it])}", "الجزء ${QuranIndex.toArabicDigits(it + 1)} — ${idx.label(idx.juzStarts[it])}") }) { _, i -> jumpTo(idx.juzStarts[i]) }
                     .show()
             })
     }
@@ -727,7 +729,7 @@ class QuranReaderActivity : BaseActivity() {
         lifecycleScope.launch {
             val hits = withContext(Dispatchers.Default) { QuranData.search(this@QuranReaderActivity, q, whole) }
             if (hits.isEmpty()) {
-                Toast.makeText(this@QuranReaderActivity, "لا توجد نتائج لـ «$q»", Toast.LENGTH_LONG).show()
+                Toast.makeText(this@QuranReaderActivity, L.t("No results for “$q”", "لا توجد نتائج لـ «$q»"), Toast.LENGTH_LONG).show()
                 showGoTo(); return@launch
             }
             val accent = QuranUi.color(this@QuranReaderActivity, R.attr.kAccent)
@@ -750,7 +752,7 @@ class QuranReaderActivity : BaseActivity() {
 
     private fun switchPageMode(on: Boolean) {
         if (!on && reading != null) {
-            Toast.makeText(this, "قراءة ${Readings.byId(readingId).short} تُعرض بالصفحات المطبوعة فقط؛ اختر حفصًا لعرض القائمة", Toast.LENGTH_LONG).show(); return
+            Toast.makeText(this, L.t("The ${Readings.byId(readingId).short} reading is shown as printed pages only; choose Hafs to see the list", "قراءة ${Readings.byId(readingId).short} تُعرض بالصفحات المطبوعة فقط؛ اختر حفصًا لعرض القائمة"), Toast.LENGTH_LONG).show(); return
         }
         val g = currentTopG()
         pageMode = on
@@ -773,10 +775,10 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     private fun chooseTurnStyle() {
-        val names = arrayOf("سحب يمين / يسار (مثل الكتاب)", "تمرير أعلى / أسفل")
-        AlertDialog.Builder(this).setTitle("طريقة تقليب الصفحات")
+        val names = arrayOf(L.t("Swipe left / right (like a book)", "سحب يمين / يسار (مثل الكتاب)"), L.t("Scroll up / down", "تمرير أعلى / أسفل"))
+        AlertDialog.Builder(this).setTitle(L.t("How to turn pages", "طريقة تقليب الصفحات"))
             .setSingleChoiceItems(names, if (turnStyle == "v") 1 else 0) { d, i -> d.dismiss(); applyTurnStyle(if (i == 1) "v" else "h") }
-            .setNegativeButton("إلغاء", null).show()
+            .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
     }
 
     /** Text size and line spacing of the printed page; the page always stays on one screen. */
@@ -802,12 +804,12 @@ class QuranReaderActivity : BaseActivity() {
         }
         val root = QuranUi.vertical(this, 20).apply {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            addView(slider("حجم الخط", "أصغر", "ملء العرض", pageSizeStep) { pageSizeStep = it; pageAdapter.notifyDataSetChanged() })
-            addView(slider("المسافة بين الأسطر", "أضيق", "ملء الشاشة", pageSpaceStep) { pageSpaceStep = it; pageAdapter.notifyDataSetChanged() })
+            addView(slider(L.t("Font size", "حجم الخط"), L.t("Smaller", "أصغر"), L.t("Full width", "ملء العرض"), pageSizeStep) { pageSizeStep = it; pageAdapter.notifyDataSetChanged() })
+            addView(slider(L.t("Line spacing", "المسافة بين الأسطر"), L.t("Tighter", "أضيق"), L.t("Full screen", "ملء الشاشة"), pageSpaceStep) { pageSpaceStep = it; pageAdapter.notifyDataSetChanged() })
         }
-        AlertDialog.Builder(this).setTitle("حجم الخط وتباعد الأسطر").setView(root)
-            .setPositiveButton("تم", null)
-            .setNeutralButton("الافتراضي") { _, _ -> pageSizeStep = 3; pageSpaceStep = 3; pageAdapter.notifyDataSetChanged() }
+        AlertDialog.Builder(this).setTitle(L.t("Font size and line spacing", "حجم الخط وتباعد الأسطر")).setView(root)
+            .setPositiveButton(L.t("Done", "تم"), null)
+            .setNeutralButton(L.t("Default", "الافتراضي")) { _, _ -> pageSizeStep = 3; pageSpaceStep = 3; pageAdapter.notifyDataSetChanged() }
             .show()
     }
 
@@ -815,53 +817,53 @@ class QuranReaderActivity : BaseActivity() {
         val g = currentTopG()
         val s = idx.surahOf(g)
         val r = Reciters.byId(store.state.reciter)
-        val recName = readingReciter()?.name ?: if (reading != null) "لا يوجد صوت لهذه القراءة بعد" else r.name
-        fun onOff(b: Boolean) = if (b) "مفعّل" else "متوقف"
+        val recName = readingReciter()?.name ?: if (reading != null) L.t("No audio for this reading yet", "لا يوجد صوت لهذه القراءة بعد") else r.name
+        fun onOff(b: Boolean) = if (b) L.t("On", "مفعّل") else L.t("Off", "متوقف")
         val items = ArrayList<SheetItem>()
-        if (pageMode) items += SheetItem(R.drawable.ic_q_fullscreen, "ملء الشاشة") { setBars(false) }
-        items += SheetItem(R.drawable.ic_q_book, "القراءة", Readings.byId(readingId).short) { chooseReading() }
-        items += SheetItem(R.drawable.ic_q_check, "الختمة") { QuranKhatma.show(this, g) { refreshAll() } }
-        items += SheetItem(R.drawable.ic_q_play, "القارئ", recName) { chooseReciter() }
-        items += SheetItem(R.drawable.ic_q_book, "طريقة العرض", if (pageMode) "صفحة كاملة" else "قائمة") { switchPageMode(!pageMode) }
-        items += SheetItem(R.drawable.ic_q_sun, "المظهر", th.name) { com.pdfreader.app.ui.base.AppearanceSheet.show(this, true) }
+        if (pageMode) items += SheetItem(R.drawable.ic_q_fullscreen, L.t("Full screen", "ملء الشاشة")) { setBars(false) }
+        items += SheetItem(R.drawable.ic_q_book, L.t("Reading", "القراءة"), Readings.byId(readingId).short) { chooseReading() }
+        items += SheetItem(R.drawable.ic_q_check, L.t("Khatma", "الختمة")) { QuranKhatma.show(this, g) { refreshAll() } }
+        items += SheetItem(R.drawable.ic_q_play, L.t("Reciter", "القارئ"), recName) { chooseReciter() }
+        items += SheetItem(R.drawable.ic_q_book, L.t("Display", "طريقة العرض"), if (pageMode) L.t("Full page", "صفحة كاملة") else L.t("List", "قائمة")) { switchPageMode(!pageMode) }
+        items += SheetItem(R.drawable.ic_q_sun, L.t("Appearance", "المظهر"), th.name) { com.pdfreader.app.ui.base.AppearanceSheet.show(this, true) }
         if (pageMode) {
-            items += SheetItem(R.drawable.ic_q_range, "حجم الخط والتباعد") { showPageLook() }
-            items += SheetItem(R.drawable.ic_q_next, "التقليب", if (turnStyle == "v") "أعلى / أسفل" else "يمين / يسار") { chooseTurnStyle() }
-            items += SheetItem(R.drawable.ic_q_check, "إخفاء الأشرطة بلمس الهامش", onOff(autoHide)) {
+            items += SheetItem(R.drawable.ic_q_range, L.t("Font size and spacing", "حجم الخط والتباعد")) { showPageLook() }
+            items += SheetItem(R.drawable.ic_q_next, L.t("Page turning", "التقليب"), if (turnStyle == "v") L.t("Up / down", "أعلى / أسفل") else L.t("Left / right", "يمين / يسار")) { chooseTurnStyle() }
+            items += SheetItem(R.drawable.ic_q_check, L.t("Hide bars by tapping the margin", "إخفاء الأشرطة بلمس الهامش"), onOff(autoHide)) {
                 autoHide = !autoHide; if (!autoHide && !barsShown) setBars(true)
             }
         } else {
-            items += SheetItem(R.drawable.ic_q_range, "تكبير الخط") { fontSp += 2f; refreshAll() }
-            items += SheetItem(R.drawable.ic_q_range, "تصغير الخط") { fontSp -= 2f; refreshAll() }
+            items += SheetItem(R.drawable.ic_q_range, L.t("Bigger font", "تكبير الخط")) { fontSp += 2f; refreshAll() }
+            items += SheetItem(R.drawable.ic_q_range, L.t("Smaller font", "تصغير الخط")) { fontSp -= 2f; refreshAll() }
         }
-        items += SheetItem(R.drawable.ic_q_check, "إبقاء الشاشة مضاءة", onOff(keepOn)) { keepOn = !keepOn; applyKeepOn() }
-        if (hlQuery != null) items += SheetItem(R.drawable.ic_q_search, "إزالة تمييز البحث") { hlQuery = null; refreshAll() }
-        if (reading == null) items += SheetItem(R.drawable.ic_q_next, "تنزيل سورة ${s.name}", "بلا إنترنت") { downloadSurah(s) }
-        items += SheetItem(R.drawable.ic_q_book, "تعريف بسورة ${s.name}") { showIntro(s.number) }
-        items += SheetItem(R.drawable.ic_q_stop, "حذف التلاوات المحفوظة", "${QuranAudio.cachedBytes(this) / (1024 * 1024)} م.ب") {
-            AlertDialog.Builder(this).setMessage("حذف كل التلاوات المحفوظة على الهاتف؟")
-                .setPositiveButton("حذف") { _, _ -> controller?.stop(); lifecycleScope.launch(Dispatchers.IO) { QuranAudio.clear(this@QuranReaderActivity) } }
-                .setNegativeButton("إلغاء", null).show()
+        items += SheetItem(R.drawable.ic_q_check, L.t("Keep the screen on", "إبقاء الشاشة مضاءة"), onOff(keepOn)) { keepOn = !keepOn; applyKeepOn() }
+        if (hlQuery != null) items += SheetItem(R.drawable.ic_q_search, L.t("Clear search highlight", "إزالة تمييز البحث")) { hlQuery = null; refreshAll() }
+        if (reading == null) items += SheetItem(R.drawable.ic_q_next, L.t("Download surah ${s.name}", "تنزيل سورة ${s.name}"), L.t("Offline", "بلا إنترنت")) { downloadSurah(s) }
+        items += SheetItem(R.drawable.ic_q_book, L.t("About surah ${s.name}", "تعريف بسورة ${s.name}")) { showIntro(s.number) }
+        items += SheetItem(R.drawable.ic_q_stop, L.t("Delete saved recitations", "حذف التلاوات المحفوظة"), L.t("${QuranAudio.cachedBytes(this) / (1024 * 1024)} MB", "${QuranAudio.cachedBytes(this) / (1024 * 1024)} م.ب")) {
+            AlertDialog.Builder(this).setMessage(L.t("Delete all recitations saved on the phone?", "حذف كل التلاوات المحفوظة على الهاتف؟"))
+                .setPositiveButton(L.t("Delete", "حذف")) { _, _ -> controller?.stop(); lifecycleScope.launch(Dispatchers.IO) { QuranAudio.clear(this@QuranReaderActivity) } }
+                .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
         }
-        showQuranSheet(this, th, "القائمة", "${s.name} · ${QuranIndex.toArabicDigits(pageNoOf(g))}", items, grid = false)
+        showQuranSheet(this, th, L.t("Menu", "القائمة"), L.t("${s.name} · ${pageNoOf(g)}", "${s.name} · ${QuranIndex.toArabicDigits(pageNoOf(g))}"), items, grid = false)
     }
 
     private fun showReadingCredits() {
         val text = runCatching { assets.open("quran/readings/NOTICE.txt").bufferedReader(Charsets.UTF_8).readText() }.getOrDefault("")
-        AlertDialog.Builder(this).setTitle("مصادر القراءات والتسجيلات")
+        AlertDialog.Builder(this).setTitle(L.t("Sources of the readings and recordings", "مصادر القراءات والتسجيلات"))
             .setView(ScrollView(this).apply { addView(QuranUi.text(this@QuranReaderActivity, text, 13f).apply { setPadding(QuranUi.dp(context, 20), QuranUi.dp(context, 12), QuranUi.dp(context, 20), QuranUi.dp(context, 12)); textDirection = View.TEXT_DIRECTION_LTR }) })
-            .setPositiveButton("حسنًا", null).show()
+            .setPositiveButton(L.t("OK", "حسنًا"), null).show()
     }
 
     /** Pop-up to choose the reading (qira'a): Hafs is the app's own text, the others are printed pages with their own text and font. */
     private fun chooseReading() {
         val all = Readings.all
         val names = all.map { r ->
-            r.name + if (r.id != Readings.HAFS && ReadingReciters.forReading(r.id).isEmpty()) "  (نص بلا صوت)" else ""
+            r.name + if (r.id != Readings.HAFS && ReadingReciters.forReading(r.id).isEmpty()) L.t("  (text only, no audio)", "  (نص بلا صوت)") else ""
         }.toTypedArray()
-        AlertDialog.Builder(this).setTitle("اختر القراءة")
+        AlertDialog.Builder(this).setTitle(L.t("Choose the reading", "اختر القراءة"))
             .setSingleChoiceItems(names, all.indexOfFirst { it.id == (if (reading == null) Readings.HAFS else readingId) }.coerceAtLeast(0)) { d, i -> d.dismiss(); applyReading(all[i].id) }
-            .setNegativeButton("إلغاء", null).show()
+            .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
     }
 
     private fun applyReading(id: String) {
@@ -872,29 +874,29 @@ class QuranReaderActivity : BaseActivity() {
                 if (Readings.isHafs(id)) null
                 else runCatching { QuranData.reading(this@QuranReaderActivity, id) to QuranData.readingFont(this@QuranReaderActivity, id) }.getOrNull()
             }
-            if (!Readings.isHafs(id) && loaded == null) { Toast.makeText(this@QuranReaderActivity, "تعذّر تحميل هذه القراءة", Toast.LENGTH_LONG).show(); return@launch }
+            if (!Readings.isHafs(id) && loaded == null) { Toast.makeText(this@QuranReaderActivity, L.t("Could not load this reading", "تعذّر تحميل هذه القراءة"), Toast.LENGTH_LONG).show(); return@launch }
             controller?.let { it.stop(); it.clearMediaItems() }           // a recitation of another reading would not match the text
             readingId = id; reading = loaded?.first; readingFont = loaded?.second
             wordCache.fill(null)
             pageAdapter = PageAdapter(); pager.adapter = pageAdapter
             if (!pageMode && reading != null) switchPageMode(true) else jumpTo(g)
             updateTitle()
-            Toast.makeText(this@QuranReaderActivity, "القراءة: ${Readings.byId(id).name}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this@QuranReaderActivity, L.t("Reading: ${Readings.byId(id).name}", "القراءة: ${Readings.byId(id).name}"), Toast.LENGTH_SHORT).show()
         }
     }
 
     private fun chooseReciter(then: (() -> Unit)? = null) {
         if (reading != null) {
             val list = ReadingReciters.forReading(readingId)
-            if (list.isEmpty()) { Toast.makeText(this, "لا يوجد تسجيل آية بآية لقراءة ${Readings.byId(readingId).short} بعد؛ النص متاح للقراءة", Toast.LENGTH_LONG).show(); return }
-            AlertDialog.Builder(this).setTitle("اختر القارئ — ${Readings.byId(readingId).short}")
+            if (list.isEmpty()) { Toast.makeText(this, L.t("There is no ayah-by-ayah recording for the ${Readings.byId(readingId).short} reading yet; the text is available to read", "لا يوجد تسجيل آية بآية لقراءة ${Readings.byId(readingId).short} بعد؛ النص متاح للقراءة"), Toast.LENGTH_LONG).show(); return }
+            AlertDialog.Builder(this).setTitle(L.t("Choose the reciter — ${Readings.byId(readingId).short}", "اختر القارئ — ${Readings.byId(readingId).short}"))
                 .setSingleChoiceItems(list.map { it.name }.toTypedArray(), list.indexOf(readingReciter())) { d, i ->
                     ui.edit().putString("rr_$readingId", list[i].id).apply(); d.dismiss(); then?.invoke()
                 }.show()
             return
         }
         val cur = Reciters.all.indexOf(Reciters.byId(store.state.reciter))
-        AlertDialog.Builder(this).setTitle("اختر القارئ")
+        AlertDialog.Builder(this).setTitle(L.t("Choose the reciter", "اختر القارئ"))
             .setSingleChoiceItems(Reciters.all.map { it.name }.toTypedArray(), cur) { d, i ->
                 store.edit { it.reciter = Reciters.all[i].id; it.reciterAt = System.currentTimeMillis() }
                 d.dismiss(); then?.invoke()
@@ -903,20 +905,20 @@ class QuranReaderActivity : BaseActivity() {
 
     private fun downloadSurah(s: QuranIndex.Surah) {
         val r = Reciters.byId(store.state.reciter)
-        val msg = QuranUi.text(this, "جارٍ التنزيل…", 15f)
-        val dlg = AlertDialog.Builder(this).setTitle("تنزيل سورة ${s.name} — ${r.name}")
+        val msg = QuranUi.text(this, L.t("Downloading…", "جارٍ التنزيل…"), 15f)
+        val dlg = AlertDialog.Builder(this).setTitle(L.t("Downloading surah ${s.name} — ${r.name}", "تنزيل سورة ${s.name} — ${r.name}"))
             .setView(QuranUi.vertical(this, 20).apply { addView(msg) })
-            .setNegativeButton("إيقاف") { _, _ -> downloadJob?.cancel() }
+            .setNegativeButton(L.t("Stop", "إيقاف")) { _, _ -> downloadJob?.cancel() }
             .setCancelable(false).show()
         downloadJob = lifecycleScope.launch {
             val failed = withContext(Dispatchers.IO) {
                 QuranAudio.downloadSurah(this@QuranReaderActivity, r, s.number, s.ayahCount, { !isActive }) { d, t ->
-                    runOnUiThread { msg.text = "تم ${QuranIndex.toArabicDigits(d)} من ${QuranIndex.toArabicDigits(t)}" }
+                    runOnUiThread { msg.text = L.t("$d of $t done", "تم ${QuranIndex.toArabicDigits(d)} من ${QuranIndex.toArabicDigits(t)}") }
                 }
             }
             dlg.dismiss()
             Toast.makeText(this@QuranReaderActivity,
-                if (failed == 0) "حُفظت سورة ${s.name} للاستماع بلا إنترنت" else "تعذّر تنزيل $failed ملف — تحقق من الاتصال وأعد المحاولة",
+                if (failed == 0) L.t("Surah ${s.name} saved for offline listening", "حُفظت سورة ${s.name} للاستماع بلا إنترنت") else L.t("$failed files could not be downloaded — check the connection and try again", "تعذّر تنزيل $failed ملف — تحقق من الاتصال وأعد المحاولة"),
                 Toast.LENGTH_LONG).show()
         }
     }
@@ -925,8 +927,8 @@ class QuranReaderActivity : BaseActivity() {
 
     private fun showRepeatOne(g: Int) {
         val opts = intArrayOf(3, 5, 7, 10, 20, 0)
-        AlertDialog.Builder(this).setTitle("تكرار ${idx.label(g)}")
-            .setItems(opts.map { if (it == 0) "بلا توقف" else "${QuranIndex.toArabicDigits(it)} مرات" }.toTypedArray()) { _, i ->
+        AlertDialog.Builder(this).setTitle(L.t("Repeat ${idx.label(g)}", "تكرار ${idx.label(g)}"))
+            .setItems(opts.map { if (it == 0) L.t("Without stopping", "بلا توقف") else L.t("$it times", "${QuranIndex.toArabicDigits(it)} مرات") }.toTypedArray()) { _, i ->
                 val n = opts[i]
                 play(if (n == 0) QuranAudio.Plan(g, g, 1, 0, store.state.reciter) else QuranAudio.Plan(g, g, n, 1, store.state.reciter))
             }.show()
@@ -943,11 +945,11 @@ class QuranReaderActivity : BaseActivity() {
         val ayahReps = intArrayOf(1, 2, 3, 5, 7, 10, 15, 20)
         val rangeReps = intArrayOf(1, 2, 3, 5, 7, 10, 0)
         val ayahRep = Spinner(this).apply {
-            adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, ayahReps.map { if (it == 1) "مرة واحدة" else "${QuranIndex.toArabicDigits(it)} مرات" })
+            adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, ayahReps.map { if (it == 1) L.t("Once", "مرة واحدة") else L.t("$it times", "${QuranIndex.toArabicDigits(it)} مرات") })
             setSelection(ayahReps.indexOf(ui.getInt("ayahRep", 1)).coerceAtLeast(0))
         }
         val rangeRep = Spinner(this).apply {
-            adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, rangeReps.map { if (it == 0) "بلا توقف" else if (it == 1) "مرة واحدة" else "${QuranIndex.toArabicDigits(it)} مرات" })
+            adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, rangeReps.map { if (it == 0) L.t("Without stopping", "بلا توقف") else if (it == 1) L.t("Once", "مرة واحدة") else L.t("$it times", "${QuranIndex.toArabicDigits(it)} مرات") })
             setSelection(rangeReps.indexOf(ui.getInt("rangeRep", 1)).coerceAtLeast(0))
         }
         val reciter = Spinner(this).apply {
@@ -971,18 +973,18 @@ class QuranReaderActivity : BaseActivity() {
         }
         val box = QuranUi.vertical(this, 16).apply {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            addView(row("من سورة", fromS, QuranUi.text(context, " آية ", 14f), fromA))
-            addView(row("إلى سورة", toS, QuranUi.text(context, " آية ", 14f), toA))
-            addView(row("كرر كل آية", ayahRep))
-            addView(row("كرر المقطع", rangeRep))
-            addView(row("القارئ", reciter))
+            addView(row(L.t("From surah", "من سورة"), fromS, QuranUi.text(context, L.t(" ayah ", " آية "), 14f), fromA))
+            addView(row(L.t("To surah", "إلى سورة"), toS, QuranUi.text(context, L.t(" ayah ", " آية "), 14f), toA))
+            addView(row(L.t("Repeat each ayah", "كرر كل آية"), ayahRep))
+            addView(row(L.t("Repeat the passage", "كرر المقطع"), rangeRep))
+            addView(row(L.t("Reciter", "القارئ"), reciter))
         }
-        AlertDialog.Builder(this).setTitle("تشغيل مقطع").setView(ScrollView(this).apply { addView(box) })
-            .setPositiveButton("تشغيل") { _, _ ->
+        AlertDialog.Builder(this).setTitle(L.t("Play a passage", "تشغيل مقطع")).setView(ScrollView(this).apply { addView(box) })
+            .setPositiveButton(L.t("Play", "تشغيل")) { _, _ ->
                 val sFrom = fromS.selectedItemPosition + 1; val sTo = toS.selectedItemPosition + 1
                 val a1 = fromA.text.toString().toIntOrNull() ?: 1; val a2 = toA.text.toString().toIntOrNull() ?: 1
                 if (a1 !in 1..idx.surahs[sFrom - 1].ayahCount || a2 !in 1..idx.surahs[sTo - 1].ayahCount) {
-                    Toast.makeText(this, "رقم الآية خارج السورة", Toast.LENGTH_LONG).show(); return@setPositiveButton
+                    Toast.makeText(this, L.t("The ayah number is outside the surah", "رقم الآية خارج السورة"), Toast.LENGTH_LONG).show(); return@setPositiveButton
                 }
                 var g1 = idx.global(sFrom, a1); var g2 = idx.global(sTo, a2)
                 if (g2 < g1) { val t = g1; g1 = g2; g2 = t }
@@ -996,7 +998,7 @@ class QuranReaderActivity : BaseActivity() {
                 val rec = Reciters.all[reciter.selectedItemPosition].id
                 if (rec != store.state.reciter) store.edit { it.reciter = rec; it.reciterAt = System.currentTimeMillis() }
                 play(QuranAudio.Plan(g1, g2, ar, rr, rec))
-            }.setNegativeButton("إلغاء", null).show()
+            }.setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
     }
 
     // ── Player ────────────────────────────────────────────────────────────────
@@ -1020,7 +1022,7 @@ class QuranReaderActivity : BaseActivity() {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = syncFromPlayer(mediaItem)
         override fun onPlayerError(error: PlaybackException) {
             Toast.makeText(this@QuranReaderActivity,
-                "تعذّر تشغيل التلاوة: لا يوجد اتصال، والآية غير محفوظة على الهاتف", Toast.LENGTH_LONG).show()
+                L.t("Could not play the recitation: no connection, and the ayah is not saved on the phone", "تعذّر تشغيل التلاوة: لا يوجد اتصال، والآية غير محفوظة على الهاتف"), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -1049,17 +1051,17 @@ class QuranReaderActivity : BaseActivity() {
     private fun play(plan: QuranAudio.Plan) {
         askNotificationPermission()
         val c = controller
-        if (c == null) { Toast.makeText(this, "المشغل يبدأ… أعد المحاولة", Toast.LENGTH_SHORT).show(); return }
+        if (c == null) { Toast.makeText(this, L.t("The player is starting… try again", "المشغل يبدأ… أعد المحاولة"), Toast.LENGTH_SHORT).show(); return }
         val rr = readingReciter()
         if (reading != null) {
-            if (rr == null) { Toast.makeText(this, "لا يوجد تسجيل آية بآية لقراءة ${Readings.byId(readingId).short} بعد؛ النص متاح للقراءة", Toast.LENGTH_LONG).show(); return }
+            if (rr == null) { Toast.makeText(this, L.t("There is no ayah-by-ayah recording for the ${Readings.byId(readingId).short} reading yet; the text is available to read", "لا يوجد تسجيل آية بآية لقراءة ${Readings.byId(readingId).short} بعد؛ النص متاح للقراءة"), Toast.LENGTH_LONG).show(); return }
             val rp = plan.copy(reciter = rr.planId)
             if (!ReadingAudio.hasTimings(this, rr)) {
                 // The verse timings (about 0.6 MB) are fetched once, then work offline.
-                Toast.makeText(this, "جارٍ تحميل توقيت آيات ${rr.name} (نحو ٦٠٠ كيلوبايت، مرة واحدة)…", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, L.t("Loading the ayah timings for ${rr.name} (about 600 KB, once)…", "جارٍ تحميل توقيت آيات ${rr.name} (نحو ٦٠٠ كيلوبايت، مرة واحدة)…"), Toast.LENGTH_LONG).show()
                 lifecycleScope.launch {
                     val ok = withContext(Dispatchers.IO) { ReadingAudio.downloadTimings(this@QuranReaderActivity, rr) }
-                    if (ok) sendPlay(c, rp) else Toast.makeText(this@QuranReaderActivity, "تعذّر تحميل التوقيت — تحقق من الاتصال وأعد المحاولة", Toast.LENGTH_LONG).show()
+                    if (ok) sendPlay(c, rp) else Toast.makeText(this@QuranReaderActivity, L.t("Could not load the timings — check the connection and try again", "تعذّر تحميل التوقيت — تحقق من الاتصال وأعد المحاولة"), Toast.LENGTH_LONG).show()
                 }
                 return
             }
@@ -1114,24 +1116,24 @@ class QuranReaderActivity : BaseActivity() {
         val sum = QuranStats.summary(st)
         val ar = QuranIndex::toArabicDigits
         val msg = buildString {
-            append("تقبّل الله منك. عدد الختمات: ${ar(sum.count)}\n")
+            append(L.t("May God accept it from you. Khatmas: ${sum.count}\n", "تقبّل الله منك. عدد الختمات: ${ar(sum.count)}\n"))
             if (r != null) {
-                append("أتممتها في ${ar(r.days)} يوماً")
-                if (r.readSecs >= 60) append(" · وقت القراءة ${QuranStats.duration(r.readSecs)}")
+                append(L.t("You finished it in ${r.days} days", "أتممتها في ${ar(r.days)} يوماً"))
+                if (r.readSecs >= 60) append(L.t(" · reading time ${QuranStats.duration(r.readSecs)}", " · وقت القراءة ${QuranStats.duration(r.readSecs)}"))
                 append("\n")
-                if (st.khitmas.size > 1 && r.days <= sum.fastestDays) append("🏆 هذه أسرع ختمة لك!\n")
-                else if (sum.averageDays > 0 && st.khitmas.size > 1) append("متوسطك: ${ar(sum.averageDays)} يوماً\n")
+                if (st.khitmas.size > 1 && r.days <= sum.fastestDays) append(L.t("🏆 This is your fastest khatma!\n", "🏆 هذه أسرع ختمة لك!\n"))
+                else if (sum.averageDays > 0 && st.khitmas.size > 1) append(L.t("Your average: ${sum.averageDays} days\n", "متوسطك: ${ar(sum.averageDays)} يوماً\n"))
             }
-            append("هل تبدأ ختمة جديدة؟")
+            append(L.t("Start a new khatma?", "هل تبدأ ختمة جديدة؟"))
         }
-        AlertDialog.Builder(this).setTitle("🎉 ختمت القرآن الكريم").setMessage(msg)
-            .setPositiveButton("ختمة جديدة") { _, _ ->
+        AlertDialog.Builder(this).setTitle(L.t("🎉 You completed the Holy Quran", "🎉 ختمت القرآن الكريم")).setMessage(msg)
+            .setPositiveButton(L.t("New khatma", "ختمة جديدة")) { _, _ ->
                 store.edit { x -> x.startKhatma(QuranStore.today(), 0, 0, System.currentTimeMillis()) }
                 refreshAll()
-                Toast.makeText(this, "بدأت ختمة جديدة", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, L.t("A new khatma started", "بدأت ختمة جديدة"), Toast.LENGTH_SHORT).show()
             }
-            .setNeutralButton("السجل") { _, _ -> QuranHomeActivity.openHistory(this) }
-            .setNegativeButton("لاحقاً", null).show()
+            .setNeutralButton(L.t("History", "السجل")) { _, _ -> QuranHomeActivity.openHistory(this) }
+            .setNegativeButton(L.t("Later", "لاحقاً"), null).show()
     }
 
     // ── Lifecycle ─────────────────────────────────────────────────────────────

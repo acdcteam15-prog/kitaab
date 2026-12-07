@@ -1,5 +1,7 @@
 package com.pdfreader.app.data.backup
 
+import com.pdfreader.app.ui.base.L
+
 import android.content.Context
 import android.os.Build
 import android.util.Log
@@ -44,9 +46,9 @@ class BackupManager(private val context: Context) {
     suspend fun backupNow(): Result<BackupInfo> = withContext(Dispatchers.IO) {
         runCatching {
             val owner = prefs.currentUser
-            require(owner.isNotEmpty()) { "No user signed in" }
-            check(store.isOnline()) { "No internet connection" }
-            val drive = store.driveService() ?: error("Not signed in to Google Drive")
+            require(owner.isNotEmpty()) { L.t("No user signed in", "لم يسجّل أي مستخدم الدخول") }
+            check(store.isOnline()) { L.t("No internet connection", "لا يوجد اتصال بالإنترنت") }
+            val drive = store.driveService() ?: error(L.t("Not signed in to Google Drive", "لم تسجّل الدخول إلى Google Drive"))
 
             val json = export(owner).toString()
             val stamp = SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.US).format(Date())
@@ -97,11 +99,11 @@ class BackupManager(private val context: Context) {
 
     suspend fun restore(fileId: String): Result<RestoreResult> = withContext(Dispatchers.IO) {
         runCatching {
-            check(store.isOnline()) { "No internet connection" }
-            val drive = store.driveService() ?: error("Not signed in to Google Drive")
+            check(store.isOnline()) { L.t("No internet connection", "لا يوجد اتصال بالإنترنت") }
+            val drive = store.driveService() ?: error(L.t("Not signed in to Google Drive", "لم تسجّل الدخول إلى Google Drive"))
             val root  = JSONObject(store.download(drive, fileId))
             val owner = prefs.currentUser
-            require(root.optString("owner") == owner) { "This backup belongs to another profile" }
+            require(root.optString("owner") == owner) { L.t("This backup belongs to another profile", "هذه النسخة تخص ملفًا شخصيًا آخر") }
 
             var p = 0; var b = 0; var h = 0; var c = 0
             db.withTransaction {

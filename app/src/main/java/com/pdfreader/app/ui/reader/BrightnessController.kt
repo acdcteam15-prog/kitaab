@@ -1,5 +1,7 @@
 package com.pdfreader.app.ui.reader
 
+import com.pdfreader.app.ui.base.L
+
 import android.app.Activity
 import android.graphics.Color
 import android.view.HapticFeedbackConstants
@@ -120,7 +122,7 @@ class BrightnessController(
         } else {
             hudFill.scaleY = 0.02f + (-level / MAX_DIM) * 0.3f
             hudFill.setBackgroundColor(Color.parseColor("#7E7AE0"))
-            hudValue.text = "Dim ${((-level / MAX_DIM) * 100).toInt()}%"
+            hudValue.text = L.t("Dim ${((-level / MAX_DIM) * 100).toInt()}%", "تعتيم ${((-level / MAX_DIM) * 100).toInt()}%")
             hudIcon.text  = "🌙"
         }
     }

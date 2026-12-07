@@ -17,7 +17,13 @@ class TafsirSource(
     val column: String = "tafsir",
     /** false for English (left to right). */
     val rtl: Boolean = true
-)
+) {
+    /** The name in the app language. */
+    val title: String get() = if (com.pdfreader.app.ui.base.L.isAr()) ar else when (key) {
+        "muyassar" -> "Al-Muyassar"; "saadi" -> "Tafsir al-Sa'di"; "katheer" -> "Tafsir Ibn Kathir"; "tabary" -> "Tafsir al-Tabari"
+        "baghawy" -> "Tafsir al-Baghawi"; "mukhtasar_ar" -> "Al-Mukhtasar (Arabic)"; "nozool" -> "Reasons of revelation"; else -> ar
+    }
+}
 
 object TafsirSources {
     const val DB_URL = "https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data/resolve/main/quran.db"

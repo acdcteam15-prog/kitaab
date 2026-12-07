@@ -1,5 +1,7 @@
 package com.pdfreader.app.quran
 
+import com.pdfreader.app.ui.base.L
+
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -68,7 +70,7 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
 
     fun setPage(p: Int) {
         page = p
-        contentDescription = "صفحة ${QuranIndex.toArabicDigits(p + 1)}"
+        contentDescription = L.t("Page ${p + 1}", "صفحة ${QuranIndex.toArabicDigits(p + 1)}")
         rebuild(); invalidate()
     }
 

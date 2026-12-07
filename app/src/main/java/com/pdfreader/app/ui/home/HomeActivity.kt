@@ -1,5 +1,7 @@
 package com.pdfreader.app.ui.home
 
+import com.pdfreader.app.ui.base.L
+
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.content.Intent
@@ -92,7 +94,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
     enum class SortMode { NAME, LAST_READ, PROGRESS }
 
     /** Smart shelves (#10): filters that fill themselves. */
-    enum class Smart(val label: String) { ALL("All"), ALMOST("🏁 Almost done"), FORGOTTEN("💤 Forgotten"), NOT_STARTED("✨ Not started") }
+    enum class Smart(val label: String) { ALL("All"), ALMOST(L.t("🏁 Almost done", "🏁 على وشك الانتهاء")), FORGOTTEN(L.t("💤 Forgotten", "💤 منسي")), NOT_STARTED(L.t("✨ Not started", "✨ لم يبدأ")) }
     private var smart = Smart.ALL
     private val smartChips = mutableMapOf<Smart, com.google.android.material.chip.Chip>()
 
@@ -167,11 +169,11 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 }.collectLatest { (online, pending, up) ->
                     animateVisibility(binding.tvOfflineBanner, !online)
                     binding.tvSyncStatus.text = when {
-                        up.count > 0 && !online -> "⏸ ${up.count} upload(s) waiting for internet"
+                        up.count > 0 && !online -> L.t("⏸ ${up.count} upload(s) waiting for internet", "⏸ ${up.count} ملف بانتظار الإنترنت للرفع")
                         up.count > 0            -> uploadingLabel(up)
-                        pending > 0 && !online  -> "⏸ $pending change(s) waiting for internet"
-                        pending > 0             -> "⬆ Syncing $pending change(s)…"
-                        else                    -> "✓ All changes synced"
+                        pending > 0 && !online  -> L.t("⏸ $pending change(s) waiting for internet", "⏸ $pending تغيير بانتظار الإنترنت")
+                        pending > 0             -> L.t("⬆ Syncing $pending change(s)…", "⬆ جارٍ مزامنة $pending تغيير…")
+                        else                    -> L.t("✓ All changes synced", "✓ تمت مزامنة كل التغييرات")
                     }
                     binding.tvSyncStatus.setTextColor(
                         if (pending > 0 || up.count > 0) themeColor(R.attr.kAccentDark) else getColor(android.R.color.holo_green_dark)
@@ -231,8 +233,8 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val shown = if (today.millis(com.pdfreader.app.prayer.Prayer.ISHA) <= now) com.pdfreader.app.prayer.PrayerCalc.day(date.plusDays(1), s) else today
         binding.cardPrayer.setOnClickListener { startActivity(Intent(this, com.pdfreader.app.prayer.PrayerActivity::class.java)) }
         val ramadan = st.ramadanActive(date)
-        val name = if (ramadan && p == com.pdfreader.app.prayer.Prayer.MAGHRIB) "الإفطار" else p.ar
-        binding.tvPrayerNext.text = "الصلاة القادمة\n$name · ${ar(shown.clock(p))}"
+        val name = if (ramadan && p == com.pdfreader.app.prayer.Prayer.MAGHRIB) L.t("Iftar", "الإفطار") else p.label
+        binding.tvPrayerNext.text = L.t("Next prayer\n$name · ${ar(shown.clock(p))}", "الصلاة القادمة\n$name · ${ar(shown.clock(p))}")
         val left = ((at - now) / 1000L).coerceAtLeast(0)
         binding.tvPrayerCountdown.text = ar("%02d:%02d:%02d".format(left / 3600, left % 3600 / 60, left % 60))
     }
@@ -253,7 +255,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 val st = com.pdfreader.app.quran.QuranStore.get(ctx).state
                 val g = st.progressG().takeIf { it >= 0 } ?: return@withContext null
                 val idx = com.pdfreader.app.quran.QuranData.index(ctx)
-                "🔖 تقدم الختمة ${com.pdfreader.app.quran.QuranIndex.toArabicDigits(st.khatma?.percent() ?: 0)}٪ · ${idx.label(g)}"
+                L.t("🔖 Khatma ${st.khatma?.percent() ?: 0}% · ${idx.label(g)}", "🔖 تقدم الختمة ${com.pdfreader.app.quran.QuranIndex.toArabicDigits(st.khatma?.percent() ?: 0)}٪ · ${idx.label(g)}")
             }
             binding.tvQuranMark.visibility = if (markLine == null) View.GONE else View.VISIBLE
             binding.tvQuranMark.text = markLine ?: ""
@@ -264,9 +266,9 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 val k = st.khatma
                 val wird = if (k == null || k.finished || k.days <= 0) "" else {
                     val left = k.remainingToday(com.pdfreader.app.quran.QuranStore.today())
-                    " · " + if (left == 0) "✅ ورد اليوم" else "الورد: ${ar(left)} آية"
+                    " · " + if (left == 0) L.t("✅ Today's wird done", "✅ ورد اليوم") else L.t("Wird: $left ayat left", "الورد: ${ar(left)} آية")
                 }
-                "${idx.label(st.lastG)} · ص ${ar(idx.pageOf(st.lastG))}$wird"
+                L.t("${idx.label(st.lastG)} · p. ${idx.pageOf(st.lastG)}$wird", "${idx.label(st.lastG)} · ص ${ar(idx.pageOf(st.lastG))}$wird")
             }
             binding.tvQuranLine.text = line
         }
@@ -276,7 +278,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val streak = prefs.readingStreakDays
         if (streak >= 2) {
             binding.tvStreakBanner.visibility = View.VISIBLE
-            binding.tvStreakBanner.text = "🔥 $streak-day streak"
+            binding.tvStreakBanner.text = L.t("🔥 $streak-day streak", "🔥 $streak يومًا متتاليًا")
         } else {
             binding.tvStreakBanner.visibility = View.GONE
         }
@@ -321,10 +323,10 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         Glide.with(this).load(coverOf(book) ?: R.drawable.ic_pdf_placeholder)
             .placeholder(R.drawable.ic_pdf_placeholder).centerCrop().into(binding.ivContinueCover)
         if (progress != null && progress.totalPages > 0) {
-            binding.tvContinuePage.text = "Page ${progress.currentPage + 1} / ${progress.totalPages} • ${progress.percent}%"
+            binding.tvContinuePage.text = L.t("Page ${progress.currentPage + 1} / ${progress.totalPages} • ${progress.percent}%", "صفحة ${progress.currentPage + 1} / ${progress.totalPages} • ${progress.percent}%")
             binding.progressContinue.setProgress(progress.percent, true)
         } else {
-            binding.tvContinuePage.text = "Start reading"
+            binding.tvContinuePage.text = L.t("Start reading", "ابدأ القراءة")
             binding.progressContinue.progress = 0
         }
     }
@@ -379,7 +381,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         if (!granted) {
             prefs.goalReminderEnabled = false
             com.pdfreader.app.worker.GoalReminderWorker.schedule(this)
-            Toast.makeText(this, "Reminder needs notification permission", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, L.t("Reminder needs notification permission", "التذكير يحتاج إذن الإشعارات"), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -390,13 +392,13 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun showGoalDialog() {
         val goals = intArrayOf(5, 10, 20, 30, 50, 100)
-        val labels = goals.map { "$it pages a day" }.toTypedArray()
+        val labels = goals.map { L.t("$it pages a day", "$it صفحة يوميًا") }.toTypedArray()
         val current = goals.indexOf(prefs.dailyPageGoal).coerceAtLeast(-1)
         val remindLabel = if (prefs.goalReminderEnabled)
-            "🔔 Reminder at %02d:%02d (tap to change)".format(prefs.goalReminderMinutes / 60, prefs.goalReminderMinutes % 60)
-        else "🔕 Daily reminder: off"
+            L.t("🔔 Reminder at %02d:%02d (tap to change)", "🔔 التذكير عند %02d:%02d (اضغط للتغيير)").format(prefs.goalReminderMinutes / 60, prefs.goalReminderMinutes % 60)
+        else L.t("🔕 Daily reminder: off", "🔕 التذكير اليومي: متوقف")
         AlertDialog.Builder(this)
-            .setTitle("🎯 Daily goal — ${prefs.pagesToday} / ${prefs.dailyPageGoal} today")
+            .setTitle(L.t("🎯 Daily goal — ${prefs.pagesToday} / ${prefs.dailyPageGoal} today", "🎯 هدف اليوم — ${prefs.pagesToday} / ${prefs.dailyPageGoal}"))
             .setSingleChoiceItems(labels, current) { d, i ->
                 prefs.dailyPageGoal = goals[i]
                 binding.goalRing.set(prefs.pagesToday, prefs.dailyPageGoal)
@@ -404,18 +406,18 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 d.dismiss()
             }
             .setNeutralButton(remindLabel) { _, _ -> showReminderDialog() }
-            .setNegativeButton("Close", null)
+            .setNegativeButton(L.t("Close", "إغلاق"), null)
             .show()
     }
 
     private fun showReminderDialog() {
-        val opts = arrayOf("Off", "Pick a time…")
-        AlertDialog.Builder(this).setTitle("Daily reading reminder")
+        val opts = arrayOf("Off", L.t("Pick a time…", "اختر وقتًا…"))
+        AlertDialog.Builder(this).setTitle(L.t("Daily reading reminder", "تذكير القراءة اليومي"))
             .setItems(opts) { _, i ->
                 if (i == 0) {
                     prefs.goalReminderEnabled = false
                     com.pdfreader.app.worker.GoalReminderWorker.schedule(this)
-                    Toast.makeText(this, "Reminder off", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, L.t("Reminder off", "التذكير متوقف"), Toast.LENGTH_SHORT).show()
                 } else {
                     val m = prefs.goalReminderMinutes
                     android.app.TimePickerDialog(this, { _, h, min ->
@@ -427,7 +429,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
                             android.content.pm.PackageManager.PERMISSION_GRANTED) {
                             notifPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                         }
-                        Toast.makeText(this, "🔔 I'll remind you at %02d:%02d if the goal isn't met".format(h, min),
+                        Toast.makeText(this, L.t("🔔 I'll remind you at %02d:%02d if the goal isn't met", "🔔 سأذكّرك عند %02d:%02d إن لم يتحقق الهدف").format(h, min),
                             Toast.LENGTH_LONG).show()
                     }, m / 60, m % 60, true).show()
                 }
@@ -458,7 +460,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 pickPdf.launch(arrayOf("application/pdf"))
             } catch (e: Exception) {
                 Log.e(TAG, "Picker failed: ${e.message}")
-                Toast.makeText(this, "Couldn't open the file picker: ${e.message}", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, L.t("Couldn't open the file picker: ${e.message}", "تعذّر فتح منتقي الملفات: ${e.message}"), Toast.LENGTH_LONG).show()
             }
         }
 
@@ -479,12 +481,12 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
     /** Copies the picked PDF into private storage (picker URIs can't be seeked or read later). */
     private fun stagePickedPdf(uri: Uri) {
         lifecycleScope.launch {
-            val busy = showBusyDialog("Reading PDF…")
+            val busy = showBusyDialog(L.t("Reading PDF…", "جارٍ قراءة PDF…"))
             val staged = withContext(Dispatchers.IO) { runCatching { copyToStaging(uri) } }
             busy.dismiss()
             staged.fold(
                 onSuccess = { (file, name) -> showAddChoiceDialog(file, name) },
-                onFailure = { Toast.makeText(this@HomeActivity, it.message ?: "Couldn't read that file", Toast.LENGTH_LONG).show() }
+                onFailure = { Toast.makeText(this@HomeActivity, it.message ?: L.t("Couldn't read that file", "تعذّرت قراءة هذا الملف"), Toast.LENGTH_LONG).show() }
             )
         }
     }
@@ -493,13 +495,13 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val dir  = File(filesDir, "pending_uploads").apply { mkdirs() }
         val file = File(dir, UUID.randomUUID().toString() + ".pdf")
         try {
-            val input = contentResolver.openInputStream(uri) ?: throw IOException("Couldn't open that file")
+            val input = contentResolver.openInputStream(uri) ?: throw IOException(L.t("Couldn't open that file", "تعذّر فتح هذا الملف"))
             input.use { src -> FileOutputStream(file).use { out -> src.copyTo(out) } }
             // Must really be a PDF — the header sits within the first KB
             val head = ByteArray(1024)
             val n = file.inputStream().use { it.read(head) }
             if (n <= 0 || !String(head, 0, n, Charsets.ISO_8859_1).contains("%PDF-"))
-                throw IOException("That isn't a PDF file")
+                throw IOException(L.t("That isn't a PDF file", "هذا ليس ملف PDF"))
         } catch (e: Exception) {
             file.delete()
             throw e
@@ -522,27 +524,27 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
         var handedOff = false   // the editor / upload worker now owns the staged file
         AlertDialog.Builder(this)
-            .setTitle("Add to your library")
+            .setTitle(L.t("Add to your library", "إضافة إلى مكتبتك"))
             .setView(view.root)
-            .setPositiveButton("Preview & edit") { _, _ ->
+            .setPositiveButton(L.t("Preview & edit", "معاينة وتعديل")) { _, _ ->
                 handedOff = true
                 editPdf.launch(Intent(this, PdfEditActivity::class.java)
                     .putExtra(PdfEditActivity.EXTRA_PATH, file.absolutePath)
                     .putExtra(PdfEditActivity.EXTRA_NAME, chosenName()))
             }
-            .setNegativeButton("Upload now") { _, _ ->
+            .setNegativeButton(L.t("Upload now", "رفع الآن")) { _, _ ->
                 handedOff = true
                 UploadWorker.enqueue(this, file, chosenName(), prefs.currentUser)
                 toastUploadQueued()
             }
-            .setNeutralButton("Cancel", null)
+            .setNeutralButton(L.t("Cancel", "إلغاء"), null)
             .setOnDismissListener { if (!handedOff) file.delete() }
             .show()
     }
 
     private fun toastUploadQueued() {
         Toast.makeText(this,
-            if (NetworkMonitor.online.value) "⬆ Uploading to your Drive…" else "Queued — will upload when online",
+            if (NetworkMonitor.online.value) L.t("⬆ Uploading to your Drive…", "⬆ جارٍ الرفع إلى Drive…") else L.t("Queued — will upload when online", "في الانتظار — سيُرفع عند توفر الإنترنت"),
             Toast.LENGTH_SHORT).show()
     }
 
@@ -564,7 +566,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val title = if (up.name.length > 22) up.name.take(21) + "…" else up.name
         val pct   = if (up.progress >= 0) " ${up.progress}%" else "…"
         val more  = if (up.count > 1) " (+${up.count - 1})" else ""
-        return if (title.isEmpty()) "⬆ Uploading…$more" else "⬆ Uploading $title$pct$more"
+        return if (title.isEmpty()) L.t("⬆ Uploading…$more", "⬆ جارٍ الرفع…$more") else L.t("⬆ Uploading $title$pct$more", "⬆ جارٍ رفع $title$pct$more")
     }
 
     /** Upload progress → status pill; refresh the library the moment a book lands on Drive. */
@@ -599,7 +601,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
                                 WorkInfo.State.FAILED ->
                                     if (finishedUploads.add(id) && uploadsPrimed) Toast.makeText(
                                         this@HomeActivity,
-                                        "Upload failed: ${info.outputData.getString(UploadWorker.K_ERROR) ?: "unknown error"}",
+                                        info.outputData.getString(UploadWorker.K_ERROR).let { err -> L.t("Upload failed: ${err ?: "unknown error"}", "فشل الرفع: ${err ?: "خطأ غير معروف"}") },
                                         Toast.LENGTH_LONG).show()
                                 else -> {}
                             }
@@ -608,7 +610,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
                         uploadsPrimed = true
                         if (done.isNotEmpty()) {
                             Toast.makeText(this@HomeActivity,
-                                "✓ ${done.joinToString { "“" + prettyTitle(it) + "”" }} added to your library",
+                                done.joinToString { "“" + prettyTitle(it) + "”" }.let { names -> L.t("✓ $names added to your library", "✓ أُضيف $names إلى مكتبتك") },
                                 Toast.LENGTH_LONG).show()
                             loadBooks()
                         }
@@ -622,14 +624,14 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun setupHeader() {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        val part = when (hour) { in 5..11 -> "Good morning"; in 12..16 -> "Good afternoon"; else -> "Good evening" }
+        val part = when (hour) { in 5..11 -> L.t("Good morning", "صباح الخير"); in 12..16 -> L.t("Good afternoon", "طاب يومك"); else -> L.t("Good evening", "مساء الخير") }
         binding.tvGreeting.text = "$part, ${prefs.currentUser}"
         updateHeaderSubtitle()
 
         // Show the compact title only once the header has collapsed
         binding.appBar.addOnOffsetChangedListener { bar, offset ->
             val collapsed = abs(offset) >= bar.totalScrollRange * 0.85f
-            val title = if (collapsed) "${prefs.currentUser}'s Library" else ""
+            val title = if (collapsed) L.t("${prefs.currentUser}'s Library", "مكتبة ${prefs.currentUser}") else ""
             if (supportActionBar?.title != title) supportActionBar?.title = title
             binding.headerContent.alpha = (1f - (abs(offset).toFloat() / bar.totalScrollRange.coerceAtLeast(1)) * 1.4f).coerceIn(0f, 1f)
         }
@@ -638,10 +640,10 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun updateHeaderSubtitle() {
         val parts = mutableListOf<String>()
         val reading = allBooks.count { (_, p) -> p != null && p.currentPage > 0 && !p.isFinished }
-        if (reading > 0) parts += "$reading in progress"
-        if (weekPages > 0) parts += "$weekPages pages this week"
-        if (finishedCount > 0) parts += "$finishedCount finished"
-        binding.tvHeaderSubtitle.text = if (parts.isEmpty()) "What are we reading today?" else parts.joinToString("  •  ")
+        if (reading > 0) parts += L.t("$reading in progress", "$reading قيد القراءة")
+        if (weekPages > 0) parts += L.t("$weekPages pages this week", "$weekPages صفحة هذا الأسبوع")
+        if (finishedCount > 0) parts += L.t("$finishedCount finished", "$finishedCount منتهية")
+        binding.tvHeaderSubtitle.text = if (parts.isEmpty()) L.t("What are we reading today?", "ماذا نقرأ اليوم؟") else parts.joinToString("  •  ")
     }
 
     // ── Skeleton while the first load runs ──────────────────────────────────
@@ -727,7 +729,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
             SortMode.PROGRESS  -> list.sortedByDescending { it.second?.percent ?: 0 }
         }
         bookAdapter.submitList(list)
-        binding.tvBookCount.text = "${list.size} book${if (list.size == 1) "" else "s"}"
+        binding.tvBookCount.text = L.t("${list.size} book${if (list.size == 1) "" else "s"}", "${list.size} كتاب")
         updateReadingRow(allBooks.filter { it.second?.isFinished != true })
         updateHeaderSubtitle()
         stopSkeleton()
@@ -739,7 +741,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         }
         if (list.isEmpty() && allBooks.isNotEmpty() && currentSearch.isEmpty()) {
             binding.layoutEmpty.visibility = View.VISIBLE
-            binding.tvEmptySubtitle.text   = "All caught up — every book is on your Finished shelf 🏆"
+            binding.tvEmptySubtitle.text   = L.t("All caught up — every book is on your Finished shelf 🏆", "أنهيت كل شيء — كل كتبك في رف المنتهية 🏆")
         } else if (allBooks.isNotEmpty()) {
             binding.layoutEmpty.visibility = View.GONE
         }
@@ -747,9 +749,9 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
     }
 
     private fun showSortDialog() {
-        val options = arrayOf("📝 By Name", "🕐 Last Read", "📊 By Progress")
+        val options = arrayOf(L.t("📝 By Name", "📝 حسب الاسم"), L.t("🕐 Last Read", "🕐 آخر قراءة"), L.t("📊 By Progress", "📊 حسب التقدم"))
         AlertDialog.Builder(this)
-            .setTitle("Sort Books")
+            .setTitle(L.t("Sort Books", "ترتيب الكتب"))
             .setSingleChoiceItems(options, currentSort.ordinal) { d, which ->
                 currentSort = SortMode.values()[which]; applyFilters(); d.dismiss()
             }.show()
@@ -776,37 +778,37 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun confirmDeleteLocal(book: Book) {
         AlertDialog.Builder(this)
-            .setTitle("Delete local copy?")
-            .setMessage("\"${book.name}\" will be removed from this device. Your progress, pin and bookmarks are kept.")
-            .setPositiveButton("Delete") { _, _ ->
+            .setTitle(L.t("Delete local copy?", "حذف النسخة المحلية؟"))
+            .setMessage(L.t("\"${book.name}\" will be removed from this device. Your progress, pin and bookmarks are kept.", "ستُحذف «${book.name}» من هذا الجهاز. يبقى تقدمك وعلامتك وإشاراتك."))
+            .setPositiveButton(L.t("Delete", "حذف")) { _, _ ->
                 driveRepo.deleteLocalPdf(book.id)
-                Toast.makeText(this, "Local copy deleted", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, L.t("Local copy deleted", "تم حذف النسخة المحلية"), Toast.LENGTH_SHORT).show()
                 loadBooks()
             }
-            .setNegativeButton("Cancel", null).show()
+            .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
     }
 
     /** Long-press menu on a book card. */
     private fun showBookOptions(book: Book) {
         val progress = allBooks.find { it.first.id == book.id }?.second
         val actions = mutableListOf<Pair<String, () -> Unit>>()
-        actions += "ℹ Details" to { showBookDetailsSheet(book, progress) }
-        actions += "🏷 Set category" to { showSetCategoryDialog(book) }
-        actions += "✅ Move to Finished shelf" to {
+        actions += L.t("ℹ Details", "ℹ التفاصيل") to { showBookDetailsSheet(book, progress) }
+        actions += L.t("🏷 Set category", "🏷 تحديد التصنيف") to { showSetCategoryDialog(book) }
+        actions += L.t("✅ Move to Finished shelf", "✅ نقل إلى رف المنتهية") to {
             lifecycleScope.launch {
                 progressRepo.setFinished(book.id, prefs.currentUser, book.name, true, progress?.totalPages ?: 0)
-                Toast.makeText(this@HomeActivity, "Moved to Finished shelf", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@HomeActivity, L.t("Moved to Finished shelf", "تم النقل إلى رف المنتهية"), Toast.LENGTH_SHORT).show()
                 if (book.localPath != null) {
                     AlertDialog.Builder(this@HomeActivity)
-                        .setTitle("Delete the PDF too?")
-                        .setMessage("The reading record stays on the Finished shelf.")
-                        .setPositiveButton("Delete PDF") { _, _ -> driveRepo.deleteLocalPdf(book.id); loadBooks() }
-                        .setNegativeButton("Keep", null).show()
+                        .setTitle(L.t("Delete the PDF too?", "حذف ملف PDF أيضًا؟"))
+                        .setMessage(L.t("The reading record stays on the Finished shelf.", "يبقى سجل القراءة في رف المنتهية."))
+                        .setPositiveButton(L.t("Delete PDF", "حذف PDF")) { _, _ -> driveRepo.deleteLocalPdf(book.id); loadBooks() }
+                        .setNegativeButton(L.t("Keep", "إبقاء"), null).show()
                 }
             }
             Unit
         }
-        if (book.localPath != null) actions += "🗑 Delete local copy" to { confirmDeleteLocal(book) }
+        if (book.localPath != null) actions += L.t("🗑 Delete local copy", "🗑 حذف النسخة المحلية") to { confirmDeleteLocal(book) }
 
         AlertDialog.Builder(this)
             .setTitle(book.displayName)
@@ -820,14 +822,14 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun downloadBook(book: Book) {
         if (bookAdapter.downloads.containsKey(book.id)) {
             DownloadWorker.cancel(this, book.id)
-            Toast.makeText(this, "Download cancelled", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, L.t("Download cancelled", "أُلغي التنزيل"), Toast.LENGTH_SHORT).show()
             return
         }
         DownloadWorker.enqueue(this, book.driveFileId, book.name, book.owner, book.thumbnailUrl)
         val msg = when {
-            prefs.downloadWifiOnly && !isOnWifi() -> "Queued — will download on Wi-Fi"
-            !NetworkMonitor.online.value          -> "Queued — will download when online"
-            else                                  -> "Downloading ${book.displayName}…"
+            prefs.downloadWifiOnly && !isOnWifi() -> L.t("Queued — will download on Wi-Fi", "في الانتظار — سيُنزَّل على الواي فاي")
+            !NetworkMonitor.online.value          -> L.t("Queued — will download when online", "في الانتظار — سيُنزَّل عند توفر الإنترنت")
+            else                                  -> L.t("Downloading ${book.displayName}…", "جارٍ تنزيل ${book.displayName}…")
         }
         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
     }
@@ -849,7 +851,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
                                 WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED -> map[id] = -1
                                 WorkInfo.State.SUCCEEDED -> if (finishedDownloads.add(id)) newlyDone = true
                                 WorkInfo.State.FAILED -> if (finishedDownloads.add(id)) Toast.makeText(
-                                    this@HomeActivity, "A download failed — tap ⬇ to retry", Toast.LENGTH_LONG).show()
+                                    this@HomeActivity, L.t("A download failed — tap ⬇ to retry", "فشل تنزيل — اضغط ⬇ لإعادة المحاولة"), Toast.LENGTH_LONG).show()
                                 else -> {}
                             }
                         }
@@ -869,7 +871,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
     }
 
     private fun openBook(book: Book, progress: ReadingProgress?) {
-        if (book.localPath == null) { Toast.makeText(this, "Download the book first", Toast.LENGTH_SHORT).show(); return }
+        if (book.localPath == null) { Toast.makeText(this, L.t("Download the book first", "نزّل الكتاب أولًا"), Toast.LENGTH_SHORT).show(); return }
         if (isOpeningBook) return
         isOpeningBook = true
         prefs.lastOpenedBookId = book.id
@@ -910,14 +912,14 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
     }
 
     private fun showSetCategoryDialog(book: Book) {
-        val categories = arrayOf("📖 Religion", "🔬 Science", "📚 Literature",
-            "💼 Business", "🏥 Health", "🎨 Arts", "Other", "Uncategorized")
+        val categories = arrayOf(L.t("📖 Religion", "📖 دين"), L.t("🔬 Science", "🔬 علوم"), L.t("📚 Literature", "📚 أدب"),
+            L.t("💼 Business", "💼 أعمال"), L.t("🏥 Health", "🏥 صحة"), L.t("🎨 Arts", "🎨 فنون"), "Other", "Uncategorized")
         AlertDialog.Builder(this)
-            .setTitle("Set Category for\n${book.name}")
+            .setTitle(L.t("Set Category for\n${book.name}", "تصنيف\n${book.name}"))
             .setItems(categories) { _, which ->
                 lifecycleScope.launch {
                     progressRepo.setCategory(book.id, prefs.currentUser, categories[which])
-                    Toast.makeText(this@HomeActivity, "Category: ${categories[which]}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@HomeActivity, L.t("Category: ${categories[which]}", "التصنيف: ${categories[which]}"), Toast.LENGTH_SHORT).show()
                 }
             }.show()
     }
@@ -955,7 +957,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 stopSkeleton()
                 if (localBooks.isEmpty()) {
                     binding.layoutEmpty.visibility = View.VISIBLE
-                    binding.tvEmptySubtitle.text   = "No internet. Connect to load your library."
+                    binding.tvEmptySubtitle.text   = L.t("No internet. Connect to load your library.", "لا يوجد إنترنت. اتصل لتحميل مكتبتك.")
                 }
                 return@launch
             }
@@ -969,7 +971,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
                         if (localBooks.isEmpty()) {
                             binding.layoutEmpty.visibility = View.VISIBLE
                             binding.tvEmptySubtitle.text   =
-                                "No books found in Drive.\nMake sure your Drive has:\nMy Drive › Books › $user › *.pdf"
+                                L.t("No books found in Drive.\nMake sure your Drive has:\nMy Drive › Books › $user › *.pdf", "لا توجد كتب في Drive.\nتأكد أن Drive يحتوي:\nMy Drive › Books › $user › *.pdf")
                         }
                         return@fold
                     }
@@ -990,14 +992,14 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
                     stopSkeleton()
                     val msg = when {
                         e.message?.contains("Unable to resolve host") == true ||
-                        e.message?.contains("failed to connect") == true       -> "Network error — check your connection"
+                        e.message?.contains("failed to connect") == true       -> L.t("Network error — check your connection", "خطأ في الشبكة — تحقق من اتصالك")
                         e.message?.contains("401") == true ||
-                        e.message?.contains("403") == true                     -> "Sign-in expired — please sign out and back in"
-                        e.message?.contains("Books' folder not found") == true ->
-                            "Drive folder not found.\nExpected: My Drive › Books › $user"
+                        e.message?.contains("403") == true                     -> L.t("Sign-in expired — please sign out and back in", "انتهت جلسة الدخول — سجّل الخروج ثم ادخل من جديد")
+                        e.message?.contains(L.t("Books' folder not found", "مجلد Books غير موجود")) == true ->
+                            L.t("Drive folder not found.\nExpected: My Drive › Books › $user", "مجلد Drive غير موجود.\nالمتوقع: My Drive › Books › $user")
                         e.message?.contains("not found inside") == true        ->
-                            "User folder not found.\nExpected: My Drive › Books › $user"
-                        else -> "Could not load library: ${e.message}"
+                            L.t("User folder not found.\nExpected: My Drive › Books › $user", "مجلد المستخدم غير موجود.\nالمتوقع: My Drive › Books › $user")
+                        else -> L.t("Could not load library: ${e.message}", "تعذّر تحميل المكتبة: ${e.message}")
                     }
                     if (localBooks.isEmpty()) {
                         binding.layoutEmpty.visibility = View.VISIBLE
@@ -1023,10 +1025,10 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         sheet.tvDetailPages.text      = (progress?.currentPage ?: 0).toString()
         sheet.tvDetailHours.text      = "%.1f".format(hours)
         sheet.tvDetailProgress.text   = "${progress?.percent ?: 0}%"
-        sheet.tvDetailTotalPages.text = "📄 Total pages: ${progress?.totalPages ?: "—"}"
-        sheet.tvDetailFileSize.text   = "💾 File size: ${if (book.fileSize > 0) "%.1f MB".format(book.fileSize / 1_048_576f) else "Not downloaded"}"
-        sheet.tvDetailLastRead.text   = "🕐 Last read: ${if (progress != null) sdf.format(Date(progress.lastReadTimestamp)) else "Never"}"
-        sheet.tvDetailSyncStatus.text = "☁ Sync: ${if (progress?.isSynced == true) "✓ Synced" else if (progress != null) "⬆ Pending upload" else "—"}"
+        sheet.tvDetailTotalPages.text = L.t("📄 Total pages: ${progress?.totalPages ?: "—"}", "📄 عدد الصفحات: ${progress?.totalPages ?: "—"}")
+        sheet.tvDetailFileSize.text   = L.t("💾 File size: ${if (book.fileSize > 0) "%.1f MB".format(book.fileSize / 1_048_576f) else "Not downloaded"}", "💾 حجم الملف: ${if (book.fileSize > 0) "%.1f MB".format(book.fileSize / 1_048_576f) else "غير منزَّل"}")
+        sheet.tvDetailLastRead.text   = L.t("🕐 Last read: ", "🕐 آخر قراءة: ") + (if (progress != null) sdf.format(Date(progress.lastReadTimestamp)) else L.t("Never", "أبدًا"))
+        sheet.tvDetailSyncStatus.text = L.t("☁ Sync: ", "☁ المزامنة: ") + (if (progress?.isSynced == true) L.t("✓ Synced", "✓ تمت") else if (progress != null) L.t("⬆ Pending upload", "⬆ بانتظار الرفع") else "—")
         sheet.tvDetailTitle.setOnLongClickListener { dialog.dismiss(); showSetCategoryDialog(book); true }
         dialog.show()
     }
@@ -1104,7 +1106,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         // Search is the magnifier in the toolbar: it opens a search field over the toolbar and filters the library as you type
         val item = menu.findItem(R.id.action_search)
         val sv = item.actionView as androidx.appcompat.widget.SearchView
-        sv.queryHint = "Search your library…"
+        sv.queryHint = L.t("Search your library…", "ابحث في مكتبتك…")
         sv.maxWidth = Int.MAX_VALUE
         sv.setOnQueryTextListener(object : androidx.appcompat.widget.SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(q: String?) = false

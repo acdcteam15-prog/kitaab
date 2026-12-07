@@ -24,7 +24,8 @@ import com.pdfreader.app.utils.PreferenceManager
  */
 internal object AppearanceSheet {
 
-    fun show(act: Activity, arabic: Boolean = false) {
+    fun show(act: Activity, @Suppress("UNUSED_PARAMETER") ignored: Boolean = false) {
+        val arabic = L.isAr()
         val th = QuranThemes.current(act)
         val d = act.resources.displayMetrics.density
         val dlg = BottomSheetDialog(act)
@@ -54,7 +55,8 @@ internal object AppearanceSheet {
     }
 
     /** The mode chips and the colour swatches. [closeSheet] is called before the screen is rebuilt in the new colours. */
-    fun content(act: Activity, arabic: Boolean, closeSheet: () -> Unit): LinearLayout {
+    fun content(act: Activity, @Suppress("UNUSED_PARAMETER") ignored: Boolean, closeSheet: () -> Unit): LinearLayout {
+        val arabic = L.isAr()
         val th = QuranThemes.current(act)
         val d = act.resources.displayMetrics.density
         val prefs = PreferenceManager(act)

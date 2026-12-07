@@ -1,5 +1,7 @@
 package com.pdfreader.app.quran
 
+import com.pdfreader.app.ui.base.L
+
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -73,11 +75,11 @@ class QuranHomeActivity : BaseActivity() {
         val P = com.pdfreader.app.prayer.PrayerUi
         val root = P.root(this, th)
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(P.dp(context, 6), P.dp(context, 6), P.dp(context, 6), P.dp(context, 6)) }
-        top.addView(iconRes(this, R.drawable.ic_q_back, "رجوع", th.ink) { finish() })
-        top.addView(QuranUi.quranText(this, 27f).apply { text = "القرآن الكريم"; setTextColor(th.ink); setLineSpacing(0f, 1f); setPadding(P.dp(context, 6), 0, 0, 0) },
+        top.addView(iconRes(this, R.drawable.ic_q_back, L.t("Back", "رجوع"), th.ink) { finish() })
+        top.addView(QuranUi.quranText(this, 27f).apply { text = L.t("The Holy Quran", "القرآن الكريم"); setTextColor(th.ink); setLineSpacing(0f, 1f); setPadding(P.dp(context, 6), 0, 0, 0) },
             QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        top.addView(iconRes(this, R.drawable.ic_q_book, "القراءة", th.accent) { chooseReading() })
-        top.addView(iconRes(this, R.drawable.ic_q_play, "القارئ", th.accent) { chooseReciter() })
+        top.addView(iconRes(this, R.drawable.ic_q_book, L.t("Reading", "القراءة"), th.accent) { chooseReading() })
+        top.addView(iconRes(this, R.drawable.ic_q_play, L.t("Reciter", "القارئ"), th.accent) { chooseReciter() })
         root.addView(top)
 
         // Search: one rounded field, a whole-word chip under it
@@ -87,7 +89,7 @@ class QuranHomeActivity : BaseActivity() {
             setPadding(P.dp(context, 14), 0, P.dp(context, 4), 0)
         }
         search = EditText(this).apply {
-            hint = "ابحث بكلمة أو اذهب: البقرة ٢٥٥ · صفحة ٥٠"
+            hint = L.t("Search a word or jump: Baqarah 255 · page 50", "ابحث بكلمة أو اذهب: البقرة ٢٥٥ · صفحة ٥٠")
             setHintTextColor((th.inkSoft and 0x00FFFFFF) or 0xAA000000.toInt()); setTextColor(th.ink); setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f)
             isSingleLine = true; background = null
             imeOptions = EditorInfo.IME_ACTION_SEARCH
@@ -99,7 +101,7 @@ class QuranHomeActivity : BaseActivity() {
             }
         }
         sbox.addView(search, QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        sbox.addView(iconRes(this, R.drawable.ic_q_search, "بحث", th.accent) { runSearch() })
+        sbox.addView(iconRes(this, R.drawable.ic_q_search, L.t("Search", "بحث"), th.accent) { runSearch() })
         root.addView(sbox, QuranUi.lp().apply { setMargins(P.dp(this@QuranHomeActivity, 14), P.dp(this@QuranHomeActivity, 6), P.dp(this@QuranHomeActivity, 14), 0) })
         // Two cards: continue reading and the khitma
         fun infoCard(label: String?, onClick: () -> Unit): Triple<TextView, TextView, TextView> {
@@ -114,7 +116,7 @@ class QuranHomeActivity : BaseActivity() {
             return Triple(l, m, sub)
         }
         cardsRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(P.dp(context, 14), P.dp(context, 12), P.dp(context, 14), P.dp(context, 8)) }
-        val cc = infoCard("متابعة القراءة") { QuranReaderActivity.open(this, store.state.lastG) }
+        val cc = infoCard(L.t("Continue reading", "متابعة القراءة")) { QuranReaderActivity.open(this, store.state.lastG) }
         cMain = cc.second; cSub = cc.third
         val kc = infoCard(null) { QuranKhatma.show(this, store.state.lastG) { refresh() } }
         kLabel = kc.first; kMain = kc.second; kSub = kc.third
@@ -122,7 +124,7 @@ class QuranHomeActivity : BaseActivity() {
 
         // Tabs as chips
         val tabBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(P.dp(context, 10), P.dp(context, 4), P.dp(context, 10), P.dp(context, 8)) }
-        listOf("السور", "الأجزاء", "الختمات", "الملاحظات").forEachIndexed { i, label ->
+        listOf(L.t("Surahs", "السور"), L.t("Juz", "الأجزاء"), L.t("Khatmas", "الختمات"), L.t("Notes", "الملاحظات")).forEachIndexed { i, label ->
             val t = TextView(this).apply {
                 text = label; gravity = Gravity.CENTER; setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14f)
                 setPadding(0, P.dp(context, 9), 0, P.dp(context, 9))
@@ -149,14 +151,14 @@ class QuranHomeActivity : BaseActivity() {
         val ui = getSharedPreferences("quran_ui", Context.MODE_PRIVATE)
         val cur = Readings.all.indexOfFirst { it.id == ui.getString("reading", Readings.HAFS) }.coerceAtLeast(0)
         val names = Readings.all.map { r ->
-            r.name + if (r.id != Readings.HAFS && ReadingReciters.forReading(r.id).isEmpty()) "  (نص بلا صوت)" else ""
+            r.name + if (r.id != Readings.HAFS && ReadingReciters.forReading(r.id).isEmpty()) L.t("  (text only, no audio)", "  (نص بلا صوت)") else ""
         }.toTypedArray()
-        AlertDialog.Builder(this).setTitle("اختر القراءة")
+        AlertDialog.Builder(this).setTitle(L.t("Choose the reading", "اختر القراءة"))
             .setSingleChoiceItems(names, cur) { d, i ->
                 ui.edit().putString("reading", Readings.all[i].id).apply()
                 d.dismiss()
-                android.widget.Toast.makeText(this, "ستفتح السورة بقراءة ${Readings.all[i].name}", android.widget.Toast.LENGTH_SHORT).show()
-            }.setNegativeButton("إلغاء", null).show()
+                android.widget.Toast.makeText(this, L.t("The surah will open in the reading ${Readings.all[i].name}", "ستفتح السورة بقراءة ${Readings.all[i].name}"), android.widget.Toast.LENGTH_SHORT).show()
+            }.setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
     }
 
     private fun refresh() {
@@ -164,16 +166,16 @@ class QuranHomeActivity : BaseActivity() {
         val st = store.state
         val ar = QuranIndex::toArabicDigits
         cMain.text = idx.label(st.lastG)
-        cSub.text = "صفحة ${ar(idx.pageOf(st.lastG))} · الجزء ${ar(idx.juzOf(st.lastG))}"
+        cSub.text = L.t("Page ${idx.pageOf(st.lastG)} · Juz ${idx.juzOf(st.lastG)}", "صفحة ${ar(idx.pageOf(st.lastG))} · الجزء ${ar(idx.juzOf(st.lastG))}")
         val k = st.khatma
         val today = QuranStore.today()
         if (k == null || k.finished) {
-            kLabel.text = "الختمة"; kMain.text = "ابدأ تتبع ختمة"; kSub.text = "الختمات المكتملة: ${ar(st.khatmasDone)}"
+            kLabel.text = L.t("Khatma", "الختمة"); kMain.text = L.t("Start tracking a khatma", "ابدأ تتبع ختمة"); kSub.text = L.t("Completed khatmas: ${st.khatmasDone}", "الختمات المكتملة: ${ar(st.khatmasDone)}")
         } else {
             val left = k.remainingToday(today)
-            kLabel.text = "الختمة ${ar(k.percent())}٪"
-            kMain.text = if (k.days <= 0) "اليوم: ${ar(st.readToday(today))} آية" else if (left == 0) "✅ أتممت ورد اليوم" else "ورد اليوم: بقي ${ar(left)} آية"
-            kSub.text = st.progressG().takeIf { it >= 0 }?.let { "العلامة: ${idx.label(it)}" } ?: "ضع علامة التقدم"
+            kLabel.text = L.t("Khatma ${k.percent()}%", "الختمة ${ar(k.percent())}٪")
+            kMain.text = if (k.days <= 0) L.t("Today: ${st.readToday(today)} ayat", "اليوم: ${ar(st.readToday(today))} آية") else if (left == 0) L.t("✅ Today's wird is done", "✅ أتممت ورد اليوم") else L.t("Today's wird: $left ayat left", "ورد اليوم: بقي ${ar(left)} آية")
+            kSub.text = st.progressG().takeIf { it >= 0 }?.let { L.t("Mark: ${idx.label(it)}", "العلامة: ${idx.label(it)}") } ?: L.t("Set the progress mark", "ضع علامة التقدم")
         }
         tabs.forEachIndexed { i, t ->
             val on = i == tab && !searching
@@ -184,19 +186,19 @@ class QuranHomeActivity : BaseActivity() {
         if (searching) return
         adapter.rows = when (tab) {
             0 -> idx.surahs.map { s ->
-                QRow("${ar(s.number)}. سورة ${s.name}",
-                    "${if (s.meccan) "مكية" else "مدنية"} · ${ar(s.ayahCount)} آية · صفحة ${ar(idx.pageOf(s.start))}") {
+                QRow(L.t("${s.number}. Surah ${s.name}", "${ar(s.number)}. سورة ${s.name}"),
+                    L.t("${if (s.meccan) "Meccan" else "Medinan"} · ${s.ayahCount} ayat · page ${idx.pageOf(s.start)}", "${if (s.meccan) "مكية" else "مدنية"} · ${ar(s.ayahCount)} آية · صفحة ${ar(idx.pageOf(s.start))}")) {
                     QuranReaderActivity.open(this, s.start)
                 }
             }
             1 -> (0 until 30).map { j ->
                 val g = idx.juzStarts[j]
-                QRow("الجزء ${ar(j + 1)}", idx.label(g), "ص ${ar(idx.pageOf(g))}") { QuranReaderActivity.open(this, g) }
+                QRow(L.t("Juz ${j + 1}", "الجزء ${ar(j + 1)}"), idx.label(g), L.t("p. ${idx.pageOf(g)}", "ص ${ar(idx.pageOf(g))}")) { QuranReaderActivity.open(this, g) }
             }
             2 -> historyRows(st)
             else -> st.activeNotes().map { n ->
                 QRow("📝 ${idx.label(n.g)}", n.text) { QuranReaderActivity.open(this, n.g) }
-            }.ifEmpty { listOf(QRow("لا توجد ملاحظات بعد", "اضغط على أي آية ثم «إضافة ملاحظة»") {}) }
+            }.ifEmpty { listOf(QRow(L.t("No notes yet", "لا توجد ملاحظات بعد"), L.t("Tap any ayah, then “Add note”", "اضغط على أي آية ثم «إضافة ملاحظة»")) {}) }
         }
     }
 
@@ -209,29 +211,29 @@ class QuranHomeActivity : BaseActivity() {
         val g = st.progressG()
         if (k != null && !k.finished) {
             val day = (today - k.startDay + 1).coerceAtLeast(1).toInt()
-            rows += QRow("🎯 الختمة الحالية · ${ar(k.percent())}٪",
-                (if (g >= 0) "وصلت إلى ${idx.label(g)}" else "لم تضع علامة التقدم بعد") + " · اليوم ${ar(day)}" +
-                    (if (k.readSecs >= 60) " · ${QuranStats.duration(k.readSecs)}" else ""), "تابع") { QuranReaderActivity.openMark(this) }
-        } else rows += QRow("🎯 لا توجد ختمة قيد التتبع", "اضغط على آية ثم «تقدم الختمة» لتبدأ", null) {}
+            rows += QRow(L.t("🎯 Current khatma · ${k.percent()}%", "🎯 الختمة الحالية · ${ar(k.percent())}٪"),
+                (if (g >= 0) L.t("You reached ${idx.label(g)}", "وصلت إلى ${idx.label(g)}") else L.t("No progress mark yet", "لم تضع علامة التقدم بعد")) + L.t(" · Day $day", " · اليوم ${ar(day)}") +
+                    (if (k.readSecs >= 60) " · ${QuranStats.duration(k.readSecs)}" else ""), L.t("Continue", "تابع")) { QuranReaderActivity.openMark(this) }
+        } else rows += QRow(L.t("🎯 No khatma being tracked", "🎯 لا توجد ختمة قيد التتبع"), L.t("Tap an ayah, then “Khatma progress” to start", "اضغط على آية ثم «تقدم الختمة» لتبدأ"), null) {}
         rows += QRow("💬 ${QuranStats.motivation(st, today)}", null) {}
         val sum = QuranStats.summary(st)
         if (sum.count > 0 && st.khitmas.isNotEmpty()) {
-            rows += QRow("📊 ${ar(sum.count)} ختمة · المتوسط ${ar(sum.averageDays)} يوماً",
-                "الأسرع ${ar(sum.fastestDays)} يوماً · الأطول ${ar(sum.longestDays)} يوماً") {}
-            rows += QRow("📈 ${ar(sum.ayatPerDay)} آية يومياً (${ar(Math.round(sum.pagesPerDay).toInt())} صفحات تقريباً)",
-                if (sum.minutesPerDay > 0) "⏱ ${ar(sum.minutesPerDay)} دقيقة يومياً · متوسط ${QuranStats.duration(sum.averageReadSecs)} للختمة" else null) {}
+            rows += QRow(L.t("📊 ${sum.count} khatmas · average ${sum.averageDays} days", "📊 ${ar(sum.count)} ختمة · المتوسط ${ar(sum.averageDays)} يوماً"),
+                L.t("Fastest ${sum.fastestDays} days · longest ${sum.longestDays} days", "الأسرع ${ar(sum.fastestDays)} يوماً · الأطول ${ar(sum.longestDays)} يوماً")) {}
+            rows += QRow(L.t("📈 ${sum.ayatPerDay} ayat a day (about ${Math.round(sum.pagesPerDay).toInt()} pages)", "📈 ${ar(sum.ayatPerDay)} آية يومياً (${ar(Math.round(sum.pagesPerDay).toInt())} صفحات تقريباً)"),
+                if (sum.minutesPerDay > 0) L.t("⏱ ${sum.minutesPerDay} min a day · average ${QuranStats.duration(sum.averageReadSecs)} per khatma", "⏱ ${ar(sum.minutesPerDay)} دقيقة يومياً · متوسط ${QuranStats.duration(sum.averageReadSecs)} للختمة") else null) {}
         }
         val streak = QuranStats.streak(st, today)
-        if (streak >= 1) rows += QRow("🔥 ${ar(streak)} أيام متتالية من القراءة", null) {}
+        if (streak >= 1) rows += QRow(L.t("🔥 $streak days in a row of reading", "🔥 ${ar(streak)} أيام متتالية من القراءة"), null) {}
         val list = st.khitmas.sortedByDescending { it.endDay }
         list.forEachIndexed { i, r ->
             val from = java.time.LocalDate.ofEpochDay(r.startDay); val to = java.time.LocalDate.ofEpochDay(r.endDay)
-            rows += QRow("✅ ختمة ${ar(list.size - i)} · ${ar(r.days)} يوماً",
+            rows += QRow(L.t("✅ Khatma ${list.size - i} · ${r.days} days", "✅ ختمة ${ar(list.size - i)} · ${ar(r.days)} يوماً"),
                 "$from ← $to" + (if (r.readSecs >= 60) " · ⏱ ${QuranStats.duration(r.readSecs)}" else "") +
-                    (if (r.plannedDays > 0) " · الهدف ${ar(r.plannedDays)} يوماً" else ""),
-                "${ar(r.ayat / r.days.coerceAtLeast(1))} آية/يوم") {}
+                    (if (r.plannedDays > 0) L.t(" · target ${r.plannedDays} days", " · الهدف ${ar(r.plannedDays)} يوماً") else ""),
+                L.t("${r.ayat / r.days.coerceAtLeast(1)} ayat/day", "${ar(r.ayat / r.days.coerceAtLeast(1))} آية/يوم")) {}
         }
-        if (list.isEmpty()) rows += QRow("لا توجد ختمات مكتملة بعد", "عند وصول علامة التقدم إلى آخر آية تُسجَّل الختمة هنا") {}
+        if (list.isEmpty()) rows += QRow(L.t("No completed khatmas yet", "لا توجد ختمات مكتملة بعد"), L.t("When the progress mark reaches the last ayah, the khatma is recorded here", "عند وصول علامة التقدم إلى آخر آية تُسجَّل الختمة هنا")) {}
         return rows
     }
 
@@ -245,21 +247,21 @@ class QuranHomeActivity : BaseActivity() {
         lifecycleScope.launch {
             val hits = withContext(Dispatchers.Default) { QuranData.search(this@QuranHomeActivity, q, wholeWord) }
             val ar = QuranIndex::toArabicDigits
-            val head = QRow("نتائج «$q»: ${ar(hits.size)}${if (hits.size >= 500) "+" else ""} آية", null) {}
+            val head = QRow(L.t("Results for “$q”: ${hits.size}${if (hits.size >= 500) "+" else ""} ayat", "نتائج «$q»: ${ar(hits.size)}${if (hits.size >= 500) "+" else ""} آية"), null) {}
             val accent = QuranUi.color(this@QuranHomeActivity, R.attr.kAccent)
             val hlc = (accent and 0x00FFFFFF) or 0x66000000
             adapter.rows = listOf(head) + hits.map { g ->
                 val t = android.text.SpannableStringBuilder(ayat[g])
                 for (r in ArabicText.highlight(ayat[g], QuranData.searchLine(this@QuranHomeActivity, g), q, wholeWord))
                     t.setSpan(android.text.style.BackgroundColorSpan(hlc), r.first, r.last + 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                QRow(idx.label(g), t, "ص ${ar(idx.pageOf(g))}", quranSubtitle = true) { QuranReaderActivity.open(this@QuranHomeActivity, g) }
+                QRow(idx.label(g), t, L.t("p. ${idx.pageOf(g)}", "ص ${ar(idx.pageOf(g))}"), quranSubtitle = true) { QuranReaderActivity.open(this@QuranHomeActivity, g) }
             }
         }
     }
 
     private fun chooseReciter() {
         val cur = Reciters.all.indexOf(Reciters.byId(store.state.reciter))
-        AlertDialog.Builder(this).setTitle("اختر القارئ")
+        AlertDialog.Builder(this).setTitle(L.t("Choose the reciter", "اختر القارئ"))
             .setSingleChoiceItems(Reciters.all.map { it.name }.toTypedArray(), cur) { d, i ->
                 store.edit { it.reciter = Reciters.all[i].id; it.reciterAt = System.currentTimeMillis() }
                 d.dismiss()

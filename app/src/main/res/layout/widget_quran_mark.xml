@@ -8,27 +8,31 @@
     android:gravity="center_vertical"
     android:layoutDirection="rtl"
     android:orientation="horizontal"
-    android:padding="12dp">
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
 
     <View
         android:id="@+id/wqStrip"
-        android:layout_width="6dp"
+        android:layout_width="5dp"
         android:layout_height="match_parent"
         android:background="#E0A81C"/>
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
+        android:layout_marginStart="10dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
         <TextView
             android:id="@+id/wqLabel"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="المتابعة من العلامة"
-            android:textColor="#B3FFFFFF"
+            android:maxLines="1"
+            android:text="@string/ui_065"
+            android:textColor="#D8B24A"
             android:textSize="11sp"
             android:textStyle="bold"/>
 
@@ -36,20 +40,18 @@
             android:id="@+id/wqTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
             android:maxLines="1"
             android:textColor="#FFFFFF"
-            android:textSize="17sp"
+            android:textSize="16sp"
             android:textStyle="bold"/>
 
         <TextView
             android:id="@+id/wqText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
             android:ellipsize="end"
-            android:maxLines="2"
+            android:maxLines="1"
             android:textColor="#E6FFFFFF"
-            android:textSize="14sp"/>
+            android:textSize="13sp"/>
     </LinearLayout>
 </LinearLayout>

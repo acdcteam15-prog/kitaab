@@ -1,5 +1,7 @@
 package com.pdfreader.app.ui.reader
 
+import com.pdfreader.app.ui.base.L
+
 import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.os.CountDownTimer
@@ -173,8 +175,8 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
     }
 
     private fun offerJump(page: Int) {
-        Snackbar.make(binding.root, "📱 Your other device is on page ${page + 1}", 8_000)
-            .setAction("Jump") { goTo(page, true) }
+        Snackbar.make(binding.root, L.t("📱 Your other device is on page ${page + 1}", "📱 جهازك الآخر عند الصفحة ${page + 1}"), 8_000)
+            .setAction(L.t("Jump", "انتقال")) { goTo(page, true) }
             .setActionTextColor(themeColor(R.attr.kAccent))
             .show()
     }
@@ -259,7 +261,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun setupPdfViewer() {
         val file = File(localPath)
         if (!file.exists()) {
-            Toast.makeText(this, "Book file not found", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, L.t("Book file not found", "ملف الكتاب غير موجود"), Toast.LENGTH_LONG).show()
             finish(); return
         }
 
@@ -357,12 +359,12 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         if (openErrorShown || isFinishing) return
         openErrorShown = true
         androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle("This book can't be displayed")
-            .setMessage("The file on this phone may be damaged or incomplete.\n\n" +
-                "Go back, long-press the book in your library, choose \"Delete local copy\", then tap the book to download it again.\n\n" +
+            .setTitle(L.t("This book can't be displayed", "تعذّر عرض هذا الكتاب"))
+            .setMessage(L.t("The file on this phone may be damaged or incomplete.\n\n", "قد يكون الملف على هذا الهاتف تالفًا أو ناقصًا.\n\n") +
+                L.t("Go back, long-press the book in your library, choose \"Delete local copy\", then tap the book to download it again.\n\n", "ارجع، واضغط مطولًا على الكتاب في المكتبة، واختر «حذف النسخة المحلية»، ثم اضغط الكتاب لتنزيله من جديد.\n\n") +
                 "(${t.javaClass.simpleName}: ${t.message})")
-            .setPositiveButton("Back to library") { _, _ -> finish() }
-            .setNegativeButton("Stay", null)
+            .setPositiveButton(L.t("Back to library", "العودة إلى المكتبة")) { _, _ -> finish() }
+            .setNegativeButton(L.t("Stay", "البقاء"), null)
             .setCancelable(true)
             .show()
     }
@@ -546,7 +548,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun createHighlight(r: android.graphics.RectF) {
         val entry = freshPageRects().entries.firstOrNull { it.value.contains(r.centerX(), r.centerY()) }
         if (entry == null) {
-            Toast.makeText(this, "Draw over the page text", Toast.LENGTH_SHORT).show(); return
+            Toast.makeText(this, L.t("Draw over the page text", "ارسم فوق نص الصفحة"), Toast.LENGTH_SHORT).show(); return
         }
         val (page, pr) = entry.key to entry.value
         fun fx(x: Float) = ((x - pr.left) / pr.width()).coerceIn(0f, 1f)
@@ -555,8 +557,8 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
             left = fx(r.left), top = fy(r.top), right = fx(r.right), bottom = fy(r.bottom), color = highlightColor)
         lifecycleScope.launch {
             progressRepo.saveHighlight(h)
-            Snackbar.make(binding.root, "🖍 Highlighted", Snackbar.LENGTH_LONG)
-                .setAction("Add note") { editHighlight(h) }
+            Snackbar.make(binding.root, L.t("🖍 Highlighted", "🖍 تم التظليل"), Snackbar.LENGTH_LONG)
+                .setAction(L.t("Add note", "إضافة ملاحظة")) { editHighlight(h) }
                 .setActionTextColor(themeColor(R.attr.kAccent))
                 .show()
         }
@@ -581,7 +583,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
             setPadding((24 * d).toInt(), (8 * d).toInt(), (24 * d).toInt(), 0)
         }
         val input = EditText(this).apply {
-            hint = "Write a note (optional)"
+            hint = L.t("Write a note (optional)", "اكتب ملاحظة (اختياري)")
             setText(h.note)
             minLines = 2
             gravity = android.view.Gravity.TOP or android.view.Gravity.START
@@ -611,20 +613,20 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         box.addView(input); box.addView(colors)
 
         AlertDialog.Builder(this)
-            .setTitle("Highlight · page ${h.page + 1}")
+            .setTitle(L.t("Highlight · page ${h.page + 1}", "تظليل · صفحة ${h.page + 1}"))
             .setView(box)
-            .setPositiveButton("Save") { _, _ ->
+            .setPositiveButton(L.t("Save", "حفظ")) { _, _ ->
                 lifecycleScope.launch { progressRepo.saveHighlight(h.copy(note = input.text.toString().trim(), color = color)) }
             }
-            .setNeutralButton("Delete") { _, _ ->
+            .setNeutralButton(L.t("Delete", "حذف")) { _, _ ->
                 lifecycleScope.launch {
                     progressRepo.deleteHighlight(h)
-                    Snackbar.make(binding.root, "Highlight deleted", Snackbar.LENGTH_LONG)
-                        .setAction("Undo") { lifecycleScope.launch { progressRepo.saveHighlight(h.copy(isDeleted = false)) } }
+                    Snackbar.make(binding.root, L.t("Highlight deleted", "حُذف التظليل"), Snackbar.LENGTH_LONG)
+                        .setAction(L.t("Undo", "تراجع")) { lifecycleScope.launch { progressRepo.saveHighlight(h.copy(isDeleted = false)) } }
                         .show()
                 }
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(L.t("Cancel", "إلغاء"), null)
             .show()
     }
 
@@ -634,12 +636,12 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
             val dot = when (h.color) {
                 Highlight.COLORS[1] -> "🟩"; Highlight.COLORS[2] -> "🟦"; Highlight.COLORS[3] -> "🟪"; else -> "🟨"
             }
-            "$dot  p. ${h.page + 1}   " + (h.note.ifBlank { "Highlight" }).take(80)
+            "$dot  ${L.t("p.", "ص")} ${h.page + 1}   " + (h.note.ifBlank { L.t("Highlight", "تظليل") }).take(80)
         }.toTypedArray()
         AlertDialog.Builder(this)
-            .setTitle("📝 Highlights & notes")
+            .setTitle(L.t("📝 Highlights & notes", "📝 التظليلات والملاحظات"))
             .setItems(labels) { _, i -> goTo(sorted[i].page, true) }
-            .setNegativeButton("Close", null)
+            .setNegativeButton(L.t("Close", "إغلاق"), null)
             .show()
     }
 
@@ -733,10 +735,10 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val pr = profile ?: return
         if (pr.hasBoxes) { setCropOn(); return }
         lifecycleScope.launch {
-            Toast.makeText(this@ReaderActivity, "✂ Analysing pages…", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this@ReaderActivity, L.t("✂ Analysing pages…", "✂ جارٍ تحليل الصفحات…"), Toast.LENGTH_SHORT).show()
             val boxes = CropProfileBuilder.build(an)
             if (boxes == null) {
-                Toast.makeText(this@ReaderActivity, "✂ Couldn't find printed text to crop", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@ReaderActivity, L.t("✂ Couldn't find printed text to crop", "✂ لم يُعثر على نص مطبوع للقص"), Toast.LENGTH_SHORT).show()
                 return@launch
             }
             pr.odd = boxes.first; pr.even = boxes.second
@@ -927,7 +929,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun showFootnotes() {
         val fr = footRectNow(currentPage)
         if (fr == null) {
-            Toast.makeText(this, "No folded footnotes on this page", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, L.t("No folded footnotes on this page", "لا حواشٍ مطوية في هذه الصفحة"), Toast.LENGTH_SHORT).show()
             return
         }
         val an = analyzer ?: return
@@ -991,7 +993,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val maxS = fracToScreenY(0.995f)
         val startS = fracToScreenY(start)
         if (minS == null || maxS == null || startS == null) {
-            Toast.makeText(this, "Page not ready yet — try again", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, L.t("Page not ready yet — try again", "الصفحة ليست جاهزة بعد — حاول مرة أخرى"), Toast.LENGTH_SHORT).show()
             return
         }
         editingFootnote = true
@@ -1031,9 +1033,9 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         invalidateLook()
         stopFootnoteEdit()
         Toast.makeText(this, when (mode) {
-            FN_THIS -> "📎 Footnote line saved for this page"
-            FN_ALL  -> "📎 Same line on all pages — use “None here” on pages without footnotes"
-            else    -> "📎 This page has no footnotes"
+            FN_THIS -> L.t("📎 Footnote line saved for this page", "📎 تم حفظ خط الحواشي لهذه الصفحة")
+            FN_ALL  -> L.t("📎 Same line on all pages — use “None here” on pages without footnotes", "📎 الخط نفسه لكل الصفحات — استخدم «لا شيء هنا» في الصفحات بلا حواشٍ")
+            else    -> L.t("📎 This page has no footnotes", "📎 لا حواشي في هذه الصفحة")
         }, Toast.LENGTH_LONG).show()
     }
 
@@ -1048,9 +1050,9 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         saveProfile(); invalidateLook(); refreshPageLook()
         binding.pdfView.invalidate()
         Toast.makeText(this, when {
-            !pr.fold -> "Footnotes shown"
-            cropOn   -> "📎 Footnotes folded — tap “▲ Footnotes” to read them"
-            else     -> "📎 Footnote fold on — long-press a footer to set its line"
+            !pr.fold -> L.t("Footnotes shown", "الحواشي ظاهرة")
+            cropOn   -> L.t("📎 Footnotes folded — tap “▲ Footnotes” to read them", "📎 الحواشي مطوية — اضغط «▲ الحواشي» لقراءتها")
+            else     -> L.t("📎 Footnote fold on — long-press a footer to set its line", "📎 طيّ الحواشي مفعّل — اضغط مطولًا على أسفل الصفحة لتحديد الخط")
         }, Toast.LENGTH_SHORT).show()
     }
 
@@ -1059,24 +1061,24 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         pr.cleanLevel = (pr.cleanLevel + 1) % 3
         saveProfile()
         applyReadingTheme()
-        Toast.makeText(this, "🧼 Clean scan: " + listOf("off", "light", "strong")[pr.cleanLevel],
+        Toast.makeText(this, L.t("🧼 Clean scan: ", "🧼 تنظيف المسح: ") + listOf("off", "light", "strong")[pr.cleanLevel],
             Toast.LENGTH_SHORT).show()
     }
 
     private fun toggleDeskew() {
         val pr = profile ?: return
         if (!isBookMode) {
-            Toast.makeText(this, "Turn on Book mode first", Toast.LENGTH_SHORT).show(); return
+            Toast.makeText(this, L.t("Turn on Book mode first", "فعّل وضع الكتاب أولًا"), Toast.LENGTH_SHORT).show(); return
         }
         pr.deskew = !pr.deskew
         saveProfile(); invalidateLook(); refreshPageLook()
-        Toast.makeText(this, if (pr.deskew) "📐 Pages straightened" else "Deskew off", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, if (pr.deskew) L.t("📐 Pages straightened", "📐 تم تعديل ميل الصفحات") else L.t("Deskew off", "إيقاف تعديل الميل"), Toast.LENGTH_SHORT).show()
     }
 
     private fun toggleInvertPages() {
         prefs.invertPages = !prefs.invertPages
         applyReadingTheme()
-        Toast.makeText(this, if (prefs.invertPages) "🌓 Dark pages on" else "Dark pages off", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, if (prefs.invertPages) L.t("🌓 Dark pages on", "🌓 الصفحات الداكنة مفعّلة") else L.t("Dark pages off", "الصفحات الداكنة متوقفة"), Toast.LENGTH_SHORT).show()
     }
 
     // ── Pinch-zoom memory ─────────────────────────────────────────────────────
@@ -1170,7 +1172,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         }
         invalidateOptionsMenu()
         Snackbar.make(binding.root,
-            if (removing) "Marker removed" else "📍 Marker saved — long-press it again to remove",
+            if (removing) L.t("Marker removed", "أُزيلت العلامة") else L.t("📍 Marker saved — long-press it again to remove", "📍 تم حفظ العلامة — اضغط مطولًا عليها لإزالتها"),
             Snackbar.LENGTH_SHORT).show()
         val p = pinPage; val r = pinYRatio
         ioScope.launch {
@@ -1197,7 +1199,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         binding.seekbarPages.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar, p: Int, fromUser: Boolean) {
                 if (!fromUser || isUpdatingSeekbar) return
-                binding.tvPageInfo.text = "Go to page ${p + 1} / $totalPages"
+                binding.tvPageInfo.text = L.t("Go to page ${p + 1} / $totalPages", "اذهب إلى الصفحة ${p + 1} / $totalPages")
                 updateSeekPreview(sb, p)
             }
             override fun onStartTrackingTouch(sb: SeekBar) {
@@ -1276,15 +1278,15 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
             },
             onItemLongClick = { bookmark ->
                 AlertDialog.Builder(this)
-                    .setTitle("Delete bookmark?")
-                    .setMessage("${bookmark.label} (page ${bookmark.pageNumber + 1})")
-                    .setPositiveButton("Delete") { _, _ ->
+                    .setTitle(L.t("Delete bookmark?", "حذف العلامة؟"))
+                    .setMessage(L.t("${bookmark.label} (page ${bookmark.pageNumber + 1})", "${bookmark.label} (صفحة ${bookmark.pageNumber + 1})"))
+                    .setPositiveButton(L.t("Delete", "حذف")) { _, _ ->
                         lifecycleScope.launch {
                             progressRepo.deleteBookmark(bookmark)
                             updateBookmarkIcon()
                         }
                     }
-                    .setNegativeButton("Cancel", null).show()
+                    .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
             }
         )
         binding.rvBookmarks.apply {
@@ -1320,18 +1322,18 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val left = (totalPages - 1 - currentPage).coerceAtLeast(0)
         binding.tvPageInfo.text = when (extras.readerInfoMode) {
             1 -> {
-                val t = if (eta != null) "~${fmtMin(eta)} left" else "time left: reading a bit more to estimate…"
-                "$left ${if (left == 1) "page" else "pages"} left  •  $t"
+                val t = if (eta != null) L.t("~${fmtMin(eta)} left", "متبقٍ ~${fmtMin(eta)}") else L.t("time left: reading a bit more to estimate…", "الوقت المتبقي: اقرأ قليلًا لنقدّره…")
+                L.t("$left ${if (left == 1) "page" else "pages"} left  •  $t", "متبقٍ $left صفحة  •  $t")
             }
             2 -> {
                 val goal = extras.dailyMinuteGoal
                 val today = todayMs() / 60_000
-                val goalPart = if (goal > 0) "$today / $goal min" + (if (today >= goal) " ✓" else "") else "$today min"
-                "⏱ ${fmtClock(activeSessionMs())}  •  Today $goalPart"
+                val goalPart = if (goal > 0) L.t("$today / $goal min", "$today / $goal د") + (if (today >= goal) " ✓" else "") else L.t("$today min", "$today د")
+                L.t("⏱ ${fmtClock(activeSessionMs())}  •  Today $goalPart", "⏱ ${fmtClock(activeSessionMs())}  •  اليوم $goalPart")
             }
             else -> {
-                val etaStr = if (eta != null) "  •  ~${fmtMin(eta)} left" else ""
-                "Page ${currentPage + 1} / $totalPages  •  $pct%$etaStr"
+                val etaStr = if (eta != null) L.t("  •  ~${fmtMin(eta)} left", "  •  متبقٍ ~${fmtMin(eta)}") else ""
+                L.t("Page ${currentPage + 1} / $totalPages  •  $pct%$etaStr", "صفحة ${currentPage + 1} / $totalPages  •  $pct%$etaStr")
             }
         }
         isUpdatingSeekbar = true
@@ -1347,7 +1349,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         scheduleAutoHide()
     }
 
-    private fun fmtMin(m: Int): String = if (m >= 60) "${m / 60}h ${m % 60}m" else "$m min"
+    private fun fmtMin(m: Int): String = if (m >= 60) "${m / 60}h ${m % 60}m" else L.t("$m min", "$m د")
 
     private fun fmtClock(ms: Long): String {
         val sec = ms / 1000
@@ -1369,16 +1371,16 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         if (g <= 0 || timeGoalToastShown) return
         if (todayMs() >= g * 60_000L) {
             timeGoalToastShown = true
-            Toast.makeText(this, "🎯 Daily reading goal reached — $g min!", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, L.t("🎯 Daily reading goal reached — $g min!", "🎯 تحقق هدف القراءة اليومي — $g د!"), Toast.LENGTH_LONG).show()
         }
     }
 
     private fun showTimeGoalDialog() {
         val opts = intArrayOf(0, 10, 15, 20, 30, 45, 60, 90)
-        val labels = opts.map { if (it == 0) "No time goal" else "$it minutes a day" }.toTypedArray()
+        val labels = opts.map { if (it == 0) L.t("No time goal", "بلا هدف زمني") else L.t("$it minutes a day", "$it دقيقة يوميًا") }.toTypedArray()
         val cur = opts.indexOf(extras.dailyMinuteGoal).coerceAtLeast(0)
         AlertDialog.Builder(this)
-            .setTitle("🎯 Daily goal · ${todayMs() / 60_000} min today")
+            .setTitle(L.t("🎯 Daily goal · ${todayMs() / 60_000} min today", "🎯 هدف اليوم · ${todayMs() / 60_000} د اليوم"))
             .setSingleChoiceItems(labels, cur) { d, i ->
                 extras.dailyMinuteGoal = opts[i]
                 timeGoalToastShown = opts[i] > 0 && todayMs() >= opts[i] * 60_000L
@@ -1386,10 +1388,10 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 updateProgressUi()
                 d.dismiss()
                 Toast.makeText(this,
-                    if (opts[i] > 0) "Goal set — tap the line under the seekbar to switch what it shows"
-                    else "Time goal off", Toast.LENGTH_LONG).show()
+                    if (opts[i] > 0) L.t("Goal set — tap the line under the seekbar to switch what it shows", "تم تحديد الهدف — اضغط السطر تحت الشريط لتبديل ما يعرضه")
+                    else L.t("Time goal off", "تم إيقاف الهدف الزمني"), Toast.LENGTH_LONG).show()
             }
-            .setNegativeButton("Close", null)
+            .setNegativeButton(L.t("Close", "إغلاق"), null)
             .show()
     }
 
@@ -1399,13 +1401,13 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val fonts = com.pdfreader.app.ui.base.TextStyle.fonts
         val cur = fonts.indexOfFirst { it.key == extras.fontFamily }.coerceAtLeast(0)
         AlertDialog.Builder(this)
-            .setTitle("🔤 Font")
+            .setTitle(L.t("🔤 Font", "🔤 الخط"))
             .setSingleChoiceItems(fonts.map { it.label }.toTypedArray(), cur) { d, i ->
                 extras.fontFamily = fonts[i].key
                 d.dismiss()
                 showSpacingDialog()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(L.t("Cancel", "إلغاء"), null)
             .show()
     }
 
@@ -1413,13 +1415,13 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val sp = com.pdfreader.app.ui.base.TextStyle.spacings
         val cur = sp.indexOfFirst { kotlin.math.abs(it.value - extras.lineSpacing) < 0.01f }.coerceAtLeast(0)
         AlertDialog.Builder(this)
-            .setTitle("↕ Line spacing")
+            .setTitle(L.t("↕ Line spacing", "↕ تباعد الأسطر"))
             .setSingleChoiceItems(sp.map { it.label }.toTypedArray(), cur) { d, i ->
                 extras.lineSpacing = sp[i].value
                 d.dismiss()
                 recreate()
             }
-            .setNegativeButton("Keep") { _, _ -> recreate() }
+            .setNegativeButton(L.t("Keep", "إبقاء")) { _, _ -> recreate() }
             .show()
     }
 
@@ -1474,8 +1476,8 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun maybePromptFinished() {
         if (isFinished || endPromptShown || totalPages == 0 || currentPage < totalPages - 1) return
         endPromptShown = true
-        Snackbar.make(binding.root, "🎉 You reached the end of this book", Snackbar.LENGTH_INDEFINITE)
-            .setAction("Move to Finished") { markFinished() }
+        Snackbar.make(binding.root, L.t("🎉 You reached the end of this book", "🎉 وصلت إلى نهاية هذا الكتاب"), Snackbar.LENGTH_INDEFINITE)
+            .setAction(L.t("Move to Finished", "نقل إلى المنتهية")) { markFinished() }
             .setActionTextColor(themeColor(R.attr.kAccent))
             .show()
     }
@@ -1486,14 +1488,14 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         lifecycleScope.launch {
             progressRepo.setFinished(bookId, ownerName, bookName, finished = true, totalPages = totalPages)
             AlertDialog.Builder(this@ReaderActivity)
-                .setTitle("✅ Moved to Finished shelf")
-                .setMessage("Your reading record is kept.\n\nDelete the PDF from this device to free space? (The Drive copy is not touched.)")
-                .setPositiveButton("Delete PDF") { _, _ ->
+                .setTitle(L.t("✅ Moved to Finished shelf", "✅ تم النقل إلى رف المنتهية"))
+                .setMessage(L.t("Your reading record is kept.\n\nDelete the PDF from this device to free space? (The Drive copy is not touched.)", "يبقى سجل قراءتك.\n\nحذف ملف PDF من هذا الجهاز لتوفير المساحة؟ (نسخة Drive لا تُمسّ.)"))
+                .setPositiveButton(L.t("Delete PDF", "حذف PDF")) { _, _ ->
                     DriveRepository(this@ReaderActivity).deleteLocalPdf(bookId)
-                    Toast.makeText(this@ReaderActivity, "PDF deleted — record kept", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@ReaderActivity, L.t("PDF deleted — record kept", "حُذف PDF — بقي السجل"), Toast.LENGTH_SHORT).show()
                     finish()
                 }
-                .setNegativeButton("Keep") { _, _ -> finish() }
+                .setNegativeButton(L.t("Keep", "إبقاء")) { _, _ -> finish() }
                 .setCancelable(false)
                 .show()
         }
@@ -1503,22 +1505,22 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun showJumpToPageDialog() {
         val input = EditText(this).apply {
-            hint = "Enter page number (1–$totalPages)"
+            hint = L.t("Enter page number (1–$totalPages)", "أدخل رقم الصفحة (١–$totalPages)")
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
             setPadding(48, 16, 48, 16)
         }
         AlertDialog.Builder(this)
-            .setTitle("Jump to Page")
+            .setTitle(L.t("Jump to Page", "الانتقال إلى صفحة"))
             .setView(input)
             .setPositiveButton("Go") { _, _ ->
                 val page = input.text.toString().toIntOrNull()
                 if (page != null && page in 1..totalPages) {
                     goTo(page - 1, true)
                 } else {
-                    Toast.makeText(this, "Invalid page number", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, L.t("Invalid page number", "رقم صفحة غير صحيح"), Toast.LENGTH_SHORT).show()
                 }
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(L.t("Cancel", "إلغاء"), null)
             .show()
     }
 
@@ -1526,7 +1528,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val themes  = ReadingTheme.values()
         val labels  = themes.map { it.label }.toTypedArray()
         val current = themes.indexOfFirst { it.name == prefs.readingTheme }.coerceAtLeast(0)
-        AlertDialog.Builder(this).setTitle("Reading Theme")
+        AlertDialog.Builder(this).setTitle(L.t("Reading Theme", "سمة القراءة"))
             .setSingleChoiceItems(labels, current) { d, i ->
                 prefs.readingTheme = themes[i].name; applyReadingTheme(); d.dismiss()
             }.show()
@@ -1537,20 +1539,20 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
             val page = currentPage
             if (progressRepo.isPageBookmarked(bookId, ownerName, page)) {
                 progressRepo.removeBookmarksOnPage(bookId, ownerName, page)
-                Toast.makeText(this@ReaderActivity, "Bookmark removed", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@ReaderActivity, L.t("Bookmark removed", "أُزيلت العلامة"), Toast.LENGTH_SHORT).show()
                 updateBookmarkIcon()
             } else {
-                val input = EditText(this@ReaderActivity).apply { hint = "Label (optional)"; setPadding(48, 16, 48, 16) }
+                val input = EditText(this@ReaderActivity).apply { hint = L.t("Label (optional)", "تسمية (اختياري)"); setPadding(48, 16, 48, 16) }
                 AlertDialog.Builder(this@ReaderActivity)
-                    .setTitle("Bookmark Page ${page + 1}").setView(input)
-                    .setPositiveButton("Save") { _, _ ->
-                        val label = input.text.toString().ifBlank { "Page ${page + 1}" }
+                    .setTitle(L.t("Bookmark Page ${page + 1}", "علامة للصفحة ${page + 1}")).setView(input)
+                    .setPositiveButton(L.t("Save", "حفظ")) { _, _ ->
+                        val label = input.text.toString().ifBlank { L.t("Page ${page + 1}", "صفحة ${page + 1}") }
                         lifecycleScope.launch {
                             progressRepo.addBookmark(bookId, ownerName, page, label)
-                            Toast.makeText(this@ReaderActivity, "Bookmarked: $label", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this@ReaderActivity, L.t("Bookmarked: $label", "تمت إضافة العلامة: $label"), Toast.LENGTH_SHORT).show()
                             updateBookmarkIcon()
                         }
-                    }.setNegativeButton("Cancel", null).show()
+                    }.setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
             }
         }
     }
@@ -1558,15 +1560,15 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
     // ── Sleep timer ───────────────────────────────────────────────────────────
 
     private fun showSleepTimerDialog() {
-        val options = arrayOf("15 minutes", "30 minutes", "45 minutes", "60 minutes", "Cancel timer")
+        val options = arrayOf(L.t("15 minutes", "١٥ دقيقة"), L.t("30 minutes", "٣٠ دقيقة"), L.t("45 minutes", "٤٥ دقيقة"), L.t("60 minutes", "٦٠ دقيقة"), L.t("Cancel timer", "إلغاء المؤقت"))
         val minutes = arrayOf(15, 30, 45, 60, 0)
         AlertDialog.Builder(this)
-            .setTitle("⏱ Sleep Timer")
+            .setTitle(L.t("⏱ Sleep Timer", "⏱ مؤقت النوم"))
             .setItems(options) { _, which ->
                 sleepTimer?.cancel()
                 sleepTimerMinutes = minutes[which]
                 if (sleepTimerMinutes == 0) {
-                    Toast.makeText(this, "Sleep timer cancelled", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, L.t("Sleep timer cancelled", "أُلغي مؤقت النوم"), Toast.LENGTH_SHORT).show()
                     return@setItems
                 }
                 val ms = sleepTimerMinutes * 60 * 1000L
@@ -1574,14 +1576,14 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
                     override fun onTick(remaining: Long) {
                         val minsLeft = (remaining / 60_000).toInt() + 1
                         if (minsLeft <= 5) Toast.makeText(this@ReaderActivity,
-                            "⏱ $minsLeft min until auto-close", Toast.LENGTH_SHORT).show()
+                            L.t("⏱ $minsLeft min until auto-close", "⏱ $minsLeft د حتى الإغلاق التلقائي"), Toast.LENGTH_SHORT).show()
                     }
                     override fun onFinish() {
-                        Toast.makeText(this@ReaderActivity, "Sleep timer — closing book", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this@ReaderActivity, L.t("Sleep timer — closing book", "مؤقت النوم — إغلاق الكتاب"), Toast.LENGTH_LONG).show()
                         Handler(Looper.getMainLooper()).postDelayed({ finish() }, 1500)
                     }
                 }.start()
-                Toast.makeText(this, "⏱ Sleep timer set: $sleepTimerMinutes min", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, L.t("⏱ Sleep timer set: $sleepTimerMinutes min", "⏱ تم ضبط مؤقت النوم: $sleepTimerMinutes د"), Toast.LENGTH_SHORT).show()
             }.show()
     }
 
@@ -1674,8 +1676,8 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         // Header
         sheet.tvMenuTitle.text = com.pdfreader.app.data.model.prettyTitle(bookName)
         val pct = if (totalPages > 0) ((currentPage + 1f) / totalPages * 100).toInt() else 0
-        val eta = computeEta()?.let { "  •  ~${fmtMin(it)} left" } ?: ""
-        sheet.tvMenuSub.text = "Page ${currentPage + 1} of $totalPages  •  $pct%$eta"
+        val eta = computeEta()?.let { L.t("  •  ~${fmtMin(it)} left", "  •  متبقٍ ~${fmtMin(it)}") } ?: ""
+        sheet.tvMenuSub.text = L.t("Page ${currentPage + 1} of $totalPages  •  $pct%$eta", "صفحة ${currentPage + 1} من $totalPages  •  $pct%$eta")
         sheet.menuProgress.setProgressCompat(pct, false)
 
         // Theme swatches
@@ -1716,23 +1718,23 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
             card.setOnClickListener { dialog.dismiss(); click() }
             into.addView(card)
         }
-        tile("📖", "Book\nmode", prefs.pageTurnAnimation) { toggleBookMode() }
-        tile("✂️", "Crop\nmargins", prefs.cropMargins && isBookMode) {
-            if (!isBookMode) Toast.makeText(this, "Turn on Book mode first", Toast.LENGTH_SHORT).show()
+        tile("📖", L.t("Book\nmode", "وضع\nالكتاب"), prefs.pageTurnAnimation) { toggleBookMode() }
+        tile("✂️", L.t("Crop\nmargins", "قص\nالهوامش"), prefs.cropMargins && isBookMode) {
+            if (!isBookMode) Toast.makeText(this, L.t("Turn on Book mode first", "فعّل وضع الكتاب أولًا"), Toast.LENGTH_SHORT).show()
             else toggleCrop()
         }
-        tile("↔️", "Arabic\norder", prefs.rtlPageOrder) { toggleRtl() }
-        tile(if (isRotationLocked) "🔒" else "🔓", "Lock\nrotation", isRotationLocked) { toggleRotation() }
+        tile("↔️", L.t("Arabic\norder", "ترتيب\nعربي"), prefs.rtlPageOrder) { toggleRtl() }
+        tile(if (isRotationLocked) "🔒" else "🔓", L.t("Lock\nrotation", "قفل\nالدوران"), isRotationLocked) { toggleRotation() }
 
         // Scans & footnotes
         val level = profile?.cleanLevel ?: 0
-        tile("📎", "Footnote\nfold", foldActive(), sheet.layoutToggles2) { toggleFold() }
-        tile("🧼", "Clean scan\n" + listOf("off", "light", "strong")[level], level > 0, sheet.layoutToggles2) { cycleClean() }
+        tile("📎", L.t("Footnote\nfold", "طيّ\nالحواشي"), foldActive(), sheet.layoutToggles2) { toggleFold() }
+        tile("🧼", L.t("Clean scan\n", "تنظيف\nالمسح\n") + listOf("off", "light", "strong")[level], level > 0, sheet.layoutToggles2) { cycleClean() }
         tile("📐", "Deskew", isBookMode && profile?.deskew == true, sheet.layoutToggles2) { toggleDeskew() }
-        tile("🌓", "Dark\npages", prefs.invertPages, sheet.layoutToggles2) { toggleInvertPages() }
+        tile("🌓", L.t("Dark\npages", "صفحات\nداكنة"), prefs.invertPages, sheet.layoutToggles2) { toggleInvertPages() }
 
         // Marker style (segmented)
-        listOf("RIBBON" to "🎗 Ribbon", "LINE" to "➖ Line", "HIGHLIGHT" to "🖍 Band").forEach { (key, label) ->
+        listOf("RIBBON" to L.t("🎗 Ribbon", "🎗 شريط"), "LINE" to L.t("➖ Line", "➖ خط"), "HIGHLIGHT" to L.t("🖍 Band", "🖍 شريحة")).forEach { (key, label) ->
             val on = prefs.pinStyle == key
             val chip = com.google.android.material.button.MaterialButton(this, null,
                 com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
@@ -1749,7 +1751,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
                     applyPinStyle()
                     dialog.dismiss()
                     if (pinPage == currentPage) drawPinOverlay("drop")
-                    else Toast.makeText(this@ReaderActivity, "Long-press a line to place the marker", Toast.LENGTH_SHORT).show()
+                    else Toast.makeText(this@ReaderActivity, L.t("Long-press a line to place the marker", "اضغط مطولًا على سطر لوضع العلامة"), Toast.LENGTH_SHORT).show()
                 }
             }
             sheet.layoutPinStyles.addView(chip)
@@ -1762,29 +1764,29 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
             r.root.setOnClickListener { dialog.dismiss(); click() }
             sheet.layoutActions.addView(r.root)
         }
-        if (pinPage >= 0) row("📍", "Go to my marker", "p. ${pinPage + 1}") { jumpToPin() }
-        row("🖍", "Highlight") { setHighlightMode(true) }
-        if (highlights.isNotEmpty()) row("📝", "Highlights & notes", "${highlights.size}") { showHighlightsList() }
-        if (foldNow(currentPage) > 0f) row("📎", "Footnotes of this page") { showFootnotes() }
-        row("📏", "Adjust footnote line", "or long-press the footer") { startFootnoteEdit() }
-        if (profile?.overrides?.containsKey(currentPage) == true) row("↺", "Auto footnote line", "this page") { resetFootnoteLine() }
-        if (cropOn) row("🔄", "Re-detect crop", "whole book") { redetectCrop() }
-        row("🔢", "Go to page") { showJumpToPageDialog() }
-        row("🔊", if (voiceOn) "Stop reading aloud" else "Read aloud",
-            if (voiceOn) "" else if (ocrStore.has(bookId)) "Arabic voice" else "needs book text") {
+        if (pinPage >= 0) row("📍", L.t("Go to my marker", "اذهب إلى علامتي"), L.t("p. ${pinPage + 1}", "ص ${pinPage + 1}")) { jumpToPin() }
+        row("🖍", L.t("Highlight", "تظليل")) { setHighlightMode(true) }
+        if (highlights.isNotEmpty()) row("📝", L.t("Highlights & notes", "التظليلات والملاحظات"), "${highlights.size}") { showHighlightsList() }
+        if (foldNow(currentPage) > 0f) row("📎", L.t("Footnotes of this page", "حواشي هذه الصفحة")) { showFootnotes() }
+        row("📏", L.t("Adjust footnote line", "ضبط خط الحواشي"), L.t("or long-press the footer", "أو اضغط مطولًا على أسفل الصفحة")) { startFootnoteEdit() }
+        if (profile?.overrides?.containsKey(currentPage) == true) row("↺", L.t("Auto footnote line", "خط الحواشي التلقائي"), L.t("this page", "هذه الصفحة")) { resetFootnoteLine() }
+        if (cropOn) row("🔄", L.t("Re-detect crop", "إعادة اكتشاف القص"), L.t("whole book", "الكتاب كله")) { redetectCrop() }
+        row("🔢", L.t("Go to page", "اذهب إلى صفحة")) { showJumpToPageDialog() }
+        row("🔊", if (voiceOn) L.t("Stop reading aloud", "إيقاف القراءة بصوت عالٍ") else L.t("Read aloud", "القراءة بصوت عالٍ"),
+            if (voiceOn) "" else if (ocrStore.has(bookId)) L.t("Arabic voice", "صوت عربي") else L.t("needs book text", "يحتاج نص الكتاب")) {
             if (voiceOn) stopVoice() else startVoice()
         }
         row("📑", "Bookmarks") { toggleBookmarkPanel(true) }
-        row("🎯", "Reading goal & timer",
-            if (extras.dailyMinuteGoal > 0) "${todayMs() / 60_000} / ${extras.dailyMinuteGoal} min" else "Off") { showTimeGoalDialog() }
-        row("🔤", "Text style", com.pdfreader.app.ui.base.TextStyle.fontLabel(extras.fontFamily)) { showTextStyleDialog() }
-        row("⏱", "Sleep timer", if (sleepTimerMinutes > 0) "$sleepTimerMinutes min" else "Off") { showSleepTimerDialog() }
+        row("🎯", L.t("Reading goal & timer", "هدف القراءة والمؤقت"),
+            if (extras.dailyMinuteGoal > 0) L.t("${todayMs() / 60_000} / ${extras.dailyMinuteGoal} min", "${todayMs() / 60_000} / ${extras.dailyMinuteGoal} د") else "Off") { showTimeGoalDialog() }
+        row("🔤", L.t("Text style", "نمط النص"), com.pdfreader.app.ui.base.TextStyle.fontLabel(extras.fontFamily)) { showTextStyleDialog() }
+        row("⏱", L.t("Sleep timer", "مؤقت النوم"), if (sleepTimerMinutes > 0) L.t("$sleepTimerMinutes min", "$sleepTimerMinutes د") else "Off") { showSleepTimerDialog() }
         if (prefs.screenBrightness >= 0f || prefs.readerDim > 0f)
-            row("☀️", "Brightness: follow phone") {
+            row("☀️", L.t("Brightness: follow phone", "السطوع: حسب الهاتف")) {
                 brightness.followSystem()
-                Toast.makeText(this, "Brightness follows the phone again", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, L.t("Brightness follows the phone again", "السطوع يتبع الهاتف من جديد"), Toast.LENGTH_SHORT).show()
             }
-        row(if (isFinished) "↩️" else "✅", if (isFinished) "Read again" else "Mark as finished") { toggleFinished() }
+        row(if (isFinished) "↩️" else "✅", if (isFinished) L.t("Read again", "قراءة من جديد") else L.t("Mark as finished", "تعليم كمنتهٍ")) { toggleFinished() }
         row("⚙️", "Settings") {
             startActivity(android.content.Intent(this, com.pdfreader.app.ui.settings.SettingsActivity::class.java))
         }
@@ -1810,7 +1812,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun toggleBookMode() {
         prefs.pageTurnAnimation = !prefs.pageTurnAnimation
         Toast.makeText(this,
-            if (prefs.pageTurnAnimation) "📖 Book mode on — drag the page to turn it" else "Book mode off",
+            if (prefs.pageTurnAnimation) L.t("📖 Book mode on — drag the page to turn it", "📖 وضع الكتاب مفعّل — اسحب الصفحة لتقليبها") else L.t("Book mode off", "وضع الكتاب متوقف"),
             Toast.LENGTH_SHORT).show()
         recreate()   // PDFView scroll mode can only be set at load time
     }
@@ -1823,7 +1825,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun toggleRtl() {
         prefs.rtlPageOrder = !prefs.rtlPageOrder
         Toast.makeText(this,
-            if (prefs.rtlPageOrder) "Arabic order: swipe → for next page" else "Left-to-right: swipe ← for next page",
+            if (prefs.rtlPageOrder) L.t("Arabic order: swipe → for next page", "الترتيب العربي: اسحب → للصفحة التالية") else L.t("Left-to-right: swipe ← for next page", "من اليسار لليمين: اسحب ← للصفحة التالية"),
             Toast.LENGTH_SHORT).show()
         recreate()   // page order is fixed at load time
     }
@@ -1832,20 +1834,20 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         isRotationLocked = !isRotationLocked
         prefs.lockRotation = isRotationLocked
         applyRotationLock()
-        Toast.makeText(this, if (isRotationLocked) "Rotation locked" else "Rotation unlocked", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, if (isRotationLocked) L.t("Rotation locked", "الدوران مقفل") else L.t("Rotation unlocked", "الدوران مفتوح"), Toast.LENGTH_SHORT).show()
     }
 
     private fun toggleFinished() {
         if (!isFinished) { markFinished(); return }
-        AlertDialog.Builder(this).setTitle("Read again?")
-            .setMessage("The book returns to your library and restarts from page 1.")
-            .setPositiveButton("Read again") { _, _ ->
+        AlertDialog.Builder(this).setTitle(L.t("Read again?", "قراءة من جديد؟"))
+            .setMessage(L.t("The book returns to your library and restarts from page 1.", "يعود الكتاب إلى مكتبتك ويبدأ من الصفحة ١."))
+            .setPositiveButton(L.t("Read again", "قراءة من جديد")) { _, _ ->
                 isFinished = false; endPromptShown = false
                 lifecycleScope.launch {
                     progressRepo.setFinished(bookId, ownerName, bookName, false, totalPages)
                     goTo(0, false)
                 }
-            }.setNegativeButton("Cancel", null).show()
+            }.setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
     }
 
     // ── Read aloud (Arabic voice on the book's OCR text) ──────────────────────
@@ -1876,24 +1878,24 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun showVoiceSetupDialog() {
         AlertDialog.Builder(this)
-            .setTitle("🔊 Read aloud needs the book's text")
-            .setMessage("Make the text once on your PC with ocr-book.bat. It saves \"" + bookName.removeSuffix(".pdf") +
-                ".ocr.json\" next to the PDF. Put that file in the same Drive folder as the book, or pick it from this phone.")
-            .setPositiveButton("Get from Drive") { _, _ -> fetchOcrFromDrive() }
-            .setNeutralButton("Pick file") { _, _ -> pickOcrFile.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
-            .setNegativeButton("Cancel", null)
+            .setTitle(L.t("🔊 Read aloud needs the book's text", "🔊 القراءة بصوت عالٍ تحتاج نص الكتاب"))
+            .setMessage(L.t("Make the text once on your PC with ocr-book.bat. It saves \"", "أنشئ النص مرة واحدة على حاسوبك بـ ocr-book.bat. يحفظ \"") + bookName.removeSuffix(".pdf") +
+                L.t(".ocr.json\" next to the PDF. Put that file in the same Drive folder as the book, or pick it from this phone.", ".ocr.json\" بجانب ملف PDF. ضع هذا الملف في مجلد Drive نفسه مع الكتاب، أو اخترْه من هذا الهاتف."))
+            .setPositiveButton(L.t("Get from Drive", "جلب من Drive")) { _, _ -> fetchOcrFromDrive() }
+            .setNeutralButton(L.t("Pick file", "اختيار ملف")) { _, _ -> pickOcrFile.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
+            .setNegativeButton(L.t("Cancel", "إلغاء"), null)
             .show()
     }
 
     private fun fetchOcrFromDrive() {
-        Toast.makeText(this, "Looking in Drive…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, L.t("Looking in Drive…", "جارٍ البحث في Drive…"), Toast.LENGTH_SHORT).show()
         lifecycleScope.launch {
             val book = withContext(Dispatchers.IO) {
                 runCatching { ocrStore.fetchFromDrive(ownerName, bookName, bookId) }.getOrNull()
             }
             if (book == null) {
                 Toast.makeText(this@ReaderActivity,
-                    "No text file for this book in Drive (or no internet). Run ocr-book.bat and upload the .ocr.json.",
+                    L.t("No text file for this book in Drive (or no internet). Run ocr-book.bat and upload the .ocr.json.", "لا يوجد ملف نص لهذا الكتاب في Drive (أو لا يوجد إنترنت). شغّل ocr-book.bat وارفع ملف .ocr.json."),
                     Toast.LENGTH_LONG).show()
             } else { voiceBook = book; beginVoice() }
         }
@@ -1907,7 +1909,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
                         ?.let { ocrStore.save(bookId, it) }
                 }.getOrNull()
             }
-            if (book == null) Toast.makeText(this@ReaderActivity, "That is not a book text file (.ocr.json)", Toast.LENGTH_LONG).show()
+            if (book == null) Toast.makeText(this@ReaderActivity, L.t("That is not a book text file (.ocr.json)", "هذا ليس ملف نص كتاب (.ocr.json)"), Toast.LENGTH_LONG).show()
             else { voiceBook = book; beginVoice() }
         }
     }
@@ -1970,9 +1972,9 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         voicePage = page
         if (pieces.isEmpty()) {
             voiceBlankRun++
-            voiceBar?.showSentence("(no text on page ${page + 1})")
+            voiceBar?.showSentence(L.t("(no text on page ${page + 1})", "(لا نص في الصفحة ${page + 1})"))
             if (voiceBlankRun > 6 || page + 1 >= maxOf(totalPages, rtlCount)) {
-                Toast.makeText(this, "No more text to read here", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, L.t("No more text to read here", "لا نص آخر للقراءة هنا"), Toast.LENGTH_SHORT).show()
                 stopVoice()
             } else {
                 binding.root.postDelayed({ if (voiceOn && !voicePaused && voicePage == page) goTo(page + 1, true) }, 600)
@@ -1998,18 +2000,18 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         override fun onPageDone(page: Int) {
             if (!voiceOn || page != currentPage) return
             if (page + 1 >= maxOf(totalPages, rtlCount)) {
-                Toast.makeText(this@ReaderActivity, "Finished reading the book aloud", Toast.LENGTH_LONG).show()
+                Toast.makeText(this@ReaderActivity, L.t("Finished reading the book aloud", "انتهت قراءة الكتاب بصوت عالٍ"), Toast.LENGTH_LONG).show()
                 stopVoice()
             } else goTo(page + 1, true)          // onPageChange then starts the next page
         }
 
         override fun onUnavailable(message: String, needsInstall: Boolean) {
             stopVoice()
-            val b = AlertDialog.Builder(this@ReaderActivity).setTitle("🔊 Voice problem").setMessage(message)
-                .setNegativeButton("Close", null)
-            if (needsInstall) b.setPositiveButton("Install voice") { _, _ ->
+            val b = AlertDialog.Builder(this@ReaderActivity).setTitle(L.t("🔊 Voice problem", "🔊 مشكلة في الصوت")).setMessage(message)
+                .setNegativeButton(L.t("Close", "إغلاق"), null)
+            if (needsInstall) b.setPositiveButton(L.t("Install voice", "تثبيت الصوت")) { _, _ ->
                 runCatching { startActivity(android.content.Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) }
-                    .onFailure { Toast.makeText(this@ReaderActivity, "Open Settings → Text-to-speech and add Arabic", Toast.LENGTH_LONG).show() }
+                    .onFailure { Toast.makeText(this@ReaderActivity, L.t("Open Settings → Text-to-speech and add Arabic", "افتح الإعدادات ← تحويل النص إلى كلام وأضف العربية"), Toast.LENGTH_LONG).show() }
             }
             b.show()
         }

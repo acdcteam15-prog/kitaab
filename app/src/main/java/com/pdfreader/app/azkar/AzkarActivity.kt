@@ -1,5 +1,7 @@
 package com.pdfreader.app.azkar
 
+import com.pdfreader.app.ui.base.L
+
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -41,10 +43,10 @@ class AzkarActivity : BaseActivity() {
         PrayerUi.themeWindow(this, th)
         morning = savedInstanceState?.getBoolean("am") ?: intent.getBooleanExtra(EXTRA_MORNING, LocalTime.now().hour < 15)
         val root = PrayerUi.root(this, th)
-        root.addView(PrayerUi.topBar(this, th, "الأذكار", { finish() }))
+        root.addView(PrayerUi.topBar(this, th, L.t("Azkar", "الأذكار"), { finish() }))
         val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(PrayerUi.dp(context, 14), PrayerUi.dp(context, 2), PrayerUi.dp(context, 14), PrayerUi.dp(context, 8)) }
-        tabAm = PrayerUi.pill(this, th, "أذكار الصباح", true) { switchTo(true) }
-        tabPm = PrayerUi.pill(this, th, "أذكار المساء", false) { switchTo(false) }
+        tabAm = PrayerUi.pill(this, th, L.t("Morning azkar", "أذكار الصباح"), true) { switchTo(true) }
+        tabPm = PrayerUi.pill(this, th, L.t("Evening azkar", "أذكار المساء"), false) { switchTo(false) }
         tabs.addView(tabAm, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = PrayerUi.dp(this@AzkarActivity, 8) })
         tabs.addView(tabPm, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(tabs)
@@ -72,6 +74,12 @@ class AzkarActivity : BaseActivity() {
         }
     }
 
+    /** The small title above a dhikr, in the app language (the dhikr text itself stays Arabic). */
+    private fun noteLabel(n: String): String = if (L.isAr()) n else when (n) {
+        "آية الكرسي" -> "Ayat al-Kursi"; "سورة الإخلاص" -> "Surat al-Ikhlas"; "سورة الفلق" -> "Surat al-Falaq"
+        "سورة الناس" -> "Surat an-Nas"; "سيد الاستغفار" -> "Sayyid al-Istighfar"; else -> n
+    }
+
     private fun left(i: Int) = (items[i].times - sp.getInt(key(i), 0)).coerceAtLeast(0)
 
     private fun render() {
@@ -79,12 +87,12 @@ class AzkarActivity : BaseActivity() {
         val ar = QuranIndex::toArabicDigits
         items.forEachIndexed { i, d ->
             val card = PrayerUi.card(this, th, 16, 20f)
-            if (d.note.isNotEmpty()) card.addView(PrayerUi.text(this, d.note, 13f, th.accent, true))
+            if (d.note.isNotEmpty()) card.addView(PrayerUi.text(this, noteLabel(d.note), 13f, th.accent, true))
             card.addView(PrayerUi.text(this, d.text, 18f, th.ink).apply { setLineSpacing(0f, 1.45f); setPadding(0, PrayerUi.dp(context, 4), 0, PrayerUi.dp(context, 8)) })
             val count = PrayerUi.text(this, "", 15f, th.onAccent, true).apply { gravity = Gravity.CENTER }
             fun paint() {
                 val l = left(i)
-                count.text = if (l == 0) "✓ تمّ" else "${ar(l)}  من  ${ar(d.times)}"
+                count.text = if (l == 0) L.t("✓ Done", "✓ تمّ") else L.t("$l  of  ${d.times}", "${ar(l)}  من  ${ar(d.times)}")
                 count.background = rounded(if (l == 0) (th.inkSoft and 0x00FFFFFF) or 0x55000000 else th.accent, 14f, this)
                 count.setTextColor(if (l == 0) th.ink else th.onAccent)
                 card.alpha = if (l == 0) 0.6f else 1f
@@ -102,7 +110,7 @@ class AzkarActivity : BaseActivity() {
 
     private fun summary() {
         val done = items.indices.count { left(it) == 0 }
-        head.text = "أكملت ${QuranIndex.toArabicDigits(done)} من ${QuranIndex.toArabicDigits(items.size)}"
+        head.text = L.t("Completed $done of ${items.size}", "أكملت ${QuranIndex.toArabicDigits(done)} من ${QuranIndex.toArabicDigits(items.size)}")
     }
 
     companion object {

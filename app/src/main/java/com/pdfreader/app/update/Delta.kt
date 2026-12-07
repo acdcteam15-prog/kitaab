@@ -1,5 +1,7 @@
 package com.pdfreader.app.update
 
+import com.pdfreader.app.ui.base.L
+
 import java.io.BufferedInputStream
 import java.io.File
 import java.io.FileInputStream
@@ -42,9 +44,9 @@ object Delta {
                 val n = try {
                     input.read(dst, got, len - got)
                 } catch (e: IOException) {
-                    throw DeltaException("The update patch is damaged.")
+                    throw DeltaException(L.t("The update patch is damaged.", "ملف التحديث الجزئي تالف."))
                 }
-                if (n < 0) throw DeltaException("The update patch is cut short.")
+                if (n < 0) throw DeltaException(L.t("The update patch is cut short.", "ملف التحديث الجزئي ناقص."))
                 got += n
             }
         }
@@ -65,13 +67,13 @@ object Delta {
                 if (n < 0) break
                 got += n
             }
-            if (got < HEADER) throw DeltaException("The update patch is too short.")
+            if (got < HEADER) throw DeltaException(L.t("The update patch is too short.", "ملف التحديث الجزئي قصير جدًا."))
         }
         for (i in MAGIC.indices) {
-            if (head[i] != MAGIC[i]) throw DeltaException("This is not an update patch.")
+            if (head[i] != MAGIC[i]) throw DeltaException(L.t("This is not an update patch.", "هذا ليس ملف تحديث جزئي."))
         }
         val newSize = le64(head, 6)
-        if (newSize < 0 || newSize > MAX_NEW_SIZE) throw DeltaException("The update patch has a wrong size.")
+        if (newSize < 0 || newSize > MAX_NEW_SIZE) throw DeltaException(L.t("The update patch has a wrong size.", "حجم ملف التحديث الجزئي غير صحيح."))
 
         RandomAccessFile(oldFile, "r").use { old ->
             FileOutputStream(outFile).use { out ->
@@ -79,7 +81,7 @@ object Delta {
                     var skipped = 0L
                     while (skipped < HEADER) {
                         val s = raw.skip(HEADER - skipped)
-                        if (s <= 0) throw DeltaException("The update patch is too short.")
+                        if (s <= 0) throw DeltaException(L.t("The update patch is too short.", "ملف التحديث الجزئي قصير جدًا."))
                         skipped += s
                     }
                     val pull = Pull(InflaterInputStream(BufferedInputStream(raw, CHUNK)))
@@ -94,7 +96,7 @@ object Delta {
                         val x = le64(rec, 0)
                         val y = le64(rec, 8)
                         val z = le64(rec, 16)
-                        if (x < 0 || y < 0 || newPos + x + y > newSize) throw DeltaException("The update patch is damaged.")
+                        if (x < 0 || y < 0 || newPos + x + y > newSize) throw DeltaException(L.t("The update patch is damaged.", "ملف التحديث الجزئي تالف."))
                         // x bytes: old bytes plus the stored difference
                         var left = x
                         var o = oldPos

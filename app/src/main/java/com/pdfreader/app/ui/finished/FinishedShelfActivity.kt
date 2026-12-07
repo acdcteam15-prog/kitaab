@@ -1,5 +1,7 @@
 package com.pdfreader.app.ui.finished
 
+import com.pdfreader.app.ui.base.L
+
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
@@ -63,7 +65,7 @@ class FinishedShelfActivity : com.pdfreader.app.ui.base.BaseActivity() {
         driveRepo = DriveRepository(this)
 
         setSupportActionBar(binding.toolbar)
-        supportActionBar?.apply { title = "🏆 Finished"; setDisplayHomeAsUpEnabled(true) }
+        supportActionBar?.apply { title = L.t("🏆 Finished", "🏆 المنتهية"); setDisplayHomeAsUpEnabled(true) }
 
         // Remember the best streak (the streak counter itself resets)
         prefs.bestStreak = maxOf(prefs.bestStreak, prefs.readingStreakDays)
@@ -116,7 +118,7 @@ class FinishedShelfActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun renderYear() {
         val books = booksIn(year)
-        binding.tvYearTitle.text = "$year in books"
+        binding.tvYearTitle.text = L.t("$year in books", "$year في الكتب")
         countUp(binding.tvYBooks, books.size)
         countUp(binding.tvYPages, books.sumOf { it.totalPages })
         countUp(binding.tvYHours, (books.sumOf { it.totalReadingTimeMs } / 3_600_000L).toInt())
@@ -150,15 +152,15 @@ class FinishedShelfActivity : com.pdfreader.app.ui.base.BaseActivity() {
         }
 
         // Highlight line
-        binding.tvYearHighlight.text = if (books.isEmpty()) "No books finished in $year yet — you've got this."
+        binding.tvYearHighlight.text = if (books.isEmpty()) L.t("No books finished in $year yet — you've got this.", "لم تُنهِ كتبًا في $year بعد — أنت قادر.")
         else {
             val busiest = perMonth.indices.maxByOrNull { perMonth[it] } ?: 0
             val monthName = SimpleDateFormat("MMMM", Locale.getDefault())
                 .format(Calendar.getInstance().apply { set(Calendar.MONTH, busiest); set(Calendar.DAY_OF_MONTH, 1) }.time)
             val longest = books.maxByOrNull { it.totalPages }
             buildString {
-                append("📅 Busiest month: $monthName (${perMonth[busiest]})")
-                if (longest != null) append("\n📚 Longest: ${prettyTitle(longest.bookName)} — ${longest.totalPages} pages")
+                append(L.t("📅 Busiest month: $monthName (${perMonth[busiest]})", "📅 أنشط شهر: $monthName (${perMonth[busiest]})"))
+                if (longest != null) append(L.t("\n📚 Longest: ${prettyTitle(longest.bookName)} — ${longest.totalPages} pages", "\n📚 الأطول: ${prettyTitle(longest.bookName)} — ${longest.totalPages} صفحة"))
             }
         }
     }
@@ -178,40 +180,40 @@ class FinishedShelfActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val sdf = SimpleDateFormat("d MMM yyyy", Locale.getDefault())
         val hours = p.totalReadingTimeMs / 3_600_000f
         val actions = mutableListOf<Pair<String, () -> Unit>>()
-        actions += "↩ Read again (back to library)" to {
+        actions += L.t("↩ Read again (back to library)", "↩ قراءة من جديد (العودة إلى المكتبة)") to {
             lifecycleScope.launch {
                 repo.setFinished(p.bookId, p.ownerName, p.bookName, false, p.totalPages)
-                Toast.makeText(this@FinishedShelfActivity, "Moved back to library", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@FinishedShelfActivity, L.t("Moved back to library", "أُعيد إلى المكتبة"), Toast.LENGTH_SHORT).show()
             }
             Unit
         }
-        if (hasPdf) actions += "🗑 Delete PDF from this device (keep record)" to {
+        if (hasPdf) actions += L.t("🗑 Delete PDF from this device (keep record)", "🗑 حذف PDF من هذا الجهاز (مع إبقاء السجل)") to {
             driveRepo.deleteLocalPdf(p.bookId)
             adapter.notifyDataSetChanged()
-            Toast.makeText(this, "PDF deleted — record kept", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, L.t("PDF deleted — record kept", "حُذف PDF — بقي السجل"), Toast.LENGTH_SHORT).show()
         }
-        actions += "✖ Delete this record permanently" to { confirmDeleteRecord(p) }
+        actions += L.t("✖ Delete this record permanently", "✖ حذف هذا السجل نهائيًا") to { confirmDeleteRecord(p) }
 
         AlertDialog.Builder(this)
             .setTitle(prettyTitle(p.bookName.ifEmpty { "Book" }))
-            .setMessage("Finished ${sdf.format(Date(p.finishedAt))}  •  ${p.totalPages} pages  •  ${"%.1f".format(hours)} h")
+            .setMessage(L.t("Finished ${sdf.format(Date(p.finishedAt))}  •  ${p.totalPages} pages  •  ${"%.1f".format(hours)} h", "انتهى ${sdf.format(Date(p.finishedAt))}  •  ${p.totalPages} صفحة  •  ${"%.1f".format(hours)} س"))
             .setItems(actions.map { it.first }.toTypedArray()) { _, which -> actions[which].second() }
             .show()
     }
 
     private fun confirmDeleteRecord(p: ReadingProgress) {
         AlertDialog.Builder(this)
-            .setTitle("Delete record?")
-            .setMessage("Removes the reading history of \"${prettyTitle(p.bookName)}\" from both devices. This can't be undone.")
-            .setPositiveButton("Delete") { _, _ ->
+            .setTitle(L.t("Delete record?", "حذف السجل؟"))
+            .setMessage(L.t("Removes the reading history of \"${prettyTitle(p.bookName)}\" from both devices. This can't be undone.", "يحذف سجل قراءة «${prettyTitle(p.bookName)}» من الجهازين. لا يمكن التراجع."))
+            .setPositiveButton(L.t("Delete", "حذف")) { _, _ ->
                 lifecycleScope.launch {
                     val ok = repo.deleteFinishedRecord(p.bookId, p.ownerName)
                     Toast.makeText(this@FinishedShelfActivity,
-                        if (ok) "Record deleted" else "Needs internet to delete from both devices",
+                        if (ok) L.t("Record deleted", "تم حذف السجل") else L.t("Needs internet to delete from both devices", "يلزم الإنترنت للحذف من الجهازين"),
                         Toast.LENGTH_SHORT).show()
                 }
             }
-            .setNegativeButton("Cancel", null).show()
+            .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

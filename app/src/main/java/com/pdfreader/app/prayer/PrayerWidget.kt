@@ -43,15 +43,13 @@ class PrayerWidget : AppWidgetProvider() {
             val (p, at) = next(ctx, now)
             val shown = if (at > today.millis(Prayer.ISHA) && today.millis(Prayer.ISHA) <= now) PrayerCalc.day(date.plusDays(1), s) else today
             val v = RemoteViews(ctx.packageName, R.layout.widget_prayer)
-            v.setTextViewText(R.id.wpPlace, st.placeName + " · " + PrayerHijri.hijriText(date, st.hijriShift))
-            v.setTextViewText(R.id.wpName, p.ar)
-            v.setTextViewText(R.id.wpTime, shown.clock(p))
+            v.setTextViewText(R.id.wpName, p.label)
             v.setChronometerCountDown(R.id.wpChrono, true)
             v.setChronometer(R.id.wpChrono, SystemClock.elapsedRealtime() + (at - now), null, true)
             val cols = intArrayOf(R.id.wp1, R.id.wp2, R.id.wp3, R.id.wp4, R.id.wp5)
             val order = listOf(Prayer.FAJR, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA)
             for ((i, q) in order.withIndex()) {
-                v.setTextViewText(cols[i], q.ar + "\n" + shown.clock(q))
+                v.setTextViewText(cols[i], q.label + "\n" + shown.clock(q))
                 v.setTextColor(cols[i], if (q == p) 0xFFD8B24A.toInt() else 0xCCFFFFFF.toInt())
             }
             v.setOnClickPendingIntent(R.id.wpRoot, PrayerScheduler.open(ctx))

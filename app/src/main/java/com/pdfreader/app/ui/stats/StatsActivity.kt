@@ -1,5 +1,7 @@
 package com.pdfreader.app.ui.stats
 
+import com.pdfreader.app.ui.base.L
+
 import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -57,7 +59,7 @@ class StatsActivity : com.pdfreader.app.ui.base.BaseActivity() {
         th = QuranThemes.current(this)
         progressRepo = ProgressRepository(this)
         setSupportActionBar(binding.toolbar)
-        supportActionBar?.apply { setDisplayHomeAsUpEnabled(true); title = "Reading stats" }
+        supportActionBar?.apply { setDisplayHomeAsUpEnabled(true); title = L.t("Reading stats", "إحصاءات القراءة") }
         loadStats()
     }
 
@@ -106,29 +108,29 @@ class StatsActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val finished = list.count { it.isFinished }
 
         root.addView(row(
-            tile(R.drawable.ic_q_flame, "${prefs.readingStreakDays}", "Day streak", "Best ${maxOf(prefs.bestStreak, prefs.readingStreakDays)}"),
-            tile(R.drawable.ic_q_stats, "${week.pagesThisWeek}", "Pages this week", "${duration(week.minutesThisWeek)} · ${week.daysActive} days")
+            tile(R.drawable.ic_q_flame, "${prefs.readingStreakDays}", L.t("Day streak", "أيام متتالية"), L.t("Best ${maxOf(prefs.bestStreak, prefs.readingStreakDays)}", "الأفضل ${maxOf(prefs.bestStreak, prefs.readingStreakDays)}")),
+            tile(R.drawable.ic_q_stats, "${week.pagesThisWeek}", L.t("Pages this week", "صفحات هذا الأسبوع"), L.t("${duration(week.minutesThisWeek)} · ${week.daysActive} days", "${duration(week.minutesThisWeek)} · ${week.daysActive} أيام"))
         ))
         root.addView(row(
-            tile(R.drawable.ic_q_clock, duration(TimeUnit.MILLISECONDS.toMinutes(totalMs)), "Total time", "$totalPages pages read"),
-            tile(R.drawable.ic_q_book, "$finished / ${list.size}", "Books finished", null)
+            tile(R.drawable.ic_q_clock, duration(TimeUnit.MILLISECONDS.toMinutes(totalMs)), L.t("Total time", "الوقت الكلي"), L.t("$totalPages pages read", "$totalPages صفحة مقروءة")),
+            tile(R.drawable.ic_q_book, "$finished / ${list.size}", L.t("Books finished", "كتب منتهية"), null)
         ))
 
         // Quran
         root.addView(section("Quran"))
         root.addView(row(
-            tile(R.drawable.ic_q_flame, "${quran.streak}", "Quran streak", "${quran.todayMin} min today"),
-            tile(R.drawable.ic_q_check, "${quran.khatmas}", "Khatmas finished", null)
+            tile(R.drawable.ic_q_flame, "${quran.streak}", L.t("Quran streak", "تتابع القرآن"), L.t("${quran.todayMin} min today", "${quran.todayMin} د اليوم")),
+            tile(R.drawable.ic_q_check, "${quran.khatmas}", L.t("Khatmas finished", "ختمات منتهية"), null)
         ))
         root.addView(card().apply {
-            addView(small("Minutes read, last 7 days"))
+            addView(small(L.t("Minutes read, last 7 days", "دقائق القراءة، آخر ٧ أيام")))
             addView(WeekBars(this@StatsActivity, quran.days, th), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(130)).apply { topMargin = dp(8) })
         })
 
         // Books
-        root.addView(section("Books"))
+        root.addView(section(L.t("Books", "الكتب")))
         if (list.isEmpty()) {
-            root.addView(card().apply { addView(small("No reading data yet. Start reading to see your stats.")) })
+            root.addView(card().apply { addView(small(L.t("No reading data yet. Start reading to see your stats.", "لا توجد بيانات قراءة بعد. ابدأ القراءة لترى إحصاءاتك."))) })
         }
         for (p in list.sortedByDescending { it.lastReadTimestamp }) {
             val name = names[p.bookId] ?: p.bookName.ifEmpty { p.bookId.take(12) + "…" }
@@ -139,7 +141,7 @@ class StatsActivity : com.pdfreader.app.ui.base.BaseActivity() {
                     text = name; setTextColor(th.ink); textSize = 15f; setTypeface(typeface, Typeface.BOLD)
                     maxLines = 2; ellipsize = TextUtils.TruncateAt.END
                 })
-                addView(small("Page ${p.currentPage + 1} of ${p.totalPages} · $pct% · ${duration(mins)}" + if (p.isFinished) " · Finished" else "")
+                addView(small(L.t("Page ${p.currentPage + 1} of ${p.totalPages} · $pct% · ${duration(mins)}", "صفحة ${p.currentPage + 1} من ${p.totalPages} · $pct% · ${duration(mins)}") + if (p.isFinished) L.t(" · Finished", " · منتهٍ") else "")
                     .apply { setPadding(0, dp(2), 0, dp(8)) })
                 addView(bar(pct))
             }, margins(top = 8))
@@ -151,7 +153,7 @@ class StatsActivity : com.pdfreader.app.ui.base.BaseActivity() {
             gravity = Gravity.CENTER_VERTICAL
             isClickable = true; isFocusable = true
             setOnClickListener { startActivity(Intent(this@StatsActivity, HeatmapActivity::class.java)) }
-            addView(TextView(this@StatsActivity).apply { text = "Reading heatmap"; setTextColor(th.ink); textSize = 15f },
+            addView(TextView(this@StatsActivity).apply { text = L.t("Reading heatmap", "خريطة القراءة الحرارية"); setTextColor(th.ink); textSize = 15f },
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             addView(ImageView(this@StatsActivity).apply { setImageResource(R.drawable.ic_q_chevron); setColorFilter(th.accent) },
                 LinearLayout.LayoutParams(dp(20), dp(20)))
@@ -211,7 +213,7 @@ class StatsActivity : com.pdfreader.app.ui.base.BaseActivity() {
     }
 
     private fun duration(minutes: Long): String =
-        if (minutes >= 60) "${minutes / 60} h ${"%02d".format(minutes % 60)} min" else "$minutes min"
+        if (minutes >= 60) "${minutes / 60} h ${"%02d".format(minutes % 60)} min" else L.t("$minutes min", "$minutes د")
 
     /** Seven bars, today highlighted, with the minutes above each bar and the weekday below. */
     private class WeekBars(ctx: android.content.Context, private val days: List<Pair<String, Long>>, private val th: QTheme) : View(ctx) {

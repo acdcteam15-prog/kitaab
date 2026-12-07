@@ -1,5 +1,7 @@
 package com.pdfreader.app.quran
 
+import com.pdfreader.app.ui.base.L
+
 import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -68,7 +70,7 @@ internal object QuranSearchUi {
         lateinit var dlg: BottomSheetDialog
         val wholeWord = false   // the whole-word option was removed
         val input = EditText(ctx).apply {
-            hint = "ابحث أو انتقل"
+            hint = L.t("Search or go to", "ابحث أو انتقل")
             setHintTextColor((th.inkSoft and 0x00FFFFFF) or 0xAA000000.toInt())
             setTextColor(th.ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
             isSingleLine = true
@@ -88,22 +90,22 @@ internal object QuranSearchUi {
         }
         val chips = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
-            addView(chip(ctx, th, "السور", false) { dlg.dismiss(); onSurahs() })
-            addView(chip(ctx, th, "الأجزاء", false) { dlg.dismiss(); onJuz() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = (8 * d).toInt() })
+            addView(chip(ctx, th, L.t("Surahs", "السور"), false) { dlg.dismiss(); onSurahs() })
+            addView(chip(ctx, th, L.t("Juz", "الأجزاء"), false) { dlg.dismiss(); onJuz() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = (8 * d).toInt() })
         }
         val body = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding((20 * d).toInt(), (8 * d).toInt(), (20 * d).toInt(), (22 * d).toInt())
-            addView(TextView(ctx).apply { text = "بحث وانتقال"; setTextColor(th.ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f); setTypeface(typeface, Typeface.BOLD); textAlignment = View.TEXT_ALIGNMENT_VIEW_START })
+            addView(TextView(ctx).apply { text = L.t("Search and go to", "بحث وانتقال"); setTextColor(th.ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f); setTypeface(typeface, Typeface.BOLD); textAlignment = View.TEXT_ALIGNMENT_VIEW_START })
             addView(input, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = (14 * d).toInt() })
             addView(TextView(ctx).apply {
-                text = "مثال: البقرة ٢٥٥ · ٢:٢٥٥ · يس · صفحة ٥٠"
+                text = L.t("Example: Baqarah 255 · 2:255 · Yasin · page 50", "مثال: البقرة ٢٥٥ · ٢:٢٥٥ · يس · صفحة ٥٠")
                 setTextColor((th.inkSoft and 0x00FFFFFF) or 0xAA000000.toInt()); setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
                 textAlignment = View.TEXT_ALIGNMENT_VIEW_START
                 setPadding((4 * d).toInt(), (6 * d).toInt(), (4 * d).toInt(), 0)
             })
             addView(chips, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = (14 * d).toInt() })
-            addView(chip(ctx, th, "بحث", true) { go() }.apply { setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); setTypeface(typeface, Typeface.BOLD) },
+            addView(chip(ctx, th, L.t("Search", "بحث"), true) { go() }.apply { setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); setTypeface(typeface, Typeface.BOLD) },
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = (16 * d).toInt() })
         }
         dlg = sheet(ctx, th, body, full = false)
@@ -156,7 +158,7 @@ internal object QuranSearchUi {
                 override fun onBindViewHolder(h: RecyclerView.ViewHolder, position: Int) {
                     val hit = hits[position]
                     h.itemView.findViewWithTag<TextView>("chip").text = hit.surah
-                    h.itemView.findViewWithTag<TextView>("meta").text = "آية ${ar(hit.ayah)}  ·  ص ${ar(hit.page)}"
+                    h.itemView.findViewWithTag<TextView>("meta").text = L.t("Ayah ${hit.ayah}  ·  p. ${hit.page}", "آية ${ar(hit.ayah)}  ·  ص ${ar(hit.page)}")
                     h.itemView.findViewWithTag<TextView>("body").text = hit.text
                     h.itemView.setOnClickListener { dlg.dismiss(); hit.onClick() }
                 }
@@ -170,16 +172,16 @@ internal object QuranSearchUi {
                 maxLines = 1; ellipsize = TextUtils.TruncateAt.END; textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             })
             addView(TextView(ctx).apply {
-                text = "${ar(hits.size)}${if (more) "+" else ""} آية"; setTextColor(th.inkSoft); setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                text = L.t("${hits.size}${if (more) "+" else ""} ayat", "${ar(hits.size)}${if (more) "+" else ""} آية"); setTextColor(th.inkSoft); setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
                 textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             })
         }
         val footer = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding((16 * d).toInt(), (8 * d).toInt(), (16 * d).toInt(), (16 * d).toInt())
-            addView(chip(ctx, th, "تمييز في المصحف", true) { dlg.dismiss(); onHighlight() }.apply { setTypeface(typeface, Typeface.BOLD) },
+            addView(chip(ctx, th, L.t("Highlight in the Mushaf", "تمييز في المصحف"), true) { dlg.dismiss(); onHighlight() }.apply { setTypeface(typeface, Typeface.BOLD) },
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(chip(ctx, th, "بحث جديد", false) { dlg.dismiss(); onNew() },
+            addView(chip(ctx, th, L.t("New search", "بحث جديد"), false) { dlg.dismiss(); onNew() },
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = (10 * d).toInt() })
         }
         val body = LinearLayout(ctx).apply {

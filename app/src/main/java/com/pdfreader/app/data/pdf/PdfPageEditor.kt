@@ -1,5 +1,7 @@
 package com.pdfreader.app.data.pdf
 
+import com.pdfreader.app.ui.base.L
+
 import android.content.Context
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.cos.COSBase
@@ -39,20 +41,20 @@ object PdfPageEditor {
      */
     fun rewrite(context: Context, source: File, order: List<Int>, target: File) {
         PDFBoxResourceLoader.init(context.applicationContext)
-        if (order.isEmpty()) throw PdfEditException("A PDF needs at least one page")
+        if (order.isEmpty()) throw PdfEditException(L.t("A PDF needs at least one page", "يحتاج ملف PDF إلى صفحة واحدة على الأقل"))
 
         val doc = try {
             // Scratch files instead of RAM: big scanned books must not cause an OutOfMemoryError
             PDDocument.load(source, MemoryUsageSetting.setupTempFileOnly())
         } catch (e: InvalidPasswordException) {
-            throw PdfEditException("This PDF is password-protected, so its pages can't be edited", e)
+            throw PdfEditException(L.t("This PDF is password-protected, so its pages can't be edited", "هذا الملف محمي بكلمة مرور فلا يمكن تعديل صفحاته"), e)
         } catch (e: Exception) {
-            throw PdfEditException("Couldn't open this PDF for editing: ${e.message}", e)
+            throw PdfEditException(L.t("Couldn't open this PDF for editing: ${e.message}", "تعذّر فتح هذا الملف للتعديل: ${e.message}"), e)
         }
 
         doc.use { d ->
             val count = d.numberOfPages
-            if (order.any { it !in 0 until count }) throw PdfEditException("Page list doesn't match the file")
+            if (order.any { it !in 0 until count }) throw PdfEditException(L.t("Page list doesn't match the file", "قائمة الصفحات لا تطابق الملف"))
 
             val pages = (0 until count).map { d.getPage(it) }
 
@@ -79,7 +81,7 @@ object PdfPageEditor {
                 d.save(target)
             } catch (e: Exception) {
                 target.delete()
-                throw PdfEditException("Couldn't save the edited PDF: ${e.message}", e)
+                throw PdfEditException(L.t("Couldn't save the edited PDF: ${e.message}", "تعذّر حفظ الملف المعدَّل: ${e.message}"), e)
             }
         }
     }

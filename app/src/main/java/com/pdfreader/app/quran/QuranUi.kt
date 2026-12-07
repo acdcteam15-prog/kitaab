@@ -180,7 +180,7 @@ internal object QuranThemes {
         val accent = c(R.attr.kAccentDark)          // the readable accent: deeper by day, lighter by night
         return QTheme(
             id = if (dark) "night" else "light",
-            name = if (dark) "داكن" else "فاتح",
+            name = if (dark) com.pdfreader.app.ui.base.L.t("Dark", "داكن") else com.pdfreader.app.ui.base.L.t("Light", "فاتح"),
             bg = bg, surface = c(R.attr.kSurface), ink = c(R.attr.kTextPrimary), inkSoft = c(R.attr.kTextSecondary),
             accent = accent, banner = c(R.attr.kSurfaceVariant),
             onAccent = if (ThemeColors.isLight(accent)) 0xFF1A1405.toInt() else 0xFFFFFFFF.toInt()

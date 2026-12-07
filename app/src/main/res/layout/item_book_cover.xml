@@ -20,7 +20,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:background="?attr/kSurfaceVariant"
-            android:contentDescription="Book cover"
+            android:contentDescription="@string/ui_018"
             android:scaleType="centerCrop"/>
 
         <com.google.android.material.progressindicator.LinearProgressIndicator

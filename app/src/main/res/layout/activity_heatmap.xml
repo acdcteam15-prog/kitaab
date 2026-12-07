@@ -19,31 +19,31 @@
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical" android:padding="16dp">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="Last 6 months" android:textColor="?attr/kTextSecondary"
+                android:text="@string/ui_008" android:textColor="?attr/kTextSecondary"
                 android:textSize="12sp" android:layout_marginBottom="12dp"/>
             <!-- Day labels -->
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="horizontal" android:layout_marginBottom="4dp">
                 <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                    android:layout_weight="1" android:text="Sun" android:textSize="9sp"
+                    android:layout_weight="1" android:text="@string/ui_009" android:textSize="9sp"
                     android:gravity="center" android:textColor="?attr/kTextSecondary"/>
                 <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                    android:layout_weight="1" android:text="Mon" android:textSize="9sp"
+                    android:layout_weight="1" android:text="@string/ui_010" android:textSize="9sp"
                     android:gravity="center" android:textColor="?attr/kTextSecondary"/>
                 <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                    android:layout_weight="1" android:text="Tue" android:textSize="9sp"
+                    android:layout_weight="1" android:text="@string/ui_011" android:textSize="9sp"
                     android:gravity="center" android:textColor="?attr/kTextSecondary"/>
                 <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                    android:layout_weight="1" android:text="Wed" android:textSize="9sp"
+                    android:layout_weight="1" android:text="@string/ui_012" android:textSize="9sp"
                     android:gravity="center" android:textColor="?attr/kTextSecondary"/>
                 <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                    android:layout_weight="1" android:text="Thu" android:textSize="9sp"
+                    android:layout_weight="1" android:text="@string/ui_013" android:textSize="9sp"
                     android:gravity="center" android:textColor="?attr/kTextSecondary"/>
                 <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                    android:layout_weight="1" android:text="Fri" android:textSize="9sp"
+                    android:layout_weight="1" android:text="@string/ui_014" android:textSize="9sp"
                     android:gravity="center" android:textColor="?attr/kTextSecondary"/>
                 <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                    android:layout_weight="1" android:text="Sat" android:textSize="9sp"
+                    android:layout_weight="1" android:text="@string/ui_015" android:textSize="9sp"
                     android:gravity="center" android:textColor="?attr/kTextSecondary"/>
             </LinearLayout>
             <androidx.gridlayout.widget.GridLayout

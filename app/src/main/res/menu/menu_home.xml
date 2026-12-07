@@ -2,35 +2,35 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item android:id="@+id/action_search"
-        android:title="Search"
+        android:title="@string/ui_067"
         android:icon="@drawable/ic_toolbar_search"
         app:actionViewClass="androidx.appcompat.widget.SearchView"
         app:showAsAction="always|collapseActionView"/>
     <item android:id="@+id/action_finished"
-        android:title="Finished books"
+        android:title="@string/ui_068"
         android:icon="@drawable/ic_toolbar_trophy"
         app:showAsAction="always"/>
     <item android:id="@+id/action_refresh"
-        android:title="Refresh"
+        android:title="@string/ui_069"
         android:icon="@drawable/ic_q_sync"
         app:iconTint="?attr/kOnPrimary"
         app:showAsAction="ifRoom"/>
     <!-- Library -->
     <item android:id="@+id/action_sort"
-        android:title="Sort books"
+        android:title="@string/ui_070"
         app:showAsAction="never"/>
     <item android:id="@+id/action_shelves"
-        android:title="My shelves"
+        android:title="@string/ui_071"
         app:showAsAction="never"/>
     <!-- Reading stats and the heatmap live on one screen -->
     <item android:id="@+id/action_stats"
-        android:title="Reading stats"
+        android:title="@string/ui_072"
         app:showAsAction="never"/>
     <item android:id="@+id/action_appearance"
-        android:title="Appearance"
+        android:title="@string/ui_073"
         app:showAsAction="never"/>
     <!-- Wi-Fi only, Backup &amp; restore, Sync history and Switch user are in Settings -->
     <item android:id="@+id/action_settings"
-        android:title="Settings"
+        android:title="@string/ui_074"
         app:showAsAction="never"/>
 </menu>

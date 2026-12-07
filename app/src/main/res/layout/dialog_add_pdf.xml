@@ -11,7 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:lineSpacingExtra="2dp"
-        android:text="Preview it first to delete pages, reorder them or rename the book — or upload it right away."
+        android:text="@string/ui_054"
         android:textAppearance="@style/Kitaab.Text.Caption"
         android:textSize="13sp"/>
 
@@ -20,7 +20,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:hint="Book name"
+        android:hint="@string/ui_035"
         app:endIconMode="clear_text">
 
         <com.google.android.material.textfield.TextInputEditText

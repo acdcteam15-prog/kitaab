@@ -3,11 +3,11 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item android:id="@+id/action_bookmark"
-        android:title="Bookmark Page"
+        android:title="@string/ui_075"
         android:icon="@drawable/ic_bookmark_outline"
         app:showAsAction="always"/>
     <item android:id="@+id/action_menu"
-        android:title="Reading options"
+        android:title="@string/ui_076"
         android:icon="@drawable/ic_tune"
         app:showAsAction="always"/>
 </menu>

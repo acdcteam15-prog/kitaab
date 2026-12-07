@@ -1,5 +1,7 @@
 package com.pdfreader.app.update
 
+import com.pdfreader.app.ui.base.L
+
 import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
@@ -193,7 +195,7 @@ object UpdateEngine {
             _state.value = _state.value.copy(phase = Phase.PAUSED, versionCode = code)
             Log.i(TAG, "update paused at ${_state.value.percent}%")
         } catch (e: UpdateException) {
-            _state.value = UpdateUiState(Phase.ERROR, error = e.message ?: "The update failed.", versionCode = code)
+            _state.value = UpdateUiState(Phase.ERROR, error = e.message ?: L.t("The update failed.", "فشل التحديث."), versionCode = code)
             Log.w(TAG, "update failed: ${e.message}")
         } catch (e: IOException) {
             // The line broke: the part stays and the download continues by itself when the connection is back.
@@ -201,7 +203,7 @@ object UpdateEngine {
             Log.i(TAG, "connection lost at ${_state.value.percent}%: ${e.message}")
             scheduleRetry(app, info)
         } catch (e: Exception) {
-            _state.value = UpdateUiState(Phase.ERROR, error = e.message ?: "The update failed.", versionCode = code)
+            _state.value = UpdateUiState(Phase.ERROR, error = e.message ?: L.t("The update failed.", "فشل التحديث."), versionCode = code)
             Log.w(TAG, "update failed", e)
         }
     }

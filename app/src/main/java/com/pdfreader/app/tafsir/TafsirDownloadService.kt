@@ -1,5 +1,7 @@
 package com.pdfreader.app.tafsir
 
+import com.pdfreader.app.ui.base.L
+
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -88,7 +90,7 @@ class TafsirDownloadService : Service() {
                     set(State(Phase.VERIFYING, target.length(), target.length(), null))
                     if (sha256(target) != TafsirSources.DB_SHA256) {
                         target.delete()
-                        set(State(Phase.FAILED, 0, 0, "الملف المنزَّل غير مطابق للأصل، أعد التنزيل."))
+                        set(State(Phase.FAILED, 0, 0, L.t("The downloaded file does not match the original. Download it again.", "الملف المنزَّل غير مطابق للأصل، أعد التنزيل.")))
                     } else {
                         TafsirDb.markVerified(app)
                         set(State(Phase.DONE, target.length(), target.length(), null))
@@ -96,13 +98,13 @@ class TafsirDownloadService : Service() {
                 } catch (e: com.pdfreader.app.update.UpdateCancelled) {
                     set(State(Phase.PAUSED, part.length(), TafsirSources.DB_BYTES_APPROX, null))
                 } catch (e: com.pdfreader.app.update.HttpStatusException) {
-                    set(State(Phase.FAILED, part.length(), TafsirSources.DB_BYTES_APPROX, "رفض الخادم الطلب (الرمز ${e.code}). جرّب لاحقًا."))
+                    set(State(Phase.FAILED, part.length(), TafsirSources.DB_BYTES_APPROX, L.t("The server refused the request (code ${e.code}). Try again later.", "رفض الخادم الطلب (الرمز ${e.code}). جرّب لاحقًا.")))
                 } catch (e: com.pdfreader.app.update.UpdateException) {
-                    set(State(Phase.FAILED, part.length(), TafsirSources.DB_BYTES_APPROX, "تعذّر التنزيل، جرّب لاحقًا."))
+                    set(State(Phase.FAILED, part.length(), TafsirSources.DB_BYTES_APPROX, L.t("Download failed. Try again later.", "تعذّر التنزيل، جرّب لاحقًا.")))
                 } catch (e: IOException) {
-                    set(State(Phase.FAILED, part.length(), TafsirSources.DB_BYTES_APPROX, "انقطع الاتصال. اضغط «متابعة» ليكمل من حيث توقف."))
+                    set(State(Phase.FAILED, part.length(), TafsirSources.DB_BYTES_APPROX, L.t("The connection was lost. Tap “Resume” to continue where it stopped.", "انقطع الاتصال. اضغط «متابعة» ليكمل من حيث توقف.")))
                 } catch (e: Exception) {
-                    set(State(Phase.FAILED, part.length(), TafsirSources.DB_BYTES_APPROX, "تعذّر التنزيل: ${e.message ?: ""}"))
+                    set(State(Phase.FAILED, part.length(), TafsirSources.DB_BYTES_APPROX, L.t("Download failed: ${e.message ?: ""}", "تعذّر التنزيل: ${e.message ?: ""}")))
                 } finally {
                     running = false
                     service?.let { ServiceCompat.stopForeground(it, ServiceCompat.STOP_FOREGROUND_REMOVE); it.stopSelf() }
@@ -118,18 +120,18 @@ class TafsirDownloadService : Service() {
 
         private fun build(ctx: Context, percent: Int, phase: Phase): Notification {
             if (Build.VERSION.SDK_INT >= 26) ctx.getSystemService(NotificationManager::class.java)
-                .createNotificationChannel(NotificationChannel(CHANNEL, "تنزيل التفاسير", NotificationManager.IMPORTANCE_LOW))
+                .createNotificationChannel(NotificationChannel(CHANNEL, L.t("Downloading tafsir", "تنزيل التفاسير"), NotificationManager.IMPORTANCE_LOW))
             val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, TafsirActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val pause = PendingIntent.getService(ctx, 1, Intent(ctx, TafsirDownloadService::class.java).setAction(ACTION_PAUSE),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val b = NotificationCompat.Builder(ctx, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_update)
-                .setContentTitle("تنزيل التفاسير")
-                .setContentText(if (phase == Phase.VERIFYING) "جارٍ التحقق من الملف…" else "$percent٪")
+                .setContentTitle(L.t("Downloading tafsir", "تنزيل التفاسير"))
+                .setContentText(if (phase == Phase.VERIFYING) L.t("Verifying the file…", "جارٍ التحقق من الملف…") else L.t("$percent%", "$percent٪"))
                 .setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true).setPriority(NotificationCompat.PRIORITY_LOW)
                 .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-                .addAction(0, "إيقاف مؤقت", pause)
+                .addAction(0, L.t("Pause", "إيقاف مؤقت"), pause)
             if (phase == Phase.VERIFYING) b.setProgress(0, 0, true) else b.setProgress(100, percent, false)
             return b.build()
         }

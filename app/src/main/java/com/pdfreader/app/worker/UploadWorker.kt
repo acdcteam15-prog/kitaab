@@ -1,5 +1,7 @@
 package com.pdfreader.app.worker
 
+import com.pdfreader.app.ui.base.L
+
 import android.content.Context
 import android.util.Log
 import androidx.work.*
@@ -20,7 +22,7 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         val owner = inputData.getString(K_OWNER) ?: return Result.failure()
         val file  = File(path)
         if (!file.exists() || file.length() == 0L) {
-            return Result.failure(workDataOf(K_ERROR to "The file to upload is missing"))
+            return Result.failure(workDataOf(K_ERROR to L.t("The file to upload is missing", "ملف الرفع غير موجود")))
         }
 
         setProgress(workDataOf(K_PROGRESS to 0))
@@ -41,7 +43,7 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
                 // "Not signed in" will not fix itself by retrying
                 if (e is IllegalStateException || runAttemptCount >= 4) {
                     file.delete()
-                    Result.failure(workDataOf(K_ERROR to (e.message ?: "Upload failed")))
+                    Result.failure(workDataOf(K_ERROR to (e.message ?: L.t("Upload failed", "فشل الرفع"))))
                 } else Result.retry()
             }
         )

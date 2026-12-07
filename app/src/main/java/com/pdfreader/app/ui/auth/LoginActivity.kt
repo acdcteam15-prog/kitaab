@@ -1,5 +1,7 @@
 package com.pdfreader.app.ui.auth
 
+import com.pdfreader.app.ui.base.L
+
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -118,7 +120,7 @@ class LoginActivity : com.pdfreader.app.ui.base.BaseActivity() {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     val store = DriveStore(applicationContext)
-                    val drive = store.driveService() ?: throw IllegalStateException("Not signed in to Google")
+                    val drive = store.driveService() ?: throw IllegalStateException(L.t("Not signed in to Google", "لم تسجّل الدخول إلى Google"))
                     // Creates My Drive / books / <name> when missing; returns the real folder name
                     store.resolveUserFolder(drive, typed).second
                 }
@@ -148,7 +150,7 @@ class LoginActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 GoogleSignIn.getSignedInAccountFromIntent(data).getResult(ApiException::class.java)
                 showNameStep()
             } catch (e: ApiException) {
-                Toast.makeText(this, "Sign-in failed (code ${e.statusCode})", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, L.t("Sign-in failed (code ${e.statusCode})", "فشل تسجيل الدخول (الرمز ${e.statusCode})"), Toast.LENGTH_LONG).show()
             }
         }
     }

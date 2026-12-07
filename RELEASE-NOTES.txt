@@ -1,1 +1,1 @@
-Five new widgets, azkar with reminders, memorisation mode.
+Arabic / English now covers the whole app, including Quran, prayer times, azkar and tafsir. Prayer, ayah and khatma widgets are one line.

@@ -1,5 +1,7 @@
 package com.pdfreader.app.ui.shelves
 
+import com.pdfreader.app.ui.base.L
+
 import android.content.Intent
 import android.os.Bundle
 import android.view.MenuItem
@@ -40,7 +42,7 @@ class ShelfDetailActivity : com.pdfreader.app.ui.base.BaseActivity() {
         bookAdapter = BookAdapter(
             onReadClick = { book, progress ->
                 if (book.localPath == null) {
-                    android.widget.Toast.makeText(this, "Download the book first", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(this, L.t("Download the book first", "نزّل الكتاب أولًا"), android.widget.Toast.LENGTH_SHORT).show()
                     return@BookAdapter
                 }
                 prefs.lastOpenedBookId = book.id

@@ -88,3 +88,7 @@ builds the new APK from the one already installed, checks it, and installs it.
 The first update that has patches is the one after 1.5.0: 1.4.0 and older releases were universal APKs, so 1.5.0 itself is
 a whole download. Tests: `DeltaTest`, `UpdateFlowTest`, `VersionJsonTest`, `HttpResumeTest` (run by `testDebugUnitTest`).
 
+
+
+## Language
+Settings → Appearance → Language switches the whole app between Arabic and English (or follows the phone). UI text uses `L.t(en, ar)` in Kotlin and `values-ar` resources.

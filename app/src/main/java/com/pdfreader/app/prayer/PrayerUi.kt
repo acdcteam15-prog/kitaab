@@ -1,5 +1,7 @@
 package com.pdfreader.app.prayer
 
+import com.pdfreader.app.ui.base.L
+
 import android.app.Activity
 import android.content.Context
 import android.graphics.Typeface
@@ -24,7 +26,7 @@ import com.pdfreader.app.quran.rounded
 
 /** Shared look of the prayer screens: the reader's theme (paper / white / night), gold accent, right-to-left. */
 internal object PrayerUi {
-    fun ar(s: String) = s.map { if (it in '0'..'9') '٠' + (it - '0') else it }.joinToString("")
+    fun ar(s: String) = if (!com.pdfreader.app.ui.base.L.isAr()) s else s.map { if (it in '0'..'9') '٠' + (it - '0') else it }.joinToString("")
     fun dp(ctx: Context, v: Number) = QuranUi.dp(ctx, v)
 
     /** Window colours and status-bar icons from the theme, so the bars blend with the screen. */
@@ -51,7 +53,7 @@ internal object PrayerUi {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(ctx, 6), dp(ctx, 6), dp(ctx, 6), dp(ctx, 6))
         }
-        bar.addView(iconRes(ctx, com.pdfreader.app.R.drawable.ic_q_back, "رجوع", th.ink) { onBack() })
+        bar.addView(iconRes(ctx, com.pdfreader.app.R.drawable.ic_q_back, L.t("Back", "رجوع"), th.ink) { onBack() })
         bar.addView(text(ctx, title, 19f, th.ink, true).apply { setPadding(dp(ctx, 6), 0, dp(ctx, 6), 0) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         actions.forEach { bar.addView(it) }
         return bar
@@ -113,14 +115,14 @@ internal object PrayerUi {
             }
             override fun onBindViewHolder(h: RecyclerView.ViewHolder, position: Int) {
                 val c = list[position]
-                h.itemView.findViewWithTag<TextView>("ar").text = c.ar
-                h.itemView.findViewWithTag<TextView>("en").text = c.en
+                h.itemView.findViewWithTag<TextView>("ar").text = c.label
+                h.itemView.findViewWithTag<TextView>("en").text = if (com.pdfreader.app.ui.base.L.isAr()) c.en else c.ar
                 h.itemView.setOnClickListener { dlg.dismiss(); onPick(c) }
             }
         }
         rv.adapter = adapter
         val input = EditText(ctx).apply {
-            hint = "ابحث عن مدينة"
+            hint = L.t("Search for a city", "ابحث عن مدينة")
             setHintTextColor((th.inkSoft and 0x00FFFFFF) or 0xAA000000.toInt()); setTextColor(th.ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             isSingleLine = true; layoutDirection = View.LAYOUT_DIRECTION_RTL; textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             gravity = Gravity.CENTER_VERTICAL or Gravity.START
@@ -134,7 +136,7 @@ internal object PrayerUi {
         }
         val body = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
-            addView(text(ctx, "اختر المدينة", 19f, th.ink, true).apply { setPadding(dp(ctx, 20), dp(ctx, 6), dp(ctx, 20), dp(ctx, 10)) })
+            addView(text(ctx, L.t("Choose a city", "اختر المدينة"), 19f, th.ink, true).apply { setPadding(dp(ctx, 20), dp(ctx, 6), dp(ctx, 20), dp(ctx, 10)) })
             addView(input, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(dp(ctx, 16), 0, dp(ctx, 16), dp(ctx, 8)) })
             addView(rv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         }

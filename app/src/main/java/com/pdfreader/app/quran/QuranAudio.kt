@@ -1,5 +1,7 @@
 package com.pdfreader.app.quran
 
+import com.pdfreader.app.ui.base.L
+
 import android.content.Context
 import android.net.Uri
 import androidx.annotation.OptIn
@@ -109,8 +111,8 @@ object QuranAudio {
         val out = ArrayList<MediaItem>()
         for (g in plan.from..plan.to) {
             val s = idx.surahOf(g); val a = g - s.start + 1
-            if (a == 1 && QuranData.hasBasmalaHeader(s.number)) out += item(Reciters.url(r, 1, 1), "b:$g", "${s.name} — البسملة", r)
-            val title = "${s.name} — آية ${QuranIndex.toArabicDigits(a)}"
+            if (a == 1 && QuranData.hasBasmalaHeader(s.number)) out += item(Reciters.url(r, 1, 1), "b:$g", L.t("${s.name} — Basmala", "${s.name} — البسملة"), r)
+            val title = L.t("${s.name} — Ayah $a", "${s.name} — آية ${QuranIndex.toArabicDigits(a)}")
             repeat(plan.ayahRepeat.coerceIn(1, 50)) { out += item(Reciters.url(r, s.number, a), "g:$g", title, r) }
         }
         return out
@@ -118,7 +120,7 @@ object QuranAudio {
 
     private fun item(url: String, id: String, title: String, r: Reciter) = MediaItem.Builder()
         .setUri(url).setMediaId(id).setCustomCacheKey(url)
-        .setMediaMetadata(MediaMetadata.Builder().setTitle(title).setArtist(r.name).setAlbumTitle("القرآن الكريم").build())
+        .setMediaMetadata(MediaMetadata.Builder().setTitle(title).setArtist(r.name).setAlbumTitle(L.t("The Holy Quran", "القرآن الكريم")).build())
         .build()
 
     /** Global ayah index from a mediaId ("g:12" or "b:12"), or -1. */

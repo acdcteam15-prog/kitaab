@@ -1,5 +1,7 @@
 package com.pdfreader.app.update
 
+import com.pdfreader.app.ui.base.L
+
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -92,7 +94,7 @@ class UpdateRepository(context: Context) {
             prefs.cachedVersionJson = versionText
             if (UpdateParser.isNewer(withMeta, installedCode())) CheckResult.Available(withMeta) else CheckResult.UpToDate
         } catch (e: UpdateException) {
-            CheckResult.Failed(e.message ?: "Update check failed")
+            CheckResult.Failed(e.message ?: L.t("Update check failed", "فشل التحقق من التحديث"))
         } catch (e: Exception) {
             CheckResult.Failed("Could not reach GitHub (${e.javaClass.simpleName}). Check your internet connection.")
         }
@@ -152,10 +154,10 @@ class UpdateRepository(context: Context) {
     // ---- verification ------------------------------------------------------------------------------
     private fun loadExpectedSha(info: UpdateInfo): String {
         val asset = info.sha256Asset
-            ?: throw UpdateException("This release has no checksum file (.sha256), so the update was not installed.")
+            ?: throw UpdateException(L.t("This release has no checksum file (.sha256), so the update was not installed.", "هذا الإصدار بلا ملف بصمة (.sha256) فلم يُثبَّت التحديث."))
         val text = readText(assetUrl(asset), json = false)
         return UpdateParser.parseSha256(text)
-            ?: throw UpdateException("The checksum file of this release is not valid.")
+            ?: throw UpdateException(L.t("The checksum file of this release is not valid.", "ملف البصمة لهذا الإصدار غير صالح."))
     }
 
     /** Package name and build of a finished APK: it must be this app, and the build the release says. */
@@ -167,7 +169,7 @@ class UpdateRepository(context: Context) {
         } else {
             pm.getPackageArchiveInfo(file.path, 0)
         }
-        val pi = archive ?: throw UpdateException("The downloaded file is not a valid app package.")
+        val pi = archive ?: throw UpdateException(L.t("The downloaded file is not a valid app package.", "الملف الذي تم تنزيله ليس حزمة تطبيق صالحة."))
         if (pi.packageName != appContext.packageName) {
             throw UpdateException("The downloaded file belongs to a different app (${pi.packageName}).")
         }
@@ -197,7 +199,7 @@ class UpdateRepository(context: Context) {
         val startHost = URL(url).host
         var hops = 0
         while (true) {
-            if (!current.startsWith("https://")) throw UpdateException("The update address is not https.")
+            if (!current.startsWith("https://")) throw UpdateException(L.t("The update address is not https.", "عنوان التحديث ليس https."))
             val conn = URL(current).openConnection() as HttpURLConnection
             try {
                 conn.instanceFollowRedirects = false
@@ -213,8 +215,8 @@ class UpdateRepository(context: Context) {
                 val code = conn.responseCode
                 when {
                     code in listOf(301, 302, 303, 307, 308) -> {
-                        val loc = conn.getHeaderField("Location") ?: throw UpdateException("Bad redirect from GitHub.")
-                        if (++hops > 6) throw UpdateException("Too many redirects.")
+                        val loc = conn.getHeaderField("Location") ?: throw UpdateException(L.t("Bad redirect from GitHub.", "إعادة توجيه غير صالحة من GitHub."))
+                        if (++hops > 6) throw UpdateException(L.t("Too many redirects.", "إعادة توجيه كثيرة جدًا."))
                         current = URL(URL(current), loc).toString()
                     }
                     code == 200 -> {
@@ -223,12 +225,12 @@ class UpdateRepository(context: Context) {
                     }
                     code == 404 -> throw UpdateException(
                         if (prefs.token.isEmpty())
-                            "No release found. If the repository is private, add a GitHub token below."
-                        else "No release found (or the token cannot read this repository)."
+                            L.t("No release found. If the repository is private, add a GitHub token below.", "لم يتم العثور على إصدار. إذا كان المستودع خاصًا فأضف رمز GitHub بالأسفل.")
+                        else L.t("No release found (or the token cannot read this repository).", "لم يتم العثور على إصدار (أو أن الرمز لا يستطيع قراءة المستودع).")
                     )
-                    code == 401 -> throw UpdateException("GitHub refused the token. Check it and try again.")
-                    code == 403 || code == 429 -> throw UpdateException("GitHub is limiting requests right now. Try again in a while.")
-                    else -> throw UpdateException("GitHub answered with error $code.")
+                    code == 401 -> throw UpdateException(L.t("GitHub refused the token. Check it and try again.", "رفض GitHub الرمز. تحقق منه وأعد المحاولة."))
+                    code == 403 || code == 429 -> throw UpdateException(L.t("GitHub is limiting requests right now. Try again in a while.", "يحدّ GitHub الطلبات حاليًا. أعد المحاولة بعد قليل."))
+                    else -> throw UpdateException(L.t("GitHub answered with error $code.", "ردّ GitHub بالخطأ $code."))
                 }
             } finally {
                 conn.disconnect()

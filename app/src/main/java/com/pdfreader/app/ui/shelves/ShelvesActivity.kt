@@ -1,5 +1,7 @@
 package com.pdfreader.app.ui.shelves
 
+import com.pdfreader.app.ui.base.L
+
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -44,7 +46,7 @@ class ShelvesActivity : com.pdfreader.app.ui.base.BaseActivity() {
         driveRepo    = DriveRepository(this)
 
         setSupportActionBar(binding.toolbar)
-        supportActionBar?.apply { title = "My Shelves"; setDisplayHomeAsUpEnabled(true) }
+        supportActionBar?.apply { title = L.t("My Shelves", "أرففي"); setDisplayHomeAsUpEnabled(true) }
 
         binding.fabAddShelf.setOnClickListener { showCreateShelfDialog() }
 
@@ -105,7 +107,7 @@ class ShelvesActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun openBook(book: Book, progress: ReadingProgress?) {
         if (book.localPath == null) {
-            android.widget.Toast.makeText(this, "Download the book first", android.widget.Toast.LENGTH_SHORT).show()
+            android.widget.Toast.makeText(this, L.t("Download the book first", "نزّل الكتاب أولًا"), android.widget.Toast.LENGTH_SHORT).show()
             return
         }
         prefs.lastOpenedBookId = book.id
@@ -121,27 +123,27 @@ class ShelvesActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun showCreateShelfDialog() {
         val input = EditText(this).apply {
-            hint = "Shelf name (e.g. Religion, Science…)"
+            hint = L.t("Shelf name (e.g. Religion, Science…)", "اسم الرف (مثل: دين، علوم…)")
             setPadding(48, 16, 48, 16)
         }
         AlertDialog.Builder(this)
-            .setTitle("New Shelf")
+            .setTitle(L.t("New Shelf", "رف جديد"))
             .setView(input)
-            .setPositiveButton("Create") { _, _ ->
+            .setPositiveButton(L.t("Create", "إنشاء")) { _, _ ->
                 val name = input.text.toString().trim()
                 if (name.isNotEmpty()) {
                     android.widget.Toast.makeText(this,
-                        "Shelf \"$name\" created. Long-press a book to assign it.",
+                        L.t("Shelf \"$name\" created. Long-press a book to assign it.", "تم إنشاء الرف «$name». اضغط مطولًا على كتاب لإضافته."),
                         android.widget.Toast.LENGTH_LONG).show()
                 }
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(L.t("Cancel", "إلغاء"), null)
             .show()
     }
 
     private fun showRenameShelfDialog(oldName: String) {
         if (oldName == "Uncategorized") {
-            android.widget.Toast.makeText(this, "Cannot rename Uncategorized", android.widget.Toast.LENGTH_SHORT).show()
+            android.widget.Toast.makeText(this, L.t("Cannot rename Uncategorized", "لا يمكن إعادة تسمية «غير مصنّف»"), android.widget.Toast.LENGTH_SHORT).show()
             return
         }
         val input = EditText(this).apply {
@@ -149,9 +151,9 @@ class ShelvesActivity : com.pdfreader.app.ui.base.BaseActivity() {
             setPadding(48, 16, 48, 16)
         }
         AlertDialog.Builder(this)
-            .setTitle("Rename Shelf")
+            .setTitle(L.t("Rename Shelf", "إعادة تسمية الرف"))
             .setView(input)
-            .setPositiveButton("Rename") { _, _ ->
+            .setPositiveButton(L.t("Rename", "إعادة تسمية")) { _, _ ->
                 val newName = input.text.toString().trim()
                 if (newName.isNotEmpty() && newName != oldName) {
                     lifecycleScope.launch {
@@ -161,11 +163,11 @@ class ShelvesActivity : com.pdfreader.app.ui.base.BaseActivity() {
                             progressRepo.setCategory(book.id, prefs.currentUser, newName)
                         }
                         android.widget.Toast.makeText(this@ShelvesActivity,
-                            "Renamed to \"$newName\"", android.widget.Toast.LENGTH_SHORT).show()
+                            L.t("Renamed to \"$newName\"", "أُعيدت التسمية إلى «$newName»"), android.widget.Toast.LENGTH_SHORT).show()
                     }
                 }
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(L.t("Cancel", "إلغاء"), null)
             .show()
     }
 
@@ -202,9 +204,9 @@ class ShelfListAdapter(
         val books = shelfMap[name] ?: emptyList()
 
         holder.tvName.text  = name
-        holder.tvCount.text = "${books.size} book${if (books.size != 1) "s" else ""}"
+        holder.tvCount.text = L.t("${books.size} book${if (books.size != 1) "s" else ""}", "${books.size} كتاب")
         holder.tvPreview.text = books.take(3).joinToString(" • ") { it.first.name }
-            .ifEmpty { "No books yet" }
+            .ifEmpty { L.t("No books yet", "لا كتب بعد") }
 
         holder.itemView.setOnClickListener { onShelfClick(name) }
         holder.itemView.setOnLongClickListener { onShelfRename(name); true }
