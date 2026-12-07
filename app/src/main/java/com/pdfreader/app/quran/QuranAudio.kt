@@ -103,6 +103,7 @@ object QuranAudio {
      * the first ayah of a surah (taken from Al-Fatiha 1 of the same reciter, as the reciters themselves do).
      */
     fun items(ctx: Context, plan: Plan): List<MediaItem> {
+        if (plan.reciter.startsWith(ReadingReciters.PREFIX)) return ReadingAudio.items(ctx, plan)
         val idx = QuranData.index(ctx)
         val r = Reciters.byId(plan.reciter)
         val out = ArrayList<MediaItem>()

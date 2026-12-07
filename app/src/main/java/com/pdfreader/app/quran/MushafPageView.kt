@@ -21,6 +21,8 @@ internal interface MushafSource {
     fun hlWords(g: Int): BooleanArray?     // search highlight per word, or null
     fun headerLeft(page: Int): String      // e.g. "الجزء ٣"
     fun headerRight(page: Int): String     // e.g. "البقرة"
+    val typeface: android.graphics.Typeface?   // the reading's own font, or null for the default Amiri Quran
+    val basmala: String                    // the basmala row as written in this reading
 }
 
 /**
@@ -40,7 +42,7 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
     private class Line(val kind: Int, val top: Float, val surah: Int, val cells: List<Cell>, val scale: Float)
 
     private val d = ctx.resources.displayMetrics.density
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = QuranUi.quranTypeface(ctx) }
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = src.typeface ?: QuranUi.quranTypeface(ctx) }
     private val small = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -156,9 +158,9 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
                 2 -> {
                     paint.color = th.ink
                     paint.textSize = textSize
-                    var wd = paint.measureText(QuranData.BASMALA)
+                    var wd = paint.measureText(src.basmala)
                     if (wd > colW) { paint.textSize = textSize * colW / wd; wd = colW }
-                    c.drawText(QuranData.BASMALA, colLeft + (colW - wd) / 2f, cy + paint.textSize * 0.25f, paint)
+                    c.drawText(src.basmala, colLeft + (colW - wd) / 2f, cy + paint.textSize * 0.25f, paint)
                     paint.textSize = textSize
                 }
                 else -> {

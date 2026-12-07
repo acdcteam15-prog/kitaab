@@ -1,1 +1,1 @@
-Quran full screen: double tap anywhere to exit or enter it, and a see-through player appears over the page while a recitation plays.
+Quran: new readings Warsh, Qalun, Al-Duri and Shu'ba as printed pages with their own fonts, one shared khitma progress mark, and recitation for Warsh, Qalun and Shu'ba (choose with the book icon on the Quran screen).

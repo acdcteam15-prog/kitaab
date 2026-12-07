@@ -8,7 +8,7 @@ package com.pdfreader.app.quran
  * Row syntax (rows of a page are separated by '|'):  H<surah> banner · B basmala · T<item>,<item>,…
  * item:  g.a.b = words a..b (0-based) of ayah g · g.e = its end-of-ayah ring · Q = rub' al-hizb sign.
  */
-class MushafLayout(pageLines: List<String>) {
+class MushafLayout(pageLines: List<String>, val total: Int = QuranIndex.TOTAL) {
 
     class Item(val kind: Int, val g: Int, val from: Int, val to: Int) {
         companion object { const val WORDS = 0; const val END = 1; const val QUARTER = 2 }
@@ -21,8 +21,8 @@ class MushafLayout(pageLines: List<String>) {
     }
 
     val pages: List<List<Row>>
-    private val firstPage = IntArray(QuranIndex.TOTAL) { -1 }
-    private val lastPage = IntArray(QuranIndex.TOTAL) { -1 }
+    private val firstPage = IntArray(total) { -1 }
+    private val lastPage = IntArray(total) { -1 }
     /** First ayah that begins on each page (0-based page index). */
     val startAyah = IntArray(PAGES)
     /** Last ayah that has words on each page. */
@@ -46,7 +46,7 @@ class MushafLayout(pageLines: List<String>) {
                             if (t == "Q") { items += Item(Item.QUARTER, -1, 0, 0); continue }
                             val f = t.split('.')
                             val g = f[0].toInt()
-                            if (g !in 0 until QuranIndex.TOTAL) throw IllegalArgumentException("pages.txt: bad ayah $g")
+                            if (g !in 0 until total) throw IllegalArgumentException("pages.txt: bad ayah $g")
                             if (f[1] == "e") items += Item(Item.END, g, 0, 0)
                             else items += Item(Item.WORDS, g, f[1].toInt(), f[2].toInt())
                             if (firstPage[g] < 0) firstPage[g] = p
@@ -63,18 +63,18 @@ class MushafLayout(pageLines: List<String>) {
             startAyah[p] = lo
         }
         pages = all
-        for (g in 0 until QuranIndex.TOTAL) require(firstPage[g] >= 0) { "pages.txt: ayah $g is missing" }
+        for (g in 0 until total) require(firstPage[g] >= 0) { "pages.txt: ayah $g is missing" }
         // The first ayah that *begins* on a page (a page can open with the end of an ayah from the page before).
         val begins = IntArray(PAGES) { -1 }
-        for (g in 0 until QuranIndex.TOTAL) { val p = firstPage[g]; if (begins[p] < 0) begins[p] = g }
+        for (g in 0 until total) { val p = firstPage[g]; if (begins[p] < 0) begins[p] = g }
         for (p in 0 until PAGES) if (begins[p] >= 0) startAyah[p] = begins[p]
     }
 
     /** 0-based page on which ayah [g] begins. */
-    fun pageOfAyah(g: Int): Int = firstPage[g.coerceIn(0, QuranIndex.TOTAL - 1)]
+    fun pageOfAyah(g: Int): Int = firstPage[g.coerceIn(0, total - 1)]
 
     /** Last page (0-based) holding words of ayah [g]. */
-    fun lastPageOfAyah(g: Int): Int = lastPage[g.coerceIn(0, QuranIndex.TOTAL - 1)]
+    fun lastPageOfAyah(g: Int): Int = lastPage[g.coerceIn(0, total - 1)]
 
     companion object { const val PAGES = 604 }
 }

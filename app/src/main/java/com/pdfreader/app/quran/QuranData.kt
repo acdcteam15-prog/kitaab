@@ -34,6 +34,22 @@ object QuranData {
         _mushaf ?: MushafLayout(ctx.assets.open("quran/pages.txt").bufferedReader(Charsets.UTF_8).readLines()).also { _mushaf = it }
     }
 
+    private val readings = HashMap<String, ReadingData>()
+    private val readingFonts = HashMap<String, android.graphics.Typeface?>()
+
+    /** A non-Hafs reading (text, printed pages, numbering), loaded once. Call off the main thread the first time. */
+    fun reading(ctx: Context, id: String): ReadingData = synchronized(readings) {
+        readings.getOrPut(id) {
+            fun lines(name: String) = ctx.assets.open("quran/readings/$name").bufferedReader(Charsets.UTF_8).readLines()
+            ReadingData(Readings.byId(id), lines("$id.txt").filter { it.isNotEmpty() }, lines("$id.meta"), lines("$id.pg").filter { it.isNotEmpty() })
+        }
+    }
+
+    /** The KFGQPC font that draws a reading's text (null if it cannot be loaded; the default font is used then). */
+    fun readingFont(ctx: Context, id: String): android.graphics.Typeface? = synchronized(readingFonts) {
+        readingFonts.getOrPut(id) { runCatching { android.graphics.Typeface.createFromAsset(ctx.assets, "quran/readings/fonts/$id.ttf") }.getOrNull() }
+    }
+
     fun ayat(ctx: Context): List<String> = _ayat ?: synchronized(this) {
         _ayat ?: lines(ctx, "quran.txt").also { check(it.size == QuranIndex.TOTAL) { "quran.txt is damaged" }; _ayat = it }
     }

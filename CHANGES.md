@@ -1,3 +1,21 @@
+# Booky 1.9.0 — change report (Quran: other readings)
+
+- **Four more readings** next to Hafs: ورش عن نافع، قالون عن نافع، الدوري عن أبي عمرو، شعبة عن عاصم. Choose with 📖 on the Quran home screen
+  (the Quran opens in it) or «القراءة» in the reader menu (pop-up).
+- Each reading is shown as **its own printed mushaf page** (15 lines, 604 pages, its own words, signs and ayah numbers), drawn with its own
+  King Fahd Complex (KFGQPC) font, because the words and the ayah counting differ from Hafs (Warsh and Qalun count 6214 ayat, Al-Duri 6217).
+  The text is not edited. Page, line and ayah data come from the quran-ws dataset (CC BY 4.0); credits are in the menu «مصادر القراءات والتسجيلات».
+- **One progress mark for all readings**: it is kept in Hafs numbering and converted by surah and ayah, so switching reading keeps your place
+  (where a reading divides an ayah differently, the nearest ayah is used). Notes, history and the widget work as before.
+- **Recitation** for Warsh (4 reciters), Qalun (2) and Shu'ba (1): the recordings are one file per surah, and each ayah is played as a slice of it,
+  with the same highlight, repeat and skip as Hafs. The ayah timings (about 0.6 MB per reciter) are downloaded once from QUD Technologies - Quranic
+  Universal Audio, then work offline. **Al-Duri is text only**: no per-ayah source was found.
+- The tafsir, search, intro and the list view stay in Hafs; a reading is shown as printed pages only (the menu says so).
+- The app grows by about 7 MB (text, pages and fonts of the four readings).
+- Tests: every reading has 604 pages of 15 rows, every word shown once and in order, every ayah has its ring, the Hafs map round-trips, timings parsing.
+
+---
+
 # Booky 1.8.1 — change report (Quran full screen: double tap anywhere, see-through player)
 
 - **Double tap anywhere** now turns full screen off (and on again): on the text, the margins, the page header/footer, over the player.

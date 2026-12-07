@@ -1,0 +1,14 @@
+Readings (qira'at) in Booky: Warsh and Qalun an Nafi', Al-Duri an Abi Amr, Shu'ba an Asim.
+
+Text, page and line layout and the matching fonts
+  Qur'an text and fonts (UthmanicWarsh, UthmanicQaloun, UthmanicDouri, UthmanicShubah):
+  King Fahd Glorious Qur'an Printing Complex (KFGQPC), qurancomplex.gov.sa. Their text and fonts are not changed
+  and remain under KFGQPC's own terms.
+  Word, ayah, page and line data and the Hafs ayah-number map: "quran-text" by Quran.ws, CC BY 4.0
+  (https://github.com/quran-ws/quran-text), converted with tools/quran/build_readings.py.
+
+Recitation (Warsh, Qalun, Shu'ba)
+  The recordings belong to their reciters and sources (MP3Quran, QuranicAudio, Way2Quran); Booky streams them
+  and plays each ayah as a slice of its surah file.
+  Ayah timings: QUD Technologies - Quranic Universal Audio (QUA Dataset License 1.0). Booky downloads them from
+  QUA's release on first use; they are not part of the app.

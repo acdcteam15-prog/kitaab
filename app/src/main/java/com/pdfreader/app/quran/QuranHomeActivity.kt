@@ -72,6 +72,7 @@ class QuranHomeActivity : BaseActivity() {
         top.addView(QuranUi.iconButton(this, "→", "رجوع") { finish() })
         top.addView(QuranUi.quranText(this, 24f).apply { text = "القرآن الكريم"; setLineSpacing(0f, 1f) },
             QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        top.addView(QuranUi.iconButton(this, "📖", "القراءة") { chooseReading() })
         top.addView(QuranUi.iconButton(this, "🎙", "القارئ") { chooseReciter() })
         root.addView(top)
 
@@ -118,6 +119,21 @@ class QuranHomeActivity : BaseActivity() {
         list.adapter = adapter
         root.addView(list, QuranUi.lp(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(root)
+    }
+
+    /** Pop-up to choose the reading (qira'a) the Quran opens in; the reader applies it when it opens. */
+    private fun chooseReading() {
+        val ui = getSharedPreferences("quran_ui", Context.MODE_PRIVATE)
+        val cur = Readings.all.indexOfFirst { it.id == ui.getString("reading", Readings.HAFS) }.coerceAtLeast(0)
+        val names = Readings.all.map { r ->
+            r.name + if (r.id != Readings.HAFS && ReadingReciters.forReading(r.id).isEmpty()) "  (نص بلا صوت)" else ""
+        }.toTypedArray()
+        AlertDialog.Builder(this).setTitle("اختر القراءة")
+            .setSingleChoiceItems(names, cur) { d, i ->
+                ui.edit().putString("reading", Readings.all[i].id).apply()
+                d.dismiss()
+                android.widget.Toast.makeText(this, "ستفتح السورة بقراءة ${Readings.all[i].name}", android.widget.Toast.LENGTH_SHORT).show()
+            }.setNegativeButton("إلغاء", null).show()
     }
 
     private fun cardText() = QuranUi.text(this, "", 14f).apply {
