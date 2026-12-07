@@ -1,3 +1,11 @@
+# Booky 1.11.1 — change report (lighter main page)
+
+- **Library header**: the search bar is gone; a magnifier in the toolbar opens a search field over the toolbar (the library filters as you type, closing it clears the filter).
+  The blue header is smaller (smaller greeting, goal ring and padding).
+- **Finished shelf** removed from the page; a small trophy button in the toolbar opens the Finished list.
+- **«كلمة كاملة»** removed from the Quran home and the reader's search sheet (search matches words as before, not whole-word only).
+- Not tested on a phone: the toolbar search field and the smaller header.
+
 # Booky 1.11.0 — change report (Quran home, prayer card on the main page)
 
 - **Prayer times moved out of the Quran**: a card on the main (library) page shows the next prayer, a live countdown and the five times; tap it for

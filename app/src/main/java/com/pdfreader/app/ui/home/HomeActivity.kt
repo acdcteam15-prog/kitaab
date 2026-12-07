@@ -711,21 +711,12 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
             CoverItem(p.bookId, com.pdfreader.app.data.model.prettyTitle(p.bookName.ifEmpty { "Book" }),
                 sdf.format(Date(p.finishedAt)), finishedCover(p.bookId))
         })
-        binding.sectionFinished.visibility = if (finishedCount > 0) View.VISIBLE else View.GONE
-        binding.tvFinishedHeader.text = "See all ($finishedCount) ›"
+        // the Finished shelf is no longer on the page: a small trophy button in the toolbar opens it
+        binding.sectionFinished.visibility = View.GONE
     }
 
     // ── Search ────────────────────────────────────────────────────────────────
-    private fun setupSearch() {
-        binding.searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-            override fun onQueryTextSubmit(q: String?) = false
-            override fun onQueryTextChange(q: String?): Boolean {
-                currentSearch = q?.trim() ?: ""
-                applyFilters()
-                return true
-            }
-        })
-    }
+    private fun setupSearch() { /* the magnifier in the toolbar (see onCreateOptionsMenu) replaces the old search bar */ }
 
     // ── Filters ───────────────────────────────────────────────────────────────
     private fun applyFilters() {
@@ -1116,6 +1107,23 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_home, menu)
+        // Search is the magnifier in the toolbar: it opens a search field over the toolbar and filters the library as you type
+        val item = menu.findItem(R.id.action_search)
+        val sv = item.actionView as androidx.appcompat.widget.SearchView
+        sv.queryHint = "Search your library…"
+        sv.maxWidth = Int.MAX_VALUE
+        sv.setOnQueryTextListener(object : androidx.appcompat.widget.SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(q: String?) = false
+            override fun onQueryTextChange(q: String?): Boolean {
+                currentSearch = q?.trim() ?: ""
+                applyFilters()
+                return true
+            }
+        })
+        item.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
+            override fun onMenuItemActionExpand(i: MenuItem) = true
+            override fun onMenuItemActionCollapse(i: MenuItem): Boolean { currentSearch = ""; applyFilters(); return true }
+        })
         return true
     }
 

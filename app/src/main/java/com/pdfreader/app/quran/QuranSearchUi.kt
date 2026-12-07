@@ -66,7 +66,7 @@ internal object QuranSearchUi {
     fun showSearch(ctx: Context, th: QTheme, initial: String, whole: Boolean, onGo: (String, Boolean) -> Unit, onSurahs: () -> Unit, onJuz: () -> Unit) {
         val d = ctx.resources.displayMetrics.density
         lateinit var dlg: BottomSheetDialog
-        var wholeWord = whole
+        val wholeWord = false   // the whole-word option was removed
         val input = EditText(ctx).apply {
             hint = "ابحث أو انتقل"
             setHintTextColor((th.inkSoft and 0x00FFFFFF) or 0xAA000000.toInt())
@@ -86,16 +86,9 @@ internal object QuranSearchUi {
             if (q.isEmpty()) return
             dlg.dismiss(); onGo(q, wholeWord)
         }
-        val wholeChip = chip(ctx, th, "كلمة كاملة", wholeWord) {}
-        wholeChip.setOnClickListener {
-            wholeWord = !wholeWord
-            wholeChip.setTextColor(if (wholeWord) th.onAccent else th.ink)
-            wholeChip.background = if (wholeWord) rounded(th.accent, 22f, ctx) else rounded(th.bg, 22f, ctx, (th.inkSoft and 0x00FFFFFF) or 0x44000000, 1f)
-        }
         val chips = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
-            addView(wholeChip)
-            addView(chip(ctx, th, "السور", false) { dlg.dismiss(); onSurahs() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = (8 * d).toInt() })
+            addView(chip(ctx, th, "السور", false) { dlg.dismiss(); onSurahs() })
             addView(chip(ctx, th, "الأجزاء", false) { dlg.dismiss(); onJuz() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = (8 * d).toInt() })
         }
         val body = LinearLayout(ctx).apply {

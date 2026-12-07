@@ -30,7 +30,6 @@ object Motion {
         // Home: the greeting block, search bar and goal ring settle in one after the other
         activity.findViewById<View>(R.id.tvGreeting)?.let { slideIn(it, fromX = -18 * d, delay = 60) }
         activity.findViewById<View>(R.id.tvHeaderSubtitle)?.let { slideIn(it, fromX = -18 * d, delay = 130) }
-        activity.findViewById<View>(R.id.searchView)?.let { slideIn(it, fromY = 14 * d, delay = 190) }
         activity.findViewById<View>(R.id.goalRing)?.let { v ->
             v.scaleX = 0.5f; v.scaleY = 0.5f
             v.animate().scaleX(1f).scaleY(1f).setStartDelay(220).setDuration(420)

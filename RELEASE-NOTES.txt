@@ -1,1 +1,1 @@
-New: prayer card on the main page, modern Quran home screen in the reader theme, page number beside the Juz' in full screen.
+Main page: magnifier and trophy buttons in the toolbar, smaller header, Finished shelf moved to the trophy button. Removed whole-word option in Quran search.

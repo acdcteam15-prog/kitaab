@@ -34,10 +34,9 @@ class QuranHomeActivity : BaseActivity() {
     private val store by lazy { QuranStore.get(this) }
     private lateinit var adapter: QRowAdapter
     private lateinit var th: QTheme
-    private var wholeWord = false
+    private val wholeWord = false   // the whole-word option was removed
 
     private lateinit var search: EditText
-    private lateinit var wholeChip: TextView
     private lateinit var cMain: TextView
     private lateinit var cSub: TextView
     private lateinit var kLabel: TextView
@@ -100,11 +99,6 @@ class QuranHomeActivity : BaseActivity() {
         sbox.addView(search, QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         sbox.addView(iconRes(this, R.drawable.ic_q_search, "بحث", th.accent) { runSearch() })
         root.addView(sbox, QuranUi.lp().apply { setMargins(P.dp(this@QuranHomeActivity, 14), P.dp(this@QuranHomeActivity, 6), P.dp(this@QuranHomeActivity, 14), 0) })
-        wholeChip = P.pill(this, th, "كلمة كاملة", false) {
-            wholeWord = !wholeWord; styleWhole()
-        }.apply { setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12.5f); setPadding(P.dp(context, 12), P.dp(context, 6), P.dp(context, 12), P.dp(context, 6)) }
-        root.addView(wholeChip, QuranUi.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(P.dp(this@QuranHomeActivity, 14), P.dp(this@QuranHomeActivity, 8), 0, 0) })
-
         // Two cards: continue reading and the khitma
         fun infoCard(label: String?, onClick: () -> Unit): Triple<TextView, TextView, TextView> {
             val c = P.card(this, th, 14, 20f)
@@ -144,15 +138,9 @@ class QuranHomeActivity : BaseActivity() {
         list.setPadding(0, 0, 0, P.dp(this, 20))
         root.addView(list, QuranUi.lp(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(root)
-        styleWhole()
     }
 
     private lateinit var cardsRow: LinearLayout
-
-    private fun styleWhole() {
-        wholeChip.setTextColor(if (wholeWord) th.onAccent else th.ink)
-        wholeChip.background = if (wholeWord) rounded(th.accent, 22f, this) else rounded(th.bg, 22f, this, (th.inkSoft and 0x00FFFFFF) or 0x44000000, 1f)
-    }
 
     /** Pop-up to choose the reading (qira'a) the Quran opens in; the reader applies it when it opens. */
     private fun chooseReading() {
