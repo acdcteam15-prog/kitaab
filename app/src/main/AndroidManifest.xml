@@ -12,6 +12,15 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- Prayer times: alarms on time, location for the place, vibration, silent mode after the adhan -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+
     <!-- Android 11+: lets the app see the phone's text-to-speech engine (read aloud) -->
     <queries>
         <intent>
@@ -64,6 +73,29 @@
                 <action android:name="androidx.media3.session.MediaSessionService" />
             </intent-filter>
         </service>
+
+        <!-- Prayer times -->
+        <activity android:name=".prayer.PrayerActivity" android:exported="false" />
+        <activity android:name=".prayer.PrayerMonthActivity" android:exported="false" />
+        <activity android:name=".prayer.PrayerQiblaActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".prayer.PrayerSettingsActivity" android:exported="false" />
+        <service android:name=".prayer.PrayerAdhanService" android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <receiver android:name=".prayer.PrayerReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="com.pdfreader.app.prayer.FIRE" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".prayer.PrayerWidget" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_prayer_info" />
+        </receiver>
 
         <!-- In-app updates -->
         <activity android:name=".update.UpdateActivity" android:exported="false" />

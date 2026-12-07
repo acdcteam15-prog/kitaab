@@ -72,6 +72,7 @@ class QuranHomeActivity : BaseActivity() {
         top.addView(QuranUi.iconButton(this, "→", "رجوع") { finish() })
         top.addView(QuranUi.quranText(this, 24f).apply { text = "القرآن الكريم"; setLineSpacing(0f, 1f) },
             QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        top.addView(QuranUi.iconButton(this, "🕌", "مواقيت الصلاة") { startActivity(Intent(this, com.pdfreader.app.prayer.PrayerActivity::class.java)) })
         top.addView(QuranUi.iconButton(this, "📖", "القراءة") { chooseReading() })
         top.addView(QuranUi.iconButton(this, "🎙", "القارئ") { chooseReciter() })
         root.addView(top)

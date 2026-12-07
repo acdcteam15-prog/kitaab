@@ -1,3 +1,20 @@
+# Booky 1.10.0 — change report (Prayer times, camera fix)
+
+- **Prayer times** (new): menu «🕌 مواقيت الصلاة» in the library menu and the 🕌 button on the Quran screen.
+  - Times are calculated on the phone, offline, with the UAE official method tuned to match the table you sent: Abu Dhabi on 7 Dec 2026
+    gives 05:32 · 06:50 · 12:16 · 15:15 · 17:37 · 18:55 (checked by a test). Other methods: Umm al-Qura, MWL, Egypt, Karachi, ISNA, Kuwait, Qatar, Gulf, Singapore, Turkey; Asr standard or Hanafi.
+  - Place: automatic by GPS, any of about 140 cities (Arabic or English search, all emirates included), or typed coordinates.
+  - Main screen: next prayer with a live countdown, the six times, Hijri and Gregorian date, day by day, midnight and last third of the night.
+  - Alerts per time: the adhan (a foreground player with a Stop button, works with the screen off and after a restart), a short tone, or none;
+    reminder 5-30 minutes before; optional silent mode after the adhan; your own adhan file (and a separate one for Fajr) copied into the app.
+  - Settings: method, Hijri day shift, minute adjustment per time, «مطابقة جدول» (type the six times of any printed table and the app matches it), permissions status.
+  - Month table, Qibla compass (phone sensor, turns green and vibrates when you face the Kaaba), home-screen widget with countdown.
+  - Alarms: one exact alarm for the next event, re-armed after a restart, an update, a clock or time-zone change, at every app start and every 6 hours.
+- **Full screen camera band**: the page now really draws under the camera (the white strip is gone) and the top line uses that band.
+- **Search results**: the ayah text is now in the reader's text colour (it was dark blue on dark), with the surah chip clearly apart.
+- Menu: «المصادر» removed.
+- Not tested on a phone (no SDK here): all of this UI, the alarms, the adhan player, GPS, the compass and the widget. The adhan sound itself is not bundled (no free recording could be verified): choose a file in the settings; until then a short built-in chime plays.
+
 # Booky 1.9.1 — change report (Quran: top line, search, menu)
 
 - The corner full-screen button is **removed**. Full screen ends with a double tap anywhere, or the Back button (it shows the bars).

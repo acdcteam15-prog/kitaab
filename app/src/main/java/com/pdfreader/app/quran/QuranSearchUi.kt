@@ -27,7 +27,7 @@ internal class SearchHit(val surah: String, val ayah: Int, val page: Int, val te
  */
 internal object QuranSearchUi {
 
-    private fun sheet(ctx: Context, th: QTheme, content: View, full: Boolean): BottomSheetDialog {
+    internal fun sheet(ctx: Context, th: QTheme, content: View, full: Boolean): BottomSheetDialog {
         val d = ctx.resources.displayMetrics.density
         val dlg = BottomSheetDialog(ctx)
         val box = LinearLayout(ctx).apply {
@@ -153,10 +153,10 @@ internal object QuranSearchUi {
                     }
                     val meta = TextView(ctx).apply {
                         setTextColor(th.inkSoft); setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); tag = "meta"
-                        setPadding((10 * d).toInt(), 0, 0, 0)
+                        setPaddingRelative((10 * d).toInt(), 0, 0, 0)
                     }
                     head.addView(chipTv); head.addView(meta)
-                    val body = QuranUi.quranText(ctx, 21f).apply { tag = "body"; setPadding(0, (10 * d).toInt(), 0, 0); setLineSpacing(0f, 1.25f) }
+                    val body = QuranUi.quranText(ctx, 22f).apply { tag = "body"; setTextColor(th.ink); setPadding(0, (12 * d).toInt(), 0, 0); setLineSpacing(0f, 1.3f); textAlignment = View.TEXT_ALIGNMENT_VIEW_START }
                     card.addView(head); card.addView(body)
                     return object : RecyclerView.ViewHolder(card) {}
                 }

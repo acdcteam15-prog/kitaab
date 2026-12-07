@@ -16,6 +16,10 @@ Hafs, Warsh, Qalun, Al-Duri and Shu'ba. Each non-Hafs reading has its own printe
 built by `tools/quran/build_readings.py`); the khitma mark stays in Hafs numbering and is converted. Recitation: Warsh, Qalun, Shu'ba
 (per-surah files sliced by QUD verse timings, downloaded on first use). Al-Duri: text only.
 
+## Prayer times (since 1.10.0)
+
+Offline calculation (UAE official method matched to the Abu Dhabi table, plus other methods), GPS or city, alerts with adhan, reminder before, silent mode after, Qibla compass, month table and a widget. Settings: menu «🕌 مواقيت الصلاة» → ⚙. To match another printed table use «مطابقة جدول». Code: `prayer/` (`PrayerCalc` is pure Kotlin and unit-tested).
+
 ## Full screen (since 1.8.1)
 
 Double tap anywhere toggles full screen. While a recitation plays, the player shows over the page, see-through. Full screen ends with a double tap or the Back button. The page's top line (surah, page number, Juz') uses the camera band in full screen.

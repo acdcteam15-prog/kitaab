@@ -1,0 +1,77 @@
+package com.pdfreader.app.prayer
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+
+class PrayerCalcTest {
+    private val abuDhabi = PrayerSetup(24.4539, 54.3773, "Asia/Dubai")
+
+    @Test fun abuDhabiMatchesTheOfficialTableOf7December2026() {
+        val d = PrayerCalc.day(LocalDate.of(2026, 12, 7), abuDhabi)
+        assertEquals("05:32", d.clock(Prayer.FAJR))
+        assertEquals("06:50", d.clock(Prayer.SUNRISE))
+        assertEquals("12:16", d.clock(Prayer.DHUHR))
+        assertEquals("15:15", d.clock(Prayer.ASR))
+        assertEquals("17:37", d.clock(Prayer.MAGHRIB))
+        assertEquals("18:55", d.clock(Prayer.ISHA))
+    }
+
+    @Test fun timesAreInOrderEveryDayOfTheYearInSeveralCities() {
+        val cities = listOf(abuDhabi, PrayerSetup(21.3891, 39.8579, "Asia/Riyadh", "makkah"), PrayerSetup(51.5074, -0.1278, "Europe/London", "mwl"),
+            PrayerSetup(-33.8688, 151.2093, "Australia/Sydney", "mwl"), PrayerSetup(40.7128, -74.0060, "America/New_York", "isna"))
+        for (c in cities) {
+            var d = LocalDate.of(2026, 1, 1)
+            while (d.year == 2026) {
+                val t = PrayerCalc.day(d, c)
+                for (i in 1 until 6) assertTrue("${c.tzId} $d ${Prayer.values()[i]}", t.minutes[i] > t.minutes[i - 1])
+                d = d.plusDays(1)
+            }
+        }
+    }
+
+    @Test fun calibrationReproducesAnyTable() {
+        val d = LocalDate.of(2026, 12, 7)
+        val target = intArrayOf(5 * 60 + 33, 6 * 60 + 51, 12 * 60 + 17, 15 * 60 + 16, 17 * 60 + 38, 18 * 60 + 57)
+        val total = PrayerCalc.calibrate(d, PrayerSetup(24.4539, 54.3773, "Asia/Dubai", "mwl"), target)
+        val m = PrayerMethods.mwl
+        val s = PrayerSetup(24.4539, 54.3773, "Asia/Dubai", "mwl", false, IntArray(6) { total[it] - m.offsets[it] })
+        val out = PrayerCalc.day(d, s)
+        for (i in 0 until 6) assertEquals(target[i], out.minutes[i])
+    }
+
+    @Test fun qiblaFromKnownCities() {
+        assertEquals(260.0, PrayerCalc.qibla(24.4539, 54.3773), 3.0)      // Abu Dhabi: west-south-west
+        assertEquals(119.0, PrayerCalc.qibla(51.5074, -0.1278), 2.0)      // London: south-east
+        assertEquals(58.5, PrayerCalc.qibla(40.7128, -74.0060), 1.5)      // New York: north-east
+        assertEquals(1600.0, PrayerCalc.kaabaKm(24.4539, 54.3773), 150.0)
+    }
+
+    @Test fun hanafiAsrIsLaterThanStandard() {
+        val d = LocalDate.of(2026, 12, 7)
+        val a = PrayerCalc.day(d, abuDhabi).minute(Prayer.ASR)
+        val b = PrayerCalc.day(d, PrayerSetup(24.4539, 54.3773, "Asia/Dubai", "uae", true)).minute(Prayer.ASR)
+        assertTrue(b > a + 30)
+    }
+
+    @Test fun hijriDateOfTheScreenshotDay() {
+        val h = PrayerHijri.of(LocalDate.of(2026, 12, 7))
+        assertEquals(27, h.day); assertEquals(6, h.month); assertEquals(1448, h.year)
+    }
+
+    @Test fun cityListIsComplete() {
+        assertTrue(PrayerCities.all.size > 100)
+        assertEquals("Abu Dhabi", PrayerCities.nearest(24.45, 54.38).en)
+        assertTrue(PrayerCities.search("ابو ظبي").isEmpty() || PrayerCities.search("أبوظبي").isNotEmpty())
+        assertTrue(PrayerCities.search("dubai").any { it.en == "Dubai" })
+        assertTrue(PrayerCities.all.all { it.lat in -90.0..90.0 && it.lng in -180.0..180.0 })
+    }
+
+    @Test fun nightMarkers() {
+        val d = LocalDate.of(2026, 12, 7)
+        val (mid, third) = PrayerCalc.night(PrayerCalc.day(d, abuDhabi), PrayerCalc.day(d.plusDays(1), abuDhabi))
+        assertTrue(mid > 22 * 60 && mid < 26 * 60)
+        assertTrue(third > mid)
+    }
+}

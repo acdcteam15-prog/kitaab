@@ -1,0 +1,79 @@
+package com.pdfreader.app.prayer
+
+import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import com.pdfreader.app.quran.QTheme
+import com.pdfreader.app.quran.QuranThemes
+import com.pdfreader.app.quran.rounded
+import com.pdfreader.app.ui.base.BaseActivity
+import java.time.LocalDate
+
+/** The whole month's table: one row per day, the six times, today highlighted; month by month. */
+class PrayerMonthActivity : BaseActivity() {
+    private lateinit var th: QTheme
+    private lateinit var store: PrayerStore
+    private var month: LocalDate = LocalDate.now().withDayOfMonth(1)
+    private lateinit var title: TextView
+    private lateinit var table: LinearLayout
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        th = QuranThemes.current(this)
+        store = PrayerStore(this)
+        PrayerUi.themeWindow(this, th)
+        month = LocalDate.now(store.setup().zone).withDayOfMonth(1)
+        val root = PrayerUi.root(this, th)
+        root.addView(PrayerUi.topBar(this, th, "جدول الشهر", { finish() }))
+        val nav = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        fun arrow(label: String, onClick: () -> Unit) = PrayerUi.text(this, label, 30f, th.ink).apply {
+            gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER; minWidth = PrayerUi.dp(context, 56); minHeight = PrayerUi.dp(context, 48); setOnClickListener { onClick() }
+        }
+        nav.addView(arrow("›") { month = month.minusMonths(1); render() })
+        title = PrayerUi.text(this, "", 17f, th.ink, true).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }
+        nav.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        nav.addView(arrow("‹") { month = month.plusMonths(1); render() })
+        root.addView(nav)
+        table = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(PrayerUi.dp(context, 10), 0, PrayerUi.dp(context, 10), PrayerUi.dp(context, 20)) }
+        root.addView(ScrollView(this).apply { addView(table) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        setContentView(root)
+        render()
+    }
+
+    private fun cell(s: String, w: Float, color: Int, bold: Boolean = false, sp: Float = 13f) =
+        PrayerUi.text(this, s, sp, color, bold).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER; textDirection = View.TEXT_DIRECTION_LTR }
+            .also { it.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, w) }
+
+    private fun render() {
+        val s = store.setup()
+        val today = LocalDate.now(s.zone)
+        title.text = PrayerUi.ar("${PrayerHijri.gregorianMonths[month.monthValue - 1]} ${month.year}") + "  ·  " + store.placeName
+        table.removeAllViews()
+        val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(0, PrayerUi.dp(context, 8), 0, PrayerUi.dp(context, 8)) }
+        head.addView(cell("اليوم", 1.5f, th.accent, true, 12f))
+        for (p in Prayer.values()) head.addView(cell(p.ar, 1f, th.accent, true, 12f))
+        table.addView(head)
+        for (d in 1..month.lengthOfMonth()) {
+            val date = month.withDayOfMonth(d)
+            val t = PrayerCalc.day(date, s)
+            val isToday = date == today
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
+                setPadding(0, PrayerUi.dp(context, 9), 0, PrayerUi.dp(context, 9))
+                if (isToday) background = rounded((th.accent and 0x00FFFFFF) or 0x2E000000, 12f, context, th.accent, 1.2f)
+                else if (date.dayOfWeek == java.time.DayOfWeek.FRIDAY) background = rounded(th.surface, 12f, context)
+            }
+            val h = PrayerHijri.of(date, store.hijriShift)
+            val dayCell = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.5f) }
+            dayCell.addView(PrayerUi.text(this, PrayerUi.ar("$d") + " " + PrayerHijri.weekdays[date.dayOfWeek.value - 1], 12.5f, if (isToday) th.accent else th.ink, isToday).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER })
+            dayCell.addView(PrayerUi.text(this, PrayerUi.ar("${h.day}/${h.month}"), 10.5f, th.inkSoft).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER })
+            row.addView(dayCell)
+            for (p in Prayer.values()) row.addView(cell(PrayerUi.ar(t.clock(p)), 1f, if (p == Prayer.SUNRISE) th.inkSoft else th.ink, isToday))
+            table.addView(row)
+        }
+    }
+}

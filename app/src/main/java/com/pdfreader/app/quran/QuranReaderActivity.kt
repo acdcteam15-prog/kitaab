@@ -204,6 +204,10 @@ class QuranReaderActivity : BaseActivity() {
 
     private fun buildUi() {
         val d = resources.displayMetrics.density
+        // The page draws under the camera cutout and the bars: the window is ours, the system bars are padded in by hand
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(th.bg))
+        window.statusBarColor = th.bg; window.navigationBarColor = th.bg
         val frame = FrameLayout(this).apply { layoutDirection = View.LAYOUT_DIRECTION_RTL; setBackgroundColor(th.bg) }
         val col = QuranUi.vertical(this)
 
@@ -303,10 +307,13 @@ class QuranReaderActivity : BaseActivity() {
         pager.setPadding(0, 0, 0, if (pageMode) QuranUi.dp(this, 82) else 0)
         applyKeepOn()
 
+        WindowCompat.getInsetsController(window, window.decorView).apply { isAppearanceLightStatusBars = th.id != "night"; isAppearanceLightNavigationBars = th.id != "night" }
         // draw into the camera cutout, and keep its size so the page's top line can use that band in full screen
         if (android.os.Build.VERSION.SDK_INT >= 28) window.attributes = window.attributes.apply { layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES }
         ViewCompat.setOnApplyWindowInsetsListener(frame) { _, ins ->
             val bars = ins.getInsets(WindowInsetsCompat.Type.statusBars())
+            val sys = ins.getInsets(WindowInsetsCompat.Type.systemBars())
+            frame.setPadding(sys.left, sys.top, sys.right, sys.bottom)
             if (bars.top > 0) statusH = bars.top
             val cut = ins.displayCutout
             val r = cut?.boundingRects?.firstOrNull { it.top <= 0 && it.bottom > 0 }
@@ -828,7 +835,6 @@ class QuranReaderActivity : BaseActivity() {
         if (hlQuery != null) items += SheetItem(R.drawable.ic_q_search, "إزالة تمييز البحث") { hlQuery = null; refreshAll() }
         if (reading == null) items += SheetItem(R.drawable.ic_q_next, "تنزيل سورة ${s.name}", "بلا إنترنت") { downloadSurah(s) }
         items += SheetItem(R.drawable.ic_q_book, "تعريف بسورة ${s.name}") { showIntro(s.number) }
-        items += SheetItem(R.drawable.ic_q_note, "المصادر") { showReadingCredits() }
         items += SheetItem(R.drawable.ic_q_stop, "حذف التلاوات المحفوظة", "${QuranAudio.cachedBytes(this) / (1024 * 1024)} م.ب") {
             AlertDialog.Builder(this).setMessage("حذف كل التلاوات المحفوظة على الهاتف؟")
                 .setPositiveButton("حذف") { _, _ -> controller?.stop(); lifecycleScope.launch(Dispatchers.IO) { QuranAudio.clear(this@QuranReaderActivity) } }

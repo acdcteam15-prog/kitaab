@@ -1,1 +1,1 @@
-Quran: page number in the top line beside the camera, corner full-screen button removed, modern search and results sheets, simpler menu.
+New: prayer times with adhan alerts, Qibla compass, month table and widget (menu: Prayer times). Fixed the camera band in full screen and the ayah text colour in search results.

@@ -26,6 +26,9 @@ class KitaabApplication : Application() {
         startFirebaseListener()
         requestSync("startup")
         com.pdfreader.app.worker.GoalReminderWorker.schedule(this)
+        // prayer alarms: re-armed at every app start (also after a restart or update, see PrayerReceiver)
+        runCatching { com.pdfreader.app.prayer.PrayerScheduler.schedule(this) }
+        runCatching { com.pdfreader.app.prayer.PrayerRearmWorker.schedule(this) }
         maybeAutoBackup()
         com.pdfreader.app.update.UpdateWorker.schedule(this)
         maybeQuietUpdateCheck()
