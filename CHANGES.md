@@ -1,3 +1,7 @@
+# Booky 1.13.1 — change report (build fix)
+
+- Fixed the build error in the Reading stats page (`baselineAligned` is `isBaselineAligned` in Kotlin). Nothing else changed from 1.13.0.
+
 # Booky 1.13.0 — change report (Ramadan, tafsir and translation, alert tones)
 
 - **Ramadan mode** (Prayer settings → رمضان): automatic from the Hijri date, or always on / off. In Ramadan the prayer screen shows the day of Ramadan and a live

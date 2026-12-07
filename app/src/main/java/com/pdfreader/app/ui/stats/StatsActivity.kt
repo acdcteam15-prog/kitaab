@@ -195,7 +195,7 @@ class StatsActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun row(a: View, b: View) = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
-        baselineAligned = false
+        isBaselineAligned = false
         addView(a, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { marginEnd = dp(5) })
         addView(b, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { marginStart = dp(5) })
         layoutParams = margins(top = 10)
