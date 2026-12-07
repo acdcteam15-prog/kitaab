@@ -122,7 +122,7 @@ class PrayerQiblaActivity : BaseActivity(), SensorEventListener {
                 val a = Math.toRadians(i * 5.0)
                 val long = i % 6 == 0
                 val r1 = r - (if (long) 16 else 8) * d
-                p.color = if (long) th.ink else (th.inkSoft and 0x00FFFFFF) or 0x88000000
+                p.color = if (long) th.ink else (th.inkSoft and 0x00FFFFFF) or 0x88000000.toInt()
                 c.drawLine(cx + (r * sin(a)).toFloat(), cy - (r * cos(a)).toFloat(), cx + (r1 * sin(a)).toFloat(), cy - (r1 * cos(a)).toFloat(), p)
             }
             p.style = Paint.Style.FILL; p.textAlign = Paint.Align.CENTER; p.textSize = 17 * d; p.color = th.ink; p.isFakeBoldText = true

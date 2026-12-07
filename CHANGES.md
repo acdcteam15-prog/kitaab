@@ -1,3 +1,7 @@
+# Booky 1.10.1 — build fix
+
+- Fixed the compile error in the Qibla compass (a colour value was too large for an Int).
+
 # Booky 1.10.0 — change report (Prayer times, camera fix)
 
 - **Prayer times** (new): menu «🕌 مواقيت الصلاة» in the library menu and the 🕌 button on the Quran screen.
