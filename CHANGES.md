@@ -1,3 +1,10 @@
+# Booky 1.13.2 — change report (smaller books, cleaner tafsir)
+
+- **Library**: three books per row instead of two, with smaller badges, text and buttons.
+- **Tafsir**: the stray «¥» footnote marks in the source text are removed, and the credit line under the text is gone from the screen (the source and
+  licence, Tafsir Center for Quranic Studies, CC BY 4.0, stay named here and in the README).
+- Not tried on a phone: the three-column card layout.
+
 # Booky 1.13.1 — change report (build fix)
 
 - Fixed the build error in the Reading stats page (`baselineAligned` is `isBaselineAligned` in Kotlin). Nothing else changed from 1.13.0.

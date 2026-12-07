@@ -38,6 +38,9 @@ object TafsirDb {
 
     fun close() { synchronized(this) { runCatching { db?.close() }; db = null } }
 
+    /** Drops the stray footnote marks (¥) that the source text carries. */
+    private fun clean(t: String) = t.replace("¥", "").replace(" .", ".").trim()
+
     /** The text of one source for ayah [g] (0-based global index); empty when there is none. Call off the main thread. */
     fun text(ctx: Context, src: TafsirSource, g: Int): String {
         if (src.builtIn) return QuranData.tafsir(ctx, g)
@@ -49,7 +52,7 @@ object TafsirDb {
         return runCatching {
             d.rawQuery(sql, arrayOf(sn.toString(), an.toString())).use { c ->
                 val sb = StringBuilder()
-                while (c.moveToNext()) { val t = c.getString(0); if (!t.isNullOrBlank()) { if (sb.isNotEmpty()) sb.append("\n\n"); sb.append(t.trim()) } }
+                while (c.moveToNext()) { val t = c.getString(0); if (!t.isNullOrBlank()) { if (sb.isNotEmpty()) sb.append("\n\n"); sb.append(clean(t)) } }
                 sb.toString()
             }
         }.getOrDefault("")

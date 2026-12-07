@@ -766,7 +766,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
             onCategoryClick    = { book -> showBookOptions(book) }
         )
         binding.rvBooks.apply {
-            layoutManager = GridLayoutManager(this@HomeActivity, 2)
+            layoutManager = GridLayoutManager(this@HomeActivity, 3)
             adapter = bookAdapter
             setHasFixedSize(false)
             itemAnimator?.changeDuration = 150

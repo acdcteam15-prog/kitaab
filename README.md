@@ -13,7 +13,7 @@ The app updates itself from inside (Settings > App updates). To build, double-cl
 ## Ramadan, tafsir and tones (since 1.13.0)
 
 Ramadan mode with imsak, suhoor and iftar (Prayer settings), a Tafsir screen with nine sources (Muyassar built in, the rest from a one-time 214 MB in-app
-download, verified and kept in private storage), and eleven alert tones plus the phone's own notification sounds. Details in CHANGES.md.
+download, verified and kept in private storage; source: Tafsir Center for Quranic Studies, tafsir.net, CC BY 4.0), and eleven alert tones plus the phone's own notification sounds. Details in CHANGES.md.
 
 ## Look and feel (since 1.12.0)
 One theme for every screen. Choose light / dark / follow the phone and the colour palette in **Appearance** (library menu, Settings, or «المظهر» in the

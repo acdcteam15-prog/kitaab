@@ -92,7 +92,7 @@ class TafsirActivity : BaseActivity() {
         title = PrayerUi.text(ctx, "", 15f, th.accent, true).apply { setPadding(PrayerUi.dp(ctx, 18), PrayerUi.dp(ctx, 6), PrayerUi.dp(ctx, 18), 0); setOnClickListener { jumpDialog() } }
         ayahTv = com.pdfreader.app.quran.QuranUi.quranText(ctx, 22f).apply { setTextColor(th.ink); setPadding(PrayerUi.dp(ctx, 18), PrayerUi.dp(ctx, 8), PrayerUi.dp(ctx, 18), PrayerUi.dp(ctx, 8)) }
         tafTv = PrayerUi.text(ctx, "", 16.5f, th.ink).apply { setLineSpacing(0f, 1.4f); setTextIsSelectable(true); setPadding(PrayerUi.dp(ctx, 18), PrayerUi.dp(ctx, 8), PrayerUi.dp(ctx, 18), PrayerUi.dp(ctx, 8)) }
-        val attr = PrayerUi.text(ctx, TafsirSources.ATTRIBUTION, 11.5f, th.inkSoft).apply { setPadding(PrayerUi.dp(ctx, 18), PrayerUi.dp(ctx, 14), PrayerUi.dp(ctx, 18), PrayerUi.dp(ctx, 24)) }
+        val attr = View(ctx).apply { minimumHeight = PrayerUi.dp(ctx, 24) }
         val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; addView(title); addView(ayahTv); addView(tafTv); addView(attr) }
         root.addView(ScrollView(ctx).apply { addView(body) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 

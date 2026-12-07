@@ -1,1 +1,1 @@
-Ramadan mode, tafsir and translation offline, ten new alert tones. Build fix.
+Smaller book cards (3 per row), cleaner tafsir text.
