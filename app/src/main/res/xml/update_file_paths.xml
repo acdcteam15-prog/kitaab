@@ -3,4 +3,6 @@
     <!-- Downloaded updates live in files/updates/ (see UpdateRepository); 1.4.0 and older used cache/updates/. -->
     <files-path name="updates_files" path="updates/"/>
     <cache-path name="updates" path="updates/"/>
+    <!-- Azkar cards shared as pictures -->
+    <cache-path name="azkar_share" path="azkar_share/"/>
 </paths>

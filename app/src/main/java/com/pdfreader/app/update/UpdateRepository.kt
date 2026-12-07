@@ -128,6 +128,27 @@ class UpdateRepository(context: Context) {
         return File(ai.sourceDir).takeIf { it.isFile }
     }
 
+    /** Link of a file attached to the "guides" release (the PDF guides of the azkar section), or null when it is not there. */
+    suspend fun guideUrl(name: String): String? = withContext(Dispatchers.IO) {
+        if (!isConfigured) return@withContext null
+        try {
+            val json = readText("https://api.github.com/repos/$repo/releases/tags/guides", json = true)
+            val arr = org.json.JSONObject(json).getJSONArray("assets")
+            var found: String? = null
+            for (i in 0 until arr.length()) {
+                val a = arr.getJSONObject(i)
+                if (a.optString("name") == name) {
+                    found = if (prefs.token.isNotEmpty()) a.optString("url") else a.optString("browser_download_url")
+                    break
+                }
+            }
+            found
+        } catch (e: Exception) { null }
+    }
+
+    /** A downloader with resume, for the guides. */
+    fun newNet(): UpdateNet = HttpUpdateNet({ prefs.token })
+
     /** Where finished and partial downloads live. Not the cache folder: Android may empty that during a download. */
     fun updatesDir(): File = File(appContext.filesDir, "updates").apply { mkdirs() }
 

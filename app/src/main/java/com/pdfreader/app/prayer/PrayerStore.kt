@@ -97,6 +97,13 @@ class PrayerStore(ctx: Context) {
     var azkarEvening: Boolean
         get() = sp.getBoolean("azkar_pm", false)
         set(v) = sp.edit().putBoolean("azkar_pm", v).apply()
+    /** Reminder for the azkar before sleep, at a time of the person's choice (minutes after midnight, default 22:00). */
+    var azkarSleep: Boolean
+        get() = sp.getBoolean("azkar_sleep", false)
+        set(v) = sp.edit().putBoolean("azkar_sleep", v).apply()
+    var azkarSleepMinute: Int
+        get() = sp.getInt("azkar_sleep_min", 22 * 60)
+        set(v) = sp.edit().putInt("azkar_sleep_min", v.coerceIn(0, 1439)).apply()
 
     fun ramadanActive(date: LocalDate): Boolean = Ramadan.active(ramadanMode, date, hijriShift)
 

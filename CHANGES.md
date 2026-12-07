@@ -1,3 +1,18 @@
+# Booky 1.17.0 — change report (new Azkar section)
+
+- **Build fix**: the release step no longer stops when the runner has no `apksigner`; it verifies the signature with the apksig library (same one Gradle signs with) and prints the certificate SHA-1 as before. If even that is impossible it only warns.
+
+- **Azkar hub** (Prayer screen → sun icon, Prayer settings → Open the azkar, or the new **Azkar card on the home page**): today's progress ring, the daily azkar, the supplications and the PDF guides, all in the colours of the theme you chose (frame, title bar, accent, text follow Light / Dark / your theme).
+- **Cards written in the app, not a PDF**: every page of your guides was typed as a card with the same layout: title bar, basmala, big text, count line («٣ مرّات», «100 مرة أو 10 مرات»), the hadith box and the footnotes. Quran verses (Ikhlas, Falaq, Nas, Ayat al-Kursi, last two ayat of Al-Baqarah, Az-Zukhruf 13–14) come from the app's own mushaf, so they are never retyped. The big text uses the Cairo font (a free Arabic font close to the guide's bold style); the verses use the Quran font.
+- **Sections now**: Morning azkar (17 cards), Evening azkar (18), Azkar before sleep (18 incl. the sleep sunan), Travel supplications (6), Istikhara prayer (1), Congratulating on a newborn (1).
+- **Guides kept as PDF**: How to pray, Hajj guide, Umrah guide. They are not inside the APK: the first tap downloads the file once from your GitHub release (with resume), then it opens offline in Booky's own PDF reader.
+- **Features on every card page**: tap anywhere (or the counter) to count; vibration on each tap and a longer one when a card is finished; automatic move to the next card; favourites (star) with a Favourites list; the page you stopped at is remembered per section; share a card as a picture in the current theme (with its hadith and source) plus the text; daily progress on the hub and the home page; "start today's count again".
+- **Reminders**: Morning (40 min after Fajr) and Evening (30 min after Asr) as before, plus a new **azkar before sleep** reminder at a time you choose (default 22:00). Set from the hub's bell or Prayer settings. A reminder opens the cards directly.
+- **Files**: `assets/azkar/*.json` (card texts), `res/font/cairo_*.ttf` (Cairo, OFL licence in `assets/azkar/Cairo-OFL.txt`), new `guides/` folder with the three PDFs; the release workflow uploads them once to a separate "guides" pre-release (never offered as an app update).
+- **Version code**: `version.properties` is rewritten (`VERSION_NAME=1.17.0`, `VERSION_CODE_OFFSET=5000`; a bigger offset can only make the new build newer than the one installed). If your own file had a different offset above 5000, keep yours.
+- **Please check**: all card texts were typed by reading the page images of your PDFs (diacritics, hadith wording, footnote numbers). Read them once against the PDFs. Not compiled and not tried on a phone: the card layout on small screens, the pager direction (swipe left = next), vibration, sharing, the download of the guides, the new home card.
+- **Next (1.18)**: Dua from the Quran, Ruqya, Dua from the Sunnah.
+
 # Booky 1.16.1 — change report
 
 - **Build fix**: the GitHub build stopped at "apksigner was not found". The signing check now looks for apksigner in every place the Android SDK can be, and installs the Android build-tools itself if they are missing (`.github/workflows/release.yml`).

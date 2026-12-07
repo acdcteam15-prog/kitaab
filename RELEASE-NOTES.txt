@@ -1,1 +1,1 @@
-Settings rows show their value under the title in small text. The update page no longer has repository and token boxes. Build signing step fixed.
+New Azkar section: morning, evening, sleep, travel, istikhara and newborn supplications written as cards in your theme (counter, vibration, favourites, share, reminders, progress on the home page). Prayer, Hajj and Umrah guides download once and open offline.

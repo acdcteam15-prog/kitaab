@@ -59,3 +59,7 @@
 -keep class com.pdfreader.app.quran.QBookmark { *; }
 -keep class com.pdfreader.app.quran.QNote { *; }
 -keep class com.pdfreader.app.quran.Khatma { *; }
+
+# Azkar cards are read from assets/azkar/*.json with Gson, so their field names must stay
+-keep class com.pdfreader.app.azkar.ACard { *; }
+-keep class com.pdfreader.app.azkar.APart { *; }

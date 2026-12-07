@@ -127,6 +127,7 @@ class PrayerSettingsActivity : BaseActivity() {
         content.addView(group(
             row(L.t("Morning azkar reminder", "تذكير أذكار الصباح"), if (store.azkarMorning) L.t("On (40 min after Fajr)", "مفعّل (بعد الفجر بـ ٤٠ دقيقة)") else L.t("Off", "متوقف")) { store.azkarMorning = !store.azkarMorning; changed() },
             row(L.t("Evening azkar reminder", "تذكير أذكار المساء"), if (store.azkarEvening) L.t("On (30 min after Asr)", "مفعّل (بعد العصر بـ ٣٠ دقيقة)") else L.t("Off", "متوقف")) { store.azkarEvening = !store.azkarEvening; changed() },
+            row(L.t("Azkar before sleep reminder", "تذكير أذكار النوم"), if (store.azkarSleep) L.t("On (${PrayerUi.ar("%02d:%02d".format(store.azkarSleepMinute / 60, store.azkarSleepMinute % 60))})", "مفعّل (${PrayerUi.ar("%02d:%02d".format(store.azkarSleepMinute / 60, store.azkarSleepMinute % 60))})") else L.t("Off", "متوقف")) { store.azkarSleep = !store.azkarSleep; changed() },
             row(L.t("Open the azkar", "فتح الأذكار"), null) { com.pdfreader.app.azkar.AzkarActivity.open(this) }
         ))
 

@@ -37,3 +37,4 @@ tools/ocr/ocr_report/
 tools/**/__pycache__/
 *.ocr.json
 *.pdf
+!guides/*.pdf

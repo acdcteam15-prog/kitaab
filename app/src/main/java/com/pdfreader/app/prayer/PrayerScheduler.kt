@@ -22,7 +22,7 @@ import java.time.LocalDate
 
 /** One moment the alarm machinery must act on. */
 class PrayerEvent(val kind: Int, val prayer: Prayer, val at: Long) {
-    companion object { const val TIME = 0; const val PRE = 1; const val SILENT_START = 2; const val SILENT_END = 3; const val SUHOOR = 4; const val IMSAK = 5; const val AZKAR_AM = 6; const val AZKAR_PM = 7 }
+    companion object { const val TIME = 0; const val PRE = 1; const val SILENT_START = 2; const val SILENT_END = 3; const val SUHOOR = 4; const val IMSAK = 5; const val AZKAR_AM = 6; const val AZKAR_PM = 7; const val AZKAR_SLEEP = 8 }
 }
 
 /**
@@ -56,6 +56,7 @@ object PrayerScheduler {
             }
             if (st.azkarMorning) out += PrayerEvent(PrayerEvent.AZKAR_AM, Prayer.FAJR, day.millis(Prayer.FAJR) + 40 * MINUTE)
             if (st.azkarEvening) out += PrayerEvent(PrayerEvent.AZKAR_PM, Prayer.ASR, day.millis(Prayer.ASR) + 30 * MINUTE)
+            if (st.azkarSleep) out += PrayerEvent(PrayerEvent.AZKAR_SLEEP, Prayer.ISHA, date.atStartOfDay(s.zone).toInstant().toEpochMilli() + st.azkarSleepMinute * MINUTE)
             for (p in Prayer.values()) {
                 val t = day.millis(p)
                 out += PrayerEvent(PrayerEvent.TIME, p, t)                       // always: the widget and the screen follow it
@@ -151,9 +152,11 @@ object PrayerScheduler {
                 notify(ctx, e.prayer, preChannel(ctx, st), L.t("Imsak", "الإمساك"), L.t("Fajr adhan ${t.clock(Prayer.FAJR)}", "أذان الفجر ${PrayerUi.ar(t.clock(Prayer.FAJR))}"), 7211)
             }
             PrayerEvent.AZKAR_AM -> notify(ctx, e.prayer, preChannel(ctx, st), L.t("Morning azkar", "أذكار الصباح"), L.t("Tap to open the azkar", "اضغط لفتح الأذكار"), 7212,
-                azkarIntent(ctx, true))
+                azkarIntent(ctx, "morning"))
             PrayerEvent.AZKAR_PM -> notify(ctx, e.prayer, preChannel(ctx, st), L.t("Evening azkar", "أذكار المساء"), L.t("Tap to open the azkar", "اضغط لفتح الأذكار"), 7213,
-                azkarIntent(ctx, false))
+                azkarIntent(ctx, "evening"))
+            PrayerEvent.AZKAR_SLEEP -> notify(ctx, e.prayer, preChannel(ctx, st), L.t("Azkar before sleep", "أذكار النوم"), L.t("Tap to open the azkar", "اضغط لفتح الأذكار"), 7214,
+                azkarIntent(ctx, "sleep"))
             PrayerEvent.SILENT_START -> silence(ctx, true)
             PrayerEvent.SILENT_END -> silence(ctx, false)
         }
@@ -166,9 +169,9 @@ object PrayerScheduler {
         return if (iftar) L.t("It is time for iftar", "حان وقت الإفطار") else L.t("It is time for ${p.label}", "حان الآن وقت ${p.label}")
     }
 
-    private fun azkarIntent(ctx: Context, morning: Boolean): PendingIntent =
-        PendingIntent.getActivity(ctx, if (morning) 7102 else 7103,
-            Intent(ctx, com.pdfreader.app.azkar.AzkarActivity::class.java).putExtra(com.pdfreader.app.azkar.AzkarActivity.EXTRA_MORNING, morning),
+    private fun azkarIntent(ctx: Context, section: String): PendingIntent =
+        PendingIntent.getActivity(ctx, when (section) { "morning" -> 7102; "evening" -> 7103; else -> 7104 },
+            Intent(ctx, com.pdfreader.app.azkar.AzkarReaderActivity::class.java).putExtra(com.pdfreader.app.azkar.AzkarReaderActivity.EXTRA_SECTION, section),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
     private fun notify(ctx: Context, p: Prayer, channel: String, title: String, text: String, id: Int = 7200 + p.ordinal, tap: PendingIntent? = null) {

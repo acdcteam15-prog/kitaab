@@ -92,3 +92,5 @@ a whole download. Tests: `DeltaTest`, `UpdateFlowTest`, `VersionJsonTest`, `Http
 
 ## Language
 Settings → Appearance → Language switches the whole app between Arabic and English (or follows the phone). UI text uses `L.t(en, ar)` in Kotlin and `values-ar` resources.
+
+- Azkar section: card texts in `app/src/main/assets/azkar/*.json`; the PDF guides (prayer, Hajj, Umrah) live in `guides/` and are uploaded once to a separate `guides` pre-release by `release.yml`.

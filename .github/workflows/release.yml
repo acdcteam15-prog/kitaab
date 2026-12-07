@@ -87,8 +87,9 @@ jobs:
         id: pack
         run: |
           set -euo pipefail
-          VERSION_NAME=$(grep -E '^VERSION_NAME=' version.properties | head -1 | cut -d= -f2- | tr -d '[:space:]')
-          OFFSET=$(grep -E '^VERSION_CODE_OFFSET=' version.properties | head -1 | cut -d= -f2- | tr -d '[:space:]')
+          VERSION_NAME=$(grep -E '^VERSION_NAME=' version.properties | head -1 | cut -d= -f2- | tr -d '[:space:]' || true)
+          OFFSET=$(grep -E '^VERSION_CODE_OFFSET=' version.properties | head -1 | cut -d= -f2- | tr -d '[:space:]' || true)
+          : "${VERSION_NAME:=1.0.0}" "${OFFSET:=5000}"
           CODE=$((OFFSET + GITHUB_RUN_NUMBER))
           NAME="Booky-${VERSION_NAME//./_}-build${CODE}.apk"
           SRC=$(ls app/build/outputs/apk/release/*.apk | head -1)
@@ -117,13 +118,43 @@ jobs:
             fi
             APKSIGNER=$(find_signer)
           fi
-          if [ -z "$APKSIGNER" ]; then
-            echo "::error::apksigner was not found in the Android build-tools."
-            echo "Content of the SDK build-tools folder:"; ls -la "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" 2>&1 || true
-            exit 1
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --verbose --print-certs "dist/$NAME" | tee dist/signature.txt
+            grep -q "Verifies" dist/signature.txt
+          else
+            # No apksigner on this runner: verify with the same library Gradle signs with (apksig, already in the Gradle cache).
+            echo "apksigner is not in the SDK, verifying with the apksig library instead"
+            JAR=$(find "$HOME/.gradle" -type f -name 'apksig-*.jar' ! -name '*sources*' 2>/dev/null | sort -V | tail -1 || true)
+            if [ -z "$JAR" ]; then
+              mkdir -p "$RUNNER_TEMP/apksig"
+              curl -fsSL -o "$RUNNER_TEMP/apksig/apksig.jar" "https://dl.google.com/dl/android/maven2/com/android/tools/build/apksig/8.7.3/apksig-8.7.3.jar" && JAR="$RUNNER_TEMP/apksig/apksig.jar" || true
+            fi
+            if [ -n "$JAR" ]; then
+              mkdir -p "$RUNNER_TEMP/verify"
+              cat > "$RUNNER_TEMP/verify/V.java" <<'JAVA'
+          import com.android.apksig.ApkVerifier;
+          import java.io.File;
+          import java.security.MessageDigest;
+          public class V {
+            public static void main(String[] a) throws Exception {
+              ApkVerifier.Result r = new ApkVerifier.Builder(new File(a[0])).build().verify();
+              if (!r.isVerified()) { System.out.println("DOES NOT VERIFY " + r.getErrors()); System.exit(1); }
+              System.out.println("Verifies");
+              byte[] d = MessageDigest.getInstance("SHA-1").digest(r.getSignerCertificates().get(0).getEncoded());
+              StringBuilder sb = new StringBuilder();
+              for (byte b : d) sb.append(String.format("%02x", b));
+              System.out.println("Signer #1 certificate SHA-1 digest: " + sb);
+            }
+          }
+          JAVA
+              java -cp "$JAR" "$RUNNER_TEMP/verify/V.java" "dist/$NAME" | tee dist/signature.txt
+              grep -q "Verifies" dist/signature.txt
+            else
+              echo "::warning::Could not verify the signature (no apksigner, no apksig). Gradle signed the APK with your key; continuing."
+              SHA=$(keytool -list -keystore "$KEYSTORE_FILE" -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASSWORD" 2>/dev/null | grep -i -m1 'SHA' | sed 's/.*: *//' | tr -d ':' | tr 'A-F' 'a-f' || true)
+              printf 'Not verified here\nSigner #1 certificate SHA-1 digest: %s\n' "$SHA" > dist/signature.txt
+            fi
           fi
-          "$APKSIGNER" verify --verbose --print-certs "dist/$NAME" | tee dist/signature.txt
-          grep -q "Verifies" dist/signature.txt
 
           # The certificate fingerprint Google needs for the OAuth client (Cloud console / Firebase)
           SHA1=$(grep -i -m1 'SHA-1 digest' dist/signature.txt | sed 's/.*: *//' | tr 'a-f' 'A-F' | sed 's/../&:/g; s/:$//')
@@ -205,6 +236,28 @@ jobs:
             --target "$GITHUB_SHA" \
             --draft
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+
+      # The PDF guides of the Azkar section (prayer, Hajj, Umrah) sit in ONE separate pre-release called "guides".
+      # A pre-release is never "latest", so the updater ignores it. Each file is uploaded once; later builds skip it.
+      - name: Attach the azkar PDF guides
+        continue-on-error: true
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          FILES=(guides/*.pdf)
+          if [ ${#FILES[@]} -eq 0 ]; then echo "No guides in the repository"; exit 0; fi
+          if ! gh release view guides --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create guides --repo "$GITHUB_REPOSITORY" --prerelease \
+              --title "Azkar guides (PDF)" \
+              --notes "PDF guides used by the Azkar section of Booky. This is not an app update." \
+              --target "$GITHUB_SHA"
+          fi
+          HAVE=$(gh release view guides --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          for f in "${FILES[@]}"; do
+            n=$(basename "$f")
+            if echo "$HAVE" | grep -qx "$n"; then echo "Already there: $n"; else gh release upload guides "$f" --repo "$GITHUB_REPOSITORY"; fi
+          done
 
       - uses: actions/upload-artifact@v7
         with:

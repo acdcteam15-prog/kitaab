@@ -239,6 +239,22 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         binding.tvPrayerCountdown.text = ar("%02d:%02d:%02d".format(left / 3600, left % 3600 / 60, left % 60))
     }
 
+    /** Azkar card: today's progress over the three daily azkar and a button for the ones that fit the time of day. */
+    private fun updateAzkarCard() {
+        val ctx = this
+        val (done, total) = com.pdfreader.app.azkar.AzkarStore.overall(ctx)
+        val h = java.time.LocalTime.now().hour
+        val section = when { h in 3..14 -> "morning"; h in 15..20 -> "evening"; else -> "sleep" }
+        val name = com.pdfreader.app.azkar.AzkarSections.get(section)?.title ?: ""
+        val ar = com.pdfreader.app.quran.QuranIndex::toArabicDigits
+        binding.tvAzkarTitle.text = L.t("Azkar", "الأذكار")
+        binding.tvAzkarCount.text = L.t("$done of $total today", "${ar(done)} من ${ar(total)} اليوم")
+        binding.pbAzkar.progress = if (total == 0) 0 else done * 100 / total
+        binding.tvAzkarOpen.text = L.t("Open $name", "فتح $name")
+        binding.cardAzkar.setOnClickListener { com.pdfreader.app.azkar.AzkarActivity.open(ctx) }
+        binding.tvAzkarOpen.setOnClickListener { com.pdfreader.app.azkar.AzkarReaderActivity.open(ctx, section) }
+    }
+
     private fun updateQuranCard() {
         val ctx = this
         binding.cardQuran.setOnClickListener {
@@ -1061,6 +1077,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         applyAutoNightMode()
         updateStreakBanner()
         updateQuranCard()
+        updateAzkarCard()
         prayerHandler.removeCallbacks(prayerTick); prayerHandler.post(prayerTick)
         refreshUpdateBanner()
         if (hasLoadedOnce) {
