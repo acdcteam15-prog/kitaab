@@ -32,17 +32,34 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalTime
 
-/** A small progress ring: finished cards of today out of all, in the accent colour of the chosen theme. */
+/** A small progress ring: finished cards of today out of all, in the accent colour of the chosen theme. It sweeps in when shown. */
 internal class AzkarRing(ctx: Context, private val th: QTheme) : View(ctx) {
     var done = 0; var total = 0
+    private var shown = 0f
     private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
+    private val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; isFakeBoldText = true }
+
+    fun sweep() {
+        android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 750; interpolator = android.view.animation.DecelerateInterpolator(1.6f)
+            addUpdateListener { shown = it.animatedValue as Float; invalidate() }
+            start()
+        }
+    }
+
     override fun onDraw(c: Canvas) {
-        val w = resources.displayMetrics.density * 5f
+        val d = resources.displayMetrics.density
+        val w = d * 5f
         p.strokeWidth = w
         val r = RectF(w, w, width - w, height - w)
         p.color = (th.inkSoft and 0x00FFFFFF) or 0x33000000; c.drawArc(r, 0f, 360f, false, p)
         p.color = th.accent
-        if (total > 0) c.drawArc(r, -90f, 360f * done / total, false, p)
+        val frac = if (total > 0) done.toFloat() / total else 0f
+        if (frac > 0f) c.drawArc(r, -90f, 360f * frac * shown, false, p)
+        t.color = th.ink; t.textSize = 14f * d
+        val pct = (frac * 100 * shown).toInt()
+        val label = if (L.isAr()) QuranIndex.toArabicDigits(pct) + "٪" else "$pct%"
+        c.drawText(label, width / 2f, height / 2f + t.textSize * 0.35f, t)
     }
 }
 
@@ -63,9 +80,10 @@ class AzkarActivity : BaseActivity() {
         th = QuranThemes.current(this)
         PrayerUi.themeWindow(this, th)
         val root = PrayerUi.root(this, th)
+        val find = iconRes(this, R.drawable.ic_q_search, L.t("Search", "بحث"), th.ink) { search() }
         val fav = iconRes(this, R.drawable.ic_q_star, L.t("Favourites", "المفضلة"), th.ink) { AzkarReaderActivity.open(this, AzkarReaderActivity.FAVS) }
         val bell = iconRes(this, R.drawable.ic_q_bell, L.t("Reminders", "التذكيرات"), th.ink) { AzkarReminders.show(this, th) }
-        root.addView(PrayerUi.topBar(this, th, L.t("Azkar", "الأذكار"), { finish() }, fav, bell))
+        root.addView(PrayerUi.topBar(this, th, L.t("Azkar", "الأذكار"), { finish() }, find, fav, bell))
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(PrayerUi.dp(context, 14), 0, PrayerUi.dp(context, 14), PrayerUi.dp(context, 28)) }
         scroll = ScrollView(this).apply { addView(content) }
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -104,7 +122,9 @@ class AzkarActivity : BaseActivity() {
         txt.addView(PrayerUi.text(this, L.t("Completed ${num(done)} of ${num(total)} cards", "أكملت ${num(done)} من ${num(total)} بطاقة"), 12.5f, th.inkSoft).apply { setPadding(0, PrayerUi.dp(context, 2), 0, 0) })
         line.addView(txt, LinearLayout.LayoutParams(0, -2, 1f))
         top.addView(line)
-        val last = store.lastSection.let { if (it.isEmpty() || AzkarSections.get(it)?.isGuide != false) timeSection() else it }
+        ring.post { ring.sweep() }
+        top.addView(weekRow(), LinearLayout.LayoutParams(-1, -2).apply { topMargin = PrayerUi.dp(this@AzkarActivity, 14) })
+        val last = store.lastSection.let { if (it.isEmpty() || AzkarSections.get(it)?.isGuide != false) AzkarStore.timeSection() else it }
         val lastTitle = AzkarSections.get(last)?.title ?: ""
         top.addView(PrayerUi.pill(this, th, L.t("Continue: $lastTitle", "متابعة: $lastTitle"), true) { AzkarReaderActivity.open(this, last) },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = PrayerUi.dp(this@AzkarActivity, 12) })
@@ -134,16 +154,79 @@ class AzkarActivity : BaseActivity() {
         scroll.post { scroll.scrollTo(0, y) }
     }
 
-    /** Morning before 3 pm, evening until late, then the azkar before sleep. */
-    private fun timeSection(): String {
-        val h = LocalTime.now().hour
-        return when { h in 3..14 -> "morning"; h in 15..20 -> "evening"; else -> "sleep" }
+    /** The last seven days as small circles (filled when the morning or evening azkar were finished) and the streak. */
+    private fun weekRow(): View {
+        val d = PrayerUi.dp(this, 1)
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        val streak = store.streak()
+        fun num(n: Int) = if (L.isAr()) QuranIndex.toArabicDigits(n) else n.toString()
+        box.addView(PrayerUi.text(this, if (streak > 0) L.t("${num(streak)} days in a row", "${num(streak)} أيام متتالية") else L.t("Finish the morning or evening azkar to start a streak", "أكمل أذكار الصباح أو المساء لتبدأ سلسلة أيام"), 12.5f, if (streak > 0) th.accent else th.inkSoft, streak > 0))
+        val dots = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, 8 * d, 0, 0) }
+        val loc = if (L.isAr()) java.util.Locale("ar") else java.util.Locale.getDefault()
+        val today = java.time.LocalDate.now()
+        for (i in 6 downTo 0) {
+            val day = today.minusDays(i.toLong())
+            val on = store.dayDone(day)
+            val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
+            val dot = View(this).apply {
+                background = if (on) rounded(th.accent, 12f, this@AzkarActivity)
+                else rounded(th.surface, 12f, this@AzkarActivity, (th.inkSoft and 0x00FFFFFF) or (if (i == 0) 0xAA000000.toInt() else 0x55000000), if (i == 0) 2f else 1.2f)
+                scaleX = 0f; scaleY = 0f
+                animate().scaleX(1f).scaleY(1f).setStartDelay(120L + (6 - i) * 60L).setDuration(260).setInterpolator(android.view.animation.OvershootInterpolator(2f)).start()
+            }
+            col.addView(dot, LinearLayout.LayoutParams(22 * d, 22 * d))
+            col.addView(PrayerUi.text(this, day.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, loc), 10.5f, th.inkSoft).apply { gravity = Gravity.CENTER; setPadding(0, 3 * d, 0, 0) })
+            dots.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
+        }
+        box.addView(dots)
+        return box
+    }
+
+    /** Search all cards: type a few words (no diacritics needed), tap a result to open that card. */
+    private fun search() {
+        val d = PrayerUi.dp(this, 1)
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(18 * d, 6 * d, 18 * d, 6 * d) }
+        val input = android.widget.EditText(this).apply {
+            hint = L.t("Search the azkar and supplications", "ابحث في الأذكار والأدعية")
+            setTextColor(th.ink); setHintTextColor(th.inkSoft); textSize = 15f; setSingleLine()
+            background = rounded(th.bg, 14f, this@AzkarActivity, (th.inkSoft and 0x00FFFFFF) or 0x33000000, 1f)
+            setPadding(14 * d, 10 * d, 14 * d, 10 * d)
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        }
+        val results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        val sc = ScrollView(this).apply { addView(results) }
+        box.addView(input); box.addView(sc, LinearLayout.LayoutParams(-1, 300 * d).apply { topMargin = 8 * d })
+        val dlg = com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Search", "بحث")).setView(box)
+            .setNegativeButton(L.t("Close", "إغلاق"), null).create()
+        var job: kotlinx.coroutines.Job? = null
+        input.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(e: android.text.Editable?) {}
+            override fun beforeTextChanged(t: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(t: CharSequence?, a: Int, b: Int, c: Int) {
+                job?.cancel()
+                val q = t?.toString().orEmpty()
+                job = lifecycleScope.launch {
+                    kotlinx.coroutines.delay(250)
+                    val hits = withContext(Dispatchers.IO) { AzkarSearch.find(this@AzkarActivity, q) }
+                    results.removeAllViews()
+                    if (hits.isEmpty() && q.trim().length >= 2) results.addView(PrayerUi.text(this@AzkarActivity, L.t("Nothing found", "لا توجد نتائج"), 13.5f, th.inkSoft).apply { setPadding(4 * d, 12 * d, 4 * d, 0) })
+                    hits.forEachIndexed { n, h ->
+                        val row = PrayerUi.row(this@AzkarActivity, th, h.title, h.snippet) { dlg.dismiss(); AzkarReaderActivity.open(this@AzkarActivity, h.section, h.index) }
+                        row.alpha = 0f; results.addView(row)
+                        row.animate().alpha(1f).setStartDelay((n.coerceAtMost(8) * 25).toLong()).setDuration(180).start()
+                    }
+                }
+            }
+        })
+        dlg.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE or android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        dlg.show()
+        input.requestFocus()
     }
 
     private fun openGuide(s: AzkarSection) {
         val f = AzkarStore.guideFile(this, s)
         if (f.exists() && f.length() > 100_000) { openPdf(s, f); return }
-        androidx.appcompat.app.com.pdfreader.app.ui.base.SheetDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(s.title)
             .setMessage(L.t("This guide is a PDF of about ${s.guideMb} MB. It is downloaded once and then opens offline.", "هذا الدليل ملف PDF بحجم نحو ${QuranIndex.toArabicDigits(s.guideMb)} ميغابايت. يُنزَّل مرة واحدة ثم يُفتح دون إنترنت."))
             .setNegativeButton(L.t("Not now", "ليس الآن"), null)
@@ -154,7 +237,7 @@ class AzkarActivity : BaseActivity() {
     private fun download(s: AzkarSection, target: File) {
         val cancel = CancelToken()
         val msg = TextView(this).apply { text = L.t("Connecting…", "جارٍ الاتصال…"); setPadding(PrayerUi.dp(context, 24), PrayerUi.dp(context, 18), PrayerUi.dp(context, 24), PrayerUi.dp(context, 4)) }
-        val dlg = androidx.appcompat.app.com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(s.title).setView(msg).setCancelable(false)
+        val dlg = com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(s.title).setView(msg).setCancelable(false)
             .setNegativeButton(L.t("Cancel", "إلغاء")) { _, _ -> cancel.cancel() }.show()
         lifecycleScope.launch {
             val result: String? = withContext(Dispatchers.IO) { fetchGuide(s, target, cancel, msg) }

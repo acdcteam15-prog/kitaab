@@ -3,6 +3,7 @@ package com.pdfreader.app.azkar
 import android.content.Context
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
+import com.pdfreader.app.quran.ArabicText
 import com.pdfreader.app.quran.QuranData
 import com.pdfreader.app.quran.QuranIndex
 import com.pdfreader.app.ui.base.L
@@ -124,8 +125,56 @@ internal object AzkarCards {
 
 /** Counts of today, favourites, where the person stopped and the little settings of the reader. */
 internal class AzkarStore(ctx: Context) {
-    private val sp = ctx.applicationContext.getSharedPreferences("azkar2", Context.MODE_PRIVATE)
+    private val app = ctx.applicationContext
+    private val sp = app.getSharedPreferences("azkar2", Context.MODE_PRIVATE)
     private fun today() = LocalDate.now().toString()
+
+    init { migrate(); prune() }
+
+    /** Version 2 put Ayat al-Kursi first in the morning and evening lists: move saved favourites and positions one card on. */
+    private fun migrate() {
+        if (sp.getInt("data_v", 1) >= 2) return
+        val e = sp.edit()
+        val moved = favs().map { k ->
+            val sec = k.substringBefore(':'); val i = k.substringAfter(':').toIntOrNull()
+            if ((sec == "morning" || sec == "evening") && i != null) "$sec:${i + 1}" else k
+        }.toSet()
+        e.putStringSet("favs", moved)
+        for (sec in listOf("morning", "evening")) {
+            e.putInt("pos_$sec", sp.getInt("pos_$sec", 0) + 1)
+            for (k in sp.all.keys) if (k.startsWith("c_") && k.contains("_${sec}_")) e.remove(k)
+        }
+        e.putInt("data_v", 2).apply()
+    }
+
+    /** Counts older than two months are dropped, so the file does not grow for ever (checked once a day). */
+    private fun prune() {
+        val stamp = today()
+        if (sp.getString("pruned", "") == stamp) return
+        val keep = LocalDate.now().minusDays(60).toString()
+        val e = sp.edit()
+        for (k in sp.all.keys) if (k.startsWith("c_") && k.length > 12 && k.substring(2, 12) < keep) e.remove(k)
+        e.putString("pruned", stamp).apply()
+    }
+
+    /** A day counts when the morning or the evening azkar were finished that day. */
+    fun dayDone(day: LocalDate): Boolean {
+        val d = day.toString()
+        for (id in listOf("morning", "evening")) {
+            val cards = AzkarCards.load(app, id)
+            if (cards.isNotEmpty() && cards.indices.all { sp.getInt("c_${d}_${id}_$it", 0) >= cards[it].need }) return true
+        }
+        return false
+    }
+
+    /** Days in a row (up to today, or up to yesterday while today is not finished yet). */
+    fun streak(): Int {
+        var d = LocalDate.now()
+        if (!dayDone(d)) d = d.minusDays(1)
+        var n = 0
+        while (n < 60 && dayDone(d)) { n++; d = d.minusDays(1) }
+        return n
+    }
 
     fun count(section: String, i: Int): Int = sp.getInt("c_${today()}_${section}_$i", 0)
     fun setCount(section: String, i: Int, v: Int) { sp.edit().putInt("c_${today()}_${section}_$i", v).apply() }
@@ -159,6 +208,12 @@ internal class AzkarStore(ctx: Context) {
         set(v) = sp.edit().putBoolean("keep_awake", v).apply()
 
     companion object {
+        /** Morning before 3 pm, evening until late, then the azkar before sleep. */
+        fun timeSection(): String {
+            val h = java.time.LocalTime.now().hour
+            return when { h in 3..14 -> "morning"; h in 15..20 -> "evening"; else -> "sleep" }
+        }
+
         /** Today's total: finished cards of the three daily sections and how many there are. */
         fun overall(ctx: Context): Pair<Int, Int> {
             val st = AzkarStore(ctx); var d = 0; var n = 0
@@ -167,4 +222,28 @@ internal class AzkarStore(ctx: Context) {
         }
         fun guideFile(ctx: Context, s: AzkarSection): File = File(File(ctx.applicationContext.filesDir, "guides").apply { mkdirs() }, s.guideFile ?: "x.pdf")
     }
+}
+
+/** One search result: a card of a section, with a short piece of its text. */
+internal class AzkarHit(val section: String, val index: Int, val title: String, val snippet: String)
+
+/** Searches the typed cards (without diacritics, like the Quran search). */
+internal object AzkarSearch {
+    fun find(ctx: Context, query: String): List<AzkarHit> {
+        val q = ArabicText.normalize(query)
+        if (q.length < 2) return emptyList()
+        val out = ArrayList<AzkarHit>()
+        for (s in AzkarSections.ALL) {
+            if (s.isGuide) continue
+            AzkarCards.load(ctx, s.id).forEachIndexed { i, c ->
+                if (out.size >= 40) return out
+                val main = AzkarCards.mainText(ctx, c)
+                val all = listOfNotNull(c.title, c.pre, main, c.t2, c.tip) + (c.items ?: emptyList()) + (c.parts?.map { it.text } ?: emptyList())
+                if (ArabicText.normalize(all.joinToString(" ")).contains(q)) out += AzkarHit(s.id, i, s.title, snippet(main.ifBlank { all.joinToString(" ") }))
+            }
+        }
+        return out
+    }
+
+    private fun snippet(s: String): String = s.replace('\n', ' ').trim().let { if (it.length > 90) it.take(90) + "…" else it }
 }

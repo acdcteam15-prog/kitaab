@@ -186,7 +186,7 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 val all = com.pdfreader.app.tafsir.TafsirSources.all
                 val off = com.pdfreader.app.tafsir.TafsirSources.disabled(this)
                 val checked = BooleanArray(all.size) { all[it].key !in off }
-                androidx.appcompat.app.com.pdfreader.app.ui.base.SheetDialog.Builder(this)
+                com.pdfreader.app.ui.base.SheetDialog.Builder(this)
                     .setTitle(L.t("Show these tabs", "التبويبات الظاهرة"))
                     .setMultiChoiceItems(all.map { it.title }.toTypedArray(), checked) { _, i, on -> checked[i] = on }
                     .setPositiveButton(L.t("Save", "حفظ")) { _, _ ->

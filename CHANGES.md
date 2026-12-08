@@ -1,3 +1,19 @@
+# Booky 1.24.0 — change report (azkar: fixes and new features)
+
+**Fixes**
+- Build fix carried over from 1.23.0: my bulk replace had corrupted four dialog calls (`androidx.appcompat.app.com.pdfreader...SheetDialog.Builder(` in `ReaderActivity`, `SettingsActivity`, `AzkarActivity` x2). They are now `com.pdfreader.app.ui.base.SheetDialog.Builder(`. If you built the 1.23.0 changes zip, it contained this error.
+- Evening azkar card 17 had a stray `"tip": 1` in the data (a number where text belongs); removed.
+- Ayat al-Kursi was missing from the morning and evening azkar; added as the first card of both. Saved favourites, last position and today's counts of those two sections are shifted/reset once so nothing points at the wrong card (`AzkarStore.migrate`).
+- Turning on a reminder now asks for the notification permission (Android 13+); before, the reminder was silently never shown.
+- Quran text in azkar cards now uses the Quran font chosen in Settings (it always used Amiri while the silent-letter fix assumed the King Fahd fonts).
+- Old daily counts (older than 60 days) are deleted once a day so the azkar file does not grow.
+
+**New (same style: palette, sheet dialogs, soft animations)**
+- Search icon on the azkar page: type words without diacritics, results fade in, tap to open that card.
+- The progress ring sweeps in and shows the percentage.
+- Last 7 days as circles (they pop in one by one) and a streak counter; a day counts when the morning or evening azkar were finished.
+- Not compiled or tried on a phone.
+
 # Booky 1.23.0 — change report (all pop-ups look like the Appearance sheet)
 
 - **Every pop-up dialog in the app** (Settings: tafsir tabs, reader options, sort, scroll direction, backup, storage; and all the others, 98 in 18 files) now uses one look: a rounded bottom sheet with the drag handle, palette colours, a title like the Appearance sheet, accent-coloured buttons, and the choices drawn as rounded cards with an accent outline on the chosen one (check boxes show a tick). It slides up from the bottom and slides down on close.

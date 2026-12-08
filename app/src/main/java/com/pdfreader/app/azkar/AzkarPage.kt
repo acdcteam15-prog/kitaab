@@ -68,7 +68,7 @@ internal object AzkarPage {
                 LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
         }
         if (c.b == 1) {
-            col.addView(tv(ctx, AzkarCards.BASMALA_TEXT, 21f, th.ink, QuranUi.quranTypeface(ctx), true),
+            col.addView(tv(ctx, AzkarCards.BASMALA_TEXT, 21f, th.ink, com.pdfreader.app.quran.QuranFonts.load(ctx), true),
                 LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         }
 
@@ -100,7 +100,7 @@ internal object AzkarPage {
             body.addView(box, FrameLayout.LayoutParams(-1, -1))
         } else {
             val isQuran = c.q != null
-            val big = tv(ctx, main, 30f, th.ink, if (isQuran) QuranUi.quranTypeface(ctx) else bold).apply {
+            val big = tv(ctx, main, 30f, th.ink, if (isQuran) com.pdfreader.app.quran.QuranFonts.load(ctx) else bold).apply {
                 setLineSpacing(0f, if (isQuran) 1.45f else 1.35f)
             }
             TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(big, 14, if (isQuran) 30 else 36, 1, TypedValue.COMPLEX_UNIT_SP)

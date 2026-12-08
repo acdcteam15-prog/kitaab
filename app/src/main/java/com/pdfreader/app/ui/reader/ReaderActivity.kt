@@ -358,7 +358,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         android.util.Log.e("Reader", "Book could not be displayed: ${t.javaClass.simpleName}: ${t.message}")
         if (openErrorShown || isFinishing) return
         openErrorShown = true
-        androidx.appcompat.app.com.pdfreader.app.ui.base.SheetDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("This book can't be displayed", "تعذّر عرض هذا الكتاب"))
             .setMessage(L.t("The file on this phone may be damaged or incomplete.\n\n", "قد يكون الملف على هذا الهاتف تالفًا أو ناقصًا.\n\n") +
                 L.t("Go back, long-press the book in your library, choose \"Delete local copy\", then tap the book to download it again.\n\n", "ارجع، واضغط مطولًا على الكتاب في المكتبة، واختر «حذف النسخة المحلية»، ثم اضغط الكتاب لتنزيله من جديد.\n\n") +
