@@ -1,3 +1,10 @@
+# Booky 1.27.2 — Sunnah texts back to the book's print
+
+The spelling corrections made to the Sunnah cards are undone, so the words are as printed in the book. "ﷺ" stays.
+- Back to the print: على (sayyid al-istighfar, instead of علي), فأنه, وبحمد (in "سبحان الله وبحمد", 100 times), حسنه / سيئه (the reward of that dhikr), مأوي, إهدني, إقض, الأمن (in the sleep chapter and when taking off clothes).
+- Not changed: the count words ("ثلاث مرات" and the like) are still shown as the card counter, not in the text.
+- Texts regenerated from tools/sunnah_data1.py and sunnah_data2.py into assets/azkar/s_morning.json, s_qiyam.json, s_sleep.json, s_clothes.json. Not compiled or run here.
+
 # Booky 1.27.1 — build fix
 
 - `AzkarUi.kt`: `baselineAligned` is `isBaselineAligned` in Kotlin (the 1.26.0 build error).

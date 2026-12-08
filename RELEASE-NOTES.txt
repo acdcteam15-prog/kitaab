@@ -20,3 +20,4 @@ Fixed the widget picker previews and the blurry book covers on the widgets. Dail
 Daily Sunnah complete: Home tile, Sunnah page with the 12-rak'ah Rawatib tracker and week row, sunnah of the day, reminders (daily, Rawatib, per chapter) and the last chapters.
 Share to Booky: share a PDF from your file manager and it opens the same add-book page as the + button.
 Build fixes for Daily Sunnah and Share to Booky.
+Sunnah texts follow the book's print again (spelling corrections undone, ﷺ kept).
