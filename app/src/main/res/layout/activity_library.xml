@@ -56,18 +56,175 @@
                     android:textSize="12sp"
                     android:visibility="gone"/>
 
-                <TextView
-                    android:id="@+id/tvSyncStatus"
-                    android:layout_width="wrap_content"
+                <!-- ═══ Reading summary: daily goal ring + what is going on ═══ -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_m"
+                    android:layout_marginHorizontal="@dimen/space_m"
+                    android:layout_marginTop="@dimen/space_m"
+                    app:cardBackgroundColor="@android:color/transparent"
+                    app:cardCornerRadius="@dimen/radius_hero"
+                    app:cardElevation="4dp">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_hero"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="@dimen/space_m">
+                        <TextView
+                            android:id="@+id/tvHeaderSubtitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:textColor="?attr/kOnPrimary"
+                            android:textSize="14sp"
+                            android:textStyle="bold"/>
+                        <!-- Daily goal ring: tap to change goal / reminder -->
+                        <com.pdfreader.app.ui.home.GoalRingView
+                            android:id="@+id/goalRing"
+                            android:layout_width="46dp"
+                            android:layout_height="46dp"
+                            android:layout_marginStart="12dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:clickable="true"
+                            android:focusable="true"/>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Status pills: sync + streak -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/space_m"
+                    android:paddingTop="12dp">
+
+                    <TextView
+                        android:id="@+id/tvSyncStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_pill"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="5dp"
+                        android:text="@string/ui_024"
+                        android:textSize="11sp"
+                        android:textStyle="bold"/>
+
+                    <TextView
+                        android:id="@+id/tvStreakBanner"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_pill"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="5dp"
+                        android:textColor="?attr/kAccentDark"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:visibility="gone"/>
+                </LinearLayout>
+
+                <!-- ═══ Shortcuts for what used to be in the menu ═══ -->
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:background="@drawable/bg_pill"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="5dp"
-                    android:text="@string/ui_024"
-                    android:textSize="11sp"
-                    android:textStyle="bold"/>
+                    android:layoutDirection="rtl"
+                    android:paddingHorizontal="@dimen/space_m"
+                    android:clipToPadding="false"
+                    android:scrollbars="none">
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layoutDirection="rtl"
+                        android:orientation="horizontal">
+                        <TextView
+                            android:id="@+id/chipStats"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_pill"
+                            android:paddingHorizontal="14dp"
+                            android:paddingVertical="8dp"
+                            android:textColor="?attr/kAccentDark"
+                            android:textSize="12sp"
+                            android:textStyle="bold"/>
+                        <TextView
+                            android:id="@+id/chipShelves"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/bg_pill"
+                            android:paddingHorizontal="14dp"
+                            android:paddingVertical="8dp"
+                            android:textColor="?attr/kAccentDark"
+                            android:textSize="12sp"
+                            android:textStyle="bold"/>
+                        <TextView
+                            android:id="@+id/chipFinished"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/bg_pill"
+                            android:paddingHorizontal="14dp"
+                            android:paddingVertical="8dp"
+                            android:textColor="?attr/kAccentDark"
+                            android:textSize="12sp"
+                            android:textStyle="bold"/>
+                    </LinearLayout>
+                </HorizontalScrollView>
+
+                <!-- ═══ This week ═══ -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardWeeklySummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/space_m"
+                    android:layout_marginTop="12dp"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="14dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_m"
+                            android:layout_marginBottom="8dp"
+                            android:text="@string/ui_025"
+                            android:letterSpacing="0.12"
+                            android:textColor="?attr/kTextSecondary"
+                            android:textSize="10sp"
+                            android:textStyle="bold"/>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                        <LinearLayout style="@style/Widget.Kitaab.StatCell">
+                            <TextView android:id="@+id/tvWeekPages" style="@style/Widget.Kitaab.StatValue" android:text="0"/>
+                            <TextView style="@style/Widget.Kitaab.StatLabel" android:text="@string/ui_026"/>
+                        </LinearLayout>
+                        <View android:layout_width="1dp" android:layout_height="36dp"
+                            android:layout_gravity="center_vertical" android:background="?attr/kDivider"/>
+                        <LinearLayout style="@style/Widget.Kitaab.StatCell">
+                            <TextView android:id="@+id/tvWeekMinutes" style="@style/Widget.Kitaab.StatValue" android:text="0"/>
+                            <TextView style="@style/Widget.Kitaab.StatLabel" android:text="@string/ui_027"/>
+                        </LinearLayout>
+                        <View android:layout_width="1dp" android:layout_height="36dp"
+                            android:layout_gravity="center_vertical" android:background="?attr/kDivider"/>
+                        <LinearLayout style="@style/Widget.Kitaab.StatCell">
+                            <TextView android:id="@+id/tvWeekDays" style="@style/Widget.Kitaab.StatValue" android:text="0"/>
+                            <TextView style="@style/Widget.Kitaab.StatLabel" android:text="@string/ui_028"/>
+                        </LinearLayout>
+</LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
 
                 <!-- ═══ Skeleton (first load) ═══ -->
                 <LinearLayout

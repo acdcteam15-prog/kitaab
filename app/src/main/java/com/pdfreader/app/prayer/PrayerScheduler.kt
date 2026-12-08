@@ -137,7 +137,7 @@ object PrayerScheduler {
                 if (!e.prayer.isPrayer && st.mode(e.prayer) == PrayerMode.OFF) return
                 when (st.mode(e.prayer)) {
                     PrayerMode.ADHAN -> startAdhan(ctx, e.prayer)
-                    PrayerMode.BEEP -> notify(ctx, e.prayer, alertChannel(ctx, st), timeTitle(ctx, e.prayer), st.today().clock(e.prayer))
+                    PrayerMode.BEEP -> notify(ctx, e.prayer, alertChannel(ctx, st), timeTitle(ctx, e.prayer), st.today().clock(e.prayer), azkarButton = e.prayer.isPrayer)
                 }
             }
             PrayerEvent.PRE -> {
@@ -174,9 +174,16 @@ object PrayerScheduler {
             Intent(ctx, com.pdfreader.app.azkar.AzkarReaderActivity::class.java).putExtra(com.pdfreader.app.azkar.AzkarReaderActivity.EXTRA_SECTION, section),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
-    private fun notify(ctx: Context, p: Prayer, channel: String, title: String, text: String, id: Int = 7200 + p.ordinal, tap: PendingIntent? = null) {
+    /** "Azkar" button on prayer-time notifications: opens the azkar list for the dhikr after prayer. */
+    fun azkarAfterPrayer(ctx: Context): PendingIntent =
+        PendingIntent.getActivity(ctx, 7105, Intent(ctx, com.pdfreader.app.azkar.AzkarActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+    private fun notify(ctx: Context, p: Prayer, channel: String, title: String, text: String, id: Int = 7200 + p.ordinal, tap: PendingIntent? = null, azkarButton: Boolean = false) {
         if (!canNotify(ctx)) return
-        val n = NotificationCompat.Builder(ctx, channel)
+        val n = NotificationCompat.Builder(ctx, channel).apply {
+            if (azkarButton) addAction(0, L.t("Azkar after prayer", "أذكار بعد الصلاة"), azkarAfterPrayer(ctx))
+        }
             .setSmallIcon(R.drawable.ic_stat_prayer)
             .setContentTitle(title).setContentText(text)
             .setCategory(NotificationCompat.CATEGORY_REMINDER).setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -189,7 +196,7 @@ object PrayerScheduler {
         try { ContextCompat.startForegroundService(ctx, i) } catch (e: Exception) {
             // The system refused a background start: fall back to the notification with the chime
             val st = PrayerStore(ctx)
-            notify(ctx, p, alertChannel(ctx, st), timeTitle(ctx, p), st.today().clock(p))
+            notify(ctx, p, alertChannel(ctx, st), timeTitle(ctx, p), st.today().clock(p), azkarButton = p.isPrayer)
         }
     }
 

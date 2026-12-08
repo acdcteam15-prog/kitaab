@@ -13,6 +13,7 @@ import com.pdfreader.app.data.model.Highlight
 import com.pdfreader.app.data.model.ReadingProgress
 import com.pdfreader.app.data.sync.DriveStore
 import com.pdfreader.app.data.sync.SyncMerge
+import com.pdfreader.app.quran.QuranStore
 import com.pdfreader.app.utils.PreferenceManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -24,7 +25,7 @@ import java.util.Locale
 
 /**
  * Full backup of everything that isn't a PDF: reading progress, pins, finished records,
- * bookmarks, highlights & notes, categories, goal and streaks.
+ * bookmarks, highlights & notes, shelves (categories), goal and streaks, and the Quran position, marks, notes and wird.
  *
  * • Stored on Drive as kitaab_backup_<owner>_<date>.json; the newest [KEEP] are kept.
  * • Restore MERGES using the same rules as sync (SyncMerge): an old backup can never
@@ -37,7 +38,25 @@ class BackupManager(private val context: Context) {
     private val prefs = PreferenceManager(context)
 
     data class BackupInfo(val fileId: String, val name: String, val time: Long, val sizeBytes: Long)
-    data class RestoreResult(val progress: Int, val bookmarks: Int, val highlights: Int, val categories: Int)
+    data class RestoreResult(val progress: Int, val bookmarks: Int, val highlights: Int, val categories: Int, val quran: Boolean = false)
+    data class Preview(val createdAt: Long, val device: String, val books: Int, val bookmarks: Int, val highlights: Int, val shelves: Int, val hasQuran: Boolean)
+
+    /** What a backup holds, shown before the person confirms a restore. */
+    suspend fun preview(fileId: String): Result<Preview> = withContext(Dispatchers.IO) {
+        runCatching {
+            check(store.isOnline()) { L.t("No internet connection", "لا يوجد اتصال بالإنترنت") }
+            val drive = store.driveService() ?: error(L.t("Not signed in to Google Drive", "لم تسجّل الدخول إلى Google Drive"))
+            val root = JSONObject(store.download(drive, fileId))
+            fun live(a: JSONArray?, deletedKey: String? = null): Int {
+                var n = 0
+                if (a != null) for (i in 0 until a.length()) if (deletedKey == null || !a.getJSONObject(i).optBoolean(deletedKey, false)) n++
+                return n
+            }
+            Preview(root.optLong("createdAt"), root.optString("device"), live(root.optJSONArray("progress")),
+                live(root.optJSONArray("bookmarks"), "isDeleted"), live(root.optJSONArray("highlights"), "isDeleted"),
+                live(root.optJSONArray("categories")), root.has("quranState"))
+        }
+    }
 
     private fun prefix(owner: String) = "kitaab_backup_${owner}_"
 
@@ -89,6 +108,7 @@ class BackupManager(private val context: Context) {
             put("categories", JSONArray().apply { categories.forEach { c ->
                 put(JSONObject().put("bookId", c.bookId).put("category", c.category).put("lastRead", c.lastReadTimestamp))
             } })
+            put("quranState", QuranStore.get(context).toJson())
             put("prefs", JSONObject()
                 .put("dailyPageGoal", prefs.dailyPageGoal)
                 .put("bestStreak", maxOf(prefs.bestStreak, prefs.readingStreakDays)))
@@ -161,7 +181,11 @@ class BackupManager(private val context: Context) {
                 prefs.bestStreak = maxOf(prefs.bestStreak, it.optInt("bestStreak", 0))
                 if (it.has("dailyPageGoal")) prefs.dailyPageGoal = it.getInt("dailyPageGoal")
             }
-            RestoreResult(p, b, h, c)
+            var q = false
+            root.optString("quranState").takeIf { it.isNotEmpty() }?.let { js ->
+                QuranStore.get(context).parse(js)?.let { q = QuranStore.get(context).mergeRemote(it) }
+            }
+            RestoreResult(p, b, h, c, q)
         }
     }
 

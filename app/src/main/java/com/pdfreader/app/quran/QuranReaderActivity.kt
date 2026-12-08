@@ -954,6 +954,11 @@ class QuranReaderActivity : BaseActivity() {
             adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, rangeReps.map { if (it == 0) L.t("Without stopping", "بلا توقف") else if (it == 1) L.t("Once", "مرة واحدة") else L.t("$it times", "${QuranIndex.toArabicDigits(it)} مرات") })
             setSelection(rangeReps.indexOf(ui.getInt("rangeRep", 1)).coerceAtLeast(0))
         }
+        val sleepOpts = intArrayOf(0, 15, 30, 45, 60, 90)
+        val sleepSp = Spinner(this).apply {
+            adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, sleepOpts.map { if (it == 0) L.t("Off", "إيقاف") else L.t("$it min", "${QuranIndex.toArabicDigits(it)} دقيقة") })
+            setSelection(sleepOpts.indexOf(ui.getInt("sleepMin", 0)).coerceAtLeast(0))
+        }
         val reciter = Spinner(this).apply {
             val rl = if (reading != null) ReadingReciters.forReading(readingId).map { it.name } else Reciters.all.map { it.name }
             adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, rl)
@@ -980,6 +985,7 @@ class QuranReaderActivity : BaseActivity() {
             addView(row(L.t("Repeat each ayah", "كرر كل آية"), ayahRep))
             addView(row(L.t("Repeat the passage", "كرر المقطع"), rangeRep))
             addView(row(L.t("Reciter", "القارئ"), reciter))
+            addView(row(L.t("Stop after", "إيقاف بعد"), sleepSp))
         }
         AlertDialog.Builder(this).setTitle(L.t("Play a passage", "تشغيل مقطع")).setView(ScrollView(this).apply { addView(box) })
             .setPositiveButton(L.t("Play", "تشغيل")) { _, _ ->
@@ -991,7 +997,7 @@ class QuranReaderActivity : BaseActivity() {
                 var g1 = idx.global(sFrom, a1); var g2 = idx.global(sTo, a2)
                 if (g2 < g1) { val t = g1; g1 = g2; g2 = t }
                 val ar = ayahReps[ayahRep.selectedItemPosition]; val rr = rangeReps[rangeRep.selectedItemPosition]
-                ui.edit().putInt("ayahRep", ar).putInt("rangeRep", rr).apply()
+                ui.edit().putInt("ayahRep", ar).putInt("rangeRep", rr).putInt("sleepMin", sleepOpts[sleepSp.selectedItemPosition]).apply()
                 if (reading != null) {
                     ReadingReciters.forReading(readingId).getOrNull(reciter.selectedItemPosition)?.let { ui.edit().putString("rr_$readingId", it.id).apply() }
                     play(QuranAudio.Plan(g1, g2, ar, rr, ""))
@@ -1074,7 +1080,7 @@ class QuranReaderActivity : BaseActivity() {
 
     private fun sendPlay(c: MediaController, plan: QuranAudio.Plan) {
         lastUserScroll = 0
-        c.sendCustomCommand(SessionCommand(QuranPlaybackService.ACTION_PLAY, Bundle.EMPTY), QuranPlaybackService.args(plan))
+        c.sendCustomCommand(SessionCommand(QuranPlaybackService.ACTION_PLAY, Bundle.EMPTY), QuranPlaybackService.args(plan).apply { putInt("sleepMin", ui.getInt("sleepMin", 0)) })
     }
 
     private fun togglePlay() {

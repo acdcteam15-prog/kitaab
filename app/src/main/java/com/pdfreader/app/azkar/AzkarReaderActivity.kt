@@ -252,6 +252,8 @@ class AzkarReaderActivity : BaseActivity() {
         ), grid = false)
     }
 
+    override fun onPause() { super.onPause(); com.pdfreader.app.widget.AzkarWidget.refresh(this) }
+
     override fun onDestroy() { handles.clear(); super.onDestroy() }
 
     companion object {

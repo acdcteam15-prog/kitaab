@@ -86,8 +86,6 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private var isOpeningBook = false   // prevents double-launch on rapid taps
 
-    private var finishedCount = 0
-
     private var hasLoadedOnce = false
 
     companion object {
@@ -112,15 +110,12 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         setSupportActionBar(binding.toolbar)
         supportActionBar?.title = ""
         setupHeader()
-        setupGoalRing()
         setupTiles()
         pendingOpenLast = intent.getBooleanExtra(EXTRA_OPEN_LAST, false)
         setupSwipeRefresh()
         setupContinueReading()
-        updateStreakBanner()
         applyAutoNightMode()
         loadBooks()
-        loadWeeklySummary()
         observeProgressUpdates()
         observeSyncState()
         SyncPullWorker.schedule(this)   // 15-min safety net; real-time sync is app-level
@@ -130,8 +125,6 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun observeProgressUpdates() {
         lifecycleScope.launch {
             progressRepo.getAllProgressFlow(prefs.currentUser).collectLatest { progressList ->
-                finishedCount = progressList.count { it.isFinished }
-                updateHeaderSubtitle()
                 if (allBooks.isEmpty()) return@collectLatest
                 val progressMap = progressList.associateBy { it.bookId }
                 val updated = allBooks.map { (book, _) -> Pair(book, progressMap[book.id]) }
@@ -147,14 +140,6 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 combine(NetworkMonitor.online, progressRepo.pendingCountFlow(prefs.currentUser)) { online, pending -> online to pending }
                     .collectLatest { (online, pending) ->
                         animateVisibility(binding.tvOfflineBanner, !online)
-                        binding.tvSyncStatus.text = when {
-                            pending > 0 && !online -> L.t("⏸ $pending change(s) waiting for internet", "⏸ $pending تغيير بانتظار الإنترنت")
-                            pending > 0            -> L.t("⬆ Syncing $pending change(s)…", "⬆ جارٍ مزامنة $pending تغيير…")
-                            else                   -> L.t("✓ All changes synced", "✓ تمت مزامنة كل التغييرات")
-                        }
-                        binding.tvSyncStatus.setTextColor(
-                            if (pending > 0) themeColor(R.attr.kAccentDark) else getColor(android.R.color.holo_green_dark)
-                        )
                     }
             }
         }
@@ -166,23 +151,6 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
             v.animate().alpha(1f).setDuration(200).start()
         } else if (!show && v.visibility == View.VISIBLE) {
             v.animate().alpha(0f).setDuration(200).withEndAction { v.visibility = View.GONE }.start()
-        }
-    }
-
-    // ── Weekly summary ────────────────────────────────────────────────────────
-    private fun loadWeeklySummary() {
-        lifecycleScope.launch {
-            val summary = progressRepo.getWeeklySummary(prefs)
-            if (summary.pagesThisWeek > 0 || summary.minutesThisWeek > 0) {
-                binding.cardWeeklySummary.visibility = View.VISIBLE
-                binding.tvWeekPages.text   = summary.pagesThisWeek.toString()
-                binding.tvWeekMinutes.text = summary.minutesThisWeek.toString()
-                binding.tvWeekDays.text    = summary.daysActive.toString()
-                weekPages = summary.pagesThisWeek
-                updateHeaderSubtitle()
-            } else {
-                binding.cardWeeklySummary.visibility = View.GONE
-            }
         }
     }
 
@@ -307,12 +275,6 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         binding.tvQuranTitle.text = L.t("Quran", "القرآن")
         binding.tvPrayerTitle.text = L.t("Prayer", "الصلاة")
         binding.tileLibrary.setOnClickListener { startActivity(Intent(ctx, LibraryActivity::class.java)) }
-        binding.chipStats.text = L.t("📊 Reading stats", "📊 إحصاءات القراءة")
-        binding.chipShelves.text = L.t("🗂 Shelves", "🗂 أرففي")
-        binding.chipFinished.text = L.t("🏆 Finished", "🏆 المنتهية")
-        binding.chipStats.setOnClickListener { startActivity(Intent(ctx, StatsActivity::class.java)) }
-        binding.chipShelves.setOnClickListener { startActivity(Intent(ctx, com.pdfreader.app.ui.shelves.ShelvesActivity::class.java)) }
-        binding.chipFinished.setOnClickListener { startActivity(Intent(ctx, FinishedShelfActivity::class.java)) }
         binding.tileQuran.setOnClickListener { startActivity(Intent(ctx, com.pdfreader.app.quran.QuranHomeActivity::class.java)) }
         binding.tilePrayer.setOnClickListener { startActivity(Intent(ctx, com.pdfreader.app.prayer.PrayerActivity::class.java)) }
     }
@@ -334,16 +296,6 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
             binding.tvQuranLine.text = line
             quranLineText = line
             if (todayMode == "quran") updateTodayCard(true)
-        }
-    }
-
-    private fun updateStreakBanner() {
-        val streak = prefs.readingStreakDays
-        if (streak >= 2) {
-            binding.tvStreakBanner.visibility = View.VISIBLE
-            binding.tvStreakBanner.text = L.t("🔥 $streak-day streak", "🔥 $streak يومًا متتاليًا")
-        } else {
-            binding.tvStreakBanner.visibility = View.GONE
         }
     }
 
@@ -396,93 +348,18 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     // ── Smart shelves (#10) ──────────────────────────────────────────────────
 
-    private val notifPermission = registerForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
-        if (!granted) {
-            prefs.goalReminderEnabled = false
-            com.pdfreader.app.worker.GoalReminderWorker.schedule(this)
-            Toast.makeText(this, L.t("Reminder needs notification permission", "التذكير يحتاج إذن الإشعارات"), Toast.LENGTH_LONG).show()
-        }
-    }
-
-    private fun setupGoalRing() {
-        binding.goalRing.set(prefs.pagesToday, prefs.dailyPageGoal, animate = false)
-        binding.goalRing.setOnClickListener { showGoalDialog() }
-    }
-
-    private fun showGoalDialog() {
-        val goals = intArrayOf(5, 10, 20, 30, 50, 100)
-        val labels = goals.map { L.t("$it pages a day", "$it صفحة يوميًا") }.toTypedArray()
-        val current = goals.indexOf(prefs.dailyPageGoal).coerceAtLeast(-1)
-        val remindLabel = if (prefs.goalReminderEnabled)
-            L.t("🔔 Reminder at %02d:%02d (tap to change)", "🔔 التذكير عند %02d:%02d (اضغط للتغيير)").format(prefs.goalReminderMinutes / 60, prefs.goalReminderMinutes % 60)
-        else L.t("🔕 Daily reminder: off", "🔕 التذكير اليومي: متوقف")
-        AlertDialog.Builder(this)
-            .setTitle(L.t("🎯 Daily goal — ${prefs.pagesToday} / ${prefs.dailyPageGoal} today", "🎯 هدف اليوم — ${prefs.pagesToday} / ${prefs.dailyPageGoal}"))
-            .setSingleChoiceItems(labels, current) { d, i ->
-                prefs.dailyPageGoal = goals[i]
-                binding.goalRing.set(prefs.pagesToday, prefs.dailyPageGoal)
-                com.pdfreader.app.widget.ReadingWidget.refresh(this)
-                d.dismiss()
-            }
-            .setNeutralButton(remindLabel) { _, _ -> showReminderDialog() }
-            .setNegativeButton(L.t("Close", "إغلاق"), null)
-            .show()
-    }
-
-    private fun showReminderDialog() {
-        val opts = arrayOf("Off", L.t("Pick a time…", "اختر وقتًا…"))
-        AlertDialog.Builder(this).setTitle(L.t("Daily reading reminder", "تذكير القراءة اليومي"))
-            .setItems(opts) { _, i ->
-                if (i == 0) {
-                    prefs.goalReminderEnabled = false
-                    com.pdfreader.app.worker.GoalReminderWorker.schedule(this)
-                    Toast.makeText(this, L.t("Reminder off", "التذكير متوقف"), Toast.LENGTH_SHORT).show()
-                } else {
-                    val m = prefs.goalReminderMinutes
-                    android.app.TimePickerDialog(this, { _, h, min ->
-                        prefs.goalReminderMinutes = h * 60 + min
-                        prefs.goalReminderEnabled = true
-                        com.pdfreader.app.worker.GoalReminderWorker.schedule(this)
-                        if (android.os.Build.VERSION.SDK_INT >= 33 &&
-                            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
-                            android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                            notifPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                        }
-                        Toast.makeText(this, L.t("🔔 I'll remind you at %02d:%02d if the goal isn't met", "🔔 سأذكّرك عند %02d:%02d إن لم يتحقق الهدف").format(h, min),
-                            Toast.LENGTH_LONG).show()
-                    }, m / 60, m % 60, true).show()
-                }
-            }.show()
-    }
-
-    // Upload status (Backup & restore moved to Settings)
-
-    // ── Header (greeting, collapse behaviour) ────────────────────────────────
-    private var weekPages = 0
-
     private fun setupHeader() {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         val part = when (hour) { in 5..11 -> L.t("Good morning", "صباح الخير"); in 12..16 -> L.t("Good afternoon", "طاب يومك"); else -> L.t("Good evening", "مساء الخير") }
         binding.tvGreeting.text = "$part, ${prefs.currentUser}"
-        updateHeaderSubtitle()
 
         // Show the compact title only once the header has collapsed
         binding.appBar.addOnOffsetChangedListener { bar, offset ->
             val collapsed = abs(offset) >= bar.totalScrollRange * 0.85f
-            val title = if (collapsed) L.t("${prefs.currentUser}'s Library", "مكتبة ${prefs.currentUser}") else ""
+            val title = if (collapsed) prefs.currentUser else ""
             if (supportActionBar?.title != title) supportActionBar?.title = title
             binding.headerContent.alpha = (1f - (abs(offset).toFloat() / bar.totalScrollRange.coerceAtLeast(1)) * 1.4f).coerceIn(0f, 1f)
         }
-    }
-
-    private fun updateHeaderSubtitle() {
-        val parts = mutableListOf<String>()
-        val reading = allBooks.count { (_, p) -> p != null && p.currentPage > 0 && !p.isFinished }
-        if (reading > 0) parts += L.t("$reading in progress", "$reading قيد القراءة")
-        if (weekPages > 0) parts += L.t("$weekPages pages this week", "$weekPages صفحة هذا الأسبوع")
-        if (finishedCount > 0) parts += L.t("$finishedCount finished", "$finishedCount منتهية")
-        binding.tvHeaderSubtitle.text = if (parts.isEmpty()) L.t("What are we reading today?", "ماذا نقرأ اليوم؟") else parts.joinToString("  •  ")
     }
 
     private fun coverOf(book: Book): Any? = when {
@@ -567,7 +444,6 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun showBooksOnHome() {
         updateContinueReading()
-        updateHeaderSubtitle()
         val n = allBooks.count { it.second?.isFinished != true }
         binding.tvTileLibrary.text = if (n == 0) L.t("Your books", "كتبك") else L.t("$n on this phone", "$n على هذا الهاتف")
         tryOpenLast()
@@ -594,7 +470,6 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         super.onResume()
         isOpeningBook = false
         applyAutoNightMode()
-        updateStreakBanner()
         updateQuranCard()
         updateAzkarCard()
         updateTodayCard(true)
@@ -602,10 +477,8 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         refreshUpdateBanner()
         if (hasLoadedOnce) {
             loadBooks()
-            loadWeeklySummary()
-        }
+            }
         hasLoadedOnce = true
-        binding.goalRing.set(prefs.pagesToday, prefs.dailyPageGoal)
         com.pdfreader.app.widget.ReadingWidget.refresh(this)
         // Push-then-pull (debounced). Replaces the old immediate pull that could race the reader's upload.
         app.requestSync("home-resume")
@@ -644,7 +517,6 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
-        R.id.action_finished -> { startActivity(Intent(this, FinishedShelfActivity::class.java)); true }
         R.id.action_settings -> { startActivity(Intent(this, SettingsActivity::class.java)); true }
         else -> super.onOptionsItemSelected(item)
     }

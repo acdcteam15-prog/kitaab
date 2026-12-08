@@ -34,6 +34,8 @@ class QuranPlaybackService : MediaSessionService() {
     private lateinit var player: ExoPlayer
     private var roundsLeft = 1
     private var errorsInRow = 0
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val sleepStop = Runnable { player.pause(); player.stop(); player.clearMediaItems() }
 
     override fun onCreate() {
         super.onCreate()
@@ -100,6 +102,10 @@ class QuranPlaybackService : MediaSessionService() {
             player.repeatMode = Player.REPEAT_MODE_OFF
             player.setMediaItems(items, 0, 0L)
             player.prepare(); player.play()
+            // Sleep timer: stop listening after N minutes (0 = off)
+            handler.removeCallbacks(sleepStop)
+            val sleepMin = args.getInt("sleepMin", 0)
+            if (sleepMin > 0) handler.postDelayed(sleepStop, sleepMin * 60_000L)
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
         }
     }
@@ -112,6 +118,7 @@ class QuranPlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        handler.removeCallbacks(sleepStop)
         session?.run { player.release(); release() }
         session = null
         super.onDestroy()

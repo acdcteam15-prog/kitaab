@@ -80,19 +80,19 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
             })
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
-        // ── Appearance ──────────────────────────────────────────────────────────
-        group(root, L.t("Appearance", "المظهر")) { card ->
-            card.valueRow(R.drawable.ic_q_settings, L.t("Language", "اللغة"), languageName()) { chooseLanguage() }
+        // ── Appearance and reader ───────────────────────────────────────────────
+        group(root, L.t("Appearance and reader", "المظهر والقارئ")) { card ->
+            card.valueRow(R.drawable.ic_q_language, L.t("Language", "اللغة"), languageName()) { chooseLanguage() }
             val mode = when (prefs.appearance) { "light" -> L.t("Light", "فاتح"); "dark" -> L.t("Dark", "داكن"); else -> L.t("System", "النظام") }
-            card.valueRow(R.drawable.ic_q_sun, L.t("Theme", "السمة"), "${Themes.label(Themes.entry(prefs.colorTheme))} · $mode") {
+            card.valueRow(R.drawable.ic_palette, L.t("Theme", "السمة"), "${Themes.label(Themes.entry(prefs.colorTheme))} · $mode") {
                 AppearanceSheet.show(this)
             }
             val nightBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             nightBox.addView(View(this).apply { setBackgroundColor(line) },
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { marginStart = dp(14); marginEnd = dp(14) })
             fun hours(h: Int) = "%02d:00".format(h)
-            val start = nightBox.valueRow(0, L.t("Dark reading from", "القراءة الداكنة من"), hours(prefs.nightModeStartHour), top = false) { }
-            val end = nightBox.valueRow(0, L.t("Dark reading until", "القراءة الداكنة حتى"), hours(prefs.nightModeEndHour)) { }
+            val start = nightBox.valueRow(R.drawable.ic_q_moon, L.t("Dark reading from", "القراءة الداكنة من"), hours(prefs.nightModeStartHour), top = false) { }
+            val end = nightBox.valueRow(R.drawable.ic_q_sun, L.t("Dark reading until", "القراءة الداكنة حتى"), hours(prefs.nightModeEndHour)) { }
             start.setOnClickListener {
                 TimePickerDialog(this, { _, h, _ ->
                     prefs.nightModeStartHour = h
@@ -112,15 +112,42 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
             nightBox.visibility = if (prefs.autoNightMode) View.VISIBLE else View.GONE
             card.addRow(nightBox, divider = false)
             card.sliderRow()
+
+            // The four reader switches live in one row (a tick list), the scroll direction in another
+            val readerNames = arrayOf(getString(R.string.keep_screen_on), getString(R.string.lock_rotation), getString(R.string.show_page_number), getString(R.string.reading_stats))
+            fun readerOn() = booleanArrayOf(prefs.keepScreenOn, prefs.lockRotation, prefs.showPageNumber, prefs.enableReadingStats)
+            fun readerSummary(): String = readerOn().withIndex().filter { it.value }.joinToString(" · ") { readerNames[it.index] }.ifEmpty { L.t("All off", "الكل متوقف") }
+            val readerRow = card.valueRow(R.drawable.ic_q_screen, L.t("Reader options", "خيارات القارئ"), readerSummary()) { }
+            readerRow.setOnClickListener {
+                val on = readerOn()
+                AlertDialog.Builder(this).setTitle(L.t("Reader options", "خيارات القارئ"))
+                    .setMultiChoiceItems(readerNames, on) { _, i, v -> on[i] = v }
+                    .setPositiveButton(L.t("Save", "حفظ")) { _, _ ->
+                        prefs.keepScreenOn = on[0]; prefs.lockRotation = on[1]; prefs.showPageNumber = on[2]; prefs.enableReadingStats = on[3]
+                        readerRow.findViewWithTag<TextView>("val").apply { text = readerSummary(); visibility = View.VISIBLE }
+                    }.setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
+            }
+            val scrollKeys = arrayOf("VERTICAL", "HORIZONTAL")
+            val scrollNames = arrayOf(L.t("Vertical", "عمودي"), L.t("Horizontal", "أفقي"))
+            fun scrollName() = scrollNames[scrollKeys.indexOf(prefs.pageScrollMode).coerceAtLeast(0)]
+            val scrollRow = card.valueRow(R.drawable.ic_q_range, getString(R.string.scroll_mode), scrollName()) { }
+            scrollRow.setOnClickListener {
+                AlertDialog.Builder(this).setTitle(getString(R.string.scroll_mode))
+                    .setSingleChoiceItems(scrollNames, scrollKeys.indexOf(prefs.pageScrollMode).coerceAtLeast(0)) { dlg, i ->
+                        prefs.pageScrollMode = scrollKeys[i]
+                        scrollRow.findViewWithTag<TextView>("val").text = scrollName()
+                        dlg.dismiss()
+                    }.setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
+            }
         }
 
-        // ── Library (what used to be in the three-dot menu) ─────────────────────
-        group(root, L.t("Library", "المكتبة")) { card ->
+        // ── Library and sync ────────────────────────────────────────────────────
+        group(root, L.t("Library and sync", "المكتبة والمزامنة")) { card ->
             val libUi = getSharedPreferences("library_ui", MODE_PRIVATE)
             val sortNames = arrayOf(L.t("Name", "الاسم"), L.t("Last read", "آخر قراءة"), L.t("Progress", "التقدم"))
             val sortKeys = arrayOf("NAME", "LAST_READ", "PROGRESS")
             fun sortName() = sortNames[sortKeys.indexOf(libUi.getString("sort", "LAST_READ")).coerceAtLeast(0)]
-            val sortRow = card.valueRow(R.drawable.ic_q_range, L.t("Order of books", "ترتيب الكتب"), sortName()) { }
+            val sortRow = card.valueRow(R.drawable.ic_q_library, L.t("Order of books", "ترتيب الكتب"), sortName()) { }
             sortRow.setOnClickListener {
                 AlertDialog.Builder(this).setTitle(L.t("Order of books", "ترتيب الكتب"))
                     .setSingleChoiceItems(sortNames, sortKeys.indexOf(libUi.getString("sort", "LAST_READ")).coerceAtLeast(0)) { dlg, i ->
@@ -129,44 +156,27 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
                         dlg.dismiss()
                     }.setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
             }
-            card.valueRow(R.drawable.ic_q_book, L.t("Shelves", "أرففي"), null) {
-                startActivity(Intent(this, com.pdfreader.app.ui.shelves.ShelvesActivity::class.java))
-            }
-            card.valueRow(R.drawable.ic_q_stats, L.t("Reading stats", "إحصاءات القراءة"), L.t("Pages, time and the heatmap", "الصفحات والوقت وخريطة الأيام")) {
-                startActivity(Intent(this, com.pdfreader.app.ui.stats.StatsActivity::class.java))
-            }
-            card.valueRow(R.drawable.ic_q_check, L.t("Finished books", "الكتب المنتهية"), null) {
-                startActivity(Intent(this, com.pdfreader.app.ui.finished.FinishedShelfActivity::class.java))
-            }
-            card.valueRow(R.drawable.ic_q_sync, L.t("Sync now", "مزامنة الآن"), L.t("Send and fetch your reading progress", "إرسال تقدم القراءة وجلبه")) {
+            card.switchRow(R.drawable.ic_q_sync, getString(R.string.auto_sync), null, prefs.autoSyncEnabled) { prefs.autoSyncEnabled = it }
+            card.valueRow(R.drawable.ic_q_update, L.t("Sync now", "مزامنة الآن"), L.t("Send and fetch your reading progress", "إرسال تقدم القراءة وجلبه"), chevron = false) {
                 (application as com.pdfreader.app.KitaabApplication).requestSync("settings-sync")
                 Toast.makeText(this, L.t("Syncing…", "جارٍ المزامنة…"), Toast.LENGTH_SHORT).show()
             }
-        }
-
-        // ── Reading ─────────────────────────────────────────────────────────────
-        group(root, L.t("Reading", "القراءة")) { card ->
-            card.switchRow(0, getString(R.string.keep_screen_on), null, prefs.keepScreenOn) { prefs.keepScreenOn = it }
-            card.switchRow(0, getString(R.string.lock_rotation), null, prefs.lockRotation) { prefs.lockRotation = it }
-            card.switchRow(0, getString(R.string.show_page_number), null, prefs.showPageNumber) { prefs.showPageNumber = it }
-            card.switchRow(0, getString(R.string.reading_stats), L.t("Time and pages for Reading stats", "الوقت والصفحات لإحصاءات القراءة"), prefs.enableReadingStats) { prefs.enableReadingStats = it }
-            card.segmentedRow(
-                getString(R.string.scroll_mode),
-                listOf("VERTICAL" to L.t("Vertical", "عمودي"), "HORIZONTAL" to L.t("Horizontal", "أفقي")),
-                prefs.pageScrollMode
-            ) { prefs.pageScrollMode = it }
-        }
-
-        // ── Quran and prayer ────────────────────────────────────────────────────
-        group(root, L.t("Quran and prayer", "القرآن والصلاة")) { card ->
-            card.valueRow(R.drawable.ic_q_book, L.t("Quran", "القرآن"), null) {
-                startActivity(Intent(this, com.pdfreader.app.quran.QuranHomeActivity::class.java))
+            card.switchRow(R.drawable.ic_q_wifi, L.t("Download books on Wi-Fi only", "تنزيل الكتب على الواي فاي فقط"), null, prefs.downloadWifiOnly) { prefs.downloadWifiOnly = it }
+            card.valueRow(R.drawable.ic_q_cloud, L.t("Backup and restore", "النسخ الاحتياطي والاستعادة"), L.t("Google Drive", "Google Drive")) { BackupUi.show(this, prefs) }
+            storageRow = card.valueRow(R.drawable.ic_q_download, L.t("Storage", "التخزين"), "…") { StorageUi.show(this) { refreshStorage() } }
+            refreshStorage()
+            card.valueRow(R.drawable.ic_q_note, L.t("Notes and highlights", "الملاحظات والتظليلات"), null) {
+                startActivity(Intent(this, com.pdfreader.app.ui.notes.NotesActivity::class.java))
             }
-            card.valueRow(R.drawable.ic_q_book, L.t("Quran font", "خط المصحف"), com.pdfreader.app.quran.QuranFonts.current(this).let { L.t(it.en, it.ar) }) {
+            card.valueRow(R.drawable.ic_q_history, L.t("Sync history", "سجل المزامنة"), null) {
+                startActivity(Intent(this, com.pdfreader.app.ui.stats.SyncLogActivity::class.java))
+            }
+        }
+
+        // ── Quran, prayer and azkar ─────────────────────────────────────────────
+        group(root, L.t("Quran, prayer and azkar", "القرآن والصلاة والأذكار")) { card ->
+            card.valueRow(R.drawable.ic_q_font, L.t("Quran font", "خط المصحف"), com.pdfreader.app.quran.QuranFonts.current(this).let { L.t(it.en, it.ar) }) {
                 com.pdfreader.app.quran.QuranFonts.pick(this, th.ink, th.inkSoft, th.accent, th.surface) { build() }
-            }
-            card.valueRow(R.drawable.ic_q_mosque, L.t("Prayer times", "مواقيت الصلاة"), null) {
-                startActivity(Intent(this, com.pdfreader.app.prayer.PrayerActivity::class.java))
             }
             card.valueRow(R.drawable.ic_q_book, L.t("Tafsir and translation", "التفسير والترجمة"), if (com.pdfreader.app.tafsir.TafsirDb.ready(this)) L.t("Downloaded, works offline", "تم التنزيل، يعمل بلا إنترنت") else L.t("Muyassar built in, more to download", "الميسر مضمّن، والباقي يُنزَّل")) {
                 com.pdfreader.app.tafsir.TafsirActivity.open(this)
@@ -174,46 +184,41 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
             card.valueRow(R.drawable.ic_q_repeat_one, L.t("Memorisation", "الحفظ"), L.t("Hide words, repeat, track what you know", "إخفاء الكلمات والتكرار وتتبع ما حفظته")) {
                 com.pdfreader.app.quran.MemorizeActivity.open(this)
             }
-            card.valueRow(R.drawable.ic_q_sun, L.t("Azkar", "الأذكار"), L.t("Morning and evening, offline", "الصباح والمساء، بلا إنترنت")) {
-                com.pdfreader.app.azkar.AzkarActivity.open(this)
-            }
             card.valueRow(R.drawable.ic_q_bell, L.t("Prayer alerts and calculation", "تنبيهات الصلاة وطريقة الحساب"), L.t("Method, adhan, location", "الطريقة والأذان والموقع")) {
                 startActivity(Intent(this, com.pdfreader.app.prayer.PrayerSettingsActivity::class.java))
             }
         }
 
-        // ── Sync and storage ────────────────────────────────────────────────────
-        group(root, L.t("Sync and storage", "المزامنة والتخزين")) { card ->
-            card.switchRow(R.drawable.ic_q_sync, getString(R.string.auto_sync), null, prefs.autoSyncEnabled) { prefs.autoSyncEnabled = it }
-            card.switchRow(0, L.t("Download books on Wi-Fi only", "تنزيل الكتب على الواي فاي فقط"), null, prefs.downloadWifiOnly) { prefs.downloadWifiOnly = it }
-            card.valueRow(0, L.t("Backup and restore", "النسخ الاحتياطي والاستعادة"), L.t("Google Drive", "Google Drive")) { BackupUi.show(this, prefs) }
-            card.valueRow(0, L.t("Sync history", "سجل المزامنة"), null) {
-                startActivity(Intent(this, com.pdfreader.app.ui.stats.SyncLogActivity::class.java))
-            }
-        }
-
         // ── Account and updates ─────────────────────────────────────────────────
         group(root, L.t("Account and updates", "الحساب والتحديثات")) { card ->
-            card.valueRow(0, L.t("Profile", "الملف الشخصي"), prefs.currentUser, chevron = false) { }
-            card.valueRow(0, L.t("Switch user", "تبديل المستخدم"), null) {
+            card.valueRow(R.drawable.ic_q_user, L.t("Switch user", "تبديل المستخدم"), prefs.currentUser) {
                 prefs.currentUser = ""
                 startActivity(
                     Intent(this, com.pdfreader.app.ui.auth.LoginActivity::class.java)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 )
             }
-            card.valueRow(0, getString(R.string.upd_title),
+            card.valueRow(R.drawable.ic_q_update, getString(R.string.upd_title),
                 getString(R.string.upd_menu_summary, com.pdfreader.app.update.UpdateRepository(this).installedName())) {
                 startActivity(Intent(this, com.pdfreader.app.update.UpdateActivity::class.java))
             }
-            card.valueRow(0, L.t("Clear local progress", "مسح التقدم المحلي"), null, chevron = false, danger = true) { confirmClearProgress() }
-            card.valueRow(0, L.t("Clear weekly summary", "مسح ملخص الأسبوع"), null, chevron = false, danger = true) { confirmClearWeekly() }
+            card.valueRow(R.drawable.ic_delete, L.t("Clear data", "مسح البيانات"), L.t("Local progress or the weekly summary", "التقدم المحلي أو ملخص الأسبوع"), chevron = false, danger = true) {
+                AlertDialog.Builder(this).setTitle(L.t("Clear data", "مسح البيانات"))
+                    .setItems(arrayOf(L.t("Clear local progress", "مسح التقدم المحلي"), L.t("Clear weekly summary", "مسح ملخص الأسبوع"))) { _, i ->
+                        if (i == 0) confirmClearProgress() else confirmClearWeekly()
+                    }.setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
+            }
         }
 
         com.pdfreader.app.ui.base.TextStyle.apply(root, this)
     }
 
     /** The search box: hides the rows that do not contain the text, and the sections left empty. Child 0 is the box itself. */
+    private var storageRow: View? = null
+    private fun refreshStorage() {
+        lifecycleScope.launch { storageRow?.findViewWithTag<TextView>("val")?.text = StorageUi.total(this@SettingsActivity) }
+    }
+
     private fun filterSettings(root: LinearLayout, q: String) {
         fun textOf(v: View): String = when (v) {
             is TextView -> v.text.toString()
@@ -371,7 +376,6 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun LinearLayout.sliderRow() {
         val box = LinearLayout(this@SettingsActivity).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(10), dp(14), dp(10))
         }
         val label = TextView(this@SettingsActivity).apply { textSize = 15f; setTextColor(th.ink) }
         val b = prefs.screenBrightness
@@ -400,7 +404,9 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
         })
         box.addView(label)
         box.addView(seek)
-        addRow(box)
+        val row = rowBox(R.drawable.ic_q_sun)
+        row.addView(box, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        addRow(row)
     }
 
     // ── Confirmations ─────────────────────────────────────────────────────────

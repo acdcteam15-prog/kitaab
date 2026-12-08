@@ -24,7 +24,7 @@ object BackupUi {
                        else L.t("No backup yet", "لا توجد نسخة احتياطية بعد")
         AlertDialog.Builder(activity)
             .setTitle(L.t("Backup & restore", "النسخ الاحتياطي والاستعادة"))
-            .setMessage(L.t("$lastText\n\nBacks up progress, markers, finished books, bookmarks, highlights & notes to your Google Drive. ", "$lastText\n\nيحفظ التقدم والعلامات والكتب المنتهية والإشارات والتظليلات والملاحظات في Google Drive. ") +
+            .setMessage(L.t("$lastText\n\nBacks up progress, markers, finished books, bookmarks, highlights & notes, shelves and the Quran position to your Google Drive. ", "$lastText\n\nيحفظ التقدم والعلامات والكتب المنتهية والإشارات والتظليلات والملاحظات في Google Drive. ") +
                 L.t("A backup is also made automatically every week.\n\nRestoring merges - it never overwrites newer reading.", "تُؤخذ نسخة احتياطية تلقائيًا كل أسبوع.\n\nالاستعادة تدمج ولا تستبدل قراءة أحدث."))
             .setPositiveButton(L.t("Back up now", "نسخ احتياطي الآن")) { _, _ ->
                 Toast.makeText(activity, L.t("Backing up...", "جارٍ النسخ الاحتياطي..."), Toast.LENGTH_SHORT).show()
@@ -52,27 +52,44 @@ object BackupUi {
             AlertDialog.Builder(activity)
                 .setTitle(L.t("Restore from backup", "الاستعادة من نسخة احتياطية"))
                 .setItems(labels) { _, i ->
-                    AlertDialog.Builder(activity)
-                        .setTitle("Restore ${labels[i].substringBefore("   ")}?")
-                        .setMessage(L.t("Anything newer on this phone is kept. Restored items will sync to your other device.", "يبقى كل ما هو أحدث على هذا الهاتف. تُزامَن العناصر المستعادة مع جهازك الآخر."))
-                        .setPositiveButton(L.t("Restore", "استعادة")) { _, _ ->
-                            activity.lifecycleScope.launch {
-                                backup.restore(items[i].fileId).fold(
-                                    onSuccess = { r ->
-                                        (activity.application as KitaabApplication).requestSync("restore")
-                                        AlertDialog.Builder(activity).setTitle(L.t("Restore complete", "اكتملت الاستعادة"))
-                                            .setMessage(L.t("Books: ${r.progress}\nBookmarks: ${r.bookmarks}\n", "الكتب: ${r.progress}\nالعلامات: ${r.bookmarks}\n") +
-                                                L.t("Highlights & notes: ${r.highlights}\nCategories: ${r.categories}\n\n", "التظليلات والملاحظات: ${r.highlights}\nالتصنيفات: ${r.categories}\n\n") +
-                                                L.t("(Items already up to date were left as they are.)", "(العناصر المحدّثة أصلًا تُركت كما هي.)"))
-                                            .setPositiveButton("OK", null).show()
-                                    },
-                                    onFailure = { Toast.makeText(activity, L.t("Restore failed: ${it.message}", "فشلت الاستعادة: ${it.message}"), Toast.LENGTH_LONG).show() }
-                                )
-                            }
-                        }
-                        .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
+                    activity.lifecycleScope.launch {
+                        Toast.makeText(activity, L.t("Reading the backup...", "جارٍ قراءة النسخة..."), Toast.LENGTH_SHORT).show()
+                        backup.preview(items[i].fileId).fold(
+                            onSuccess = { pv -> confirmRestore(activity, backup, items[i].fileId, labels[i].substringBefore("   "), pv) },
+                            onFailure = { Toast.makeText(activity, L.t("Could not read the backup: ${it.message}", "تعذّرت قراءة النسخة: ${it.message}"), Toast.LENGTH_LONG).show() }
+                        )
+                    }
                 }
                 .setNegativeButton(L.t("Close", "إغلاق"), null).show()
         }
+    }
+
+    private fun confirmRestore(activity: AppCompatActivity, backup: BackupManager, fileId: String, label: String, pv: BackupManager.Preview) {
+        val what = L.t("This backup has:\n", "تحتوي هذه النسخة على:\n") +
+            L.t("• ${pv.books} books with reading progress\n• ${pv.bookmarks} bookmarks\n• ${pv.highlights} highlights and notes\n• ${pv.shelves} shelf entries\n",
+                "• ${pv.books} كتبًا مع تقدم القراءة\n• ${pv.bookmarks} إشارات\n• ${pv.highlights} تظليلات وملاحظات\n• ${pv.shelves} عناصر في الأرفف\n") +
+            (if (pv.hasQuran) L.t("• Quran position, marks and notes\n", "• موضع القرآن وعلاماته وملاحظاته\n") else "") +
+            (if (pv.device.isNotBlank()) L.t("\nFrom: ${pv.device}\n", "\nمن: ${pv.device}\n") else "") + "\n" +
+            L.t("Anything newer on this phone is kept. Restored items will sync to your other device.", "يبقى كل ما هو أحدث على هذا الهاتف. تُزامَن العناصر المستعادة مع جهازك الآخر.")
+        AlertDialog.Builder(activity)
+            .setTitle(L.t("Restore $label?", "استعادة $label؟"))
+            .setMessage(what)
+            .setPositiveButton(L.t("Restore", "استعادة")) { _, _ ->
+                activity.lifecycleScope.launch {
+                    backup.restore(fileId).fold(
+                        onSuccess = { r ->
+                            (activity.application as KitaabApplication).requestSync("restore")
+                            AlertDialog.Builder(activity).setTitle(L.t("Restore complete", "اكتملت الاستعادة"))
+                                .setMessage(L.t("Books: ${r.progress}\nBookmarks: ${r.bookmarks}\n", "الكتب: ${r.progress}\nالإشارات: ${r.bookmarks}\n") +
+                                    L.t("Highlights & notes: ${r.highlights}\nShelves: ${r.categories}\n", "التظليلات والملاحظات: ${r.highlights}\nالأرفف: ${r.categories}\n") +
+                                    (if (r.quran) L.t("Quran: updated\n", "القرآن: تم التحديث\n") else "") +
+                                    L.t("\n(Items already up to date were left as they are.)", "\n(العناصر المحدّثة أصلًا تُركت كما هي.)"))
+                                .setPositiveButton("OK", null).show()
+                        },
+                        onFailure = { Toast.makeText(activity, L.t("Restore failed: ${it.message}", "فشلت الاستعادة: ${it.message}"), Toast.LENGTH_LONG).show() }
+                    )
+                }
+            }
+            .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
     }
 }

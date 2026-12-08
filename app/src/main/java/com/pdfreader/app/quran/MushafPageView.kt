@@ -103,7 +103,7 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
         val n = rows.size
         val band = src.topBand
         val headH = if (band > 0) band + 6 * d else 26 * d
-        val footH = 12 * d
+        val footH = if (band > 0) 28 * d else 12 * d   // full screen: the page number sits at the bottom, never under the camera
         val availH = h - headH - footH
         rowH = if (n >= 15) availH / 15f * spaceScale else availH * spaceScale / (n + 3)
         val top0 = headH + (availH - rowH * n) / 2f
@@ -158,24 +158,11 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
         small.textAlign = Paint.Align.LEFT
         c.drawText(src.headerLeft(page), 14 * d, baseY, small)
         val pn = QuranIndex.toArabicDigits(page + 1)
-        val cx = width / 2f
-        val nm = src.notch
         small.color = th.ink
         small.isFakeBoldText = true
-        if (nm != null && nm.left < cx + 24 * d && nm.right > cx - 24 * d) {
-            // the camera is in the middle: the page number goes next to the Juz' on the left, as a small gold badge
-            small.isFakeBoldText = false
-            val juzW = small.also { it.textAlign = Paint.Align.LEFT }.measureText(src.headerLeft(page))
-            small.isFakeBoldText = true
-            val x = 14 * d + juzW + 14 * d
-            small.textAlign = Paint.Align.LEFT
-            small.color = th.accent
-            if (x + small.measureText(pn) < nm.left - 8 * d) c.drawText(pn, x, baseY, small)
-            else { small.textAlign = Paint.Align.RIGHT; c.drawText(pn, nm.left - 12 * d, baseY, small) }
-        } else {
-            small.textAlign = Paint.Align.CENTER
-            c.drawText(pn, cx, baseY, small)
-        }
+        small.textAlign = Paint.Align.CENTER
+        if (band > 0) c.drawText(pn, width / 2f, height - 10 * d, small)   // like the printed Mushaf: page number at the foot of the page
+        else c.drawText(pn, width / 2f, baseY, small)
         small.isFakeBoldText = false
 
         val playing = src.playingG; val flash = src.flashG

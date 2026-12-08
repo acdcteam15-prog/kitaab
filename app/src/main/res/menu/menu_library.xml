@@ -6,6 +6,10 @@
         android:icon="@drawable/ic_toolbar_search"
         app:actionViewClass="androidx.appcompat.widget.SearchView"
         app:showAsAction="always|collapseActionView"/>
+    <item android:id="@+id/action_finished"
+        android:title="@string/ui_068"
+        android:icon="@drawable/ic_toolbar_trophy"
+        app:showAsAction="always"/>
     <item android:id="@+id/action_sort"
         android:title="@string/ui_070"
         android:icon="@drawable/ic_q_range"

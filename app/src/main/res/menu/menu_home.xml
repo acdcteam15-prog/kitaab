@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
-    <item android:id="@+id/action_finished"
-        android:title="@string/ui_068"
-        android:icon="@drawable/ic_toolbar_trophy"
-        app:showAsAction="always"/>
-    <!-- Everything else (shelves, reading stats, appearance, sync) lives in Settings; the books have their own page -->
+    <!-- Everything about the books (finished, shelves, stats, sync) is on the Library page; the rest is in Settings -->
     <item android:id="@+id/action_settings"
         android:title="@string/ui_074"
         android:icon="@drawable/ic_q_settings"

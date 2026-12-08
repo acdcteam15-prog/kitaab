@@ -49,7 +49,7 @@ internal object WidgetKit {
 
     /** Redraws every widget that follows the prayer times (called whenever the prayer alarm is re-armed). */
     fun refreshPrayerWidgets(ctx: Context) {
-        NextPrayerWidget.refresh(ctx); PrayerListWidget.refresh(ctx); AyahWidget.refresh(ctx)
+        NextPrayerWidget.refresh(ctx); PrayerListWidget.refresh(ctx); AyahWidget.refresh(ctx); AzkarWidget.refresh(ctx)
     }
 
     /** Redraws the widgets that follow reading. */
@@ -171,6 +171,39 @@ class StreakWidget : AppWidgetProvider() {
             v.setProgressBar(R.id.wsBar, 100, (today * 100 / goal).coerceIn(0, 100), false)
             v.setTextViewText(R.id.wsToday, if (today >= goal) L.t("✓ Today's goal done", "✓ أنجزت هدف اليوم") else L.t("Today $today of $goal pages", "اليوم ${PrayerUi.ar(today.toString())} من ${PrayerUi.ar(goal.toString())} صفحة"))
             v.setOnClickPendingIntent(R.id.wsRoot, WidgetKit.open(ctx, 11, Intent(ctx, HomeActivity::class.java)))
+            manager.updateAppWidget(ids, v)
+        }
+    }
+}
+
+/** Small: how far today's morning, evening and sleep azkar are; tap opens the azkar. */
+class AzkarWidget : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = render(context.applicationContext, manager, ids)
+
+    companion object {
+        fun refresh(context: Context) {
+            val app = context.applicationContext
+            val ids = WidgetKit.ids(app, AzkarWidget::class.java)
+            if (ids.isNotEmpty()) render(app, AppWidgetManager.getInstance(app), ids)
+        }
+
+        private fun render(ctx: Context, manager: AppWidgetManager, ids: IntArray) {
+            val st = com.pdfreader.app.azkar.AzkarStore(ctx)
+            val v = RemoteViews(ctx.packageName, R.layout.widget_azkar)
+            var done = 0; var total = 0
+            val lines = ArrayList<String>()
+            for (s in com.pdfreader.app.azkar.AzkarSections.DAILY) {
+                val c = com.pdfreader.app.azkar.AzkarCards.load(ctx, s.id)
+                val d = st.done(s.id, c)
+                done += d; total += c.size
+                lines += (if (d >= c.size && c.isNotEmpty()) "✓ " else "") + s.title
+            }
+            val pct = if (total == 0) 0 else done * 100 / total
+            v.setTextViewText(R.id.waTitle, L.t("Today's azkar", "أذكار اليوم"))
+            v.setTextViewText(R.id.waPercent, PrayerUi.ar("$pct%"))
+            v.setProgressBar(R.id.waBar, 100, pct, false)
+            v.setTextViewText(R.id.waDetail, lines.joinToString(" · "))
+            v.setOnClickPendingIntent(R.id.waRoot, WidgetKit.open(ctx, 12, Intent(ctx, com.pdfreader.app.azkar.AzkarActivity::class.java)))
             manager.updateAppWidget(ids, v)
         }
     }

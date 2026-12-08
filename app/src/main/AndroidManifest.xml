@@ -101,6 +101,7 @@
 
         <!-- In-app updates -->
         <activity android:name=".update.UpdateActivity" android:exported="false" />
+        <activity android:name=".ui.notes.NotesActivity" android:exported="false" />
 
         <receiver android:name=".update.InstallResultReceiver" android:exported="false" />
 
@@ -172,6 +173,14 @@
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_streak_info" />
+        </receiver>
+
+ 
+        <receiver android:name=".widget.AzkarWidget" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_azkar_info" />
         </receiver>
 
         <receiver android:name=".widget.AyahWidget" android:exported="false">

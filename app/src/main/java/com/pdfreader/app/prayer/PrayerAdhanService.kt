@@ -39,7 +39,9 @@ class PrayerAdhanService : Service() {
             .setContentText(PrayerStore(this).today().clock(p))
             .setCategory(NotificationCompat.CATEGORY_ALARM).setOngoing(true)
             .setContentIntent(PrayerScheduler.open(this))
-            .addAction(0, L.t("Stop adhan", "إيقاف الأذان"), stop).build()
+            .addAction(0, L.t("Stop adhan", "إيقاف الأذان"), stop)
+            .apply { if (p.isPrayer) addAction(0, L.t("Azkar after prayer", "أذكار بعد الصلاة"), PrayerScheduler.azkarAfterPrayer(this@PrayerAdhanService)) }
+            .build()
         if (Build.VERSION.SDK_INT >= 29) startForeground(7300, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK) else startForeground(7300, n)
         play(p)
         return START_NOT_STICKY

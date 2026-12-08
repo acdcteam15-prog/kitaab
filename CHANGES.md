@@ -1,3 +1,21 @@
+# Booky 1.21.0 — change report (listening timer, notes page, storage, backup, azkar widget)
+
+- **Quran page number** is no longer under the camera: in full screen it is drawn at the bottom centre of the page; the surah name and juz stay in the top line.
+- **Listening timer**: "Play a passage" has a new "Stop after" choice (off, 15, 30, 45, 60, 90 minutes). Listening already continued with the screen off, with repeats and reciter choice; the timer stops it by itself for sleeping.
+- **Notes and highlights** (Settings, Library and sync): one page with every highlight, note and bookmark of every book, grouped by book. Tap an entry to open the book at that page; the menu shares everything as text.
+- **Prayer**: the prayer-time notification and the adhan notification have an "Azkar after prayer" button that opens the azkar. (Silencing the phone after the adhan was already in prayer settings.)
+- **Backup** now also keeps the Quran position, marks and notes (shelves were already included). Before restoring, a preview shows what the backup contains (books, bookmarks, highlights, shelves, Quran) and where it came from.
+- **Widgets**: new "Today's azkar" widget (percent done and which of morning, evening and sleep are finished). The next-prayer widgets already existed.
+- **Storage** (Settings, Library and sync): space used by books, covers, guides, recitations and tafsir, with a clear button for each.
+- Not compiled or tried on a phone.
+
+# Booky 1.20.1 — change report (tidy Home, shorter Settings)
+
+- **Home header** is now only the greeting and the settings gear. The daily-goal ring, the "in progress / pages this week / finished" line, the trophy, the shortcut chips (stats, shelves, finished), the sync and streak pills and the "this week" card moved to the **Library page** (a summary card with the ring at the top, then the pills, chips and this-week card; the trophy is in its toolbar).
+- **Settings is shorter**: 4 sections instead of 7 (Appearance and reader, Library and sync, Quran prayer and azkar, Account and updates), about 18 rows instead of about 33. The four reader switches are one row with a tick list, the scroll direction is one row, the two "clear" rows are one "Clear data" row, shortcuts that Home already has (Quran, Prayer times, Azkar, Shelves, Stats, Finished) were removed from Settings.
+- **Every row has an icon** now (new icons: language, user, cloud, history, Wi-Fi, update, screen, lock, font), including the brightness slider and the dark-hours rows.
+- Not compiled or tried on a phone.
+
 # Booky 1.20.0 — change report (Library page, Settings, Quran fonts)
 
 - **Library is its own page**, opened from the Library tile on Home. It has the books grid, Reading now, the smart filters, search, sort, refresh, the add (+) button and the upload/download status. Home keeps only the header, Today card, Continue reading, the four tiles, this week and the sync/streak pills.
