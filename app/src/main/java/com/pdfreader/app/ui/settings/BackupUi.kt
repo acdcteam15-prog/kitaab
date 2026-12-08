@@ -35,7 +35,7 @@ object BackupUi {
                     )
                 }
             }
-            .setNeutralButton("Restore...") { _, _ -> showRestoreList(activity, backup) }
+            .setNeutralButton(L.t("Restore...", "استعادة...")) { _, _ -> showRestoreList(activity, backup) }
             .setNegativeButton(L.t("Close", "إغلاق"), null)
             .show()
     }

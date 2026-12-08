@@ -97,7 +97,7 @@ internal object AzkarCards {
                 var whole = true
                 if (a == q[2] && keep in 1 until words.size) { words = words.take(keep); whole = false }
                 sb.append(words.joinToString(" "))
-                if (whole) sb.append(" ۝").append(QuranIndex.toArabicDigits(a))
+                if (whole) sb.append(' ').append(com.pdfreader.app.quran.QuranFonts.endMark(ctx, a))
                 if (a < q[2]) sb.append(' ')
             }
             return sb.append("﴾").toString()

@@ -86,7 +86,7 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
         for (it in row.items) when (it.kind) {
             MushafLayout.Item.QUARTER -> out += Cell("۞", -1, 2, 0)
             MushafLayout.Item.END -> {
-                out += Cell("۝" + QuranIndex.toArabicDigits(src.ayahNumber(it.g)), it.g, 1, 0)
+                out += Cell(QuranFonts.endMark(context, src.ayahNumber(it.g)), it.g, 1, 0)
                 if (src.isSajda(it.g)) out += Cell("۩", it.g, 3, 0)
             }
             else -> {

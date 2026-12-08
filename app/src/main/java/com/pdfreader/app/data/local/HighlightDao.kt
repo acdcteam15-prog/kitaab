@@ -13,7 +13,7 @@ interface HighlightDao {
     @Query("SELECT * FROM highlights WHERE bookId = :bookId AND ownerName = :owner")
     suspend fun allIncludingDeleted(bookId: String, owner: String): List<Highlight>
 
-    @Query("SELECT * FROM highlights WHERE ownerName = :owner")
+    @Query("SELECT * FROM highlights WHERE ownerName = :owner AND bookId NOT LIKE 'azkar-guide-%'")
     suspend fun allForOwner(owner: String): List<Highlight>
 
     @Query("SELECT * FROM highlights WHERE uid = :uid LIMIT 1")
@@ -22,12 +22,12 @@ interface HighlightDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(h: Highlight)
 
-    @Query("SELECT DISTINCT bookId FROM highlights WHERE ownerName = :owner AND isSynced = 0")
+    @Query("SELECT DISTINCT bookId FROM highlights WHERE ownerName = :owner AND bookId NOT LIKE 'azkar-guide-%' AND isSynced = 0")
     suspend fun booksWithUnsynced(owner: String): List<String>
 
     @Query("UPDATE highlights SET isSynced = 1 WHERE uid = :uid AND updatedAt = :updatedAt")
     suspend fun markSyncedIfUnchanged(uid: String, updatedAt: Long)
 
-    @Query("SELECT COUNT(*) FROM highlights WHERE ownerName = :owner AND isSynced = 0")
+    @Query("SELECT COUNT(*) FROM highlights WHERE ownerName = :owner AND bookId NOT LIKE 'azkar-guide-%' AND isSynced = 0")
     fun countUnsyncedFlow(owner: String): Flow<Int>
 }

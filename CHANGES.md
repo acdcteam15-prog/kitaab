@@ -1,3 +1,22 @@
+# Booky 1.24.3 — change report (azkar guides are not library books)
+
+- The Salah, Hajj and Umrah guides open in the PDF reader and so left reading rows (`azkar-guide-*`) in the database, which fed the Library, finished list, statistics, heatmap, notes names, weekly summary and sync. Now every list, count, finished, statistics and unsynced query in `ProgressDao`, `BookmarkDao` and `HighlightDao` skips `bookId` starting with `azkar-guide-`. The guides still remember their page; they are just never listed, counted or uploaded. The Home and Library counts already came only from the books folder (the guides are in a separate `guides` folder).
+- Not compiled or tried on a phone.
+
+# Booky 1.24.2 — change report (azkar page as cards)
+
+- The azkar page lists daily azkar, supplications and guides as **tiles, two to a row** (12dp gap, an odd last tile takes the full row), same look as the Home tiles: rounded card, icon in a soft circle, title, small line. Daily tiles also have a thin progress bar that fills in. Tiles fade in one after the other and shrink slightly when pressed.
+- Code: `AzkarActivity.tile()` and `grid()` replace the old `group()` list.
+- Not compiled or tried on a phone.
+
+# Booky 1.24.1 — change report (fixes from your screenshots)
+
+- **Two ayah endings**: the King Fahd fonts (Hafs and Tajweed) draw the number already inside a ring, and I was also writing the end-of-ayah sign U+06DD, which those fonts draw as a second, empty ring. I checked it by rendering both fonts: sign plus digits = two rings, digits alone = one ring. New `QuranFonts.endMark()` writes digits only for those two fonts and keeps the sign for the others (Amiri, Scheherazade, Indo-Pak). Used on the mushaf page, list view, tafsir, memorisation and azkar cards. Stored text is unchanged. (The small widget line still ends with the plain sign.)
+- **Restore** button in the backup sheet is now Arabic ("استعادة...").
+- **Home tiles**: the 6dp margins were on the outer sides (start/end are mirrored in Arabic), so the tiles touched. Swapped to the inner sides in both rows.
+- **Azkar week days**: dots and day names are now centred in the same column, names are the short day names, today in bold.
+- Not compiled or tried on a phone.
+
 # Booky 1.24.0 — change report (azkar: fixes and new features)
 
 **Fixes**

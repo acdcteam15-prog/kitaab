@@ -119,7 +119,7 @@ class MemorizeActivity : BaseActivity() {
                 }, start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
         }
-        sb.append(" ۝").append(ar(idx.ayahOf(g)))
+        sb.append(' ').append(QuranFonts.endMark(this, idx.ayahOf(g)))
         ayahTv.text = sb
         val mem = done()
         val inSurah = (s.start..s.end).count { mem.contains(it.toString()) }

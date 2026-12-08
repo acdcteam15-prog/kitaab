@@ -62,6 +62,13 @@ internal object QuranFonts {
      * The King Fahd fonts draw the silent-letter sign U+06DF as a big dotted ring with a black dot after the word; their small
      * ring above the alef is U+06E0, so that is used instead (display only: the stored text, copy and share are unchanged).
      */
+    /** End-of-ayah sign with its number. The King Fahd fonts already draw the number inside a ring, so adding U+06DD gave a second, empty ring: they get the digits only. */
+    fun endMark(ctx: Context, n: Int): String {
+        val o = current(ctx)
+        val digits = QuranIndex.toArabicDigits(n)
+        return if (o.id == "hafs" || o.id == "tajweed") digits else "\u06DD$digits"
+    }
+
     fun fix(ctx: Context, s: String): String {
         val o = current(ctx)
         var t = s

@@ -131,7 +131,7 @@ class TafsirActivity : BaseActivity() {
         if (!::idx.isInitialized) return
         val src = TafsirSources.byKey(key)
         title.text = idx.label(g) + "  ·  " + src.title
-        ayahTv.text = com.pdfreader.app.quran.QuranFonts.fix(this, QuranData.ayah(this, g)) + " ۝" + QuranIndex.toArabicDigits(idx.ayahOf(g))
+        ayahTv.text = com.pdfreader.app.quran.QuranFonts.fix(this, QuranData.ayah(this, g)) + " " + com.pdfreader.app.quran.QuranFonts.endMark(this, idx.ayahOf(g))
         val needsDb = !src.builtIn && !TafsirDb.ready(this)
         if (needsDb) { tafTv.text = L.t("This source works offline after a one-time download (about 214 MB). Tap “Download” at the top.", "هذا المصدر يعمل بلا إنترنت بعد تنزيله مرة واحدة (نحو ٢١٤ ميجابايت). اضغط «تنزيل» في الأعلى."); return }
         tafTv.text = "…"

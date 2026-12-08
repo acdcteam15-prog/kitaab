@@ -14,7 +14,7 @@ interface BookmarkDao {
     @Query("SELECT * FROM bookmarks WHERE bookId = :bookId AND ownerName = :owner")
     suspend fun getAllIncludingDeleted(bookId: String, owner: String): List<Bookmark>
 
-    @Query("SELECT * FROM bookmarks WHERE ownerName = :owner")
+    @Query("SELECT * FROM bookmarks WHERE ownerName = :owner AND bookId NOT LIKE 'azkar-guide-%'")
     suspend fun allForOwner(owner: String): List<Bookmark>
 
     @Query("SELECT * FROM bookmarks WHERE uid = :uid LIMIT 1")
@@ -33,12 +33,12 @@ interface BookmarkDao {
     @Query("UPDATE bookmarks SET isDeleted = 1, isSynced = 0, updatedAt = :now WHERE uid = :uid")
     suspend fun softDeleteUid(uid: String, now: Long)
 
-    @Query("SELECT DISTINCT bookId FROM bookmarks WHERE ownerName = :owner AND isSynced = 0")
+    @Query("SELECT DISTINCT bookId FROM bookmarks WHERE ownerName = :owner AND bookId NOT LIKE 'azkar-guide-%' AND isSynced = 0")
     suspend fun booksWithUnsynced(owner: String): List<String>
 
     @Query("UPDATE bookmarks SET isSynced = 1 WHERE uid = :uid AND updatedAt = :updatedAt")
     suspend fun markSyncedIfUnchanged(uid: String, updatedAt: Long)
 
-    @Query("SELECT COUNT(*) FROM bookmarks WHERE ownerName = :owner AND isSynced = 0")
+    @Query("SELECT COUNT(*) FROM bookmarks WHERE ownerName = :owner AND bookId NOT LIKE 'azkar-guide-%' AND isSynced = 0")
     fun countUnsyncedFlow(owner: String): Flow<Int>
 }
