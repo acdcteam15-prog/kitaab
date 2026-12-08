@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Small widget: the next prayer (iftar / imsak in Ramadan) with a live countdown -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wnRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_quran"
+    android:gravity="center"
+    android:layoutDirection="rtl"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+    <TextView android:id="@+id/wnTag" android:text="الصلاة القادمة" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="#B3FFFFFF" android:textSize="11sp" android:textStyle="bold"/>
+    <TextView android:id="@+id/wnName" android:text="العصر" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="#D8B24A" android:textSize="22sp" android:textStyle="bold"/>
+    <TextView android:id="@+id/wnTime" android:text="٣:٢٤" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="#FFFFFF" android:textSize="14sp"/>
+    <Chronometer android:id="@+id/wnChrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="2dp" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold" android:format="١:٤٢:١٠"/>
+</LinearLayout>

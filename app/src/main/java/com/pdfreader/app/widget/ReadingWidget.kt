@@ -63,8 +63,7 @@ class ReadingWidget : AppWidgetProvider() {
                 views.setViewVisibility(R.id.wProgress, View.VISIBLE)
                 val thumb = File(File(context.getExternalFilesDir(null), "thumbs"), "$bookId.png")
                 if (thumb.exists()) {
-                    val opts = BitmapFactory.Options().apply { inSampleSize = 2 }   // keep under widget memory limits
-                    BitmapFactory.decodeFile(thumb.absolutePath, opts)?.let { views.setImageViewBitmap(R.id.wCover, it) }
+                    WidgetKit.cover(thumb, 300)?.let { views.setImageViewBitmap(R.id.wCover, it) }
                 }
             } else {
                 views.setTextViewText(R.id.wTitle, L.t("Pick your next book", "اختر كتابك التالي"))

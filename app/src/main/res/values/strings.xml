@@ -115,6 +115,7 @@
     <string name="login_name_chars">Please do not use these characters: / \\ : * ? \" &lt; &gt; |</string>
     <string name="login_folder_failed">Could not prepare your Drive folder: %1$s</string>
     <string name="label_azkar">Azkar</string>
+    <string name="label_sunnah">Daily Sunnah</string>
     <string name="label_memorize">Memorise</string>
     <string name="label_tafsir">Tafsir</string>
 </resources>

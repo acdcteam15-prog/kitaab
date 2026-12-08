@@ -1,4 +1,4 @@
-# Booky — system and handover (version 1.24.3)
+# Booky — system and handover (version 1.26.0)
 
 Read this first when you start a new session on Booky. It says what the app is, how it is built and shipped, how the code is laid out,
 what Bader wants, the traps already hit, and what is open.
@@ -79,6 +79,11 @@ KFGQPC Uthmanic Hafs and Colour Tajweed (unmodified), Scheherazade New (OFL), No
 Delivered and **never built or run** since 1.15 (no build report received): 1.18.1 to 1.21.2 (see CHANGES.md) and then:
 1.21.3 (silent-letter sign), 1.21.4 (Home greeting no longer hidden by the intro animation), 1.22.0 (Notes page: search, colour filter, share a book as an HTML page; Quran word meanings by long-press, fetched once from api.quran.com and cached in `filesDir/quran_words`), 1.22.1 (silent-letter sign U+06DF is shown as U+06E0 in the King Fahd fonts, through `QuranFonts.fix`; Home spacing and tile polish; soft press on every MaterialButton in `Motion.enter`).
 1.22.2 (library loading shimmer via `ui/base/Shimmer.kt`, bookmark haptics).
+1.25.4 (widget previewLayout files res/layout/widget_*_preview.xml must mirror their widget layout ids; WidgetKit.cover for sharp covers; Daily Sunnah part 5 in tools/sunnah_data5.py).
+1.25.3 (Daily Sunnah part 4: salah_f..drink in tools/sunnah_data4.py).
+1.25.2 (Daily Sunnah part 3: adhan..salah_q in tools/sunnah_data3.py).
+1.25.1 (Daily Sunnah part 2: chapters toilet..mosque in tools/sunnah_data2.py).
+1.25.0 (Daily Sunnah: `AzkarSection.sunnah`, assets/azkar/s_<id>.json built by tools/make_json.py from sunnah_data*.py; PDF guide `sunnah1000` needs azkar-guide-sunnah.pdf in the guides release).
 1.24.3 (DAO list/count/sync queries skip bookId `azkar-guide-%`; keep that when adding queries).
 1.24.2 (azkar page = tiles via `tile()`/`grid()`).
 1.24.1 (ayah end sign: always `QuranFonts.endMark`, never write U+06DD by hand; Home tile margins are on the inner sides).
@@ -93,3 +98,4 @@ Expect compile errors on the first build; ask Bader for `build-error.txt` and fi
 - **Qurany** (separate project, not started): local Windows web app that prepares reciter audio (per-ayah timing, per-word timing, per-ayah mp3, release zip) and converts one reading to another; Booky would consume its output.
 - Ideas not selected yet: suggestions 2, 4 and 8 from the last list.
 - Direction priorities he set: reading experience, annotations, library, sync and backup.
+1.26.0 (SunnahStore holds Rawatib ticks, reminder settings, TRIGGERS table and pick(); SunnahActivity/SunnahReminders; PrayerScheduler kinds 9-11 with PrayerEvent.tag; Home tile tileSunnah; content in tools/sunnah_data1-6.py).

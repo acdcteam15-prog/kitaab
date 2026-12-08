@@ -12,3 +12,9 @@ Azkar: search, daily streak with last 7 days, animated ring, Ayat al-Kursi in mo
 One ayah ring instead of two, Restore in Arabic, gap between Home tiles, azkar week days aligned.
 Azkar page now shows cards (two per row) instead of a list.
 Azkar PDF guides no longer count as library books, in statistics or in sync.
+Daily Sunnah: chapters of the book "1000 Sunnah a day and night" (waking, Fajr, morning, night prayer, witr, sleep) as cards, plus the book as a PDF guide.
+Daily Sunnah part 2: toilet, wudu, siwak, shoes, clothes, home and going to the mosque.
+Daily Sunnah part 3: adhan, iqama, sutra, voluntary prayers, sitting after prayer and spoken sunnahs of the prayer.
+Daily Sunnah part 4: sunnahs of the prayer actions, ruku, sujud, after the prayer, meeting people, eating and drinking.
+Fixed the widget picker previews and the blurry book covers on the widgets. Daily Sunnah part 5: prayers at home, gatherings, intention, time, dhikr, blessings, finishing the Quran and ruqya.
+Daily Sunnah complete: Home tile, Sunnah page with the 12-rak'ah Rawatib tracker and week row, sunnah of the day, reminders (daily, Rawatib, per chapter) and the last chapters.

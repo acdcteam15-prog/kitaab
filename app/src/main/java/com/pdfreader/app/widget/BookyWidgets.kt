@@ -40,6 +40,22 @@ internal object WidgetKit {
     const val GOLD = 0xFFD8B24A.toInt()
     const val SOFT = 0xCCFFFFFF.toInt()
 
+    /**
+     * Loads a saved cover for a widget at the largest size that is still safe for the widget memory limit.
+     * The old code decoded at a quarter of the size and then the launcher stretched it, which looked blurry.
+     */
+    fun cover(file: File, maxWidth: Int): android.graphics.Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.absolutePath, bounds)
+        if (bounds.outWidth <= 0) return null
+        var sample = 1
+        while (bounds.outWidth / (sample * 2) >= maxWidth) sample *= 2
+        val bmp = BitmapFactory.decodeFile(file.absolutePath, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
+        if (bmp.width <= maxWidth) return bmp
+        val h = (bmp.height.toFloat() * maxWidth / bmp.width).toInt().coerceAtLeast(1)
+        return android.graphics.Bitmap.createScaledBitmap(bmp, maxWidth, h, true).also { if (it !== bmp) bmp.recycle() }
+    }
+
     fun ids(ctx: Context, cls: Class<*>): IntArray =
         AppWidgetManager.getInstance(ctx).getAppWidgetIds(ComponentName(ctx, cls))
 
@@ -276,8 +292,7 @@ class ShelfWidget : AppWidgetProvider() {
                 v.setTextViewText(titles[i], prettyTitle(b.bookName.ifEmpty { "Book" }))
                 val thumb = File(File(ctx.getExternalFilesDir(null), "thumbs"), "${b.bookId}.png")
                 if (thumb.exists()) {
-                    val opts = BitmapFactory.Options().apply { inSampleSize = 4 }   // three covers must stay under the widget memory limit
-                    BitmapFactory.decodeFile(thumb.absolutePath, opts)?.let { v.setImageViewBitmap(imgs[i], it) }
+                    WidgetKit.cover(thumb, 300)?.let { v.setImageViewBitmap(imgs[i], it) }   // 3 covers of about 0.5 MB each stay under the widget limit
                 }
                 val intent = Intent(ctx, HomeActivity::class.java).putExtra(HomeActivity.EXTRA_OPEN_LAST, false)
                 v.setOnClickPendingIntent(imgs[i], WidgetKit.open(ctx, 20 + i, intent))

@@ -187,6 +187,13 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         updateTodayCard(false)
     }
 
+    /** Sunnah tile: how many of the twelve Rawatib rak'ahs were prayed today. */
+    private fun updateSunnahCard() {
+        val n = com.pdfreader.app.azkar.SunnahStore(this).rakaat(java.time.LocalDate.now())
+        val ar = com.pdfreader.app.quran.QuranIndex::toArabicDigits
+        binding.tvSunnahSub.text = L.t("Rawatib today: $n of 12 rak'ahs · 1000 sunnahs of the day and night", "الرواتب اليوم: ${ar(n)} من ١٢ ركعة · ١٠٠٠ سنة في اليوم والليلة")
+    }
+
     /** Azkar card: today's progress over the three daily azkar and a button for the ones that fit the time of day. */
     private fun updateAzkarCard() {
         val ctx = this
@@ -277,6 +284,8 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         binding.tileLibrary.setOnClickListener { startActivity(Intent(ctx, LibraryActivity::class.java)) }
         binding.tileQuran.setOnClickListener { startActivity(Intent(ctx, com.pdfreader.app.quran.QuranHomeActivity::class.java)) }
         binding.tilePrayer.setOnClickListener { startActivity(Intent(ctx, com.pdfreader.app.prayer.PrayerActivity::class.java)) }
+        binding.tvSunnahTitle.text = L.t("Daily Sunnah", "السنن اليومية")
+        binding.tileSunnah.setOnClickListener { com.pdfreader.app.azkar.SunnahActivity.open(ctx) }
     }
 
     private fun updateQuranCard() {
@@ -466,6 +475,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         applyAutoNightMode()
         updateQuranCard()
         updateAzkarCard()
+        updateSunnahCard()
         updateTodayCard(true)
         prayerHandler.removeCallbacks(prayerTick); prayerHandler.post(prayerTick)
         refreshUpdateBanner()

@@ -88,6 +88,8 @@ class AzkarActivity : BaseActivity() {
         scroll = ScrollView(this).apply { addView(content) }
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
+        // The Sunnah page asks for its PDF book: open (or offer to download) that guide
+        intent.getStringExtra(EXTRA_GUIDE)?.let { id -> AzkarSections.get(id)?.let { g -> root.post { openGuide(g) } } }
         // A notification or an old shortcut that names the time of day goes straight to the cards
         if (intent.hasExtra(EXTRA_MORNING)) {
             AzkarReaderActivity.open(this, if (intent.getBooleanExtra(EXTRA_MORNING, true)) "morning" else "evening")
@@ -95,56 +97,6 @@ class AzkarActivity : BaseActivity() {
     }
 
     override fun onResume() { super.onResume(); render() }
-
-    /** One tile: icon in a soft circle, title, a small line under it and (daily azkar) a thin progress bar. Presses softly and fades in. */
-    private fun tile(s: AzkarSection, sub: String, frac: Float?, delay: Long, onClick: () -> Unit): View {
-        val d = PrayerUi.dp(this, 1)
-        val c = PrayerUi.card(this, th, 14, 22f).apply { isClickable = true; isFocusable = true; minimumHeight = 132 * d }
-        val ic = android.widget.ImageView(this).apply {
-            setImageResource(s.icon); setColorFilter(th.accent); setPadding(9 * d, 9 * d, 9 * d, 9 * d)
-            background = rounded(th.banner, 22f, this@AzkarActivity)
-        }
-        c.addView(ic, LinearLayout.LayoutParams(40 * d, 40 * d))
-        c.addView(PrayerUi.text(this, s.title, 15.5f, th.ink, true).apply { setPadding(0, 10 * d, 0, 0); maxLines = 2 })
-        c.addView(PrayerUi.text(this, sub, 12f, th.inkSoft).apply { setPadding(0, 3 * d, 0, 0); maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END })
-        if (frac != null) {
-            val bar = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-                max = 1000; progress = 0
-                progressDrawable = android.graphics.drawable.LayerDrawable(arrayOf(
-                    rounded((th.inkSoft and 0x00FFFFFF) or 0x33000000, 3f, this@AzkarActivity),
-                    android.graphics.drawable.ClipDrawable(rounded(th.accent, 3f, this@AzkarActivity), Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL))).apply {
-                    setId(0, android.R.id.background); setId(1, android.R.id.progress)
-                }
-            }
-            c.addView(bar, LinearLayout.LayoutParams(-1, 5 * d).apply { topMargin = 10 * d })
-            android.animation.ObjectAnimator.ofInt(bar, "progress", 0, (frac * 1000).toInt()).apply { duration = 600; startDelay = delay + 150; interpolator = android.view.animation.DecelerateInterpolator() }.start()
-        }
-        c.setOnClickListener { onClick() }
-        c.setOnTouchListener { v, e ->
-            when (e.actionMasked) {
-                android.view.MotionEvent.ACTION_DOWN -> v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(90).start()
-                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> v.animate().scaleX(1f).scaleY(1f).setDuration(140).start()
-            }
-            false
-        }
-        c.alpha = 0f; c.translationY = 10f * d
-        c.animate().alpha(1f).translationY(0f).setStartDelay(delay).setDuration(260).setInterpolator(android.view.animation.DecelerateInterpolator()).start()
-        return c
-    }
-
-    /** Tiles two to a row (right to left), a gap of 12dp between them; an odd last tile takes the whole row. */
-    private fun grid(tiles: List<View>, firstDelay: Long = 0): LinearLayout {
-        val gap = PrayerUi.dp(this, 12)
-        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
-        tiles.chunked(2).forEachIndexed { r, pair ->
-            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; baselineAligned = false }
-            pair.forEachIndexed { i, t ->
-                row.addView(t, LinearLayout.LayoutParams(0, -1, 1f).apply { if (i == 1) marginStart = gap })
-            }
-            box.addView(row, LinearLayout.LayoutParams(-1, -2).apply { if (r > 0) topMargin = gap })
-        }
-        return box
-    }
 
     private fun render() {
         val y = scroll.scrollY
@@ -173,25 +125,35 @@ class AzkarActivity : BaseActivity() {
 
         // ── Daily azkar
         content.addView(PrayerUi.section(this, th, L.t("Daily azkar", "الأذكار اليومية")))
-        content.addView(grid(AzkarSections.DAILY.mapIndexed { i, s ->
+        content.addView(AzkarUi.grid(this, AzkarSections.DAILY.mapIndexed { i, s ->
             val cards = AzkarCards.load(this, s.id)
             val dn = store.done(s.id, cards)
-            tile(s, L.t("${num(dn)} of ${num(cards.size)} today", "${num(dn)} من ${num(cards.size)} اليوم"), if (cards.isEmpty()) 0f else dn.toFloat() / cards.size, 60L * i) { AzkarReaderActivity.open(this, s.id) }
+            AzkarUi.tile(this, th, s, L.t("${num(dn)} of ${num(cards.size)} today", "${num(dn)} من ${num(cards.size)} اليوم"), if (cards.isEmpty()) 0f else dn.toFloat() / cards.size, 60L * i) { AzkarReaderActivity.open(this, s.id) }
         }))
+
+        // ── Daily Sunnah: one entry, the chapters are on their own page
+        content.addView(PrayerUi.section(this, th, L.t("Daily Sunnah", "السنن اليومية")))
+        val sn = SunnahStore(this)
+        val sunnahCard = PrayerUi.card(this, th, 16, 22f).apply { isClickable = true; isFocusable = true }
+        sunnahCard.addView(PrayerUi.text(this, L.t("Sunnahs of the day and night", "سنن اليوم والليلة"), 16f, th.ink, true))
+        sunnahCard.addView(PrayerUi.text(this, L.t("${num(AzkarSections.ALL.count { it.sunnah })} chapters of the book \"1000 Sunnah a day and night\", the Rawatib tracker and reminders", "${num(AzkarSections.ALL.count { it.sunnah })} باباً من كتاب «١٠٠٠ سنة في اليوم والليلة»، مع متابعة السنن الرواتب والتذكيرات"), 12.5f, th.inkSoft).apply { setPadding(0, PrayerUi.dp(context, 4), 0, 0) })
+        sunnahCard.addView(PrayerUi.text(this, L.t("Rawatib today: ${num(sn.rakaat(java.time.LocalDate.now()))} of 12 rak'ahs", "الرواتب اليوم: ${num(sn.rakaat(java.time.LocalDate.now()))} من ١٢ ركعة"), 12.5f, th.accent, true).apply { setPadding(0, PrayerUi.dp(context, 8), 0, 0) })
+        sunnahCard.setOnClickListener { SunnahActivity.open(this) }
+        content.addView(sunnahCard)
 
         // ── Supplications
         content.addView(PrayerUi.section(this, th, L.t("Supplications", "الأدعية")))
-        content.addView(grid(AzkarSections.ALL.filter { !it.daily && !it.isGuide }.mapIndexed { i, s ->
+        content.addView(AzkarUi.grid(this, AzkarSections.ALL.filter { !it.daily && !it.sunnah && !it.isGuide }.mapIndexed { i, s ->
             val n = AzkarCards.load(this, s.id).size
-            tile(s, L.t("${num(n)} cards", "${num(n)} بطاقة"), null, 60L * i) { AzkarReaderActivity.open(this, s.id) }
+            AzkarUi.tile(this, th, s, L.t("${num(n)} cards", "${num(n)} بطاقة"), null, 60L * i) { AzkarReaderActivity.open(this, s.id) }
         }))
 
         // ── Guides
         content.addView(PrayerUi.section(this, th, L.t("Guides (PDF)", "الأدلة (PDF)")))
-        content.addView(grid(AzkarSections.ALL.filter { it.isGuide }.mapIndexed { i, s ->
+        content.addView(AzkarUi.grid(this, AzkarSections.ALL.filter { it.isGuide }.mapIndexed { i, s ->
             val have = AzkarStore.guideFile(this, s).let { it.exists() && it.length() > 100_000 }
             val value = if (have) L.t("Downloaded · works offline", "تم التنزيل · يعمل دون إنترنت") else L.t("Download once · ${num(s.guideMb)} MB", "تنزيل مرة واحدة · ${num(s.guideMb)} ميغابايت")
-            tile(s, value, null, 60L * i) { openGuide(s) }
+            AzkarUi.tile(this, th, s, value, null, 60L * i) { openGuide(s) }
         }))
         scroll.post { scroll.scrollTo(0, y) }
     }
@@ -327,6 +289,7 @@ class AzkarActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_MORNING = "morning"
+        const val EXTRA_GUIDE = "guide"
         /** Opens the hub, or (with [morning] given) the morning / evening cards directly. */
         fun open(ctx: Context, morning: Boolean? = null) {
             if (morning != null) { AzkarReaderActivity.open(ctx, if (morning) "morning" else "evening"); return }

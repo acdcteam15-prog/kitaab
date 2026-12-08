@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widget, one line: countdown to the next prayer, then the five times (next one in gold) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wpRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_quran"
+    android:gravity="center_vertical"
+    android:layoutDirection="rtl"
+    android:orientation="horizontal"
+    android:paddingStart="10dp"
+    android:paddingEnd="10dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1.35"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/wpName" android:text="العصر"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:textColor="#D8B24A"
+            android:textSize="12sp"
+            android:textStyle="bold"/>
+
+        <Chronometer
+            android:id="@+id/wpChrono"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" android:format="١:٤٢:١٠"/>
+    </LinearLayout>
+
+    <View android:layout_width="1dp" android:layout_height="28dp" android:background="#33FFFFFF"/>
+
+    <TextView android:id="@+id/wp1" android:text="الفجر&#10;٤:٥٢" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="11sp" android:textColor="#CCFFFFFF"/>
+    <TextView android:id="@+id/wp2" android:text="الظهر&#10;١٢:٠٨" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="11sp" android:textColor="#CCFFFFFF"/>
+    <TextView android:id="@+id/wp3" android:text="العصر&#10;٣:٢٤" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="11sp" android:textColor="#CCFFFFFF"/>
+    <TextView android:id="@+id/wp4" android:text="المغرب&#10;٥:٤٦" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="11sp" android:textColor="#CCFFFFFF"/>
+    <TextView android:id="@+id/wp5" android:text="العشاء&#10;٧:١٦" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="11sp" android:textColor="#CCFFFFFF"/>
+</LinearLayout>

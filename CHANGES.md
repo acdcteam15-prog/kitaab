@@ -1,3 +1,73 @@
+# Booky 1.26.0 — change report (Daily Sunnah complete)
+
+## The Sunnah page and Home tile
+- **New Home tile "Daily Sunnah"** (full width under Azkar/Prayer) with today's Rawatib count; opens the new Sunnah page. The Azkar page's Sunnah group is now one card that opens the same page.
+- **Sunnah page (`SunnahActivity`)**: ring with the twelve Rawatib rak'ahs of today, a tracker of five groups (2 before Fajr, 4 before Dhuhr, 2 after Dhuhr, 2 after Maghrib, 2 after Isha) with the prayer time of each — tap to tick, the ring, text and week dots update without redrawing the page; a row of the last seven days (filled = all 12, half = some); a streak line; the sunnah of the day (one card a day, taken in turn from all chapters); all chapters as tiles with today's progress; the book PDF guide opens from the top bar (`AzkarActivity` gets `EXTRA_GUIDE`).
+- Shared tile/grid code moved to `AzkarUi.kt`.
+
+## Reminders (bell on the Sunnah page)
+- **Sunnah of the day**: on/off and time (default 09:00); the notification opens that card.
+- **Rawatib**: a reminder after each group's prayer, sent only if it is not ticked yet.
+- **Per chapter**: tap a chapter to go Off → Every day → Monday–Friday → Fridays. Each chapter has its own time linked to its place in the day (for example wudu 12 min before Fajr, morning azkar 30 min after Fajr, the Friday chapters on Friday morning). Tap opens the chapter. The closing page, ruqya and istikhara have no reminder of their own.
+- All reminders use the existing single exact-alarm scheduler (`PrayerEvent` gets `tag`, kinds SUNNAH_DAY=9, SUNNAH_CH=10, RAWATIB=11; request codes 7390+/7400+, notification id 7220) and are off by default. Settings live in `SunnahStore` (prefs "sunnah").
+
+## Content part 6
+- Last chapters: before Friday prayer (6 cards), Friday (8), istikhara (3), closing (1). All 44 chapters, 299 cards, no verse spelling differences.
+- The PDF guide `azkar-guide-sunnah.pdf` (14 MB) must be uploaded to the guides release.
+- Not compiled or run here.
+
+# Booky 1.25.4 — change report (widgets fix + Daily Sunnah part 5)
+
+## Widgets
+- **Widget picker showed white boxes with the app icon.** None of the nine widgets had a preview. Each now has a `previewLayout` (`res/layout/widget_*_preview.xml`) with sample data (next prayer, prayer times, prayer list, Quran mark, ayah, azkar, streak, reading, shelf). The layouts mirror the real ones and show a fixed sample, so the picker now shows what the widget will look like. Android 12 and newer use it; older versions keep the plain picker entry.
+- **Book covers on the Shelf and Reading widgets were blurry.** The covers are saved 300 px wide, but the widget decoded them at a quarter (Shelf) or half (Reading) of that and the launcher then stretched them. A new helper `WidgetKit.cover()` decodes at full 300 px (about 0.5 MB per cover, safe for the widget memory limit).
+- Shelf titles may use two lines, so long names such as "الدعاء ويليه الرقى للقح…" are no longer cut after the first line.
+
+## Daily Sunnah part 5
+- Eight more chapters, 64 cards in `assets/azkar/s_*.json`: voluntary prayers at home (4), on leaving a gathering (8), the good intention (1), one time many acts of worship (3), remembering Allah at all times (7), reflecting on blessings (5), finishing the Quran each month (2), ruqya (34).
+- The ruqya verses are cards with the app's own mushaf text and ayah end signs (Al-Fatiha, opening of Al-Baqarah, 2:164, Ayat al-Kursi, 2:285-286, 7:54, 3:190-191, 23:115-118, 7:117-119, 10:79-82, 20:65-69, 37:1-10, 59:22-24, 17:82, 68:51-52, 72:3 and the last four surahs), followed by the du'as from the Sunnah.
+- Not compiled or run here.
+
+# Booky 1.25.3 — change report (Daily Sunnah, part 4)
+
+Fourth part of the plan: seven more chapters of "1000 سنة في اليوم والليلة", typed from the book's pages word for word with their source lines.
+
+- **Seven new tiles in "Daily Sunnah"**, 68 cards in `assets/azkar/s_*.json`: physical sunnahs of the prayer (11), ruku (4), sujud (17), after the prayer (17), meeting people (6), eating (8), drinking (5).
+- Quran verses (the three surahs and Ayat al-Kursi after the prayer, Al-Isra 53) go through the app's mushaf text. Counts set where the book states them (3 istighfar, 10 times).
+- Page 53 of the PDF is a picture only; the book's long sujud list is split into one card per item and the sitting hay'ahs are kept as the book writes them.
+- Section entries added in `AzkarModel.kt` (`sunnah = true`); no other code changed.
+- Not compiled or run here.
+
+# Booky 1.25.2 — change report (Daily Sunnah, part 3)
+
+Third part of the plan: seven more chapters of "1000 سنة في اليوم والليلة", typed from the book's pages word for word with their source lines.
+
+- **Seven new tiles in "Daily Sunnah"**, 42 cards in `assets/azkar/s_*.json`: adhan (5), iqama (11), praying toward a sutra (3), questions about the sutra (6), voluntary prayers (6), sitting after the prayer (1), spoken sunnahs of the prayer (10).
+- The book's own spelling and punctuation are kept (the iqama page is written without vowel marks in the book).
+- Section entries added in `AzkarModel.kt` (`sunnah = true`); no other code changed.
+- Not compiled or run here.
+
+# Booky 1.25.1 — change report (Daily Sunnah, part 2)
+
+Second part of the plan: seven more chapters of "1000 سنة في اليوم والليلة", typed from the book's pages word for word with their source lines.
+
+- **Seven new tiles in "Daily Sunnah"**, 52 cards in `assets/azkar/s_*.json`: toilet (4), sunnahs of wudu (20), siwak (3), wearing shoes (2), clothing (4), entering and leaving home (9), going to the mosque (10).
+- The ayah in the home chapter (An-Nur 61) goes through the app's mushaf text and ayah end sign.
+- Section entries added in `AzkarModel.kt` (`sunnah = true`); no other code changed.
+- Not compiled or run here.
+
+# Booky 1.25.0 — change report (Daily Sunnah, first part)
+
+First update of the plan in the project (`sunnah-1000-plan.md`): the book "1000 سنة في اليوم والليلة" (rasoulallah.net).
+
+- **New group "Daily Sunnah" on the Azkar page** (same tiles): six chapters typed from the book, 55 cards in `assets/azkar/s_*.json`: waking up (3), Fajr (3), said in the morning (22), night prayer (7), Witr (2), before sleep (18). Cards use the existing reader, counter, favourites, share and the new search. Counts are set where the book says so (3, 4, 7, 100 times; 33 + 33 + 34).
+- Layout of a card: the dua or sunnah text big; source line and "ثمرتها" (fruit) in the boxes under it, as in the book.
+- How I made it: the PDF has no usable text (custom font encoding), so I read every page image and typed it; Quran words inside the text come from the app's mushaf text, not from the PDF. Nothing is taken from OCR.
+- Small changes from the book's print, so you can check them: "~صلى الله عليه و سلم ~" is written ﷺ (as in the other azkar cards); evident misspellings corrected: على→علي (sayyid al-istighfar), فأنه→فإنه, وبحمد→وبحمده, حسنه/سيئه→حسنة/سيئة, مأوي→مأوى, إهدني/إقض→اهدني/اقض, الأمن→الأيمن; "ثلاث مرات" and similar count words are shown as the card counter. Book wording otherwise kept, including "رواه داود والترمذي" in the Mu'awwidhat card.
+- **PDF guide "ألف سنة في اليوم والليلة"** next to Salah/Hajj/Umrah: downloads once from the `guides` release. **You must upload `azkar-guide-sunnah.pdf` (sent with this update) to that release**, otherwise the download fails. It never counts as a library book.
+- Still to come (1.25.x): the other 32 chapters (wudu, mosque, adhan, salah, food, Friday ...), then 1.26.0 Home tile + tracker, 1.27.0 reminders.
+- Not compiled or tried on a phone.
+
 # Booky 1.24.3 — change report (azkar guides are not library books)
 
 - The Salah, Hajj and Umrah guides open in the PDF reader and so left reading rows (`azkar-guide-*`) in the database, which fed the Library, finished list, statistics, heatmap, notes names, weekly summary and sync. Now every list, count, finished, statistics and unsynced query in `ProgressDao`, `BookmarkDao` and `HighlightDao` skips `bookId` starting with `azkar-guide-`. The guides still remember their page; they are just never listed, counted or uploaded. The Home and Library counts already came only from the books folder (the guides are in a separate `guides` folder).

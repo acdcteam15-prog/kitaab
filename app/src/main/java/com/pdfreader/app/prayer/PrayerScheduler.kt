@@ -21,8 +21,8 @@ import com.pdfreader.app.R
 import java.time.LocalDate
 
 /** One moment the alarm machinery must act on. */
-class PrayerEvent(val kind: Int, val prayer: Prayer, val at: Long) {
-    companion object { const val TIME = 0; const val PRE = 1; const val SILENT_START = 2; const val SILENT_END = 3; const val SUHOOR = 4; const val IMSAK = 5; const val AZKAR_AM = 6; const val AZKAR_PM = 7; const val AZKAR_SLEEP = 8 }
+class PrayerEvent(val kind: Int, val prayer: Prayer, val at: Long, val tag: String = "") {
+    companion object { const val TIME = 0; const val PRE = 1; const val SILENT_START = 2; const val SILENT_END = 3; const val SUHOOR = 4; const val IMSAK = 5; const val AZKAR_AM = 6; const val AZKAR_PM = 7; const val AZKAR_SLEEP = 8; const val SUNNAH_DAY = 9; const val SUNNAH_CH = 10; const val RAWATIB = 11 }
 }
 
 /**
@@ -57,6 +57,7 @@ object PrayerScheduler {
             if (st.azkarMorning) out += PrayerEvent(PrayerEvent.AZKAR_AM, Prayer.FAJR, day.millis(Prayer.FAJR) + 40 * MINUTE)
             if (st.azkarEvening) out += PrayerEvent(PrayerEvent.AZKAR_PM, Prayer.ASR, day.millis(Prayer.ASR) + 30 * MINUTE)
             if (st.azkarSleep) out += PrayerEvent(PrayerEvent.AZKAR_SLEEP, Prayer.ISHA, date.atStartOfDay(s.zone).toInstant().toEpochMilli() + st.azkarSleepMinute * MINUTE)
+            com.pdfreader.app.azkar.SunnahStore(ctx).addEvents(date, day, s.zone, out)
             for (p in Prayer.values()) {
                 val t = day.millis(p)
                 out += PrayerEvent(PrayerEvent.TIME, p, t)                       // always: the widget and the screen follow it
@@ -157,6 +158,29 @@ object PrayerScheduler {
                 azkarIntent(ctx, "evening"))
             PrayerEvent.AZKAR_SLEEP -> notify(ctx, e.prayer, preChannel(ctx, st), L.t("Azkar before sleep", "أذكار النوم"), L.t("Tap to open the azkar", "اضغط لفتح الأذكار"), 7214,
                 azkarIntent(ctx, "sleep"))
+            PrayerEvent.SUNNAH_DAY -> {
+                val sn = com.pdfreader.app.azkar.SunnahStore(ctx)
+                val pick = sn.pick(java.time.LocalDate.now(st.setup().zone))
+                if (pick != null) notify(ctx, e.prayer, preChannel(ctx, st), L.t("Sunnah of the day: ", "سنة اليوم: ") + pick.title, pick.snippet, 7220, readerIntent(ctx, pick.section, pick.index, 7220))
+            }
+            PrayerEvent.SUNNAH_CH -> {
+                val sec = com.pdfreader.app.azkar.AzkarSections.get(e.tag)
+                if (sec != null) {
+                    val sn = com.pdfreader.app.azkar.SunnahStore(ctx)
+                    val code = 7400 + sn.chapterIndex(e.tag)
+                    notify(ctx, e.prayer, preChannel(ctx, st), L.t("Sunnah: ", "سنة: ") + sec.title, sn.firstLine(e.tag), code, readerIntent(ctx, e.tag, -1, code))
+                }
+            }
+            PrayerEvent.RAWATIB -> {
+                val sn = com.pdfreader.app.azkar.SunnahStore(ctx)
+                val unit = com.pdfreader.app.azkar.SunnahStore.RAWATIB.firstOrNull { it.id == e.tag }
+                // only when that group is not ticked yet
+                if (unit != null && !sn.ticked(java.time.LocalDate.now(st.setup().zone), unit.id)) {
+                    val code = 7390 + com.pdfreader.app.azkar.SunnahStore.RAWATIB.indexOf(unit)
+                    notify(ctx, e.prayer, preChannel(ctx, st), L.t("Rawatib sunnah", "السنن الرواتب"), unit.label, code,
+                        PendingIntent.getActivity(ctx, code, Intent(ctx, com.pdfreader.app.azkar.SunnahActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+                }
+            }
             PrayerEvent.SILENT_START -> silence(ctx, true)
             PrayerEvent.SILENT_END -> silence(ctx, false)
         }
@@ -172,6 +196,14 @@ object PrayerScheduler {
     private fun azkarIntent(ctx: Context, section: String): PendingIntent =
         PendingIntent.getActivity(ctx, when (section) { "morning" -> 7102; "evening" -> 7103; else -> 7104 },
             Intent(ctx, com.pdfreader.app.azkar.AzkarReaderActivity::class.java).putExtra(com.pdfreader.app.azkar.AzkarReaderActivity.EXTRA_SECTION, section),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+    /** Opens one card of the Sunnah chapters ([pos] -1 = where the person stopped). */
+    private fun readerIntent(ctx: Context, section: String, pos: Int, code: Int): PendingIntent =
+        PendingIntent.getActivity(ctx, code,
+            Intent(ctx, com.pdfreader.app.azkar.AzkarReaderActivity::class.java)
+                .putExtra(com.pdfreader.app.azkar.AzkarReaderActivity.EXTRA_SECTION, section)
+                .putExtra(com.pdfreader.app.azkar.AzkarReaderActivity.EXTRA_POS, pos),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
     /** "Azkar" button on prayer-time notifications: opens the azkar list for the dhikr after prayer. */
