@@ -28,7 +28,7 @@ object Motion {
         val d = activity.resources.displayMetrics.density
 
         // Home: the greeting block, search bar and goal ring settle in one after the other
-        activity.findViewById<View>(R.id.tvGreeting)?.let { slideIn(it, fromX = -18 * d, delay = 60) }
+        // the Home greeting is never animated: it must always be visible
         activity.findViewById<View>(R.id.tvHeaderSubtitle)?.let { slideIn(it, fromX = -18 * d, delay = 130) }
         activity.findViewById<View>(R.id.goalRing)?.let { v ->
             v.scaleX = 0.5f; v.scaleY = 0.5f

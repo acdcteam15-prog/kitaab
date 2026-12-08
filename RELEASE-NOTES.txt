@@ -3,3 +3,4 @@ Listening timer for the Quran, notes and highlights page, backup with preview an
 Choose which tafsir and translation tabs show, greeting moved up on Home.
 One-line Home header with the greeting restored.
 Quran: the black dots after some words are gone.
+Home greeting always visible at the top.

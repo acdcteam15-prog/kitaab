@@ -351,15 +351,9 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun setupHeader() {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         val part = when (hour) { in 5..11 -> L.t("Good morning", "صباح الخير"); in 12..16 -> L.t("Good afternoon", "طاب يومك"); else -> L.t("Good evening", "مساء الخير") }
-        binding.tvGreeting.text = "$part, ${prefs.currentUser}"
-
-        // Show the compact title only once the header has collapsed
-        binding.appBar.addOnOffsetChangedListener { bar, offset ->
-            val collapsed = abs(offset) >= bar.totalScrollRange * 0.85f
-            val title = if (collapsed) prefs.currentUser else ""
-            if (supportActionBar?.title != title) supportActionBar?.title = title
-            binding.headerContent.alpha = (1f - (abs(offset).toFloat() / bar.totalScrollRange.coerceAtLeast(1)) * 1.4f).coerceIn(0f, 1f)
-        }
+        binding.tvGreeting.text = "$part، ${prefs.currentUser}"
+        binding.tvGreeting.alpha = 1f; binding.tvGreeting.translationX = 0f; binding.tvGreeting.visibility = View.VISIBLE
+        supportActionBar?.title = ""
     }
 
     private fun coverOf(book: Book): Any? = when {
