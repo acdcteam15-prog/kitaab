@@ -43,9 +43,9 @@ class NotesActivity : BaseActivity() {
     private data class Entry(val bookId: String, val bookName: String, val page: Int, val kind: Int, val text: String, val at: Long, val color: Int = 0)
     private var entries: List<Entry> = emptyList()
     private var query = ""
-    private var colorFilter = 0          // 0 = all colours
+    private var colourFilter = 0          // 0 = all colours
     private val shown get() = entries.filter { e ->
-        (colorFilter == 0 || (e.kind == 0 && e.color == colorFilter)) &&
+        (colourFilter == 0 || (e.kind == 0 && e.color == colourFilter)) &&
             (query.isBlank() || e.text.contains(query, true) || e.bookName.contains(query, true))
     }
     private val dp get() = resources.displayMetrics.density
@@ -157,13 +157,13 @@ class NotesActivity : BaseActivity() {
             dots.addView(TextView(this).apply {
                 text = if (c == 0) L.t("All", "الكل") else ""
                 textSize = 12.5f; gravity = android.view.Gravity.CENTER
-                setTextColor(if (c == colorFilter) th.onAccent else th.ink)
+                setTextColor(if (c == colourFilter) th.onAccent else th.ink)
                 background = android.graphics.drawable.GradientDrawable().apply {
                     cornerRadius = 40 * dp
-                    setColor(if (c == 0) (if (colorFilter == 0) th.accent else th.surface) else c)
-                    if (c != 0 && c == colorFilter) setStroke((3 * dp).toInt(), th.ink)
+                    setColor(if (c == 0) (if (colourFilter == 0) th.accent else th.surface) else c)
+                    if (c != 0 && c == colourFilter) setStroke((3 * dp).toInt(), th.ink)
                 }
-                setOnClickListener { colorFilter = c; render() }
+                setOnClickListener { colourFilter = c; render() }
             }, LinearLayout.LayoutParams(if (c == 0) (56 * dp).toInt() else (32 * dp).toInt(), (32 * dp).toInt()).apply { marginEnd = (10 * dp).toInt() })
         }
         col.addView(dots)

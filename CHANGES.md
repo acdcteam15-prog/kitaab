@@ -2,6 +2,7 @@
 
 - **Library loading** shows shimmering placeholder blocks (a soft light band sweeps across each one) instead of the plain pulse. New `ui/base/Shimmer.kt`.
 - **Haptics**: a confirm tick when a page is bookmarked and a light tick when a bookmark is removed (highlighting and Quran word hold already had one).
+- Build fix: renamed `cancelLongPress` (clashed with `View`) in `MushafPageView.kt` and `colorFilter` (clashed with `Drawable`) in `NotesActivity.kt`.
 - Not compiled or tried on a phone.
 
 # Booky 1.22.1 — change report (Home polish, Quran silent-letter sign, press on every button)

@@ -280,7 +280,7 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downX = e.x; downY = e.y; downT = e.eventTime; moved = false
-                cancelLongPress()
+                cancelWordHold()
                 val r = Runnable {
                     longPress = null
                     if (!moved) wordAt(downX, downY)?.let { w -> moved = true; performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); onWordLongPress(w.g, w.word) }
@@ -288,10 +288,10 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
                 longPress = r
                 postDelayed(r, android.view.ViewConfiguration.getLongPressTimeout().toLong())
             }
-            MotionEvent.ACTION_MOVE -> if (Math.hypot((e.x - downX).toDouble(), (e.y - downY).toDouble()) > slop) { moved = true; cancelLongPress() }
-            MotionEvent.ACTION_POINTER_DOWN -> { moved = true; cancelLongPress() }
-            MotionEvent.ACTION_CANCEL -> cancelLongPress()
-            MotionEvent.ACTION_UP -> { cancelLongPress(); if (!moved && e.eventTime - downT < 300) {
+            MotionEvent.ACTION_MOVE -> if (Math.hypot((e.x - downX).toDouble(), (e.y - downY).toDouble()) > slop) { moved = true; cancelWordHold() }
+            MotionEvent.ACTION_POINTER_DOWN -> { moved = true; cancelWordHold() }
+            MotionEvent.ACTION_CANCEL -> cancelWordHold()
+            MotionEvent.ACTION_UP -> { cancelWordHold(); if (!moved && e.eventTime - downT < 300) {
                 val prev = pending
                 if (prev != null) {
                     removeCallbacks(prev); pending = null
@@ -303,7 +303,7 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
         return true
     }
 
-    private fun cancelLongPress() { longPress?.let { removeCallbacks(it) }; longPress = null }
+    private fun cancelWordHold() { longPress?.let { removeCallbacks(it) }; longPress = null }
 
     /** The text word (not a ring or sign) under a point, or null. */
     private fun wordAt(x: Float, y: Float): Cell? {
@@ -321,7 +321,7 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
         postDelayed(r, DOUBLE_TAP_MS)
     }
 
-    override fun onDetachedFromWindow() { pending?.let { removeCallbacks(it) }; pending = null; cancelLongPress(); super.onDetachedFromWindow() }
+    override fun onDetachedFromWindow() { pending?.let { removeCallbacks(it) }; pending = null; cancelWordHold(); super.onDetachedFromWindow() }
 
     companion object { const val DOUBLE_TAP_MS = 380L }
 
