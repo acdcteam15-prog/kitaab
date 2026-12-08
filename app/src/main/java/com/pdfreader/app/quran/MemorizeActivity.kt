@@ -105,7 +105,7 @@ class MemorizeActivity : BaseActivity() {
         val ar = QuranIndex::toArabicDigits
         val s = idx.surahOf(g)
         title.text = L.t("${s.name} · Ayah ${idx.ayahOf(g)}", "${s.name} · آية ${ar(idx.ayahOf(g))}")
-        val words = QuranData.ayah(this, g).split(' ').filter { it.isNotEmpty() }
+        val words = QuranData.ayah(this, g).replace("\u06DF", "").split(' ').filter { it.isNotEmpty() }
         val sb = SpannableStringBuilder()
         words.forEachIndexed { i, w ->
             if (i > 0) sb.append(' ')

@@ -57,8 +57,15 @@ internal object QuranFonts {
         }
     }
 
-    /** The text as the chosen font needs it (same length, so search highlights stay in place). */
-    fun fix(ctx: Context, s: String): String = if (current(ctx).waslaAsAlef) s.replace('ٱ', 'ا') else s
+    /**
+     * The text as the chosen font needs it (same length, so search highlights stay in place).
+     * The small round zero (U+06DF, the sign of a silent letter) is drawn by these fonts as a black dot after the word,
+     * so it is replaced by an invisible zero-width space; the stored text is never changed, and copy/share use it as is.
+     */
+    fun fix(ctx: Context, s: String): String {
+        val t = s.replace('\u06DF', '\u200B')
+        return if (current(ctx).waslaAsAlef) t.replace('ٱ', 'ا') else t
+    }
 
     private const val SAMPLE = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
 

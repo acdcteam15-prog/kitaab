@@ -237,7 +237,7 @@ class AyahWidget : AppWidgetProvider() {
             val g = todayG(ctx)
             val idx = QuranData.index(ctx)
             val v = RemoteViews(ctx.packageName, R.layout.widget_ayah)
-            v.setTextViewText(R.id.wyText, QuranData.ayah(ctx, g))
+            v.setTextViewText(R.id.wyText, QuranData.ayah(ctx, g).replace("\u06DF", ""))
             v.setTextViewText(R.id.wyRef, "${idx.label(g)} ۝")
             v.setTextViewText(R.id.wyLabel, com.pdfreader.app.ui.base.L.t("Ayah of the day", "آية اليوم"))
             v.setOnClickPendingIntent(R.id.wyRoot, WidgetKit.open(ctx, 12, Intent(ctx, TafsirActivity::class.java).putExtra(TafsirActivity.EXTRA_G, g)))

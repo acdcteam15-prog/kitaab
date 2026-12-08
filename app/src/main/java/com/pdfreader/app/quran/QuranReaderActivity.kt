@@ -500,7 +500,7 @@ class QuranReaderActivity : BaseActivity() {
         override val topBand get() = if (!barsShown && pageMode) (if (cutTop > 0) cutTop else QuranUi.dp(this@QuranReaderActivity, 24)) else 0
         override val notch get() = if (!barsShown && pageMode) cutRect else null
         override val theme get() = th
-        override fun words(g: Int): List<String> = wordCache[g] ?: QuranFonts.fix(this@QuranReaderActivity, (reading?.ayat ?: ayat)[g]).split(' ').also { wordCache[g] = it }
+        override fun words(g: Int): List<String> = wordCache[g] ?: QuranFonts.fix(this@QuranReaderActivity, (reading?.ayat ?: ayat)[g]).replace("\u200B", "").split(' ').also { wordCache[g] = it }
         override fun ayahNumber(g: Int) = reading?.ayahNumber(g) ?: idx.ayahOf(g)
         override fun isSajda(g: Int) = reading == null && idx.isSajda(g)   // a reading's own text already carries its sajda sign
         override fun surahName(n: Int) = idx.surahs[(n - 1).coerceIn(0, 113)].name
@@ -680,7 +680,7 @@ class QuranReaderActivity : BaseActivity() {
             .setNegativeButton(L.t("Previous", "السابقة"), null).create()
         fun show() {
             dlg.setTitle(L.t("Simplified tafsir · ${idx.label(g)}", "التفسير الميسر · ${idx.label(g)}"))
-            ayahTv.text = ayat[g] + " ۝" + QuranIndex.toArabicDigits(idx.ayahOf(g))
+            ayahTv.text = QuranFonts.fix(this@QuranReaderActivity, ayat[g]) + " ۝" + QuranIndex.toArabicDigits(idx.ayahOf(g))
             tafTv.text = "…"
             lifecycleScope.launch {
                 val t = withContext(Dispatchers.IO) { QuranData.tafsir(this@QuranReaderActivity, g) }
@@ -735,7 +735,7 @@ class QuranReaderActivity : BaseActivity() {
             val accent = QuranUi.color(this@QuranReaderActivity, R.attr.kAccent)
             val hl = (accent and 0x00FFFFFF) or 0x66000000
             val rows = hits.map { g ->
-                val t = SpannableStringBuilder(ayat[g])
+                val t = SpannableStringBuilder(QuranFonts.fix(this@QuranReaderActivity, ayat[g]))
                 for (r in ArabicText.highlight(ayat[g], QuranData.searchLine(this@QuranReaderActivity, g), q, whole))
                     t.setSpan(BackgroundColorSpan(hl), r.first, r.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 SearchHit(idx.surahOf(g).name, idx.ayahOf(g), pageNoOf(g), t) {

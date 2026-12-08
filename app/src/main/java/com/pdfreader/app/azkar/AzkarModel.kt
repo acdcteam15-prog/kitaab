@@ -91,7 +91,7 @@ internal object AzkarCards {
             val keep = if (q.size > 4) q[4].coerceAtLeast(0) else 0
             val sb = StringBuilder("﴿")
             for (a in q[1]..q[2]) {
-                var words = QuranData.ayah(ctx, idx.global(q[0], a)).trim().split(' ').filter { it.isNotEmpty() }
+                var words = QuranData.ayah(ctx, idx.global(q[0], a)).replace("\u06DF", "").trim().split(' ').filter { it.isNotEmpty() }
                 if (a == q[1] && from > 1) words = words.drop(from - 1)
                 var whole = true
                 if (a == q[2] && keep in 1 until words.size) { words = words.take(keep); whole = false }

@@ -1,3 +1,5 @@
 Tidier Home (greeting and gear only), reading summary moved to the Library page, shorter Settings with icons on every row.
 Listening timer for the Quran, notes and highlights page, backup with preview and Quran data, Azkar widget, storage page, azkar button after prayer, page number moved off the camera.
 Choose which tafsir and translation tabs show, greeting moved up on Home.
+One-line Home header with the greeting restored.
+Quran: the black dots after some words are gone.

@@ -1,3 +1,15 @@
+# Booky 1.21.3 — change report (black dots removed from the Quran)
+
+- **Black dots after some words are gone** (e.g. after the last word in لِتَبْتَغُوا، وَلِتَعْلَمُوا، فَفَسَقُوا). Cause: the silent-letter sign U+06DF was drawn by the Quran fonts as a filled dot. It is now hidden when the text is shown (mushaf page, list view, tafsir ayah box, memorisation, azkar, ayah widget). The stored text, search, copy and share are unchanged.
+- Files: `quran/QuranFonts.kt`, `quran/QuranReaderActivity.kt`, `quran/MemorizeActivity.kt`, `tafsir/TafsirActivity.kt`, `azkar/AzkarModel.kt`, `widget/BookyWidgets.kt`.
+- Not compiled or tried on a phone.
+
+# Booky 1.21.2 — change report (one-line header, greeting back)
+
+- **Home header is one line**: the greeting ("Good morning, Bader") and the settings gear share one bar. The collapsing header was removed, which also fixes the greeting that disappeared in 1.21.1.
+- Added `HANDOVER.md`: the system and handover file (architecture, how Bader works, traps, state).
+- Not compiled or tried on a phone.
+
 # Booky 1.21.1 — change report (choose which tafsir and translation tabs show, greeting higher)
 
 - **Settings → Quran, prayer and azkar → "Tafsir and translation tabs"**: a tick list of every source (Muyassar, al-Sa'di, Ibn Kathir, al-Tabari, al-Baghawi, al-Mukhtasar in Arabic, English and Bengali, reasons of revelation). Untick any you do not want; they disappear from the tab row. At least one always stays (Muyassar if you untick all), and the row hides itself when only one is left.
