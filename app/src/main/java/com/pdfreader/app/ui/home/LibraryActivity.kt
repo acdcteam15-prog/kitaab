@@ -424,14 +424,12 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
     // ── Skeleton while the first load runs ──────────────────────────────────
     private fun startSkeleton() {
         binding.layoutSkeleton.visibility = View.VISIBLE
-        skeletonAnim = ObjectAnimator.ofFloat(binding.layoutSkeleton, View.ALPHA, 1f, 0.45f).apply {
-            duration = 750; repeatMode = ValueAnimator.REVERSE; repeatCount = ValueAnimator.INFINITE; start()
-        }
+        com.pdfreader.app.ui.base.Shimmer.start(binding.layoutSkeleton, themeColor(R.attr.kSkeleton))
     }
 
     private fun stopSkeleton() {
         if (binding.layoutSkeleton.visibility != View.VISIBLE) return
-        skeletonAnim?.cancel(); skeletonAnim = null
+        com.pdfreader.app.ui.base.Shimmer.stop(binding.layoutSkeleton)
         binding.layoutSkeleton.animate().alpha(0f).setDuration(180)
             .withEndAction { binding.layoutSkeleton.visibility = View.GONE }.start()
     }
@@ -939,6 +937,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     override fun onDestroy() {
         skeletonAnim?.cancel()
+        com.pdfreader.app.ui.base.Shimmer.stop(binding.layoutSkeleton)
         super.onDestroy()
     }
 

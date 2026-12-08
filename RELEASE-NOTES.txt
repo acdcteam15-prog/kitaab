@@ -4,3 +4,6 @@ Choose which tafsir and translation tabs show, greeting moved up on Home.
 One-line Home header with the greeting restored.
 Quran: the black dots after some words are gone.
 Home greeting always visible at the top.
+Notes page: search, colour filter, share a book as one page. Quran: hold a word for its meaning.
+Home spacing and tiles polished, Quran silent-letter sign shown correctly, soft press on every button.
+Library loading shimmer, light haptic tick on bookmarks.

@@ -500,7 +500,7 @@ class QuranReaderActivity : BaseActivity() {
         override val topBand get() = if (!barsShown && pageMode) (if (cutTop > 0) cutTop else QuranUi.dp(this@QuranReaderActivity, 24)) else 0
         override val notch get() = if (!barsShown && pageMode) cutRect else null
         override val theme get() = th
-        override fun words(g: Int): List<String> = wordCache[g] ?: QuranFonts.fix(this@QuranReaderActivity, (reading?.ayat ?: ayat)[g]).replace("\u200B", "").split(' ').also { wordCache[g] = it }
+        override fun words(g: Int): List<String> = wordCache[g] ?: QuranFonts.fix(this@QuranReaderActivity, (reading?.ayat ?: ayat)[g]).split(' ').also { wordCache[g] = it }
         override fun ayahNumber(g: Int) = reading?.ayahNumber(g) ?: idx.ayahOf(g)
         override fun isSajda(g: Int) = reading == null && idx.isSajda(g)   // a reading's own text already carries its sajda sign
         override fun surahName(n: Int) = idx.surahs[(n - 1).coerceIn(0, 113)].name
@@ -544,6 +544,7 @@ class QuranReaderActivity : BaseActivity() {
                 layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 onAyahTap = { showAyahActions(hafsOf(it)) }
                 onHeaderTap = { showIntro(it) }
+                onWordLongPress = { g, w -> if (reading == null) showWordMeaning(g, w) }
             }
             return object : RecyclerView.ViewHolder(v) {}
         }
@@ -598,6 +599,32 @@ class QuranReaderActivity : BaseActivity() {
     private fun refreshAll() { adapter.notifyDataSetChanged(); pageAdapter.notifyDataSetChanged() }
 
     // ── Ayah actions ──────────────────────────────────────────────────────────
+
+    /** Hold a word on the mushaf page: its meaning (first time needs the internet, then it is kept on the phone). */
+    private fun showWordMeaning(g: Int, word: Int) {
+        val d = resources.displayMetrics.density
+        val arabic = source.words(g).getOrNull(word) ?: return
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding((24 * d).toInt(), (16 * d).toInt(), (24 * d).toInt(), (8 * d).toInt()); gravity = Gravity.CENTER_HORIZONTAL }
+        col.addView(TextView(this).apply {
+            text = arabic; textSize = 34f; setTextColor(th.ink); typeface = QuranFonts.load(this@QuranReaderActivity); gravity = Gravity.CENTER
+            textDirection = View.TEXT_DIRECTION_RTL
+        })
+        val meaning = TextView(this).apply { text = "…"; textSize = 19f; setTextColor(th.accent); gravity = Gravity.CENTER; setPadding(0, (10 * d).toInt(), 0, 0) }
+        val translit = TextView(this).apply { text = ""; textSize = 14f; setTextColor(th.inkSoft); gravity = Gravity.CENTER; setPadding(0, (4 * d).toInt(), 0, 0) }
+        col.addView(meaning); col.addView(translit)
+        col.alpha = 0f; col.scaleX = 0.94f; col.scaleY = 0.94f
+        col.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(180).start()
+        val dlg = AlertDialog.Builder(this).setTitle(idx.label(g)).setView(col)
+            .setPositiveButton(L.t("Close", "إغلاق"), null)
+            .setNeutralButton(L.t("Ayah options", "خيارات الآية")) { _, _ -> showAyahActions(g) }.create()
+        dlg.show()
+        lifecycleScope.launch {
+            val words = WordMeaning.load(this@QuranReaderActivity, idx, g)
+            val w = words?.getOrNull(word)
+            if (w == null) { meaning.text = WordMeaning.offlineMessage(); meaning.textSize = 14f }
+            else { meaning.text = w.meaning.ifBlank { "—" }; translit.text = w.transliteration }
+        }
+    }
 
     private fun showAyahActions(g: Int) {
         val st = store.state

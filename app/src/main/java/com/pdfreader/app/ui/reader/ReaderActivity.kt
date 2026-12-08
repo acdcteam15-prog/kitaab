@@ -1539,6 +1539,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
             val page = currentPage
             if (progressRepo.isPageBookmarked(bookId, ownerName, page)) {
                 progressRepo.removeBookmarksOnPage(bookId, ownerName, page)
+                binding.root.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 Toast.makeText(this@ReaderActivity, L.t("Bookmark removed", "أُزيلت العلامة"), Toast.LENGTH_SHORT).show()
                 updateBookmarkIcon()
             } else {
@@ -1549,6 +1550,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
                         val label = input.text.toString().ifBlank { L.t("Page ${page + 1}", "صفحة ${page + 1}") }
                         lifecycleScope.launch {
                             progressRepo.addBookmark(bookId, ownerName, page, label)
+                            binding.root.performHapticFeedback(if (android.os.Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY)
                             Toast.makeText(this@ReaderActivity, L.t("Bookmarked: $label", "تمت إضافة العلامة: $label"), Toast.LENGTH_SHORT).show()
                             updateBookmarkIcon()
                         }

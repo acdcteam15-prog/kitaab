@@ -1,3 +1,25 @@
+# Booky 1.22.2 — change report (loading shimmer, haptics)
+
+- **Library loading** shows shimmering placeholder blocks (a soft light band sweeps across each one) instead of the plain pulse. New `ui/base/Shimmer.kt`.
+- **Haptics**: a confirm tick when a page is bookmarked and a light tick when a bookmark is removed (highlighting and Quran word hold already had one).
+- Not compiled or tried on a phone.
+
+# Booky 1.22.1 — change report (Home polish, Quran silent-letter sign, press on every button)
+
+- **Quran text**: the silent-letter sign (U+06DF) is now drawn as the small ring above the alef, as in the printed mushaf. I checked the King Fahd fonts: they draw U+06DF as a big dotted ring with a black dot, and have the proper small ring under U+06E0, so the display swaps it (same length, so search highlights still line up; stored text, copy and share unchanged). Other fonts keep their own sign. This replaces the 1.21.3 approach of hiding the sign (the mushaf page, list view, tafsir box, memorisation, azkar and ayah widget all go through `QuranFonts.fix`).
+- **Home**: less space under the header (Today card top margin 16dp to 8dp), the four tiles share one minimum height, and the prayer countdown uses fixed-width digits on one line so it does not jump.
+- **Whole app**: every button now has the same soft press as the cards and tiles. Screen slide, cover zoom, animated progress bars and list fades were already in the app.
+- Not compiled or tried on a phone.
+
+# Booky 1.22.0 — change report (notes search and export, word meanings)
+
+- **Notes and highlights page**: search box, colour dots to filter by highlight colour, a colour dot on every highlight, and cards that fade in. Tap a book's name (⇪) to share that book's highlights and notes as one HTML page.
+- **Quran word meanings**: hold a word on the mushaf page (Hafs) to see its meaning and transliteration. The first time an ayah is opened it needs the internet (api.quran.com, only the ayah number is sent); after that it is kept on the phone. English meanings only.
+- Already in the app, so not rebuilt: page scrubber with preview, dark pages, sepia/themes, four highlight colours in the reader.
+- Includes 1.21.3 (black dots removed) and 1.21.4 (Home greeting always visible).
+- Files: `ui/notes/NotesActivity.kt`, `res/xml/update_file_paths.xml`, `quran/WordMeaning.kt` (new), `quran/MushafPageView.kt`, `quran/QuranReaderActivity.kt`.
+- Not compiled or tried on a phone.
+
 # Booky 1.21.4 — change report (Home greeting always visible)
 
 - **Home greeting** ("Good afternoon, Bader") was hidden at the top of Home by the opening animation and only showed after scrolling. The animation on the greeting is removed, the text colour is set explicitly, the header background is transparent, and the greeting is forced visible when Home is set up.

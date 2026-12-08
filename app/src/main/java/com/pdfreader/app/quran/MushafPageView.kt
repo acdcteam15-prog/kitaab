@@ -39,6 +39,7 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
     var onAyahTap: (Int) -> Unit = {}
     var onHeaderTap: (Int) -> Unit = {}
     var onBlankTap: () -> Unit = {}
+    var onWordLongPress: (g: Int, word: Int) -> Unit = { _, _ -> }   // hold a word: its meaning
     var sizeScale = 1f
     var spaceScale = 1f
 
@@ -66,6 +67,7 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
     private var downX = 0f; private var downY = 0f; private var downT = 0L; private var moved = false
     private var pending: Runnable? = null
     private var pendX = 0f; private var pendY = 0f
+    private var longPress: Runnable? = null
     private val slop = android.view.ViewConfiguration.get(ctx).scaledTouchSlop
 
     fun setPage(p: Int) {
@@ -276,19 +278,40 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
         when (e.actionMasked) {
-            MotionEvent.ACTION_DOWN -> { downX = e.x; downY = e.y; downT = e.eventTime; moved = false }
-            MotionEvent.ACTION_MOVE -> if (Math.hypot((e.x - downX).toDouble(), (e.y - downY).toDouble()) > slop) moved = true
-            MotionEvent.ACTION_POINTER_DOWN -> moved = true
-            MotionEvent.ACTION_UP -> if (!moved && e.eventTime - downT < 300) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = e.x; downY = e.y; downT = e.eventTime; moved = false
+                cancelLongPress()
+                val r = Runnable {
+                    longPress = null
+                    if (!moved) wordAt(downX, downY)?.let { w -> moved = true; performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); onWordLongPress(w.g, w.word) }
+                }
+                longPress = r
+                postDelayed(r, android.view.ViewConfiguration.getLongPressTimeout().toLong())
+            }
+            MotionEvent.ACTION_MOVE -> if (Math.hypot((e.x - downX).toDouble(), (e.y - downY).toDouble()) > slop) { moved = true; cancelLongPress() }
+            MotionEvent.ACTION_POINTER_DOWN -> { moved = true; cancelLongPress() }
+            MotionEvent.ACTION_CANCEL -> cancelLongPress()
+            MotionEvent.ACTION_UP -> { cancelLongPress(); if (!moved && e.eventTime - downT < 300) {
                 val prev = pending
                 if (prev != null) {
                     removeCallbacks(prev); pending = null
                     // two taps far apart are two single taps, not a double tap
                     if (Math.hypot((e.x - pendX).toDouble(), (e.y - pendY).toDouble()) > 100 * d) { handleTap(pendX, pendY); schedule(e.x, e.y) }
                 } else schedule(e.x, e.y)
-            }
+            } }
         }
         return true
+    }
+
+    private fun cancelLongPress() { longPress?.let { removeCallbacks(it) }; longPress = null }
+
+    /** The text word (not a ring or sign) under a point, or null. */
+    private fun wordAt(x: Float, y: Float): Cell? {
+        for (ln in lines) {
+            if (ln.kind != 0 || y < ln.top || y >= ln.top + rowH) continue
+            return ln.cells.firstOrNull { it.kind == 0 && it.g >= 0 && x >= it.x - 6 * d && x <= it.x + it.w + 6 * d }
+        }
+        return null
     }
 
     private fun schedule(x: Float, y: Float) {
@@ -298,7 +321,7 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
         postDelayed(r, DOUBLE_TAP_MS)
     }
 
-    override fun onDetachedFromWindow() { pending?.let { removeCallbacks(it) }; pending = null; super.onDetachedFromWindow() }
+    override fun onDetachedFromWindow() { pending?.let { removeCallbacks(it) }; pending = null; cancelLongPress(); super.onDetachedFromWindow() }
 
     companion object { const val DOUBLE_TAP_MS = 380L }
 

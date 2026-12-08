@@ -59,12 +59,14 @@ internal object QuranFonts {
 
     /**
      * The text as the chosen font needs it (same length, so search highlights stay in place).
-     * The small round zero (U+06DF, the sign of a silent letter) is drawn by these fonts as a black dot after the word,
-     * so it is replaced by an invisible zero-width space; the stored text is never changed, and copy/share use it as is.
+     * The King Fahd fonts draw the silent-letter sign U+06DF as a big dotted ring with a black dot after the word; their small
+     * ring above the alef is U+06E0, so that is used instead (display only: the stored text, copy and share are unchanged).
      */
     fun fix(ctx: Context, s: String): String {
-        val t = s.replace('\u06DF', '\u200B')
-        return if (current(ctx).waslaAsAlef) t.replace('ٱ', 'ا') else t
+        val o = current(ctx)
+        var t = s
+        if (o.id == "hafs" || o.id == "tajweed") t = t.replace('\u06DF', '\u06E0')
+        return if (o.waslaAsAlef) t.replace('ٱ', 'ا') else t
     }
 
     private const val SAMPLE = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"

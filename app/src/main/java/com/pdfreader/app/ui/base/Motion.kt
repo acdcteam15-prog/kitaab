@@ -67,6 +67,16 @@ object Motion {
             }
         }
         activity.findViewById<View>(R.id.cardWeeklySummary)?.let { press(it) }
+
+        // Every screen: all buttons get the same soft press, once the screen has been laid out
+        val root = activity.findViewById<View>(android.R.id.content)
+        root?.post { pressButtons(root) }
+    }
+
+    /** The same press effect on every button of a screen. */
+    private fun pressButtons(v: View) {
+        if (v is com.google.android.material.button.MaterialButton) press(v)
+        if (v is ViewGroup && v !is RecyclerView) for (i in 0 until v.childCount) pressButtons(v.getChildAt(i))
     }
 
     private fun slideIn(v: View, fromX: Float = 0f, fromY: Float = 0f, delay: Long = 0) {

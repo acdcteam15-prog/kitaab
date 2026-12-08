@@ -1,0 +1,90 @@
+# Booky — system and handover (version 1.22.2)
+
+Read this first when you start a new session on Booky. It says what the app is, how it is built and shipped, how the code is laid out,
+what Bader wants, the traps already hit, and what is open.
+
+## 1. What Booky is
+
+A Kotlin Android app, package `com.pdfreader.app` (the GitHub repo is `acdcteam15-prog/kitaab`; never call the app "Kitaab", it is **Booky**).
+It is a personal PDF reader (Google Drive library, reading progress synced between two phones) plus a Quran section, prayer times, azkar,
+tafsir, widgets and a read-aloud mode for scanned Arabic books. One user, Arabic-first (RTL), English as the second language.
+
+## 2. How Bader works (follow this)
+
+- He **never uses Android Studio or a command line**. GitHub Actions builds and signs; Windows wizards (`START-HERE.bat`, `Rebuild-APK.bat`, run through his Remoty app) push the code and publish; the app **updates itself from GitHub Releases** (Settings → Update, resume and background download).
+- Work is delivered as **zips with the top folder `Booky/`**: a *changes zip* (only changed or new files, same folder structure, paste over the project) and a *full-app zip*. When a file is edited, return the full new version. Always say plainly that **nothing was compiled or run** (the sandbox cannot build the app).
+- If a build fails he pastes `build-error.txt`: fix every error and re-deliver one zip with the same file name.
+- Do not ask him for release notes or the `[required]` flag; fill `RELEASE-NOTES.txt` and `CHANGES.md` yourself and bump `version.properties` (`VERSION_NAME`; versionCode = `VERSION_CODE_OFFSET` 5000 + the GitHub run number).
+- Preferences: Android apps never write on the C drive; never use Firebase "Damam"; no old libraries; ask pop-up questions (AskUserQuestion) when a choice is really his; prefers medium updates (one fix plus a few features); tests on real phones and sends screenshots or Logcat.
+- Sandbox layout used so far: repo `/home/claude/repo`, source root `app/src/main`, output zips `/home/claude/out`.
+
+## 3. Build, release, update
+
+- `.github/workflows/build.yml` (tests + debug APK) and `release.yml` (signed release APK to GitHub Releases, small-patch deltas via `.github/scripts/make_patches.py`, `version.json` via `make_version_json.py`). apksigner falls back to the apksig library if missing.
+- `google-services.json` is not in the repo; it is read from a GitHub secret.
+- In-app updater: package `update/` (UpdateEngine, UpdateFlow, Delta patches, UpdateDownloadService with resume, UpdateInstaller, UpdateWorker for background checks). Reference design: Bader's AIy app.
+- Toolchain: AGP 8.6.0, Kotlin 2.0.21, KSP 2.0.21-1.0.28 (KSP 2.1.x broke Room), Room 2.8.5, media3 1.11.1, Firebase BoM 35.0.1. PDF viewer: `com.github.asadwaheed1:AndroidPdfViewer:v3.2.0-beta06` (JitPack).
+
+## 4. Code map (`app/src/main/java/com/pdfreader/app`)
+
+| Package | What it holds |
+|---|---|
+| `ui/home` | `HomeActivity` (greeting + gear, Today card, Continue reading, four tiles), `LibraryActivity` (books grid, shelves, search, sort, reading summary) |
+| `ui/reader` | PDF reader (`ReaderActivity`), highlights, bookmarks, crop, page turn, brightness |
+| `ui/settings` | `SettingsActivity` (built in code: groups, icons, search), `BackupUi`, `StorageUi` |
+| `ui/notes` | `NotesActivity`: all highlights, notes, bookmarks; open at page; share as text |
+| `ui/base` | `L.t(en, ar)` language helper, `Themes`, `BaseActivity`, `Motion` |
+| `quran` | Mushaf pages (`MushafPageView`), reader, fonts (`QuranFonts`), audio (`QuranAudio`, `QuranPlaybackService` with sleep timer), state/sync (`QuranStore`, `QuranSync`), khatma, memorisation, search, widgets |
+| `prayer` | `PrayerCalc` (pure, unit-tested), scheduler, adhan service, settings, Qibla, month table, widgets |
+| `azkar` | offline azkar (assets/azkar JSON), reader, reminders, progress (`AzkarStore`) |
+| `tafsir` | nine sources (`TafsirSources`; Muyassar built in, others from a one-time 214 MB database), per-source tabs switch |
+| `voice` | read-aloud from OCR text synced through Drive |
+| `data` | Room `AppDatabase` v6 (ReadingProgress, Bookmark, BookCategory, SyncEvent, Highlight), repositories, Drive sync (`DriveStore`, `ProgressDoc`, `SyncMerge`), `backup/BackupManager` |
+| `sync`, `worker` | Firebase realtime notification + WorkManager jobs (sync, download, upload, goal reminder) |
+| `widget` | home-screen widgets (`BookyWidgets.kt`: next prayer, prayer list, streak, ayah, shelf, azkar progress; `ReadingWidget`) |
+| `update` | self-update (see section 3) |
+
+Theme attributes (use these, not raw colours): `kBackground, kSurface, kBrand, kAccent, kAccentDark, kTextPrimary, kTextSecondary, kTextOnAccent, kOnPrimary, kOnPrimarySoft, kOnPrimaryFaint, kHeroStart, kHeroEnd, kDivider, kPrimary, kCardBg`.
+Quran, prayer, notes and settings screens read the same palette through `QuranThemes.current(ctx)` (`ink, inkSoft, accent, surface, onAccent, bg`).
+Palettes: `res/values/themes_palettes.xml` (day) and `values-night` (night). Every user-visible string goes through `L.t(en, ar)` or paired `strings.xml` / `values-ar`.
+
+## 5. Data and sync
+
+- Drive layout: user's My Drive → `books` → folder named with the name typed at first start → PDFs. All progress lives in **one `progress.json`** (latest save wins per book).
+- Pipeline: close book → Drive push → Firebase timestamp → other device's listener (`KitaabApplication`) → Drive pull → Room → Flow refresh. Startup pushes any `isSynced=false` rows.
+- Quran state (position, marks, notes, khatma, wird) is JSON synced like progress. Backup (Settings → Backup and restore) writes everything non-PDF, including the Quran state, with a preview before restore.
+- Quran audio: everyayah.com, one mp3 per ayah, cached in `filesDir/quran_audio`; Warsh, Qalun and Shu'ba recitations are sliced files downloaded on first use.
+
+## 6. Quran fonts and licences
+
+KFGQPC Uthmanic Hafs and Colour Tajweed (unmodified), Scheherazade New (OFL), Noorehuda Indopak (free distribution). PDMS Saleem is **not** bundled (distribution forbidden). Licences in `assets/quran/fonts/FONTS-LICENSES.txt`.
+
+## 7. Traps already hit (do not repeat)
+
+- `SwipeRefreshLayout` with `wrap_content` inside a scroller collapses to zero: use `match_parent`.
+- A collapsing header with a small height hid the greeting (alpha and scrim logic); the Home header is now a plain one-line bar, do not make it collapsing again.
+- Do not call `loadBooks()` from both `onCreate` and `onResume`; guard double taps that open a book; guard sync pulls against overwriting unsynced local progress.
+- RTL page numbers: fill `rtlTotalPages` before `onPageChange` fires.
+- Firebase callbacks in coroutines need a resume path on every branch.
+- A custom page-flip animation was abandoned (it broke touch handling); use the library's native one.
+- Keep a function named `typeface()` out of classes that extend `TextView`-like members (name clash): `QuranFonts.load` exists for that reason.
+- In a `companion object` of an Activity, `MODE_PRIVATE` must be written `android.content.Context.MODE_PRIVATE`.
+- When splicing code into Settings with scripts, check the old row was really removed (a leftover referenced a deleted function once).
+- Quran full screen: keep the page number at the page foot, never in the top line under the camera.
+- King Fahd fonts draw U+06DF as a big dotted ring with a black dot; use U+06E0 for them (`QuranFonts.fix`). Never animate `tvGreeting` (alpha 0 left it invisible).
+- Show Quran text only through `QuranFonts.fix`; stored text is never changed.
+
+## 8. State at this handover
+
+Delivered and **never built or run** since 1.15 (no build report received): 1.18.1 to 1.21.2 (see CHANGES.md) and then:
+1.21.3 (silent-letter sign), 1.21.4 (Home greeting no longer hidden by the intro animation), 1.22.0 (Notes page: search, colour filter, share a book as an HTML page; Quran word meanings by long-press, fetched once from api.quran.com and cached in `filesDir/quran_words`), 1.22.1 (silent-letter sign U+06DF is shown as U+06E0 in the King Fahd fonts, through `QuranFonts.fix`; Home spacing and tile polish; soft press on every MaterialButton in `Motion.enter`).
+1.22.2 (library loading shimmer via `ui/base/Shimmer.kt`, bookmark haptics).
+Already in the app (do not rebuild): reader page scrubber with preview, dark pages, themes, four highlight colours.
+Expect compile errors on the first build; ask Bader for `build-error.txt` and fix them all in one pass.
+
+## 9. Open and planned
+
+- Build and phone-test everything from 1.15 on; report back is awaited.
+- **Qurany** (separate project, not started): local Windows web app that prepares reciter audio (per-ayah timing, per-word timing, per-ayah mp3, release zip) and converts one reading to another; Booky would consume its output.
+- Ideas not selected yet: suggestions 2, 4 and 8 from the last list.
+- Direction priorities he set: reading experience, annotations, library, sync and backup.
