@@ -472,7 +472,7 @@ class QuranReaderActivity : BaseActivity() {
             sb.append(label, ForegroundColorSpan(accent), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         val textStart = sb.length
-        sb.append(ayat[g])
+        sb.append(QuranFonts.fix(this, ayat[g]))
         hlQuery?.let { q ->
             val hl = (accent and 0x00FFFFFF) or 0x66000000
             for (r in ArabicText.highlight(ayat[g], QuranData.searchLine(this, g), q, hlWhole))
@@ -500,7 +500,7 @@ class QuranReaderActivity : BaseActivity() {
         override val topBand get() = if (!barsShown && pageMode) (if (cutTop > 0) cutTop else QuranUi.dp(this@QuranReaderActivity, 24)) else 0
         override val notch get() = if (!barsShown && pageMode) cutRect else null
         override val theme get() = th
-        override fun words(g: Int): List<String> = wordCache[g] ?: (reading?.ayat ?: ayat)[g].split(' ').also { wordCache[g] = it }
+        override fun words(g: Int): List<String> = wordCache[g] ?: QuranFonts.fix(this@QuranReaderActivity, (reading?.ayat ?: ayat)[g]).split(' ').also { wordCache[g] = it }
         override fun ayahNumber(g: Int) = reading?.ayahNumber(g) ?: idx.ayahOf(g)
         override fun isSajda(g: Int) = reading == null && idx.isSajda(g)   // a reading's own text already carries its sajda sign
         override fun surahName(n: Int) = idx.surahs[(n - 1).coerceIn(0, 113)].name
@@ -824,6 +824,9 @@ class QuranReaderActivity : BaseActivity() {
         items += SheetItem(R.drawable.ic_q_check, L.t("Khatma", "الختمة")) { QuranKhatma.show(this, g) { refreshAll() } }
         items += SheetItem(R.drawable.ic_q_play, L.t("Reciter", "القارئ"), recName) { chooseReciter() }
         items += SheetItem(R.drawable.ic_q_book, L.t("Display", "طريقة العرض"), if (pageMode) L.t("Full page", "صفحة كاملة") else L.t("List", "قائمة")) { switchPageMode(!pageMode) }
+        items += SheetItem(R.drawable.ic_q_book, L.t("Quran font", "خط المصحف"), QuranFonts.current(this).let { L.t(it.en, it.ar) }) {
+            QuranFonts.pick(this, th.ink, th.inkSoft, th.accent, th.surface) { recreate() }   // the position is saved when the screen pauses
+        }
         items += SheetItem(R.drawable.ic_q_sun, L.t("Appearance", "المظهر"), th.name) { com.pdfreader.app.ui.base.AppearanceSheet.show(this, true) }
         if (pageMode) {
             items += SheetItem(R.drawable.ic_q_range, L.t("Font size and spacing", "حجم الخط والتباعد")) { showPageLook() }

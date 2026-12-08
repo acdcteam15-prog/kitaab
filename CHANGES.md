@@ -1,3 +1,12 @@
+# Booky 1.20.0 — change report (Library page, Settings, Quran fonts)
+
+- **Library is its own page**, opened from the Library tile on Home. It has the books grid, Reading now, the smart filters, search, sort, refresh, the add (+) button and the upload/download status. Home keeps only the header, Today card, Continue reading, the four tiles, this week and the sync/streak pills.
+- **Three dots replaced by a gear** that opens Settings. The old menu items now live in Settings under a new **Library** section: order of books, Shelves, Reading stats, Finished books, Sync now (Appearance and Settings were already there). Small shortcut chips on Home open Reading stats, Shelves and Finished.
+- **Settings search box** at the top: type a word and only matching rows (and their sections) stay.
+- **Quran fonts**: a "Quran font" row in the Quran reader menu and in Settings opens a picker with a preview card per font: Amiri Quran (default), Uthmanic Hafs (King Fahd Complex), Tajweed colours (King Fahd coloured font), Indopak (Noorehuda), Scheherazade New. It changes only the Quran text; azkar cards keep their font. The reader reopens at the same place after you choose.
+- Font licences are in `assets/quran/fonts/FONTS-LICENSES.txt`. Not used: PDMS Saleem (its licence forbids distribution inside an app).
+- Not compiled or tried on a phone. Tajweed colours need a phone whose Android draws colour fonts; otherwise the text is plain black. The Indopak font has no alef-wasla letter, so it is shown as a plain alef.
+
 # Booky 1.19.0 — change report (new home page)
 
 - **Today card** at the top: one card that follows the day. Shortly before a prayer it shows the countdown; in the morning, evening and at night it shows that azkar with today's progress (the bar fills when the page opens); around midday it offers to continue the Quran. One big button does the main thing.

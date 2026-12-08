@@ -1,1 +1,1 @@
-New home page: a Today card that follows the time of day (prayer countdown, azkar, Quran) and four big tiles for Library, Quran, Azkar and Prayer, with gentle animations.
+Library page, settings gear with search, Quran font picker (Uthmanic, Tajweed colours, Indopak, Scheherazade).

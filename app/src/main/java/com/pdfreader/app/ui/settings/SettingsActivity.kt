@@ -64,6 +64,21 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun build() {
         val root = binding.settingsRoot
         root.removeAllViews()
+        root.addView(android.widget.EditText(this).apply {
+            hint = L.t("Search settings", "ابحث في الإعدادات")
+            setHintTextColor(th.inkSoft); setTextColor(th.ink); textSize = 15f
+            setSingleLine(); imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
+            background = rounded(th.surface, 16f, this@SettingsActivity, line, 1f)
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+            setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_q_search, 0, 0, 0)
+            compoundDrawablePadding = dp(10)
+            compoundDrawableTintList = android.content.res.ColorStateList.valueOf(th.inkSoft)
+            addTextChangedListener(object : android.text.TextWatcher {
+                override fun afterTextChanged(e: android.text.Editable?) { filterSettings(root, e?.toString().orEmpty().trim()) }
+                override fun beforeTextChanged(a: CharSequence?, b: Int, c: Int, d: Int) {}
+                override fun onTextChanged(a: CharSequence?, b: Int, c: Int, d: Int) {}
+            })
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         // ── Appearance ──────────────────────────────────────────────────────────
         group(root, L.t("Appearance", "المظهر")) { card ->
@@ -99,6 +114,36 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
             card.sliderRow()
         }
 
+        // ── Library (what used to be in the three-dot menu) ─────────────────────
+        group(root, L.t("Library", "المكتبة")) { card ->
+            val libUi = getSharedPreferences("library_ui", MODE_PRIVATE)
+            val sortNames = arrayOf(L.t("Name", "الاسم"), L.t("Last read", "آخر قراءة"), L.t("Progress", "التقدم"))
+            val sortKeys = arrayOf("NAME", "LAST_READ", "PROGRESS")
+            fun sortName() = sortNames[sortKeys.indexOf(libUi.getString("sort", "LAST_READ")).coerceAtLeast(0)]
+            val sortRow = card.valueRow(R.drawable.ic_q_range, L.t("Order of books", "ترتيب الكتب"), sortName()) { }
+            sortRow.setOnClickListener {
+                AlertDialog.Builder(this).setTitle(L.t("Order of books", "ترتيب الكتب"))
+                    .setSingleChoiceItems(sortNames, sortKeys.indexOf(libUi.getString("sort", "LAST_READ")).coerceAtLeast(0)) { dlg, i ->
+                        libUi.edit().putString("sort", sortKeys[i]).apply()
+                        sortRow.findViewWithTag<TextView>("val").text = sortName()
+                        dlg.dismiss()
+                    }.setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
+            }
+            card.valueRow(R.drawable.ic_q_book, L.t("Shelves", "أرففي"), null) {
+                startActivity(Intent(this, com.pdfreader.app.ui.shelves.ShelvesActivity::class.java))
+            }
+            card.valueRow(R.drawable.ic_q_stats, L.t("Reading stats", "إحصاءات القراءة"), L.t("Pages, time and the heatmap", "الصفحات والوقت وخريطة الأيام")) {
+                startActivity(Intent(this, com.pdfreader.app.ui.stats.StatsActivity::class.java))
+            }
+            card.valueRow(R.drawable.ic_q_check, L.t("Finished books", "الكتب المنتهية"), null) {
+                startActivity(Intent(this, com.pdfreader.app.ui.finished.FinishedShelfActivity::class.java))
+            }
+            card.valueRow(R.drawable.ic_q_sync, L.t("Sync now", "مزامنة الآن"), L.t("Send and fetch your reading progress", "إرسال تقدم القراءة وجلبه")) {
+                (application as com.pdfreader.app.KitaabApplication).requestSync("settings-sync")
+                Toast.makeText(this, L.t("Syncing…", "جارٍ المزامنة…"), Toast.LENGTH_SHORT).show()
+            }
+        }
+
         // ── Reading ─────────────────────────────────────────────────────────────
         group(root, L.t("Reading", "القراءة")) { card ->
             card.switchRow(0, getString(R.string.keep_screen_on), null, prefs.keepScreenOn) { prefs.keepScreenOn = it }
@@ -116,6 +161,9 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
         group(root, L.t("Quran and prayer", "القرآن والصلاة")) { card ->
             card.valueRow(R.drawable.ic_q_book, L.t("Quran", "القرآن"), null) {
                 startActivity(Intent(this, com.pdfreader.app.quran.QuranHomeActivity::class.java))
+            }
+            card.valueRow(R.drawable.ic_q_book, L.t("Quran font", "خط المصحف"), com.pdfreader.app.quran.QuranFonts.current(this).let { L.t(it.en, it.ar) }) {
+                com.pdfreader.app.quran.QuranFonts.pick(this, th.ink, th.inkSoft, th.accent, th.surface) { build() }
             }
             card.valueRow(R.drawable.ic_q_mosque, L.t("Prayer times", "مواقيت الصلاة"), null) {
                 startActivity(Intent(this, com.pdfreader.app.prayer.PrayerActivity::class.java))
@@ -163,6 +211,31 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
         }
 
         com.pdfreader.app.ui.base.TextStyle.apply(root, this)
+    }
+
+    /** The search box: hides the rows that do not contain the text, and the sections left empty. Child 0 is the box itself. */
+    private fun filterSettings(root: LinearLayout, q: String) {
+        fun textOf(v: View): String = when (v) {
+            is TextView -> v.text.toString()
+            is ViewGroup -> (0 until v.childCount).joinToString(" ") { textOf(v.getChildAt(it)) }
+            else -> ""
+        }
+        var i = 1
+        while (i + 1 < root.childCount) {
+            val header = root.getChildAt(i); val card = root.getChildAt(i + 1) as? ViewGroup ?: break
+            var any = false
+            for (k in 0 until card.childCount) {
+                val row = card.getChildAt(k)
+                if (row !is ViewGroup) { row.visibility = if (q.isEmpty()) View.VISIBLE else View.GONE; continue }
+                val hit = q.isEmpty() || textOf(row).contains(q, ignoreCase = true) || textOf(header).contains(q, ignoreCase = true)
+                row.visibility = if (hit) View.VISIBLE else View.GONE
+                if (hit) any = true
+            }
+            val show = q.isEmpty() || any
+            header.visibility = if (show) View.VISIBLE else View.GONE
+            card.visibility = if (show) View.VISIBLE else View.GONE
+            i += 2
+        }
     }
 
     // ── Row builders ──────────────────────────────────────────────────────────

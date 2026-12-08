@@ -30,7 +30,7 @@ internal object QuranUi {
 
     /** Text in the Quran font; marked so the app-wide font choice never replaces it. */
     fun quranText(ctx: Context, sizeSp: Float): TextView = TextView(ctx).apply {
-        typeface = quranTypeface(ctx)
+        typeface = QuranFonts.load(ctx)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
         setTextColor(color(ctx, R.attr.kTextPrimary))
         setLineSpacing(0f, 1.55f)

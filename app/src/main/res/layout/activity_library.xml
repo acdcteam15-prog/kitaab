@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:background="?attr/kBackground">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:theme="@style/ToolbarTheme">
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:background="?attr/kPrimary"
+            app:titleTextColor="?attr/kOnPrimary"
+            app:popupTheme="@style/OverflowMenuStyle"/>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeRefresh"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/scrollContent"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:id="@+id/contentRoot"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:animateLayoutChanges="true"
+                android:orientation="vertical"
+                android:paddingBottom="96dp">
+
+                <!-- Offline banner -->
+                <TextView
+                    android:id="@+id/tvOfflineBanner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/space_m"
+                    android:layout_marginTop="@dimen/space_s"
+                    android:background="@drawable/bg_offline_banner"
+                    android:gravity="center"
+                    android:padding="10dp"
+                    android:text="@string/ui_017"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:visibility="gone"/>
+
+                <TextView
+                    android:id="@+id/tvSyncStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_m"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_pill"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="5dp"
+                    android:text="@string/ui_024"
+                    android:textSize="11sp"
+                    android:textStyle="bold"/>
+
+                <!-- ═══ Skeleton (first load) ═══ -->
+                <LinearLayout
+                    android:id="@+id/layoutSkeleton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_m">
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="168dp"
+                        android:background="@drawable/bg_skeleton"/>
+
+                    <View
+                        android:layout_width="140dp"
+                        android:layout_height="18dp"
+                        android:layout_marginTop="24dp"
+                        android:background="@drawable/bg_skeleton"/>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
+                        <View android:layout_width="0dp" android:layout_height="220dp" android:layout_weight="1"
+                            android:layout_marginEnd="6dp" android:background="@drawable/bg_skeleton"/>
+                        <View android:layout_width="0dp" android:layout_height="220dp" android:layout_weight="1"
+                            android:layout_marginStart="6dp" android:background="@drawable/bg_skeleton"/>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ═══ Row: Currently reading ═══ -->
+                <LinearLayout
+                    android:id="@+id/sectionReading"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        style="@style/Widget.Kitaab.SectionHeader"
+                        android:text="@string/ui_029"/>
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rvReading"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clipToPadding="false"
+                        android:nestedScrollingEnabled="false"
+                        android:paddingHorizontal="12dp"/>
+                </LinearLayout>
+
+                <!-- ═══ Row: Finished shelf ═══ -->
+                <LinearLayout
+                    android:id="@+id/sectionFinished"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <TextView
+                            style="@style/Widget.Kitaab.SectionHeader"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="@string/ui_030"/>
+                        <TextView
+                            android:id="@+id/tvFinishedHeader"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:padding="8dp"
+                            android:layout_marginEnd="8dp"
+                            android:text="@string/ui_031"
+                            android:textColor="?attr/kBrand"
+                            android:textSize="13sp"
+                            android:textStyle="bold"/>
+                    </LinearLayout>
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rvFinishedBooks"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clipToPadding="false"
+                        android:nestedScrollingEnabled="false"
+                        android:paddingHorizontal="12dp"/>
+                </LinearLayout>
+
+                <!-- ═══ All books ═══ -->
+                <LinearLayout
+                    android:id="@+id/sectionLibrary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+                    <TextView
+                        style="@style/Widget.Kitaab.SectionHeader"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/ui_032"/>
+                    <TextView
+                        android:id="@+id/tvBookCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:layout_marginEnd="@dimen/space_m"
+                        android:background="@drawable/bg_pill"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="3dp"
+                        android:textAppearance="@style/Kitaab.Text.Caption"/>
+                </LinearLayout>
+
+                <!-- Smart shelves: filters that fill themselves -->
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="12dp"
+                    android:clipToPadding="false"
+                    android:scrollbars="none">
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chipsSmart"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:chipSpacingHorizontal="8dp"
+                        app:selectionRequired="true"
+                        app:singleLine="true"
+                        app:singleSelection="true"/>
+                </HorizontalScrollView>
+
+                <!-- Empty state -->
+                <LinearLayout
+                    android:id="@+id/layoutEmpty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="32dp"
+                    android:visibility="gone">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
+                        android:text="📚"
+                        android:textSize="56sp"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:text="@string/no_books_title"
+                        android:textColor="?attr/kTextPrimary"
+                        android:textSize="20sp"
+                        android:textStyle="bold"/>
+                    <TextView
+                        android:id="@+id/tvEmptySubtitle"
+                        android:layout_width="280dp"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:lineSpacingExtra="4dp"
+                        android:text="@string/no_books_body"
+                        android:textColor="?attr/kTextSecondary"
+                        android:textSize="14sp"/>
+                </LinearLayout>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvBooks"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipToPadding="false"
+                    android:nestedScrollingEnabled="false"
+                    android:paddingHorizontal="10dp"/>
+
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    <!-- + : pick a PDF → (optionally preview/edit) → upload to Drive -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabAdd"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="@dimen/space_m"
+        android:contentDescription="@string/ui_033"
+        android:src="@drawable/ic_add"
+        app:backgroundTint="?attr/kAccent"
+        app:tint="?attr/kTextOnAccent"/>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

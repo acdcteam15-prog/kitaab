@@ -56,6 +56,7 @@ object Motion {
         activity.findViewById<View>(R.id.cardToday)?.let { press(it) }
         // Home tiles: pop in one after the other, and shrink a little while pressed
         var tileOrder = 0
+        for (id in intArrayOf(R.id.chipStats, R.id.chipShelves, R.id.chipFinished)) activity.findViewById<View>(id)?.let { press(it) }
         for (id in intArrayOf(R.id.tileLibrary, R.id.tileQuran, R.id.tileAzkar, R.id.tilePrayer)) {
             activity.findViewById<View>(id)?.let { t ->
                 press(t)

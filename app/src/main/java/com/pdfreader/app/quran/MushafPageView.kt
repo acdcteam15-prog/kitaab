@@ -46,7 +46,7 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
     private class Line(val kind: Int, val top: Float, val surah: Int, val cells: List<Cell>, val scale: Float)
 
     private val d = ctx.resources.displayMetrics.density
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = src.typeface ?: QuranUi.quranTypeface(ctx) }
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = src.typeface ?: QuranFonts.load(ctx) }
     private val small = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }

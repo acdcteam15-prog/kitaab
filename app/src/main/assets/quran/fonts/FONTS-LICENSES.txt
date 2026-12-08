@@ -1,0 +1,9 @@
+Quran fonts bundled with Booky
+
+kfgqpc_hafs.otf     KFGQPC Uthmanic Script HAFS, (c) King Fahd Glorious Quran Printing Complex. Free to use, copy and distribute
+                    unmodified (licence text is inside the font file). Not sold, not modified.
+kfgqpc_tajweed.ttf  KFGQPC HAFS Colored (Bold), same King Fahd Complex licence, colour-coded for Tajweed. Not modified.
+scheherazade_new.ttf Scheherazade New, (c) SIL International, SIL Open Font License 1.1 (converted from the WOFF in the
+                    @fontsource package without changes to the glyphs).
+noorehuda_indopak.ttf Noorehuda (Indo-Pak script), NooreHidayat; the licence in the font allows free distribution with any application.
+amiri_quran.ttf     Amiri Quran, SIL Open Font License (see AmiriQuran-OFL.txt).
