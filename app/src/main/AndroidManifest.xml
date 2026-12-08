@@ -53,6 +53,21 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity android:name=".ui.home.LibraryActivity" android:exported="false" />
+        <!-- Share → Booky: a PDF from the file manager opens the same "add book" page as the + button -->
+        <activity android:name=".ui.home.ShareReceiverActivity" android:exported="true"
+            android:excludeFromRecents="true" android:label="Booky"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/pdf" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/pdf" />
+            </intent-filter>
+        </activity>
         <activity android:name=".ui.reader.ReaderActivity" android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:windowSoftInputMode="adjustNothing" />

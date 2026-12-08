@@ -112,6 +112,8 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private val smartChips = mutableMapOf<Smart, com.google.android.material.chip.Chip>()
 
     companion object {
+        /** Set by [ShareReceiverActivity]: the intent data is a PDF to add, as if picked with the + button. */
+        const val ACTION_ADD_SHARED = "com.pdfreader.app.ADD_SHARED"
         private const val THIRTY_DAYS = 30L * 24 * 60 * 60 * 1000
     }
 
@@ -142,6 +144,21 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
         observeDownloads()
         setupAddButton()
         observeUploads()
+        handleShared(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleShared(intent)
+    }
+
+    /** A PDF shared to Booky goes the same way as one picked with + (read, name it, preview or upload). */
+    private fun handleShared(i: Intent?) {
+        if (i?.action != ACTION_ADD_SHARED) return
+        val uri = i.data ?: return
+        i.action = null   // once only (not again after a rotation)
+        stagePickedPdf(uri)
     }
 
     // ── Live Room updates (from sync on this or the other device) ─────────────

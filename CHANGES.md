@@ -1,3 +1,10 @@
+# Booky 1.27.0 — change report (Share to Booky)
+
+- **Share → Booky.** In a file manager, browser or chat, share a PDF (or tap Share on it) and "Booky" is in the list. It opens the Library and shows the same "add book" dialog as the + button: name, preview, then upload to Google Drive.
+- New `ui/home/ShareReceiverActivity` (no screen, receives `SEND` and `SEND_MULTIPLE` for `application/pdf`). If you are not signed in yet it asks you to sign in first. With several files shared, the first is added and a message says to share the others one by one.
+- `LibraryActivity` handles `ACTION_ADD_SHARED` in `onCreate` and `onNewIntent` and calls the existing `stagePickedPdf`, so the + button and Share use one code path (also when the Library is already open).
+- Not compiled or run here.
+
 # Booky 1.26.0 — change report (Daily Sunnah complete)
 
 ## The Sunnah page and Home tile
