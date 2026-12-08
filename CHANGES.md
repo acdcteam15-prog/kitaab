@@ -1,3 +1,9 @@
+# Booky 1.27.3 — widget picker fix
+
+- **"Couldn't add widget" in the widget picker** (Quran mark and Prayer 4x1). Both layouts used a plain `<View>` (the gold strip and the divider line). Widgets are drawn by RemoteViews, which only allows a fixed list of views and does not include plain `View`, so the launcher could not build the widget or its preview. They are now `ImageView` with the same size and colour (`widget_quran_mark.xml`, `widget_prayer.xml` and both `_preview` files). `setBackgroundColor` on `wqStrip` works the same on an ImageView.
+- Rule for later widgets: only FrameLayout, LinearLayout, RelativeLayout, GridLayout, TextView, ImageView, ImageButton, Button, ProgressBar, Chronometer, TextClock, AnalogClock, ViewFlipper, list views.
+- Not compiled or run here.
+
 # Booky 1.27.2 — Sunnah texts back to the book's print
 
 The spelling corrections made to the Sunnah cards are undone, so the words are as printed in the book. "ﷺ" stays.

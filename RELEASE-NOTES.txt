@@ -21,3 +21,4 @@ Daily Sunnah complete: Home tile, Sunnah page with the 12-rak'ah Rawatib tracker
 Share to Booky: share a PDF from your file manager and it opens the same add-book page as the + button.
 Build fixes for Daily Sunnah and Share to Booky.
 Sunnah texts follow the book's print again (spelling corrections undone, ﷺ kept).
+Fixed 'Couldn't add widget' for the Quran mark and Prayer widgets.

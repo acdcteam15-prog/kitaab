@@ -39,7 +39,7 @@
             android:textStyle="bold"/>
     </LinearLayout>
 
-    <View android:layout_width="1dp" android:layout_height="28dp" android:background="#33FFFFFF"/>
+    <ImageView android:contentDescription="@null" android:layout_width="1dp" android:layout_height="28dp" android:background="#33FFFFFF"/>
 
     <TextView android:id="@+id/wp1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="11sp" android:textColor="#CCFFFFFF"/>
     <TextView android:id="@+id/wp2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="11sp" android:textColor="#CCFFFFFF"/>

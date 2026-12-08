@@ -1,4 +1,4 @@
-# Booky — system and handover (version 1.27.2)
+# Booky — system and handover (version 1.27.3)
 
 Read this first when you start a new session on Booky. It says what the app is, how it is built and shipped, how the code is laid out,
 what Bader wants, the traps already hit, and what is open.
@@ -63,6 +63,8 @@ KFGQPC Uthmanic Hafs and Colour Tajweed (unmodified), Scheherazade New (OFL), No
 
 - `SwipeRefreshLayout` with `wrap_content` inside a scroller collapses to zero: use `match_parent`.
 - A collapsing header with a small height hid the greeting (alpha and scrim logic); the Home header is now a plain one-line bar, do not make it collapsing again.
+- Widgets are RemoteViews: no plain `<View>` (use `ImageView` with a background colour), no custom views, no `?attr`. A bad preview shows "Couldn't add widget" in the picker. Kotlin names: `isBaselineAligned`; `Intent.setClipData` returns Unit (do not chain it).
+- Sunnah cards follow the **book's print** word for word (spelling too); only the blessing formula is written ﷺ and count words ("ثلاث مرات") become the card counter. Never "fix" spelling in `tools/sunnah_data*.py`.
 - Do not call `loadBooks()` from both `onCreate` and `onResume`; guard double taps that open a book; guard sync pulls against overwriting unsynced local progress.
 - RTL page numbers: fill `rtlTotalPages` before `onPageChange` fires.
 - Firebase callbacks in coroutines need a resume path on every branch.
@@ -79,6 +81,11 @@ KFGQPC Uthmanic Hafs and Colour Tajweed (unmodified), Scheherazade New (OFL), No
 Delivered and **never built or run** since 1.15 (no build report received): 1.18.1 to 1.21.2 (see CHANGES.md) and then:
 1.21.3 (silent-letter sign), 1.21.4 (Home greeting no longer hidden by the intro animation), 1.22.0 (Notes page: search, colour filter, share a book as an HTML page; Quran word meanings by long-press, fetched once from api.quran.com and cached in `filesDir/quran_words`), 1.22.1 (silent-letter sign U+06DF is shown as U+06E0 in the King Fahd fonts, through `QuranFonts.fix`; Home spacing and tile polish; soft press on every MaterialButton in `Motion.enter`).
 1.22.2 (library loading shimmer via `ui/base/Shimmer.kt`, bookmark haptics).
+1.27.3 (widget layouts must not contain a plain View: RemoteViews rejects it, use ImageView for strips and lines).
+1.27.2 (Sunnah cards keep the book's own spelling, no corrections; only ﷺ replaces the printed formula).
+1.27.1 (Kotlin: use isBaselineAligned; Intent.setClipData returns Unit, do not chain).
+1.27.0 (ShareReceiverActivity trampoline -> LibraryActivity.ACTION_ADD_SHARED -> stagePickedPdf; same path as the + button).
+1.26.0 (SunnahStore holds Rawatib ticks, reminder settings, TRIGGERS table and pick(); SunnahActivity/SunnahReminders; PrayerScheduler kinds 9-11 with PrayerEvent.tag; Home tile tileSunnah; content in tools/sunnah_data1-6.py).
 1.25.4 (widget previewLayout files res/layout/widget_*_preview.xml must mirror their widget layout ids; WidgetKit.cover for sharp covers; Daily Sunnah part 5 in tools/sunnah_data5.py).
 1.25.3 (Daily Sunnah part 4: salah_f..drink in tools/sunnah_data4.py).
 1.25.2 (Daily Sunnah part 3: adhan..salah_q in tools/sunnah_data3.py).
@@ -92,13 +99,18 @@ Delivered and **never built or run** since 1.15 (no build report received): 1.18
 Already in the app (do not rebuild): reader page scrubber with preview, dark pages, themes, four highlight colours.
 Expect compile errors on the first build; ask Bader for `build-error.txt` and fix them all in one pass.
 
+## 8b. Daily Sunnah and Share (1.25 to 1.27)
+
+- Book "1000 Sunnah a day and night" = 44 chapters, 299 cards: `tools/sunnah_data1..6.py` (text, typed from the print) → `python3 tools/make_json.py` (run normally, not with `-I`) → `assets/azkar/s_<id>.json`. Verses are the app's mushaf text (checked, "bad verses []").
+- UI: Home tile `tileSunnah` → `azkar/SunnahActivity` (Rawatib 12-rak'ah tracker, week dots, sunnah of the day, chapter tiles via `AzkarUi`). `SunnahStore` (prefs "sunnah") keeps ticks and reminder settings; `TRIGGERS` gives each chapter's time (prayer + offset, or clock). `SunnahReminders` is the bell sheet.
+- Reminders run through the single-alarm `PrayerScheduler` (`PrayerEvent.tag`, kinds SUNNAH_DAY 9, SUNNAH_CH 10, RAWATIB 11; notification ids 7220, 7390+, 7400+). All off by default.
+- PDF guide `sunnah1000` needs `azkar-guide-sunnah.pdf` (14 MB) in the guides release (still to upload).
+- Share to Booky: `ui/home/ShareReceiverActivity` (no UI) → `LibraryActivity.ACTION_ADD_SHARED` → `stagePickedPdf`, the same path as the + button. Needs sign-in first; several files = first one only.
+
 ## 9. Open and planned
 
-- Build and phone-test everything from 1.15 on; report back is awaited.
+- Last build report received: 1.27.0 (two compile errors, fixed in 1.27.1). Phone-test everything since 1.15; report back is awaited.
+- Upload `azkar-guide-sunnah.pdf` to the guides release.
 - **Qurany** (separate project, not started): local Windows web app that prepares reciter audio (per-ayah timing, per-word timing, per-ayah mp3, release zip) and converts one reading to another; Booky would consume its output.
 - Ideas not selected yet: suggestions 2, 4 and 8 from the last list.
 - Direction priorities he set: reading experience, annotations, library, sync and backup.
-1.26.0 (SunnahStore holds Rawatib ticks, reminder settings, TRIGGERS table and pick(); SunnahActivity/SunnahReminders; PrayerScheduler kinds 9-11 with PrayerEvent.tag; Home tile tileSunnah; content in tools/sunnah_data1-6.py).
-1.27.0 (ShareReceiverActivity trampoline -> LibraryActivity.ACTION_ADD_SHARED -> stagePickedPdf; same path as the + button).
-1.27.1 (Kotlin: use isBaselineAligned; Intent.setClipData returns Unit, do not chain).
-1.27.2 (Sunnah cards keep the book's own spelling, no corrections; only ﷺ replaces the printed formula).
