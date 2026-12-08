@@ -41,4 +41,9 @@ class ReaderPrefs(context: Context) {
     var voiceRate: Float
         get() = prefs.getFloat("voice_rate", 1f)
         set(v) = prefs.edit().putFloat("voice_rate", v).apply()
+
+    /** Soft gradient colours on backgrounds, cards and accent items. Off = plain flat colours. */
+    var gradients: Boolean
+        get() = prefs.getBoolean("gradients", true)
+        set(v) = prefs.edit().putBoolean("gradients", v).apply()
 }

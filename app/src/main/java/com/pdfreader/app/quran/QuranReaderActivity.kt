@@ -289,7 +289,7 @@ class QuranReaderActivity : BaseActivity() {
         // RTL: the first view is on the right. "Next" points left, so it uses the ⏮-shaped icon.
         bar.addView(iconRes(this, R.drawable.ic_q_next, L.t("Previous ayah", "الآية السابقة"), th.ink, 40) { skip(-1) })
         playBtn = iconRes(this, R.drawable.ic_q_play, L.t("Play", "تشغيل"), th.onAccent, 48) { togglePlay() }.apply {
-            background = rounded(th.accent, 24f, this@QuranReaderActivity)
+            background = accentFill(th.accent, 24f, this@QuranReaderActivity)
             val p = (12 * d).toInt(); setPadding(p, p, p, p)
             (layoutParams as LinearLayout.LayoutParams).setMargins((4 * d).toInt(), 0, (4 * d).toInt(), 0)
         }

@@ -180,7 +180,7 @@ class QuranHomeActivity : BaseActivity() {
         tabs.forEachIndexed { i, t ->
             val on = i == tab && !searching
             t.setTextColor(if (on) th.onAccent else th.inkSoft)
-            t.background = if (on) rounded(th.accent, 20f, this) else rounded(th.surface, 20f, this)
+            t.background = if (on) accentFill(th.accent, 20f, this) else rounded(th.surface, 20f, this)
             t.setTypeface(null, if (on) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
         }
         if (searching) return

@@ -4,11 +4,11 @@
     android:previewLayout="@layout/widget_next_prayer_preview"
     android:initialLayout="@layout/widget_next_prayer"
     android:minWidth="110dp"
-    android:minHeight="70dp"
+    android:minHeight="110dp"
     android:minResizeWidth="110dp"
     android:minResizeHeight="70dp"
     android:targetCellWidth="2"
-    android:targetCellHeight="1"
+    android:targetCellHeight="2"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
     android:widgetCategory="home_screen"/>

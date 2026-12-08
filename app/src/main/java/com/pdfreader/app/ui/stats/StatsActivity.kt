@@ -26,6 +26,7 @@ import com.pdfreader.app.quran.QTheme
 import com.pdfreader.app.quran.QuranStats
 import com.pdfreader.app.quran.QuranStore
 import com.pdfreader.app.quran.QuranThemes
+import com.pdfreader.app.quran.accentFill
 import com.pdfreader.app.quran.rounded
 import com.pdfreader.app.utils.PreferenceManager
 import kotlinx.coroutines.Dispatchers
@@ -206,7 +207,7 @@ class StatsActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun bar(pct: Int): View = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         background = rounded(th.banner, 4f, this@StatsActivity)
-        if (pct > 0) addView(View(this@StatsActivity).apply { background = rounded(th.accent, 4f, this@StatsActivity) },
+        if (pct > 0) addView(View(this@StatsActivity).apply { background = accentFill(th.accent, 4f, this@StatsActivity) },
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, pct.toFloat()))
         if (pct < 100) addView(View(this@StatsActivity), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, (100 - pct).toFloat()))
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(8))

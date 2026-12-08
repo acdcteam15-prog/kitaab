@@ -10,8 +10,8 @@
     android:orientation="horizontal"
     android:paddingStart="12dp"
     android:paddingEnd="12dp"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp">
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
 
     <ImageView
         android:id="@+id/wqStrip"
@@ -33,7 +33,7 @@
             android:maxLines="1"
             android:text="@string/ui_065"
             android:textColor="#D8B24A"
-            android:textSize="11sp"
+            android:textSize="13sp"
             android:textStyle="bold"/>
 
         <TextView
@@ -42,7 +42,7 @@
             android:layout_height="wrap_content"
             android:maxLines="1"
             android:textColor="#FFFFFF"
-            android:textSize="16sp"
+            android:textSize="19sp"
             android:textStyle="bold"/>
 
         <TextView
@@ -52,6 +52,6 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="#E6FFFFFF"
-            android:textSize="13sp"/>
+            android:textSize="16sp"/>
     </LinearLayout>
 </LinearLayout>

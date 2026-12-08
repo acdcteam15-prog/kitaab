@@ -17,6 +17,7 @@ abstract class BaseActivity : AppCompatActivity() {
 
     private var appliedTheme = ""
     private var appliedText = ""
+    private var appliedGradient = true
 
     /** Screens that set their own system bars (the readers, the prayer screens) return false. */
     protected open val autoBars: Boolean get() = true
@@ -25,6 +26,7 @@ abstract class BaseActivity : AppCompatActivity() {
         Themes.applyAppearance(this)           // light / dark / system, before the window is built
         appliedTheme = Themes.apply(this)      // before super.onCreate, so the window picks it up
         appliedText = TextStyle.currentKey(this)
+        appliedGradient = Gradients.on(this)
         super.onCreate(savedInstanceState)
     }
 
@@ -52,6 +54,7 @@ abstract class BaseActivity : AppCompatActivity() {
             bars.isAppearanceLightStatusBars = ThemeColors.isLight(themeColor(R.attr.kPrimary))
             bars.isAppearanceLightNavigationBars = ThemeColors.isLight(themeColor(R.attr.kBackground))
         }
+        if (autoBars) window.decorView.post { Gradients.apply(this) }   // gradient page, cards and filled buttons (Settings > Theme)
         // Only on a fresh open, not when the screen is rebuilt for a theme change or rotation
         if (savedInstanceState == null) Motion.enter(this)
     }
@@ -59,7 +62,7 @@ abstract class BaseActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         // The theme or text style was changed while this screen was waiting in the back stack
-        if (appliedTheme != Themes.currentKey(this) || appliedText != TextStyle.currentKey(this)) recreate()
+        if (appliedTheme != Themes.currentKey(this) || appliedText != TextStyle.currentKey(this) || appliedGradient != Gradients.on(this)) recreate()
     }
 
     /** Next screen slides in from the right. Calls that bring their own transition (the book cover zoom) keep it. */

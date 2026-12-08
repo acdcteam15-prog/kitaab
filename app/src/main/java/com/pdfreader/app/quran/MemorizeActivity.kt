@@ -126,7 +126,7 @@ class MemorizeActivity : BaseActivity() {
         info.text = L.t("Memorised $inSurah of ${s.ayahCount} in this surah · Level $level of 3", "حفظت ${ar(inSurah)} من ${ar(s.ayahCount)} في هذه السورة · المستوى ${ar(level)} من ٣")
         val has = mem.contains(g.toString())
         doneBtn.text = if (has) L.t("✓ Memorised", "✓ محفوظة") else L.t("Memorised", "حفظتها")
-        doneBtn.background = if (has) rounded(th.accent, 22f, this) else rounded(th.bg, 22f, this, (th.inkSoft and 0x00FFFFFF) or 0x44000000, 1f)
+        doneBtn.background = if (has) accentFill(th.accent, 22f, this) else rounded(th.bg, 22f, this, (th.inkSoft and 0x00FFFFFF) or 0x44000000, 1f)
         doneBtn.setTextColor(if (has) th.onAccent else th.ink)
     }
 

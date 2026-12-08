@@ -20,6 +20,7 @@ import com.pdfreader.app.quran.QTheme
 import com.pdfreader.app.quran.QuranIndex
 import com.pdfreader.app.quran.QuranThemes
 import com.pdfreader.app.quran.iconRes
+import com.pdfreader.app.quran.accentFill
 import com.pdfreader.app.quran.rounded
 import com.pdfreader.app.ui.base.BaseActivity
 import com.pdfreader.app.ui.base.L
@@ -173,7 +174,7 @@ class AzkarActivity : BaseActivity() {
             val on = store.dayDone(day)
             val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             val dot = View(this).apply {
-                background = if (on) rounded(th.accent, 12f, this@AzkarActivity)
+                background = if (on) accentFill(th.accent, 12f, this@AzkarActivity)
                 else rounded(th.surface, 12f, this@AzkarActivity, (th.inkSoft and 0x00FFFFFF) or (if (i == 0) 0xAA000000.toInt() else 0x55000000), if (i == 0) 2f else 1.2f)
                 scaleX = 0f; scaleY = 0f
                 animate().scaleX(1f).scaleY(1f).setStartDelay(120L + (6 - i) * 60L).setDuration(260).setInterpolator(android.view.animation.OvershootInterpolator(2f)).start()

@@ -1,3 +1,18 @@
+# Booky 1.28.0 — gradient colours, bigger and more modern widgets
+
+## Gradient colours (Settings > Theme > Gradient, soft gradient or flat colour)
+- New `ui/base/Gradients.kt`: soft gradients made from the chosen theme's own colours (all 6 themes, light and dark). Default is **on**; "Flat colour" in the Theme sheet turns every gradient off again (stored in `ReaderPrefs.gradients`; open screens rebuild when it changes).
+- **Page backgrounds**: the page runs from the theme background at the top to a touch of the accent at the bottom (code-built screens through `pageFill`, XML screens through the window background; flat-colour views that equal the theme background are made transparent so the page shows).
+- **Cards and tiles**: code-built cards (`PrayerUi.card`, azkar and Sunnah tiles) use `surfaceFill`; XML `MaterialCardView`s with one inner layout (Home tiles and the like) get a gradient on that layout. List rows in RecyclerViews, the app bar and toolbars stay flat.
+- **Buttons, pills, rings, progress bars**: every `rounded(th.accent, …)` is now `accentFill(…)` (pills, selected chips, week dots, progress bars); filled Material buttons without an outline get the accent gradient with the same press ripple.
+- Not done: the Quran mushaf page and the PDF reader keep their own paper/page colours.
+
+## Widgets
+- All widget text is bigger (about +4sp; +3 on the Shelf, whose texts are narrow).
+- **Prayer widget (4x1) redesigned**: countdown block on the right, the five times as chips, the next prayer in a soft gold pill (`bg_widget_chip`, set from `PrayerWidget` with `setInt "setBackgroundResource"`); the picker preview shows the same.
+- The Next prayer widget is now 2x2 so its bigger text fits; Quran mark and Prayer stay 4x1.
+- Not compiled or run here.
+
 # Booky 1.27.3 — widget picker fix
 
 - **"Couldn't add widget" in the widget picker** (Quran mark and Prayer 4x1). Both layouts used a plain `<View>` (the gold strip and the divider line). Widgets are drawn by RemoteViews, which only allows a fixed list of views and does not include plain `View`, so the launcher could not build the widget or its preview. They are now `ImageView` with the same size and colour (`widget_quran_mark.xml`, `widget_prayer.xml` and both `_preview` files). `setBackgroundColor` on `wqStrip` works the same on an ImageView.

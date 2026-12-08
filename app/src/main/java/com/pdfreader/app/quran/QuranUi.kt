@@ -195,6 +195,24 @@ internal fun rounded(color: Int, radiusDp: Float, ctx: Context, strokeColor: Int
         if (strokeColor != null) setStroke((strokeDp * ctx.resources.displayMetrics.density).toInt(), strokeColor)
     }
 
+/** A filled accent shape: a soft gradient of the accent when gradients are on, a flat colour when off. */
+internal fun accentFill(color: Int, radiusDp: Float, ctx: Context): android.graphics.drawable.Drawable =
+    if (com.pdfreader.app.ui.base.Gradients.on(ctx)) com.pdfreader.app.ui.base.Gradients.accent(color, radiusDp * ctx.resources.displayMetrics.density)
+    else rounded(color, radiusDp, ctx)
+
+/** A card background: the surface with a light wash of the accent (gradients on) or the flat surface, with a soft outline. */
+internal fun surfaceFill(th: QTheme, radiusDp: Float, ctx: Context, strokeColor: Int?, strokeDp: Float = 1f): android.graphics.drawable.Drawable {
+    if (!com.pdfreader.app.ui.base.Gradients.on(ctx)) return rounded(th.surface, radiusDp, ctx, strokeColor, strokeDp)
+    return com.pdfreader.app.ui.base.Gradients.surface(th.surface, th.accent, radiusDp * ctx.resources.displayMetrics.density).apply {
+        if (strokeColor != null) setStroke((strokeDp * ctx.resources.displayMetrics.density).toInt(), strokeColor)
+    }
+}
+
+/** The page behind a code-built screen. */
+internal fun pageFill(th: QTheme, ctx: Context): android.graphics.drawable.Drawable =
+    if (com.pdfreader.app.ui.base.Gradients.on(ctx)) com.pdfreader.app.ui.base.Gradients.page(th.bg, th.accent)
+    else android.graphics.drawable.ColorDrawable(th.bg)
+
 /** A vector icon button (tinted), 44dp touch target. */
 internal fun iconRes(ctx: Context, res: Int, desc: String, tint: Int, sizeDp: Int = 44, onClick: () -> Unit) =
     android.widget.ImageView(ctx).apply {

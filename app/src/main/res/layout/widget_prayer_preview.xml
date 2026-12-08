@@ -16,7 +16,7 @@
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_weight="1.35"
+        android:layout_weight="1.8"
         android:gravity="center"
         android:orientation="vertical">
 
@@ -26,7 +26,7 @@
             android:layout_height="wrap_content"
             android:maxLines="1"
             android:textColor="#D8B24A"
-            android:textSize="12sp"
+            android:textSize="16sp"
             android:textStyle="bold"/>
 
         <Chronometer
@@ -35,15 +35,15 @@
             android:layout_height="wrap_content"
             android:maxLines="1"
             android:textColor="#FFFFFF"
-            android:textSize="16sp"
+            android:textSize="18sp"
             android:textStyle="bold" android:format="١:٤٢:١٠"/>
     </LinearLayout>
 
     <ImageView android:contentDescription="@null" android:layout_width="1dp" android:layout_height="28dp" android:background="#33FFFFFF"/>
 
-    <TextView android:id="@+id/wp1" android:text="الفجر&#10;٤:٥٢" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="11sp" android:textColor="#CCFFFFFF"/>
-    <TextView android:id="@+id/wp2" android:text="الظهر&#10;١٢:٠٨" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="11sp" android:textColor="#CCFFFFFF"/>
-    <TextView android:id="@+id/wp3" android:text="العصر&#10;٣:٢٤" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="11sp" android:textColor="#CCFFFFFF"/>
-    <TextView android:id="@+id/wp4" android:text="المغرب&#10;٥:٤٦" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="11sp" android:textColor="#CCFFFFFF"/>
-    <TextView android:id="@+id/wp5" android:text="العشاء&#10;٧:١٦" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="11sp" android:textColor="#CCFFFFFF"/>
+    <TextView android:id="@+id/wp1" android:paddingTop="5dp" android:paddingBottom="5dp" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:text="الفجر&#10;٤:٥٢" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="14sp" android:textColor="#CCFFFFFF"/>
+    <TextView android:id="@+id/wp2" android:paddingTop="5dp" android:paddingBottom="5dp" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:text="الظهر&#10;١٢:٠٨" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="14sp" android:textColor="#CCFFFFFF"/>
+    <TextView android:id="@+id/wp3" android:paddingTop="5dp" android:paddingBottom="5dp" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:background="@drawable/bg_widget_chip" android:text="العصر&#10;٣:٢٤" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="14sp" android:textColor="#D8B24A"/>
+    <TextView android:id="@+id/wp4" android:paddingTop="5dp" android:paddingBottom="5dp" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:text="المغرب&#10;٥:٤٦" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="14sp" android:textColor="#CCFFFFFF"/>
+    <TextView android:id="@+id/wp5" android:paddingTop="5dp" android:paddingBottom="5dp" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:text="العشاء&#10;٧:١٦" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="14sp" android:textColor="#CCFFFFFF"/>
 </LinearLayout>

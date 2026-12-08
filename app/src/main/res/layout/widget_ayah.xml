@@ -15,11 +15,11 @@
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
         <TextView android:id="@+id/wyLabel" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:maxLines="1" android:text="@string/ui_064" android:textColor="#D8B24A" android:textSize="11sp" android:textStyle="bold"/>
+            android:maxLines="1" android:text="@string/ui_064" android:textColor="#D8B24A" android:textSize="15sp" android:textStyle="bold"/>
         <TextView android:id="@+id/wyRef" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:maxLines="1" android:textColor="#B3FFFFFF" android:textSize="11sp"/>
+            android:maxLines="1" android:textColor="#B3FFFFFF" android:textSize="15sp"/>
     </LinearLayout>
     <TextView android:id="@+id/wyText" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="3dp" android:ellipsize="end" android:maxLines="1"
-        android:textColor="#FFFFFF" android:textSize="16sp"/>
+        android:textColor="#FFFFFF" android:textSize="20sp"/>
 </LinearLayout>

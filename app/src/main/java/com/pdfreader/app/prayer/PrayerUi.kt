@@ -22,6 +22,7 @@ import com.pdfreader.app.quran.QTheme
 import com.pdfreader.app.quran.QuranSearchUi
 import com.pdfreader.app.quran.QuranUi
 import com.pdfreader.app.quran.iconRes
+import com.pdfreader.app.quran.accentFill
 import com.pdfreader.app.quran.rounded
 
 /** Shared look of the prayer screens: the reader's theme (paper / white / night), gold accent, right-to-left. */
@@ -31,8 +32,9 @@ internal object PrayerUi {
 
     /** Window colours and status-bar icons from the theme, so the bars blend with the screen. */
     fun themeWindow(a: Activity, th: QTheme) {
-        a.window.setBackgroundDrawable(ColorDrawable(th.bg))
-        a.window.statusBarColor = th.bg; a.window.navigationBarColor = th.bg
+        a.window.setBackgroundDrawable(com.pdfreader.app.quran.pageFill(th, a))
+        a.window.statusBarColor = th.bg
+        a.window.navigationBarColor = if (com.pdfreader.app.ui.base.Gradients.on(a)) com.pdfreader.app.ui.base.Gradients.pageColors(th.bg, th.accent).last() else th.bg
         WindowCompat.getInsetsController(a.window, a.window.decorView).apply {
             isAppearanceLightStatusBars = th.id != "night"; isAppearanceLightNavigationBars = th.id != "night"
         }
@@ -45,7 +47,7 @@ internal object PrayerUi {
     }
 
     fun root(ctx: Context, th: QTheme) = LinearLayout(ctx).apply {
-        orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setBackgroundColor(th.bg)
+        orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; background = com.pdfreader.app.quran.pageFill(th, ctx)
     }
 
     fun topBar(ctx: Context, th: QTheme, title: String, onBack: () -> Unit, vararg actions: View): LinearLayout {
@@ -61,7 +63,7 @@ internal object PrayerUi {
 
     fun card(ctx: Context, th: QTheme, padDp: Int = 16, radius: Float = 20f): LinearLayout = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
-        background = rounded(th.surface, radius, ctx, (th.inkSoft and 0x00FFFFFF) or 0x22000000, 1f)
+        background = com.pdfreader.app.quran.surfaceFill(th, radius, ctx, (th.inkSoft and 0x00FFFFFF) or 0x22000000, 1f)
         setPadding(dp(ctx, padDp), dp(ctx, padDp), dp(ctx, padDp), dp(ctx, padDp))
     }
 
@@ -90,7 +92,7 @@ internal object PrayerUi {
     fun pill(ctx: Context, th: QTheme, label: String, filled: Boolean, onClick: () -> Unit) = TextView(ctx).apply {
         text = label; gravity = Gravity.CENTER; setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
         setTextColor(if (filled) th.onAccent else th.ink)
-        background = if (filled) rounded(th.accent, 22f, ctx) else rounded(th.bg, 22f, ctx, (th.inkSoft and 0x00FFFFFF) or 0x44000000, 1f)
+        background = if (filled) accentFill(th.accent, 22f, ctx) else rounded(th.bg, 22f, ctx, (th.inkSoft and 0x00FFFFFF) or 0x44000000, 1f)
         setPadding(dp(ctx, 16), dp(ctx, 10), dp(ctx, 16), dp(ctx, 10))
         setOnClickListener { onClick() }
     }

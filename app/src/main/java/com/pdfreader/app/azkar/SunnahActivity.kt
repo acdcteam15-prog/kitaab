@@ -17,6 +17,7 @@ import com.pdfreader.app.quran.QTheme
 import com.pdfreader.app.quran.QuranIndex
 import com.pdfreader.app.quran.QuranThemes
 import com.pdfreader.app.quran.iconRes
+import com.pdfreader.app.quran.accentFill
 import com.pdfreader.app.quran.rounded
 import com.pdfreader.app.ui.base.BaseActivity
 import com.pdfreader.app.ui.base.L
@@ -148,7 +149,7 @@ class SunnahActivity : BaseActivity() {
             setImageResource(R.drawable.ic_q_check); setColorFilter(th.onAccent); setPadding(5 * d, 5 * d, 5 * d, 5 * d)
         }
         fun paint() {
-            chk.background = if (on) rounded(th.accent, 16f, this) else rounded(th.surface, 16f, this, (th.inkSoft and 0x00FFFFFF) or 0x88000000.toInt(), 1.6f)
+            chk.background = if (on) accentFill(th.accent, 16f, this) else rounded(th.surface, 16f, this, (th.inkSoft and 0x00FFFFFF) or 0x88000000.toInt(), 1.6f)
             chk.imageAlpha = if (on) 255 else 0
         }
         paint()
@@ -189,7 +190,7 @@ class SunnahActivity : BaseActivity() {
             val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             val dot = View(this).apply {
                 background = when {
-                    n >= 12 -> rounded(th.accent, 12f, this@SunnahActivity)
+                    n >= 12 -> accentFill(th.accent, 12f, this@SunnahActivity)
                     n > 0 -> rounded((th.accent and 0x00FFFFFF) or 0x66000000, 12f, this@SunnahActivity, th.accent, 1.2f)
                     else -> rounded(th.surface, 12f, this@SunnahActivity, (th.inkSoft and 0x00FFFFFF) or (if (i == 0) 0xAA000000.toInt() else 0x55000000), if (i == 0) 2f else 1.2f)
                 }

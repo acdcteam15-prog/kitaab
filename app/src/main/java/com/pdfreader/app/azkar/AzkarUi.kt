@@ -6,6 +6,7 @@ import android.view.View
 import android.widget.LinearLayout
 import com.pdfreader.app.prayer.PrayerUi
 import com.pdfreader.app.quran.QTheme
+import com.pdfreader.app.quran.accentFill
 import com.pdfreader.app.quran.rounded
 
 /** The tiles shared by the azkar hub and the Sunnah page. */
@@ -26,7 +27,7 @@ internal object AzkarUi {
                 max = 1000; progress = 0
                 progressDrawable = android.graphics.drawable.LayerDrawable(arrayOf(
                     rounded((th.inkSoft and 0x00FFFFFF) or 0x33000000, 3f, ctx),
-                    android.graphics.drawable.ClipDrawable(rounded(th.accent, 3f, ctx), Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL))).apply {
+                    android.graphics.drawable.ClipDrawable(accentFill(th.accent, 3f, ctx), Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL))).apply {
                     setId(0, android.R.id.background); setId(1, android.R.id.progress)
                 }
             }

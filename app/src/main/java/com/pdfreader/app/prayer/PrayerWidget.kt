@@ -51,6 +51,7 @@ class PrayerWidget : AppWidgetProvider() {
             for ((i, q) in order.withIndex()) {
                 v.setTextViewText(cols[i], q.label + "\n" + shown.clock(q))
                 v.setTextColor(cols[i], if (q == p) 0xFFD8B24A.toInt() else 0xCCFFFFFF.toInt())
+                v.setInt(cols[i], "setBackgroundResource", if (q == p) R.drawable.bg_widget_chip else 0)   // the next prayer sits in a soft gold pill
             }
             v.setOnClickPendingIntent(R.id.wpRoot, PrayerScheduler.open(ctx))
             manager.updateAppWidget(ids, v)

@@ -22,3 +22,4 @@ Share to Booky: share a PDF from your file manager and it opens the same add-boo
 Build fixes for Daily Sunnah and Share to Booky.
 Sunnah texts follow the book's print again (spelling corrections undone, ﷺ kept).
 Fixed 'Couldn't add widget' for the Quran mark and Prayer widgets.
+Soft gradient colours across the app (Settings > Theme > Gradient to switch back to flat colours), bigger widget text and a more modern prayer widget.

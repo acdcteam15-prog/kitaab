@@ -58,7 +58,7 @@ internal object QuranSearchUi {
             text = label; gravity = Gravity.CENTER
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             setTextColor(if (filled) th.onAccent else th.ink)
-            background = if (filled) rounded(th.accent, 22f, ctx) else rounded(th.bg, 22f, ctx, (th.inkSoft and 0x00FFFFFF) or 0x44000000, 1f)
+            background = if (filled) accentFill(th.accent, 22f, ctx) else rounded(th.bg, 22f, ctx, (th.inkSoft and 0x00FFFFFF) or 0x44000000, 1f)
             setPadding((16 * d).toInt(), (10 * d).toInt(), (16 * d).toInt(), (10 * d).toInt())
             setOnClickListener { onClick() }
         }
@@ -142,7 +142,7 @@ internal object QuranSearchUi {
                     val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
                     val chipTv = TextView(ctx).apply {
                         setTextColor(th.onAccent); setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f); setTypeface(typeface, Typeface.BOLD)
-                        background = rounded(th.accent, 12f, ctx)
+                        background = accentFill(th.accent, 12f, ctx)
                         setPadding((12 * d).toInt(), (4 * d).toInt(), (12 * d).toInt(), (4 * d).toInt())
                         tag = "chip"
                     }

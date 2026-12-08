@@ -15,6 +15,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.pdfreader.app.R
 import com.pdfreader.app.quran.QuranThemes
+import com.pdfreader.app.quran.accentFill
 import com.pdfreader.app.quran.rounded
 import com.pdfreader.app.utils.PreferenceManager
 
@@ -87,7 +88,7 @@ internal object AppearanceSheet {
                 text = name; gravity = Gravity.CENTER; textSize = 14f
                 setTypeface(typeface, if (selected) Typeface.BOLD else Typeface.NORMAL)
                 setTextColor(if (selected) th.onAccent else th.ink)
-                if (selected) background = rounded(th.accent, 12f, act)
+                if (selected) background = accentFill(th.accent, 12f, act)
                 setPadding(0, dp(10), 0, dp(10))
                 setOnClickListener {
                     if (prefs.appearance != key) {
@@ -144,6 +145,32 @@ internal object AppearanceSheet {
             isHorizontalScrollBarEnabled = false
             addView(row)
         })
+        // ── Gradient or flat colours ─────────────────────────────────────────────────
+        root.addView(label(if (arabic) "التدرّج" else "GRADIENT"))
+        val gseg = LinearLayout(act).apply {
+            orientation = LinearLayout.HORIZONTAL
+            background = rounded(th.bg, 16f, act, strokeSoft, 1f)
+            setPadding(dp(4), dp(4), dp(4), dp(4))
+        }
+        val gradOn = com.pdfreader.app.utils.ReaderPrefs(act).gradients
+        for ((value, name) in listOf(true to (if (arabic) "تدرّج ناعم" else "Soft gradient"), false to (if (arabic) "لون ثابت" else "Flat colour"))) {
+            val selected = gradOn == value
+            gseg.addView(TextView(act).apply {
+                text = name; gravity = Gravity.CENTER; textSize = 14f
+                setTypeface(typeface, if (selected) Typeface.BOLD else Typeface.NORMAL)
+                setTextColor(if (selected) th.onAccent else th.ink)
+                if (selected) background = com.pdfreader.app.quran.accentFill(th.accent, 12f, act)
+                setPadding(0, dp(10), 0, dp(10))
+                setOnClickListener {
+                    if (gradOn != value) {
+                        com.pdfreader.app.utils.ReaderPrefs(act).gradients = value
+                        closeSheet()
+                        act.recreate()
+                    }
+                }
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        root.addView(gseg)
         root.addView(TextView(act).apply {
             text = if (arabic) "اللون والوضع يطبَّقان على كل الشاشات: المكتبة وقارئ PDF والقرآن ومواقيت الصلاة."
             else "The mode and colour apply to every screen: library, PDF reader, Quran and prayer times."

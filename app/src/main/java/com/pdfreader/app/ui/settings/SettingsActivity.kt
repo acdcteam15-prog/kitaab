@@ -23,6 +23,7 @@ import com.pdfreader.app.data.repository.ProgressRepository
 import com.pdfreader.app.databinding.ActivitySettingsBinding
 import com.pdfreader.app.quran.QTheme
 import com.pdfreader.app.quran.QuranThemes
+import com.pdfreader.app.quran.accentFill
 import com.pdfreader.app.quran.rounded
 import com.pdfreader.app.ui.base.AppearanceSheet
 import com.pdfreader.app.ui.base.Themes
@@ -370,7 +371,7 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 val on = k == key
                 tv.setTextColor(if (on) th.onAccent else th.ink)
                 tv.setTypeface(null, if (on) Typeface.BOLD else Typeface.NORMAL)
-                tv.background = if (on) rounded(th.accent, 11f, this@SettingsActivity) else null
+                tv.background = if (on) accentFill(th.accent, 11f, this@SettingsActivity) else null
             }
         }
         for ((key, label) in options) {

@@ -11,11 +11,11 @@
     android:padding="10dp">
 
     <TextView android:id="@+id/wnTag" android:text="الصلاة القادمة" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:textColor="#B3FFFFFF" android:textSize="11sp" android:textStyle="bold"/>
+        android:textColor="#B3FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
     <TextView android:id="@+id/wnName" android:text="العصر" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:textColor="#D8B24A" android:textSize="22sp" android:textStyle="bold"/>
+        android:textColor="#D8B24A" android:textSize="26sp" android:textStyle="bold"/>
     <TextView android:id="@+id/wnTime" android:text="٣:٢٤" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:textColor="#FFFFFF" android:textSize="14sp"/>
+        android:textColor="#FFFFFF" android:textSize="18sp"/>
     <Chronometer android:id="@+id/wnChrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_marginTop="2dp" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold" android:format="١:٤٢:١٠"/>
+        android:layout_marginTop="2dp" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" android:format="١:٤٢:١٠"/>
 </LinearLayout>

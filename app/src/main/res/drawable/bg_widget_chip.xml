@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The next prayer's chip on the prayer widget: a soft gold pill -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#33D8B24A"/>
+    <stroke android:width="1dp" android:color="#66D8B24A"/>
+    <corners android:radius="16dp"/>
+</shape>

@@ -25,6 +25,7 @@ import com.pdfreader.app.quran.QTheme
 import com.pdfreader.app.quran.QuranThemes
 import com.pdfreader.app.quran.SheetItem
 import com.pdfreader.app.quran.iconRes
+import com.pdfreader.app.quran.accentFill
 import com.pdfreader.app.quran.rounded
 import com.pdfreader.app.quran.showQuranSheet
 import com.pdfreader.app.ui.base.BaseActivity
@@ -97,7 +98,7 @@ class PrayerActivity : BaseActivity() {
         val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(PrayerUi.dp(ctx, 14), 0, PrayerUi.dp(ctx, 14), PrayerUi.dp(ctx, 24)) }
 
         warning = PrayerUi.text(ctx, "", 13f, th.onAccent, true).apply {
-            background = rounded(th.accent, 14f, ctx); setPadding(PrayerUi.dp(ctx, 14), PrayerUi.dp(ctx, 10), PrayerUi.dp(ctx, 14), PrayerUi.dp(ctx, 10))
+            background = accentFill(th.accent, 14f, ctx); setPadding(PrayerUi.dp(ctx, 14), PrayerUi.dp(ctx, 10), PrayerUi.dp(ctx, 14), PrayerUi.dp(ctx, 10))
             visibility = View.GONE
             setOnClickListener { startActivity(Intent(ctx, PrayerSettingsActivity::class.java)) }
         }
@@ -121,7 +122,7 @@ class PrayerActivity : BaseActivity() {
             max = 1000
             progressDrawable = android.graphics.drawable.LayerDrawable(arrayOf(
                 rounded((th.inkSoft and 0x00FFFFFF) or 0x33000000, 4f, ctx),
-                android.graphics.drawable.ClipDrawable(rounded(th.accent, 4f, ctx), Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL))).also {
+                android.graphics.drawable.ClipDrawable(accentFill(th.accent, 4f, ctx), Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL))).also {
                 it.setId(0, android.R.id.background); it.setId(1, android.R.id.progress)
             }
         }
