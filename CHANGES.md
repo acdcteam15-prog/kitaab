@@ -1,3 +1,9 @@
+# Booky 1.27.1 — build fix
+
+- `AzkarUi.kt`: `baselineAligned` is `isBaselineAligned` in Kotlin (the 1.26.0 build error).
+- `ShareReceiverActivity.kt`: `setClipData` returns nothing, so the chained `addFlags` did not compile; the intent is now built in separate steps.
+- Not compiled or run here (the GitHub build is the check).
+
 # Booky 1.27.0 — change report (Share to Booky)
 
 - **Share → Booky.** In a file manager, browser or chat, share a PDF (or tap Share on it) and "Booky" is in the list. It opens the Library and shows the same "add book" dialog as the + button: name, preview, then upload to Google Drive.

@@ -1,4 +1,4 @@
-# Booky — system and handover (version 1.27.0)
+# Booky — system and handover (version 1.27.1)
 
 Read this first when you start a new session on Booky. It says what the app is, how it is built and shipped, how the code is laid out,
 what Bader wants, the traps already hit, and what is open.
@@ -100,3 +100,4 @@ Expect compile errors on the first build; ask Bader for `build-error.txt` and fi
 - Direction priorities he set: reading experience, annotations, library, sync and backup.
 1.26.0 (SunnahStore holds Rawatib ticks, reminder settings, TRIGGERS table and pick(); SunnahActivity/SunnahReminders; PrayerScheduler kinds 9-11 with PrayerEvent.tag; Home tile tileSunnah; content in tools/sunnah_data1-6.py).
 1.27.0 (ShareReceiverActivity trampoline -> LibraryActivity.ACTION_ADD_SHARED -> stagePickedPdf; same path as the + button).
+1.27.1 (Kotlin: use isBaselineAligned; Intent.setClipData returns Unit, do not chain).

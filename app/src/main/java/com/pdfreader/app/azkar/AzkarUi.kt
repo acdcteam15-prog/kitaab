@@ -51,7 +51,7 @@ internal object AzkarUi {
         val gap = PrayerUi.dp(ctx, 12)
         val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
         tiles.chunked(2).forEachIndexed { r, pair ->
-            val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; baselineAligned = false }
+            val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; isBaselineAligned = false }
             pair.forEachIndexed { i, t ->
                 row.addView(t, LinearLayout.LayoutParams(0, -1, 1f).apply { if (i == 1) marginStart = gap })
             }

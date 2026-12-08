@@ -19,3 +19,4 @@ Daily Sunnah part 4: sunnahs of the prayer actions, ruku, sujud, after the praye
 Fixed the widget picker previews and the blurry book covers on the widgets. Daily Sunnah part 5: prayers at home, gatherings, intention, time, dhikr, blessings, finishing the Quran and ruqya.
 Daily Sunnah complete: Home tile, Sunnah page with the 12-rak'ah Rawatib tracker and week row, sunnah of the day, reminders (daily, Rawatib, per chapter) and the last chapters.
 Share to Booky: share a PDF from your file manager and it opens the same add-book page as the + button.
+Build fixes for Daily Sunnah and Share to Booky.

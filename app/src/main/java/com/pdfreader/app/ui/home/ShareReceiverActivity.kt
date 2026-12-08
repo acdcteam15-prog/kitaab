@@ -35,11 +35,10 @@ class ShareReceiverActivity : Activity() {
             else -> {
                 if (intent.action == Intent.ACTION_SEND_MULTIPLE)
                     Toast.makeText(this, L.t("Adding the first file; share the others one by one", "تتم إضافة الملف الأول؛ شارك البقية واحداً تلو الآخر"), Toast.LENGTH_LONG).show()
-                startActivity(Intent(this, LibraryActivity::class.java)
-                    .setAction(LibraryActivity.ACTION_ADD_SHARED)
-                    .setData(uri)
-                    .setClipData(ClipData.newRawUri("pdf", uri))
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+                val go = Intent(this, LibraryActivity::class.java).setAction(LibraryActivity.ACTION_ADD_SHARED).setData(uri)
+                go.clipData = ClipData.newRawUri("pdf", uri)
+                go.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                startActivity(go)
             }
         }
         finish()
