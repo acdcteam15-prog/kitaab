@@ -120,7 +120,7 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
             val readerRow = card.valueRow(R.drawable.ic_q_screen, L.t("Reader options", "خيارات القارئ"), readerSummary()) { }
             readerRow.setOnClickListener {
                 val on = readerOn()
-                AlertDialog.Builder(this).setTitle(L.t("Reader options", "خيارات القارئ"))
+                com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Reader options", "خيارات القارئ"))
                     .setMultiChoiceItems(readerNames, on) { _, i, v -> on[i] = v }
                     .setPositiveButton(L.t("Save", "حفظ")) { _, _ ->
                         prefs.keepScreenOn = on[0]; prefs.lockRotation = on[1]; prefs.showPageNumber = on[2]; prefs.enableReadingStats = on[3]
@@ -132,7 +132,7 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
             fun scrollName() = scrollNames[scrollKeys.indexOf(prefs.pageScrollMode).coerceAtLeast(0)]
             val scrollRow = card.valueRow(R.drawable.ic_q_range, getString(R.string.scroll_mode), scrollName()) { }
             scrollRow.setOnClickListener {
-                AlertDialog.Builder(this).setTitle(getString(R.string.scroll_mode))
+                com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(getString(R.string.scroll_mode))
                     .setSingleChoiceItems(scrollNames, scrollKeys.indexOf(prefs.pageScrollMode).coerceAtLeast(0)) { dlg, i ->
                         prefs.pageScrollMode = scrollKeys[i]
                         scrollRow.findViewWithTag<TextView>("val").text = scrollName()
@@ -149,7 +149,7 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
             fun sortName() = sortNames[sortKeys.indexOf(libUi.getString("sort", "LAST_READ")).coerceAtLeast(0)]
             val sortRow = card.valueRow(R.drawable.ic_q_library, L.t("Order of books", "ترتيب الكتب"), sortName()) { }
             sortRow.setOnClickListener {
-                AlertDialog.Builder(this).setTitle(L.t("Order of books", "ترتيب الكتب"))
+                com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Order of books", "ترتيب الكتب"))
                     .setSingleChoiceItems(sortNames, sortKeys.indexOf(libUi.getString("sort", "LAST_READ")).coerceAtLeast(0)) { dlg, i ->
                         libUi.edit().putString("sort", sortKeys[i]).apply()
                         sortRow.findViewWithTag<TextView>("val").text = sortName()
@@ -186,7 +186,7 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 val all = com.pdfreader.app.tafsir.TafsirSources.all
                 val off = com.pdfreader.app.tafsir.TafsirSources.disabled(this)
                 val checked = BooleanArray(all.size) { all[it].key !in off }
-                androidx.appcompat.app.AlertDialog.Builder(this)
+                androidx.appcompat.app.com.pdfreader.app.ui.base.SheetDialog.Builder(this)
                     .setTitle(L.t("Show these tabs", "التبويبات الظاهرة"))
                     .setMultiChoiceItems(all.map { it.title }.toTypedArray(), checked) { _, i, on -> checked[i] = on }
                     .setPositiveButton(L.t("Save", "حفظ")) { _, _ ->
@@ -217,7 +217,7 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 startActivity(Intent(this, com.pdfreader.app.update.UpdateActivity::class.java))
             }
             card.valueRow(R.drawable.ic_delete, L.t("Clear data", "مسح البيانات"), L.t("Local progress or the weekly summary", "التقدم المحلي أو ملخص الأسبوع"), chevron = false, danger = true) {
-                AlertDialog.Builder(this).setTitle(L.t("Clear data", "مسح البيانات"))
+                com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Clear data", "مسح البيانات"))
                     .setItems(arrayOf(L.t("Clear local progress", "مسح التقدم المحلي"), L.t("Clear weekly summary", "مسح ملخص الأسبوع"))) { _, i ->
                         if (i == 0) confirmClearProgress() else confirmClearWeekly()
                     }.setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
@@ -265,7 +265,7 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun chooseLanguage() {
         val keys = arrayOf(L.SYSTEM, L.AR, L.EN)
         val names = arrayOf(L.t("Follow the phone", "حسب الهاتف"), "العربية", "English")
-        AlertDialog.Builder(this).setTitle(L.t("Language", "اللغة"))
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Language", "اللغة"))
             .setSingleChoiceItems(names, keys.indexOf(L.choice()).coerceAtLeast(0)) { d, i ->
                 d.dismiss()
                 if (keys[i] != L.choice()) L.set(this, keys[i])
@@ -426,7 +426,7 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
     // ── Confirmations ─────────────────────────────────────────────────────────
 
     private fun confirmClearProgress() {
-        AlertDialog.Builder(this).setTitle(L.t("Clear local progress?", "مسح التقدم المحلي؟"))
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Clear local progress?", "مسح التقدم المحلي؟"))
             .setMessage(L.t("Deletes local data for ${prefs.currentUser}. Cloud data stays.", "يحذف البيانات المحلية لـ ${prefs.currentUser}. تبقى بيانات السحابة."))
             .setPositiveButton(L.t("Clear", "مسح")) { _, _ ->
                 Toast.makeText(this, L.t("Local progress cleared", "تم مسح التقدم المحلي"), Toast.LENGTH_SHORT).show()
@@ -434,7 +434,7 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
     }
 
     private fun confirmClearWeekly() {
-        AlertDialog.Builder(this).setTitle(L.t("Clear weekly summary?", "مسح ملخص الأسبوع؟"))
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Clear weekly summary?", "مسح ملخص الأسبوع؟"))
             .setMessage(L.t("Resets this week's reading stats for ${prefs.currentUser} on this device and Drive.", "يعيد ضبط إحصاءات هذا الأسبوع لـ ${prefs.currentUser} على هذا الجهاز وDrive."))
             .setPositiveButton(L.t("Clear", "مسح")) { _, _ ->
                 prefs.clearWeeklySnapshot()

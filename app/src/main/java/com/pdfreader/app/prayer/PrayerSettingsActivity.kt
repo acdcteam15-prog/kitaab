@@ -168,7 +168,7 @@ class PrayerSettingsActivity : BaseActivity() {
     // ── place
     private fun chooseLocation() {
         val names = arrayOf(L.t("Detect my location (GPS)", "تحديد موقعي (GPS)"), L.t("Choose a city", "اختيار مدينة"), L.t("Enter coordinates", "إدخال الإحداثيات"))
-        AlertDialog.Builder(this).setTitle(L.t("Place", "المكان")).setItems(names) { _, i ->
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Place", "المكان")).setItems(names) { _, i ->
             when (i) {
                 0 -> detect()
                 1 -> PrayerUi.citySheet(this, th) { c -> store.autoLocate = false; store.place(c); store.methodId = c.method; changed() }
@@ -190,7 +190,7 @@ class PrayerSettingsActivity : BaseActivity() {
         val lat = EditText(this).apply { hint = L.t("Latitude (e.g. 24.4539)", "خط العرض (مثال 24.4539)"); inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED; setText(store.lat.toString()) }
         val lng = EditText(this).apply { hint = L.t("Longitude (e.g. 54.3773)", "خط الطول (مثال 54.3773)"); inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED; setText(store.lng.toString()) }
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(PrayerUi.dp(context, 20), PrayerUi.dp(context, 8), PrayerUi.dp(context, 20), 0); addView(lat); addView(lng) }
-        AlertDialog.Builder(this).setTitle(L.t("Coordinates", "الإحداثيات")).setView(box).setPositiveButton(L.t("Save", "حفظ")) { _, _ ->
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Coordinates", "الإحداثيات")).setView(box).setPositiveButton(L.t("Save", "حفظ")) { _, _ ->
             val a = lat.text.toString().toDoubleOrNull(); val b = lng.text.toString().toDoubleOrNull()
             if (a == null || b == null || a !in -90.0..90.0 || b !in -180.0..180.0) { Toast.makeText(this, L.t("Invalid coordinates", "إحداثيات غير صحيحة"), Toast.LENGTH_LONG).show(); return@setPositiveButton }
             val c = PrayerCities.nearest(a, b)
@@ -202,14 +202,14 @@ class PrayerSettingsActivity : BaseActivity() {
     // ── calculation
     private fun chooseMethod() {
         val names = PrayerMethods.all.map { it.name }.toTypedArray()
-        AlertDialog.Builder(this).setTitle(L.t("Method", "طريقة الحساب"))
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Method", "طريقة الحساب"))
             .setSingleChoiceItems(names, PrayerMethods.all.indexOfFirst { it.id == store.methodId }.coerceAtLeast(0)) { d, i -> d.dismiss(); store.methodId = PrayerMethods.all[i].id; changed() }
             .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
     }
 
     private fun chooseHijriShift() {
         val vals = intArrayOf(-2, -1, 0, 1, 2)
-        AlertDialog.Builder(this).setTitle(L.t("Hijri date correction", "تصحيح التاريخ الهجري"))
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Hijri date correction", "تصحيح التاريخ الهجري"))
             .setSingleChoiceItems(vals.map { if (it == 0) L.t("None", "بدون") else PrayerUi.ar(L.t("%+d days", "%+d يوم").format(it)) }.toTypedArray(), vals.indexOf(store.hijriShift)) { d, i -> d.dismiss(); store.hijriShift = vals[i]; changed() }
             .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
     }
@@ -223,12 +223,12 @@ class PrayerSettingsActivity : BaseActivity() {
         val a = store.adjust()
         val names = Prayer.values().map { "${it.label}  ${PrayerUi.ar("%+d".format(a[it.ordinal]))}" + L.t(" min", " د") }.toMutableList()
         names += L.t("Reset all to zero", "إعادة الكل إلى صفر")
-        AlertDialog.Builder(this).setTitle(L.t("Add or subtract minutes", "إضافة أو إنقاص دقائق")).setItems(names.toTypedArray()) { _, i ->
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Add or subtract minutes", "إضافة أو إنقاص دقائق")).setItems(names.toTypedArray()) { _, i ->
             if (i == 6) { store.setAllAdjust(IntArray(6)); changed(); return@setItems }
             val p = Prayer.values()[i]
             val input = EditText(this).apply { hint = L.t("Minutes (e.g. 2 or -3)", "عدد الدقائق (مثل 2 أو -3)"); inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED; setText(a[i].toString()) }
             val box = LinearLayout(this).apply { setPadding(PrayerUi.dp(context, 20), PrayerUi.dp(context, 8), PrayerUi.dp(context, 20), 0); addView(input, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)) }
-            AlertDialog.Builder(this).setTitle(p.label).setView(box).setPositiveButton(L.t("Save", "حفظ")) { _, _ ->
+            com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(p.label).setView(box).setPositiveButton(L.t("Save", "حفظ")) { _, _ ->
                 store.setAdjust(i, input.text.toString().trim().toIntOrNull() ?: 0); changed()
             }.setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
         }.setNegativeButton(L.t("Close", "إغلاق"), null).show()
@@ -250,7 +250,7 @@ class PrayerSettingsActivity : BaseActivity() {
             addView(PrayerUi.text(context, L.t("Enter today's times (${today}) as in your official timetable:", "أدخل أوقات اليوم (${PrayerUi.ar(today.toString())}) كما في جدولك الرسمي:"), 13f, th.inkSoft))
             fields.forEachIndexed { i, f -> addView(PrayerUi.text(context, Prayer.values()[i].label, 12f, th.inkSoft)); addView(f) }
         }
-        AlertDialog.Builder(this).setTitle(L.t("Match a timetable", "مطابقة جدول")).setView(ScrollView(this).apply { addView(box) })
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Match a timetable", "مطابقة جدول")).setView(ScrollView(this).apply { addView(box) })
             .setPositiveButton(L.t("Match", "مطابقة")) { _, _ ->
                 val target = IntArray(6)
                 for ((i, f) in fields.withIndex()) {
@@ -270,21 +270,21 @@ class PrayerSettingsActivity : BaseActivity() {
     // ── Ramadan
     private fun chooseRamadan() {
         val vals = intArrayOf(Ramadan.AUTO, Ramadan.ON, Ramadan.OFF)
-        AlertDialog.Builder(this).setTitle(L.t("Ramadan mode", "وضع رمضان"))
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Ramadan mode", "وضع رمضان"))
             .setSingleChoiceItems(arrayOf(L.t("Automatic (from the Hijri date)", "تلقائي (من التاريخ الهجري)"), L.t("Always on", "مفعّل دائمًا"), L.t("Off", "متوقف")), vals.indexOf(store.ramadanMode).coerceAtLeast(0)) { d, i -> d.dismiss(); store.ramadanMode = vals[i]; changed() }
             .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
     }
 
     private fun chooseImsak() {
         val vals = intArrayOf(0, 5, 10, 15)
-        AlertDialog.Builder(this).setTitle(L.t("Imsak before Fajr", "الإمساك قبل الفجر"))
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Imsak before Fajr", "الإمساك قبل الفجر"))
             .setSingleChoiceItems(vals.map { if (it == 0) L.t("None", "بدون") else PrayerUi.ar(L.t("$it minutes", "$it دقائق")) }.toTypedArray(), vals.indexOf(store.imsakMinutes).coerceAtLeast(0)) { d, i -> d.dismiss(); store.imsakMinutes = vals[i]; changed() }
             .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
     }
 
     private fun chooseSuhoor() {
         val vals = intArrayOf(0, 15, 30, 45, 60)
-        AlertDialog.Builder(this).setTitle(L.t("Suhoor reminder", "تذكير السحور"))
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Suhoor reminder", "تذكير السحور"))
             .setSingleChoiceItems(vals.map { if (it == 0) L.t("None", "بدون") else PrayerUi.ar(L.t("$it min before imsak", "قبل الإمساك بـ $it دقيقة")) }.toTypedArray(), vals.indexOf(store.suhoorMinutes).coerceAtLeast(0)) { d, i -> d.dismiss(); store.suhoorMinutes = vals[i]; changed() }
             .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
     }
@@ -302,7 +302,7 @@ class PrayerSettingsActivity : BaseActivity() {
         val keys = PrayerTones.all.map { it.key }
         var picked = keys.indexOf(cur)
         val names = (PrayerTones.all.map { it.name } + L.t("Phone ringtone…", "نغمة من الهاتف…")).toTypedArray()
-        AlertDialog.Builder(this).setTitle(if (pre) L.t("Reminder tone", "نغمة التذكيرات") else L.t("Short alert tone", "نغمة التنبيه القصير"))
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(if (pre) L.t("Reminder tone", "نغمة التذكيرات") else L.t("Short alert tone", "نغمة التنبيه القصير"))
             .setSingleChoiceItems(names, picked) { _, i ->
                 picked = i
                 if (i < keys.size) PrayerTones.preview(this, keys[i]) else PrayerTones.stopPreview()
@@ -328,25 +328,25 @@ class PrayerSettingsActivity : BaseActivity() {
     // ── alerts
     private fun chooseMode(p: Prayer) {
         val modes = intArrayOf(PrayerMode.ADHAN, PrayerMode.BEEP, PrayerMode.OFF)
-        AlertDialog.Builder(this).setTitle(L.t("Alert: ${p.label}", "تنبيه ${p.label}"))
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Alert: ${p.label}", "تنبيه ${p.label}"))
             .setSingleChoiceItems(arrayOf(L.t("Adhan", "الأذان"), L.t("Short tone (${PrayerTones.label(this, store.alertTone)})", "نغمة قصيرة (${PrayerTones.label(this, store.alertTone)})"), L.t("No alert", "بدون تنبيه")), modes.indexOf(store.mode(p)).coerceAtLeast(0)) { d, i -> d.dismiss(); store.setMode(p, modes[i]); changed() }
             .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
     }
 
     private fun choosePre() {
         val vals = intArrayOf(0, 5, 10, 15, 20, 30)
-        AlertDialog.Builder(this).setTitle(L.t("Reminder before prayer", "تذكير قبل الصلاة"))
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Reminder before prayer", "تذكير قبل الصلاة"))
             .setSingleChoiceItems(vals.map { if (it == 0) L.t("None", "بدون") else PrayerUi.ar(L.t("$it min before", "قبل $it دقيقة")) }.toTypedArray(), vals.indexOf(store.preMinutes).coerceAtLeast(0)) { d, i -> d.dismiss(); store.preMinutes = vals[i]; changed() }
             .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
     }
 
     private fun chooseSilent() {
         val vals = intArrayOf(0, 10, 15, 20, 30, 45, 60)
-        AlertDialog.Builder(this).setTitle(L.t("Silence the phone after adhan", "كتم الهاتف بعد الأذان"))
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Silence the phone after adhan", "كتم الهاتف بعد الأذان"))
             .setSingleChoiceItems(vals.map { if (it == 0) L.t("None", "بدون") else PrayerUi.ar(L.t("$it min", "$it دقيقة")) }.toTypedArray(), vals.indexOf(store.silentMinutes).coerceAtLeast(0)) { d, i ->
                 d.dismiss(); store.silentMinutes = vals[i]; changed()
                 if (vals[i] > 0 && !PrayerScheduler.hasPolicyAccess(this)) {
-                    AlertDialog.Builder(this).setMessage(L.t("Silencing needs Do Not Disturb access for the app. Open the setting now?", "الكتم يحتاج السماح للتطبيق بالوصول إلى «عدم الإزعاج». افتح الإعداد الآن؟"))
+                    com.pdfreader.app.ui.base.SheetDialog.Builder(this).setMessage(L.t("Silencing needs Do Not Disturb access for the app. Open the setting now?", "الكتم يحتاج السماح للتطبيق بالوصول إلى «عدم الإزعاج». افتح الإعداد الآن؟"))
                         .setPositiveButton(L.t("Open", "فتح")) { _, _ -> runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) } }
                         .setNegativeButton(L.t("Later", "لاحقًا"), null).show()
                 }
@@ -357,7 +357,7 @@ class PrayerSettingsActivity : BaseActivity() {
     private fun chooseSound(fajr: Boolean) {
         val has = (if (fajr) store.fajrAdhanFile else store.adhanFile) != null
         val names = if (has) arrayOf(L.t("Choose a sound file from the phone", "اختيار ملف صوتي من الهاتف"), L.t("Back to default", "العودة إلى الافتراضي")) else arrayOf(L.t("Choose a sound file from the phone", "اختيار ملف صوتي من الهاتف"))
-        AlertDialog.Builder(this).setTitle(if (fajr) L.t("Fajr adhan", "أذان الفجر") else L.t("Adhan for prayers", "أذان الصلوات")).setItems(names) { _, i ->
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(if (fajr) L.t("Fajr adhan", "أذان الفجر") else L.t("Adhan for prayers", "أذان الصلوات")).setItems(names) { _, i ->
             if (i == 0) { pickForFajr = fajr; pickFile.launch(arrayOf("audio/*")) }
             else {
                 (if (fajr) store.fajrAdhanFile else store.adhanFile)?.let { File(it).delete() }

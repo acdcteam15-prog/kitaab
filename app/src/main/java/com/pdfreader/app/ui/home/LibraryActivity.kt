@@ -325,7 +325,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
         fun chosenName() = cleanBookName(view.etName.text?.toString().orEmpty())
 
         var handedOff = false   // the editor / upload worker now owns the staged file
-        AlertDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("Add to your library", "إضافة إلى مكتبتك"))
             .setView(view.root)
             .setPositiveButton(L.t("Preview & edit", "معاينة وتعديل")) { _, _ ->
@@ -361,7 +361,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 text = message; textSize = 15f; setPadding(pad, 0, 0, 0)
             })
         }
-        return AlertDialog.Builder(this).setView(row).setCancelable(false).show()
+        return com.pdfreader.app.ui.base.SheetDialog.Builder(this).setView(row).setCancelable(false).show()
     }
 
     private fun uploadingLabel(up: UploadStatus): String {
@@ -515,7 +515,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun showSortDialog() {
         val options = arrayOf(L.t("📝 By Name", "📝 حسب الاسم"), L.t("🕐 Last Read", "🕐 آخر قراءة"), L.t("📊 By Progress", "📊 حسب التقدم"))
-        AlertDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("Sort Books", "ترتيب الكتب"))
             .setSingleChoiceItems(options, currentSort.ordinal) { d, which ->
                 currentSort = SortMode.values()[which]; getSharedPreferences("library_ui", MODE_PRIVATE).edit().putString("sort", currentSort.name).apply(); applyFilters(); d.dismiss()
@@ -570,7 +570,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val remindLabel = if (prefs.goalReminderEnabled)
             L.t("🔔 Reminder at %02d:%02d (tap to change)", "🔔 التذكير عند %02d:%02d (اضغط للتغيير)").format(prefs.goalReminderMinutes / 60, prefs.goalReminderMinutes % 60)
         else L.t("🔕 Daily reminder: off", "🔕 التذكير اليومي: متوقف")
-        AlertDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("🎯 Daily goal — ${prefs.pagesToday} / ${prefs.dailyPageGoal} today", "🎯 هدف اليوم — ${prefs.pagesToday} / ${prefs.dailyPageGoal}"))
             .setSingleChoiceItems(labels, current) { d, i ->
                 prefs.dailyPageGoal = goals[i]
@@ -585,7 +585,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun showReminderDialog() {
         val opts = arrayOf("Off", L.t("Pick a time…", "اختر وقتًا…"))
-        AlertDialog.Builder(this).setTitle(L.t("Daily reading reminder", "تذكير القراءة اليومي"))
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Daily reading reminder", "تذكير القراءة اليومي"))
             .setItems(opts) { _, i ->
                 if (i == 0) {
                     prefs.goalReminderEnabled = false
@@ -659,7 +659,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
     }
 
     private fun confirmDeleteLocal(book: Book) {
-        AlertDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("Delete local copy?", "حذف النسخة المحلية؟"))
             .setMessage(L.t("\"${book.name}\" will be removed from this device. Your progress, pin and bookmarks are kept.", "ستُحذف «${book.name}» من هذا الجهاز. يبقى تقدمك وعلامتك وإشاراتك."))
             .setPositiveButton(L.t("Delete", "حذف")) { _, _ ->
@@ -681,7 +681,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 progressRepo.setFinished(book.id, prefs.currentUser, book.name, true, progress?.totalPages ?: 0)
                 Toast.makeText(this@LibraryActivity, L.t("Moved to Finished shelf", "تم النقل إلى رف المنتهية"), Toast.LENGTH_SHORT).show()
                 if (book.localPath != null) {
-                    AlertDialog.Builder(this@LibraryActivity)
+                    com.pdfreader.app.ui.base.SheetDialog.Builder(this@LibraryActivity)
                         .setTitle(L.t("Delete the PDF too?", "حذف ملف PDF أيضًا؟"))
                         .setMessage(L.t("The reading record stays on the Finished shelf.", "يبقى سجل القراءة في رف المنتهية."))
                         .setPositiveButton(L.t("Delete PDF", "حذف PDF")) { _, _ -> driveRepo.deleteLocalPdf(book.id); loadBooks() }
@@ -692,7 +692,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
         }
         if (book.localPath != null) actions += L.t("🗑 Delete local copy", "🗑 حذف النسخة المحلية") to { confirmDeleteLocal(book) }
 
-        AlertDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(book.displayName)
             .setItems(actions.map { it.first }.toTypedArray()) { _, which -> actions[which].second() }
             .show()
@@ -796,7 +796,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun showSetCategoryDialog(book: Book) {
         val categories = arrayOf(L.t("📖 Religion", "📖 دين"), L.t("🔬 Science", "🔬 علوم"), L.t("📚 Literature", "📚 أدب"),
             L.t("💼 Business", "💼 أعمال"), L.t("🏥 Health", "🏥 صحة"), L.t("🎨 Arts", "🎨 فنون"), "Other", "Uncategorized")
-        AlertDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("Set Category for\n${book.name}", "تصنيف\n${book.name}"))
             .setItems(categories) { _, which ->
                 lifecycleScope.launch {

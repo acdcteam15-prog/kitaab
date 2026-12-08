@@ -153,7 +153,7 @@ class QuranHomeActivity : BaseActivity() {
         val names = Readings.all.map { r ->
             r.name + if (r.id != Readings.HAFS && ReadingReciters.forReading(r.id).isEmpty()) L.t("  (text only, no audio)", "  (نص بلا صوت)") else ""
         }.toTypedArray()
-        AlertDialog.Builder(this).setTitle(L.t("Choose the reading", "اختر القراءة"))
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Choose the reading", "اختر القراءة"))
             .setSingleChoiceItems(names, cur) { d, i ->
                 ui.edit().putString("reading", Readings.all[i].id).apply()
                 d.dismiss()
@@ -261,7 +261,7 @@ class QuranHomeActivity : BaseActivity() {
 
     private fun chooseReciter() {
         val cur = Reciters.all.indexOf(Reciters.byId(store.state.reciter))
-        AlertDialog.Builder(this).setTitle(L.t("Choose the reciter", "اختر القارئ"))
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Choose the reciter", "اختر القارئ"))
             .setSingleChoiceItems(Reciters.all.map { it.name }.toTypedArray(), cur) { d, i ->
                 store.edit { it.reciter = Reciters.all[i].id; it.reciterAt = System.currentTimeMillis() }
                 d.dismiss()

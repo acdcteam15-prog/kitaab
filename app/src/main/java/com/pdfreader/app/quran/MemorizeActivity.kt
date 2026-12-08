@@ -140,7 +140,7 @@ class MemorizeActivity : BaseActivity() {
     private fun pickSurah() {
         val mem = done()
         val names = idx.surahs.map { s -> "${QuranIndex.toArabicDigits(s.number)}. ${s.name}  ·  ${QuranIndex.toArabicDigits((s.start..s.end).count { mem.contains(it.toString()) })}/${QuranIndex.toArabicDigits(s.ayahCount)}" }.toTypedArray()
-        AlertDialog.Builder(this).setTitle(L.t("Choose a surah", "اختر السورة")).setItems(names) { _, i -> go(idx.surahs[i].start) }.show()
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Choose a surah", "اختر السورة")).setItems(names) { _, i -> go(idx.surahs[i].start) }.show()
     }
 
     companion object {

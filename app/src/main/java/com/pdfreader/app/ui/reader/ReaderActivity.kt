@@ -358,7 +358,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         android.util.Log.e("Reader", "Book could not be displayed: ${t.javaClass.simpleName}: ${t.message}")
         if (openErrorShown || isFinishing) return
         openErrorShown = true
-        androidx.appcompat.app.AlertDialog.Builder(this)
+        androidx.appcompat.app.com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("This book can't be displayed", "تعذّر عرض هذا الكتاب"))
             .setMessage(L.t("The file on this phone may be damaged or incomplete.\n\n", "قد يكون الملف على هذا الهاتف تالفًا أو ناقصًا.\n\n") +
                 L.t("Go back, long-press the book in your library, choose \"Delete local copy\", then tap the book to download it again.\n\n", "ارجع، واضغط مطولًا على الكتاب في المكتبة، واختر «حذف النسخة المحلية»، ثم اضغط الكتاب لتنزيله من جديد.\n\n") +
@@ -612,7 +612,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         paintDots()
         box.addView(input); box.addView(colors)
 
-        AlertDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("Highlight · page ${h.page + 1}", "تظليل · صفحة ${h.page + 1}"))
             .setView(box)
             .setPositiveButton(L.t("Save", "حفظ")) { _, _ ->
@@ -638,7 +638,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
             }
             "$dot  ${L.t("p.", "ص")} ${h.page + 1}   " + (h.note.ifBlank { L.t("Highlight", "تظليل") }).take(80)
         }.toTypedArray()
-        AlertDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("📝 Highlights & notes", "📝 التظليلات والملاحظات"))
             .setItems(labels) { _, i -> goTo(sorted[i].page, true) }
             .setNegativeButton(L.t("Close", "إغلاق"), null)
@@ -1277,7 +1277,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 toggleBookmarkPanel(false)
             },
             onItemLongClick = { bookmark ->
-                AlertDialog.Builder(this)
+                com.pdfreader.app.ui.base.SheetDialog.Builder(this)
                     .setTitle(L.t("Delete bookmark?", "حذف العلامة؟"))
                     .setMessage(L.t("${bookmark.label} (page ${bookmark.pageNumber + 1})", "${bookmark.label} (صفحة ${bookmark.pageNumber + 1})"))
                     .setPositiveButton(L.t("Delete", "حذف")) { _, _ ->
@@ -1379,7 +1379,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val opts = intArrayOf(0, 10, 15, 20, 30, 45, 60, 90)
         val labels = opts.map { if (it == 0) L.t("No time goal", "بلا هدف زمني") else L.t("$it minutes a day", "$it دقيقة يوميًا") }.toTypedArray()
         val cur = opts.indexOf(extras.dailyMinuteGoal).coerceAtLeast(0)
-        AlertDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("🎯 Daily goal · ${todayMs() / 60_000} min today", "🎯 هدف اليوم · ${todayMs() / 60_000} د اليوم"))
             .setSingleChoiceItems(labels, cur) { d, i ->
                 extras.dailyMinuteGoal = opts[i]
@@ -1400,7 +1400,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun showTextStyleDialog() {
         val fonts = com.pdfreader.app.ui.base.TextStyle.fonts
         val cur = fonts.indexOfFirst { it.key == extras.fontFamily }.coerceAtLeast(0)
-        AlertDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("🔤 Font", "🔤 الخط"))
             .setSingleChoiceItems(fonts.map { it.label }.toTypedArray(), cur) { d, i ->
                 extras.fontFamily = fonts[i].key
@@ -1414,7 +1414,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun showSpacingDialog() {
         val sp = com.pdfreader.app.ui.base.TextStyle.spacings
         val cur = sp.indexOfFirst { kotlin.math.abs(it.value - extras.lineSpacing) < 0.01f }.coerceAtLeast(0)
-        AlertDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("↕ Line spacing", "↕ تباعد الأسطر"))
             .setSingleChoiceItems(sp.map { it.label }.toTypedArray(), cur) { d, i ->
                 extras.lineSpacing = sp[i].value
@@ -1487,7 +1487,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         checkpoint(push = false)
         lifecycleScope.launch {
             progressRepo.setFinished(bookId, ownerName, bookName, finished = true, totalPages = totalPages)
-            AlertDialog.Builder(this@ReaderActivity)
+            com.pdfreader.app.ui.base.SheetDialog.Builder(this@ReaderActivity)
                 .setTitle(L.t("✅ Moved to Finished shelf", "✅ تم النقل إلى رف المنتهية"))
                 .setMessage(L.t("Your reading record is kept.\n\nDelete the PDF from this device to free space? (The Drive copy is not touched.)", "يبقى سجل قراءتك.\n\nحذف ملف PDF من هذا الجهاز لتوفير المساحة؟ (نسخة Drive لا تُمسّ.)"))
                 .setPositiveButton(L.t("Delete PDF", "حذف PDF")) { _, _ ->
@@ -1509,7 +1509,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
             setPadding(48, 16, 48, 16)
         }
-        AlertDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("Jump to Page", "الانتقال إلى صفحة"))
             .setView(input)
             .setPositiveButton("Go") { _, _ ->
@@ -1528,7 +1528,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val themes  = ReadingTheme.values()
         val labels  = themes.map { it.label }.toTypedArray()
         val current = themes.indexOfFirst { it.name == prefs.readingTheme }.coerceAtLeast(0)
-        AlertDialog.Builder(this).setTitle(L.t("Reading Theme", "سمة القراءة"))
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Reading Theme", "سمة القراءة"))
             .setSingleChoiceItems(labels, current) { d, i ->
                 prefs.readingTheme = themes[i].name; applyReadingTheme(); d.dismiss()
             }.show()
@@ -1544,7 +1544,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 updateBookmarkIcon()
             } else {
                 val input = EditText(this@ReaderActivity).apply { hint = L.t("Label (optional)", "تسمية (اختياري)"); setPadding(48, 16, 48, 16) }
-                AlertDialog.Builder(this@ReaderActivity)
+                com.pdfreader.app.ui.base.SheetDialog.Builder(this@ReaderActivity)
                     .setTitle(L.t("Bookmark Page ${page + 1}", "علامة للصفحة ${page + 1}")).setView(input)
                     .setPositiveButton(L.t("Save", "حفظ")) { _, _ ->
                         val label = input.text.toString().ifBlank { L.t("Page ${page + 1}", "صفحة ${page + 1}") }
@@ -1564,7 +1564,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun showSleepTimerDialog() {
         val options = arrayOf(L.t("15 minutes", "١٥ دقيقة"), L.t("30 minutes", "٣٠ دقيقة"), L.t("45 minutes", "٤٥ دقيقة"), L.t("60 minutes", "٦٠ دقيقة"), L.t("Cancel timer", "إلغاء المؤقت"))
         val minutes = arrayOf(15, 30, 45, 60, 0)
-        AlertDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("⏱ Sleep Timer", "⏱ مؤقت النوم"))
             .setItems(options) { _, which ->
                 sleepTimer?.cancel()
@@ -1842,7 +1842,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun toggleFinished() {
         if (!isFinished) { markFinished(); return }
-        AlertDialog.Builder(this).setTitle(L.t("Read again?", "قراءة من جديد؟"))
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Read again?", "قراءة من جديد؟"))
             .setMessage(L.t("The book returns to your library and restarts from page 1.", "يعود الكتاب إلى مكتبتك ويبدأ من الصفحة ١."))
             .setPositiveButton(L.t("Read again", "قراءة من جديد")) { _, _ ->
                 isFinished = false; endPromptShown = false
@@ -1880,7 +1880,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
     }
 
     private fun showVoiceSetupDialog() {
-        AlertDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("🔊 Read aloud needs the book's text", "🔊 القراءة بصوت عالٍ تحتاج نص الكتاب"))
             .setMessage(L.t("Make the text once on your PC with ocr-book.bat. It saves \"", "أنشئ النص مرة واحدة على حاسوبك بـ ocr-book.bat. يحفظ \"") + bookName.removeSuffix(".pdf") +
                 L.t(".ocr.json\" next to the PDF. Put that file in the same Drive folder as the book, or pick it from this phone.", ".ocr.json\" بجانب ملف PDF. ضع هذا الملف في مجلد Drive نفسه مع الكتاب، أو اخترْه من هذا الهاتف."))
@@ -2010,7 +2010,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
         override fun onUnavailable(message: String, needsInstall: Boolean) {
             stopVoice()
-            val b = AlertDialog.Builder(this@ReaderActivity).setTitle(L.t("🔊 Voice problem", "🔊 مشكلة في الصوت")).setMessage(message)
+            val b = com.pdfreader.app.ui.base.SheetDialog.Builder(this@ReaderActivity).setTitle(L.t("🔊 Voice problem", "🔊 مشكلة في الصوت")).setMessage(message)
                 .setNegativeButton(L.t("Close", "إغلاق"), null)
             if (needsInstall) b.setPositiveButton(L.t("Install voice", "تثبيت الصوت")) { _, _ ->
                 runCatching { startActivity(android.content.Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) }

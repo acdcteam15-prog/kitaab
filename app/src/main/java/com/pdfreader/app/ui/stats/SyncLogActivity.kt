@@ -68,7 +68,7 @@ class SyncLogActivity : com.pdfreader.app.ui.base.BaseActivity() {
         when (item.itemId) {
             android.R.id.home -> onBackPressedDispatcher.onBackPressed()
             1 -> (application as KitaabApplication).requestSync(L.t("manual (history)", "يدوي (السجل)"))
-            2 -> AlertDialog.Builder(this).setTitle(L.t("Clear sync history?", "مسح سجل المزامنة؟"))
+            2 -> com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Clear sync history?", "مسح سجل المزامنة؟"))
                 .setPositiveButton(L.t("Clear", "مسح")) { _, _ -> lifecycleScope.launch { repo.clearSyncHistory(prefs.currentUser) } }
                 .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
         }

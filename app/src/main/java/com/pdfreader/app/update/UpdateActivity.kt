@@ -150,7 +150,7 @@ class UpdateActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun askMobile(i: UpdateInfo) {
         val size = UpdateParser.formatSize(repo.downloadSize(i))
-        AlertDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(R.string.upd_mobile_title)
             .setMessage(getString(R.string.upd_mobile_body, size.ifEmpty { "?" }))
             .setPositiveButton(R.string.upd_mobile_yes) { _, _ ->

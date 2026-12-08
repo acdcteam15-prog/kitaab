@@ -1,4 +1,4 @@
-# Booky — system and handover (version 1.22.2)
+# Booky — system and handover (version 1.23.0)
 
 Read this first when you start a new session on Booky. It says what the app is, how it is built and shipped, how the code is laid out,
 what Bader wants, the traps already hit, and what is open.
@@ -79,6 +79,7 @@ KFGQPC Uthmanic Hafs and Colour Tajweed (unmodified), Scheherazade New (OFL), No
 Delivered and **never built or run** since 1.15 (no build report received): 1.18.1 to 1.21.2 (see CHANGES.md) and then:
 1.21.3 (silent-letter sign), 1.21.4 (Home greeting no longer hidden by the intro animation), 1.22.0 (Notes page: search, colour filter, share a book as an HTML page; Quran word meanings by long-press, fetched once from api.quran.com and cached in `filesDir/quran_words`), 1.22.1 (silent-letter sign U+06DF is shown as U+06E0 in the King Fahd fonts, through `QuranFonts.fix`; Home spacing and tile polish; soft press on every MaterialButton in `Motion.enter`).
 1.22.2 (library loading shimmer via `ui/base/Shimmer.kt`, bookmark haptics).
+1.23.0 (all pop-up dialogs restyled as sheets: theme `Booky.AlertTheme`, `SheetDialog.Builder`; use `SheetDialog.Builder(ctx)` for every new dialog, never `AlertDialog.Builder`).
 Already in the app (do not rebuild): reader page scrubber with preview, dark pages, themes, four highlight colours.
 Expect compile errors on the first build; ask Bader for `build-error.txt` and fix them all in one pass.
 

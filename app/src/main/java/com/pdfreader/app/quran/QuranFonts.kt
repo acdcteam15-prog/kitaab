@@ -108,7 +108,7 @@ internal object QuranFonts {
             })
             list.addView(row, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, (6 * d).toInt(), 0, (6 * d).toInt()) })
         }
-        dlg = AlertDialog.Builder(activity).setTitle(L.t("Quran font", "خط المصحف"))
+        dlg = com.pdfreader.app.ui.base.SheetDialog.Builder(activity).setTitle(L.t("Quran font", "خط المصحف"))
             .setView(ScrollView(activity).apply { addView(list) })
             .setNegativeButton(L.t("Close", "إغلاق"), null).show()
     }

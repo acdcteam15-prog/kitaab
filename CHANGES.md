@@ -1,3 +1,10 @@
+# Booky 1.23.0 — change report (all pop-ups look like the Appearance sheet)
+
+- **Every pop-up dialog in the app** (Settings: tafsir tabs, reader options, sort, scroll direction, backup, storage; and all the others, 98 in 18 files) now uses one look: a rounded bottom sheet with the drag handle, palette colours, a title like the Appearance sheet, accent-coloured buttons, and the choices drawn as rounded cards with an accent outline on the chosen one (check boxes show a tick). It slides up from the bottom and slides down on close.
+- How: new theme `Booky.AlertTheme` (`themes.xml`), new drawables `bg_dialog_sheet`, `bg_dialog_option`, `bg_dialog_item`, `ic_dialog_check`, layouts `k_dialog_item_single/multi/plain`, animations `k_sheet_up/down`, and `ui/base/SheetDialog.kt` (same calls as `AlertDialog.Builder`, anchors the dialog to the bottom). All `AlertDialog.Builder(` calls now use `SheetDialog.Builder(`.
+- Not changed: the system date/time pickers, and screens that already had their own sheet (Appearance, the reader menu).
+- Not compiled or tried on a phone.
+
 # Booky 1.22.2 — change report (loading shimmer, haptics)
 
 - **Library loading** shows shimmering placeholder blocks (a soft light band sweeps across each one) instead of the plain pulse. New `ui/base/Shimmer.kt`.

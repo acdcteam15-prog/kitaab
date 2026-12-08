@@ -43,7 +43,7 @@ object StorageUi {
             val list = parts(activity)
             val sizes = withContext(Dispatchers.IO) { list.map { size(it.dir) } }
             val labels = list.mapIndexed { i, p -> "${p.title}   ·   ${Formatter.formatShortFileSize(activity, sizes[i])}" }.toTypedArray()
-            AlertDialog.Builder(activity)
+            com.pdfreader.app.ui.base.SheetDialog.Builder(activity)
                 .setTitle(L.t("Storage", "التخزين") + "  ·  " + Formatter.formatShortFileSize(activity, sizes.sum()))
                 .setItems(labels) { _, i -> confirm(activity, list[i], onChanged) }
                 .setNegativeButton(L.t("Close", "إغلاق"), null).show()
@@ -51,7 +51,7 @@ object StorageUi {
     }
 
     private fun confirm(activity: AppCompatActivity, p: Part, onChanged: () -> Unit) {
-        AlertDialog.Builder(activity)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(activity)
             .setTitle(L.t("Clear ${p.title}?", "مسح ${p.title}؟"))
             .setMessage(p.warn ?: L.t("This frees the space; it can be downloaded or created again when needed.", "يحرّر هذا المساحة، ويمكن تنزيله أو إنشاؤه من جديد عند الحاجة."))
             .setPositiveButton(L.t("Clear", "مسح")) { _, _ ->

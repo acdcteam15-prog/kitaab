@@ -59,6 +59,39 @@
         <item name="materialCardViewStyle">@style/Kitaab.Card</item>
         <item name="shapeAppearanceCornerMedium">@style/Kitaab.Shape.Medium</item>
         <item name="android:windowActivityTransitions">true</item>
+        <!-- Every pop-up dialog looks like the Appearance sheet -->
+        <item name="alertDialogTheme">@style/Booky.AlertTheme</item>
+        <item name="materialAlertDialogTheme">@style/Booky.AlertTheme</item>
+    </style>
+
+    <!-- Pop-up dialogs: a rounded bottom sheet in the palette, choices as cards (see SheetDialog.kt for the placement) -->
+    <style name="Booky.AlertTheme" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="alertDialogStyle">@style/Booky.AlertStyle</item>
+        <item name="android:windowBackground">@drawable/bg_dialog_sheet</item>
+        <item name="android:windowAnimationStyle">@style/Booky.SheetAnim</item>
+        <item name="android:windowMinWidthMajor">100%</item>
+        <item name="android:windowMinWidthMinor">100%</item>
+        <item name="android:backgroundDimAmount">0.45</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Booky.DialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Booky.DialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Booky.DialogButton</item>
+    </style>
+
+    <style name="Booky.AlertStyle" parent="MaterialAlertDialog.Material3">
+        <item name="singleChoiceItemLayout">@layout/k_dialog_item_single</item>
+        <item name="multiChoiceItemLayout">@layout/k_dialog_item_multi</item>
+        <item name="listItemLayout">@layout/k_dialog_item_plain</item>
+    </style>
+
+    <style name="Booky.SheetAnim" parent="">
+        <item name="android:windowEnterAnimation">@anim/k_sheet_up</item>
+        <item name="android:windowExitAnimation">@anim/k_sheet_down</item>
+    </style>
+
+    <style name="Booky.DialogButton" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textColor">?attr/kAccentDark</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">15sp</item>
     </style>
 
     <!-- Cards: elevated, soft, no outline -->

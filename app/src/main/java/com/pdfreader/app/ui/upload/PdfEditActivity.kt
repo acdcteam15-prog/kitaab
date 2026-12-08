@@ -224,7 +224,7 @@ class PdfEditActivity : com.pdfreader.app.ui.base.BaseActivity() {
             setPadding(dp(16), dp(8), dp(16), 0)
             addView(iv, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
-        AlertDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("Page ${pos + 1} of ${pages.size}", "صفحة ${pos + 1} من ${pages.size}"))
             .setView(frame)
             .setNegativeButton(L.t("Close", "إغلاق"), null)
@@ -270,7 +270,7 @@ class PdfEditActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 },
                 onFailure = { e ->
                     setBusy(false)
-                    AlertDialog.Builder(this@PdfEditActivity)
+                    com.pdfreader.app.ui.base.SheetDialog.Builder(this@PdfEditActivity)
                         .setTitle(L.t("Couldn't apply your edits", "تعذّر تطبيق تعديلاتك"))
                         .setMessage(L.t("${e.message ?: "Unknown error"}\n\nYou can upload the original PDF instead.", "${e.message ?: "خطأ غير معروف"}\n\nيمكنك رفع ملف PDF الأصلي بدلًا من ذلك."))
                         .setPositiveButton(L.t("Upload original", "رفع الأصلي")) { _, _ -> uploadOriginalAndFinish() }
@@ -289,7 +289,7 @@ class PdfEditActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun confirmDiscard() {
         if (!hasPageChanges() && currentName() == initialName) { discardAndFinish(); return }
-        AlertDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("Discard your edits?", "تجاهل تعديلاتك؟"))
             .setMessage(L.t("The PDF won't be uploaded.", "لن يُرفع الملف."))
             .setPositiveButton(L.t("Discard", "تجاهل")) { _, _ -> discardAndFinish() }
@@ -305,7 +305,7 @@ class PdfEditActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     /** Password-protected / damaged PDFs can't be previewed — offer a plain upload instead. */
     private fun showPreviewUnavailable(reason: String) {
-        AlertDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("Can't preview this PDF", "تعذّرت معاينة هذا الملف"))
             .setMessage(L.t("$reason\n\nYou can still upload it as it is.", "$reason\n\nما زال بإمكانك رفعه كما هو."))
             .setCancelable(false)

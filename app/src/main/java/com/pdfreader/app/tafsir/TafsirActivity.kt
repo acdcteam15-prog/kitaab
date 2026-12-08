@@ -147,7 +147,7 @@ class TafsirActivity : BaseActivity() {
 
     private fun jumpDialog() {
         val names = idx.surahs.map { "${QuranIndex.toArabicDigits(it.number)}. ${it.name}" }.toTypedArray()
-        AlertDialog.Builder(this).setTitle(L.t("Choose a surah", "اختر السورة")).setItems(names) { _, i -> g = idx.surahs[i].start; show() }.show()
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Choose a surah", "اختر السورة")).setItems(names) { _, i -> g = idx.surahs[i].start; show() }.show()
     }
 
     // ── download
@@ -178,7 +178,7 @@ class TafsirActivity : BaseActivity() {
             TafsirDownloadService.Phase.VERIFYING -> {}
             else -> {
                 if (isMetered()) {
-                    AlertDialog.Builder(this).setMessage(L.t("The file is about 214 MB and you are on mobile data. Continue?", "الملف نحو ٢١٤ ميجابايت وأنت على شبكة بيانات الهاتف. هل تريد المتابعة؟"))
+                    com.pdfreader.app.ui.base.SheetDialog.Builder(this).setMessage(L.t("The file is about 214 MB and you are on mobile data. Continue?", "الملف نحو ٢١٤ ميجابايت وأنت على شبكة بيانات الهاتف. هل تريد المتابعة؟"))
                         .setPositiveButton(L.t("Resume", "متابعة")) { _, _ -> TafsirDownloadService.start(this) }.setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
                 } else TafsirDownloadService.start(this)
             }

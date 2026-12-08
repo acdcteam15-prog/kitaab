@@ -194,7 +194,7 @@ class FinishedShelfActivity : com.pdfreader.app.ui.base.BaseActivity() {
         }
         actions += L.t("✖ Delete this record permanently", "✖ حذف هذا السجل نهائيًا") to { confirmDeleteRecord(p) }
 
-        AlertDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(prettyTitle(p.bookName.ifEmpty { "Book" }))
             .setMessage(L.t("Finished ${sdf.format(Date(p.finishedAt))}  •  ${p.totalPages} pages  •  ${"%.1f".format(hours)} h", "انتهى ${sdf.format(Date(p.finishedAt))}  •  ${p.totalPages} صفحة  •  ${"%.1f".format(hours)} س"))
             .setItems(actions.map { it.first }.toTypedArray()) { _, which -> actions[which].second() }
@@ -202,7 +202,7 @@ class FinishedShelfActivity : com.pdfreader.app.ui.base.BaseActivity() {
     }
 
     private fun confirmDeleteRecord(p: ReadingProgress) {
-        AlertDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("Delete record?", "حذف السجل؟"))
             .setMessage(L.t("Removes the reading history of \"${prettyTitle(p.bookName)}\" from both devices. This can't be undone.", "يحذف سجل قراءة «${prettyTitle(p.bookName)}» من الجهازين. لا يمكن التراجع."))
             .setPositiveButton(L.t("Delete", "حذف")) { _, _ ->

@@ -22,7 +22,7 @@ object BackupUi {
         val last = prefs.lastBackupAt
         val lastText = if (last > 0) L.t("Last backup: ", "آخر نسخة احتياطية: ") + SimpleDateFormat("d MMM yyyy, HH:mm", Locale.getDefault()).format(Date(last))
                        else L.t("No backup yet", "لا توجد نسخة احتياطية بعد")
-        AlertDialog.Builder(activity)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(activity)
             .setTitle(L.t("Backup & restore", "النسخ الاحتياطي والاستعادة"))
             .setMessage(L.t("$lastText\n\nBacks up progress, markers, finished books, bookmarks, highlights & notes, shelves and the Quran position to your Google Drive. ", "$lastText\n\nيحفظ التقدم والعلامات والكتب المنتهية والإشارات والتظليلات والملاحظات في Google Drive. ") +
                 L.t("A backup is also made automatically every week.\n\nRestoring merges - it never overwrites newer reading.", "تُؤخذ نسخة احتياطية تلقائيًا كل أسبوع.\n\nالاستعادة تدمج ولا تستبدل قراءة أحدث."))
@@ -49,7 +49,7 @@ object BackupUi {
             }
             val sdf = SimpleDateFormat("d MMM yyyy, HH:mm", Locale.getDefault())
             val labels = items.map { "${sdf.format(Date(it.time))}   -   ${it.sizeBytes / 1024} KB" }.toTypedArray()
-            AlertDialog.Builder(activity)
+            com.pdfreader.app.ui.base.SheetDialog.Builder(activity)
                 .setTitle(L.t("Restore from backup", "الاستعادة من نسخة احتياطية"))
                 .setItems(labels) { _, i ->
                     activity.lifecycleScope.launch {
@@ -71,7 +71,7 @@ object BackupUi {
             (if (pv.hasQuran) L.t("• Quran position, marks and notes\n", "• موضع القرآن وعلاماته وملاحظاته\n") else "") +
             (if (pv.device.isNotBlank()) L.t("\nFrom: ${pv.device}\n", "\nمن: ${pv.device}\n") else "") + "\n" +
             L.t("Anything newer on this phone is kept. Restored items will sync to your other device.", "يبقى كل ما هو أحدث على هذا الهاتف. تُزامَن العناصر المستعادة مع جهازك الآخر.")
-        AlertDialog.Builder(activity)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(activity)
             .setTitle(L.t("Restore $label?", "استعادة $label؟"))
             .setMessage(what)
             .setPositiveButton(L.t("Restore", "استعادة")) { _, _ ->
@@ -79,7 +79,7 @@ object BackupUi {
                     backup.restore(fileId).fold(
                         onSuccess = { r ->
                             (activity.application as KitaabApplication).requestSync("restore")
-                            AlertDialog.Builder(activity).setTitle(L.t("Restore complete", "اكتملت الاستعادة"))
+                            com.pdfreader.app.ui.base.SheetDialog.Builder(activity).setTitle(L.t("Restore complete", "اكتملت الاستعادة"))
                                 .setMessage(L.t("Books: ${r.progress}\nBookmarks: ${r.bookmarks}\n", "الكتب: ${r.progress}\nالإشارات: ${r.bookmarks}\n") +
                                     L.t("Highlights & notes: ${r.highlights}\nShelves: ${r.categories}\n", "التظليلات والملاحظات: ${r.highlights}\nالأرفف: ${r.categories}\n") +
                                     (if (r.quran) L.t("Quran: updated\n", "القرآن: تم التحديث\n") else "") +

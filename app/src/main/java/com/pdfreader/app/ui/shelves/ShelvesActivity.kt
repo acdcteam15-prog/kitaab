@@ -126,7 +126,7 @@ class ShelvesActivity : com.pdfreader.app.ui.base.BaseActivity() {
             hint = L.t("Shelf name (e.g. Religion, Science…)", "اسم الرف (مثل: دين، علوم…)")
             setPadding(48, 16, 48, 16)
         }
-        AlertDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("New Shelf", "رف جديد"))
             .setView(input)
             .setPositiveButton(L.t("Create", "إنشاء")) { _, _ ->
@@ -150,7 +150,7 @@ class ShelvesActivity : com.pdfreader.app.ui.base.BaseActivity() {
             setText(oldName)
             setPadding(48, 16, 48, 16)
         }
-        AlertDialog.Builder(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("Rename Shelf", "إعادة تسمية الرف"))
             .setView(input)
             .setPositiveButton(L.t("Rename", "إعادة تسمية")) { _, _ ->

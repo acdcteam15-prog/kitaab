@@ -143,7 +143,7 @@ class AzkarActivity : BaseActivity() {
     private fun openGuide(s: AzkarSection) {
         val f = AzkarStore.guideFile(this, s)
         if (f.exists() && f.length() > 100_000) { openPdf(s, f); return }
-        androidx.appcompat.app.AlertDialog.Builder(this)
+        androidx.appcompat.app.com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(s.title)
             .setMessage(L.t("This guide is a PDF of about ${s.guideMb} MB. It is downloaded once and then opens offline.", "هذا الدليل ملف PDF بحجم نحو ${QuranIndex.toArabicDigits(s.guideMb)} ميغابايت. يُنزَّل مرة واحدة ثم يُفتح دون إنترنت."))
             .setNegativeButton(L.t("Not now", "ليس الآن"), null)
@@ -154,7 +154,7 @@ class AzkarActivity : BaseActivity() {
     private fun download(s: AzkarSection, target: File) {
         val cancel = CancelToken()
         val msg = TextView(this).apply { text = L.t("Connecting…", "جارٍ الاتصال…"); setPadding(PrayerUi.dp(context, 24), PrayerUi.dp(context, 18), PrayerUi.dp(context, 24), PrayerUi.dp(context, 4)) }
-        val dlg = androidx.appcompat.app.AlertDialog.Builder(this).setTitle(s.title).setView(msg).setCancelable(false)
+        val dlg = androidx.appcompat.app.com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(s.title).setView(msg).setCancelable(false)
             .setNegativeButton(L.t("Cancel", "إلغاء")) { _, _ -> cancel.cancel() }.show()
         lifecycleScope.launch {
             val result: String? = withContext(Dispatchers.IO) { fetchGuide(s, target, cancel, msg) }
