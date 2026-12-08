@@ -1,3 +1,9 @@
+# Booky 1.21.1 — change report (choose which tafsir and translation tabs show, greeting higher)
+
+- **Settings → Quran, prayer and azkar → "Tafsir and translation tabs"**: a tick list of every source (Muyassar, al-Sa'di, Ibn Kathir, al-Tabari, al-Baghawi, al-Mukhtasar in Arabic, English and Bengali, reasons of revelation). Untick any you do not want; they disappear from the tab row. At least one always stays (Muyassar if you untick all), and the row hides itself when only one is left.
+- **Home**: the "Good morning" greeting moved up (less empty space under the status bar).
+- Not compiled or tried on a phone.
+
 # Booky 1.21.0 — change report (listening timer, notes page, storage, backup, azkar widget)
 
 - **Quran page number** is no longer under the camera: in full screen it is drawn at the bottom centre of the page; the surah name and juz stay in the top line.

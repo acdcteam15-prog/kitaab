@@ -181,6 +181,20 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
             card.valueRow(R.drawable.ic_q_book, L.t("Tafsir and translation", "التفسير والترجمة"), if (com.pdfreader.app.tafsir.TafsirDb.ready(this)) L.t("Downloaded, works offline", "تم التنزيل، يعمل بلا إنترنت") else L.t("Muyassar built in, more to download", "الميسر مضمّن، والباقي يُنزَّل")) {
                 com.pdfreader.app.tafsir.TafsirActivity.open(this)
             }
+            card.valueRow(R.drawable.ic_q_book, L.t("Tafsir and translation tabs", "تبويبات التفسير والترجمة"),
+                L.t("${com.pdfreader.app.tafsir.TafsirSources.enabled(this).size} of ${com.pdfreader.app.tafsir.TafsirSources.all.size} shown", "${com.pdfreader.app.tafsir.TafsirSources.enabled(this).size} من ${com.pdfreader.app.tafsir.TafsirSources.all.size} ظاهرة")) {
+                val all = com.pdfreader.app.tafsir.TafsirSources.all
+                val off = com.pdfreader.app.tafsir.TafsirSources.disabled(this)
+                val checked = BooleanArray(all.size) { all[it].key !in off }
+                androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle(L.t("Show these tabs", "التبويبات الظاهرة"))
+                    .setMultiChoiceItems(all.map { it.title }.toTypedArray(), checked) { _, i, on -> checked[i] = on }
+                    .setPositiveButton(L.t("Save", "حفظ")) { _, _ ->
+                        all.forEachIndexed { i, s -> com.pdfreader.app.tafsir.TafsirSources.setEnabled(this, s.key, checked[i]) }
+                        build()
+                    }
+                    .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
+            }
             card.valueRow(R.drawable.ic_q_repeat_one, L.t("Memorisation", "الحفظ"), L.t("Hide words, repeat, track what you know", "إخفاء الكلمات والتكرار وتتبع ما حفظته")) {
                 com.pdfreader.app.quran.MemorizeActivity.open(this)
             }

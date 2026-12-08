@@ -55,6 +55,7 @@ class TafsirActivity : BaseActivity() {
         PrayerUi.themeWindow(this, th)
         g = (savedInstanceState?.getInt("g") ?: intent.getIntExtra(EXTRA_G, 0)).coerceIn(0, QuranIndex.TOTAL - 1)
         key = savedInstanceState?.getString("key") ?: getSharedPreferences("tafsir", MODE_PRIVATE).getString("source", "muyassar") ?: "muyassar"
+        TafsirSources.enabled(this).let { en -> if (en.none { it.key == key }) key = en[0].key }   // a turned-off source is never shown
         build()
         lifecycleScope.launch {
             withContext(Dispatchers.IO) { idx = QuranData.index(this@TafsirActivity); QuranData.ayat(this@TafsirActivity) }
@@ -78,7 +79,10 @@ class TafsirActivity : BaseActivity() {
         root.addView(PrayerUi.topBar(ctx, th, L.t("Tafsir", "التفسير"), { finish() }))
 
         chips = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(PrayerUi.dp(ctx, 10), PrayerUi.dp(ctx, 2), PrayerUi.dp(ctx, 10), PrayerUi.dp(ctx, 6)) }
-        root.addView(HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; layoutDirection = View.LAYOUT_DIRECTION_RTL; addView(chips) })
+        root.addView(HorizontalScrollView(ctx).apply {
+            isHorizontalScrollBarEnabled = false; layoutDirection = View.LAYOUT_DIRECTION_RTL; addView(chips)
+            visibility = if (TafsirSources.enabled(ctx).size > 1) View.VISIBLE else View.GONE   // Settings → "Tafsir and translation tabs"
+        })
 
         // download card (only while the other sources are missing)
         downloadBox = PrayerUi.card(ctx, th, 14, 18f)
@@ -110,7 +114,7 @@ class TafsirActivity : BaseActivity() {
     private fun buildChips() {
         chips.removeAllViews()
         val ready = TafsirDb.ready(this)
-        for (src in TafsirSources.all) {
+        for (src in TafsirSources.enabled(this)) {
             val sel = src.key == key
             val label = if (!src.builtIn && !ready) src.title + " ⇩" else src.title
             chips.addView(PrayerUi.pill(this, th, label, sel) { choose(src) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = PrayerUi.dp(this@TafsirActivity, 6) })

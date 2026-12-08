@@ -42,5 +42,22 @@ object TafsirSources {
         TafsirSource("nozool", "أسباب النزول", "الآيات التي لها سبب نزول", false, "ayah_content_nozool", "surahNo", "ayahNo", "nozoolInfo")
     )
 
+    private fun prefs(ctx: android.content.Context) = ctx.getSharedPreferences("tafsir", android.content.Context.MODE_PRIVATE)
+
+    /** Sources the person turned off in Settings (a set of keys). */
+    fun disabled(ctx: android.content.Context): Set<String> = prefs(ctx).getStringSet("off", emptySet()) ?: emptySet()
+
+    fun setEnabled(ctx: android.content.Context, key: String, on: Boolean) {
+        val off = disabled(ctx).toMutableSet()
+        if (on) off.remove(key) else off.add(key)
+        prefs(ctx).edit().putStringSet("off", off).apply()
+    }
+
+    /** The sources shown as tabs; never empty (Muyassar stays if everything was turned off). */
+    fun enabled(ctx: android.content.Context): List<TafsirSource> {
+        val off = disabled(ctx)
+        return all.filter { it.key !in off }.ifEmpty { listOf(all[0]) }
+    }
+
     fun byKey(k: String) = all.firstOrNull { it.key == k } ?: all[0]
 }

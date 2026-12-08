@@ -32,7 +32,7 @@
                 android:background="@drawable/bg_header"
                 android:orientation="vertical"
                 android:paddingHorizontal="@dimen/space_m"
-                android:paddingTop="60dp"
+                android:paddingTop="34dp"
                 android:paddingBottom="12dp"
                 app:layout_collapseMode="parallax"
                 app:layout_collapseParallaxMultiplier="0.5">
