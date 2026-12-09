@@ -78,7 +78,7 @@ internal object AzkarSections {
         AzkarSection("s_clothes", "سنن اللباس", "Sunnahs of clothing", com.pdfreader.app.R.drawable.ic_q_book, sunnah = true),
         AzkarSection("s_home", "الدخول والخروج من البيت", "Entering and leaving home", com.pdfreader.app.R.drawable.ic_q_book, sunnah = true),
         AzkarSection("s_mosque", "سنن الذهاب إلى المسجد", "Going to the mosque", com.pdfreader.app.R.drawable.ic_q_book, sunnah = true),
-        AzkarSection("s_adhan", "سنن الآذان", "Sunnahs of the adhan", com.pdfreader.app.R.drawable.ic_q_book, sunnah = true),
+        AzkarSection("s_adhan", "سنن الأذان", "Sunnahs of the adhan", com.pdfreader.app.R.drawable.ic_q_book, sunnah = true),
         AzkarSection("s_iqama", "سنن الإقامة", "Sunnahs of the iqama", com.pdfreader.app.R.drawable.ic_q_book, sunnah = true),
         AzkarSection("s_sutra", "الصلاة إلى سترة", "Praying toward a sutra", com.pdfreader.app.R.drawable.ic_q_book, sunnah = true),
         AzkarSection("s_sutra2", "مسائل حول السترة", "Questions about the sutra", com.pdfreader.app.R.drawable.ic_q_book, sunnah = true),

@@ -153,7 +153,7 @@ class AzkarActivity : BaseActivity() {
         content.addView(PrayerUi.section(this, th, L.t("Guides (PDF)", "الأدلة (PDF)")))
         content.addView(AzkarUi.grid(this, AzkarSections.ALL.filter { it.isGuide }.mapIndexed { i, s ->
             val have = AzkarStore.guideFile(this, s).let { it.exists() && it.length() > 100_000 }
-            val value = if (have) L.t("Downloaded · works offline", "تم التنزيل · يعمل دون إنترنت") else L.t("Download once · ${num(s.guideMb)} MB", "تنزيل مرة واحدة · ${num(s.guideMb)} ميغابايت")
+            val value = if (have) L.t("Downloaded · works offline", "تم التنزيل · يعمل دون إنترنت") else L.t("Download once · ${num(s.guideMb)} MB", "تنزيل مرة واحدة · ${num(s.guideMb)} ميجابايت")
             AzkarUi.tile(this, th, s, value, null, 60L * i) { openGuide(s) }
         }))
         scroll.post { scroll.scrollTo(0, y) }
@@ -235,7 +235,7 @@ class AzkarActivity : BaseActivity() {
         if (f.exists() && f.length() > 100_000) { openPdf(s, f); return }
         com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(s.title)
-            .setMessage(L.t("This guide is a PDF of about ${s.guideMb} MB. It is downloaded once and then opens offline.", "هذا الدليل ملف PDF بحجم نحو ${QuranIndex.toArabicDigits(s.guideMb)} ميغابايت. يُنزَّل مرة واحدة ثم يُفتح دون إنترنت."))
+            .setMessage(L.t("This guide is a PDF of about ${s.guideMb} MB. It is downloaded once and then opens offline.", "هذا الدليل ملف PDF بحجم نحو ${QuranIndex.toArabicDigits(s.guideMb)} ميجابايت. يُنزَّل مرة واحدة ثم يُفتح دون إنترنت."))
             .setNegativeButton(L.t("Not now", "ليس الآن"), null)
             .setPositiveButton(L.t("Download", "تنزيل")) { _, _ -> download(s, f) }
             .show()
@@ -261,7 +261,7 @@ class AzkarActivity : BaseActivity() {
             if (url == null) return L.t("The guide is not on the server yet. Build a new version first.", "الدليل غير موجود على الخادم بعد. ابنِ نسخة جديدة أولًا.")
             repo.newNet().download(url, target, cancel) { got ->
                 val mb = (got / 1_000_000L).toInt()
-                runOnUiThread { msg.text = L.t("Downloading… $mb of ${s.guideMb} MB", "جارٍ التنزيل… ${QuranIndex.toArabicDigits(mb)} من ${QuranIndex.toArabicDigits(s.guideMb)} ميغابايت") }
+                runOnUiThread { msg.text = L.t("Downloading… $mb of ${s.guideMb} MB", "جارٍ التنزيل… ${QuranIndex.toArabicDigits(mb)} من ${QuranIndex.toArabicDigits(s.guideMb)} ميجابايت") }
             }
             if (target.length() < 100_000L) {
                 target.delete()

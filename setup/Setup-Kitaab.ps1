@@ -649,6 +649,10 @@ function Ensure-FirebaseConfig([string]$full) {
     try { [void](Sync-FirebaseConfig '' $ask); $ok = $true; break }
     catch {
       Warn ('Automatic Firebase setup did not work: ' + $_.Exception.Message)
+      # A usable google-services.json is already in the app folder: carry on with it without asking anything,
+      # so the build starts by itself. The question is only asked when there is nothing to fall back on.
+      $have = Read-GoogleJson $GoogleJson
+      if ($have -and $have.AppId -and $try -eq 1) { break }
       if (-not (AskYes 'Try again with a different Google account or project?')) { break }
       $ask = $true
       $cur = [string](Get-St 'firebase_project')

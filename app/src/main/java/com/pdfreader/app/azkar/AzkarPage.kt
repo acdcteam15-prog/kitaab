@@ -39,7 +39,7 @@ internal object AzkarPage {
     fun semi(ctx: Context) = font(ctx, R.font.cairo_semibold)
 
     private fun tv(ctx: Context, s: CharSequence, sp: Float, color: Int, face: Typeface, center: Boolean = false) = TextView(ctx).apply {
-        text = s; setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); setTextColor(color); typeface = face; tag = TextStyle.KEEP_FONT
+        text = if (face === com.pdfreader.app.quran.QuranFonts.load(ctx)) s else com.pdfreader.app.quran.QuranSpans.style(ctx, s); setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); setTextColor(color); typeface = face; tag = TextStyle.KEEP_FONT
         textDirection = View.TEXT_DIRECTION_RTL; layoutDirection = View.LAYOUT_DIRECTION_RTL
         gravity = if (center) Gravity.CENTER else Gravity.START
     }

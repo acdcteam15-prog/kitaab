@@ -1,3 +1,10 @@
+# Booky 1.31.0 — setup script starts the build by itself, verses use the Quran font, Arabic recheck
+
+- **Setup-Kitaab.ps1**: when the automatic Firebase setup fails (for example `apps:list` error) and a usable `google-services.json` is already in the app folder, the script carries on with it and starts the build at once. It only asks "Try again with a different Google account or project?" when there is nothing to fall back on.
+- **Quran verses everywhere look like the Quran tab**: every verse written inside normal azkar text (notes, hadith boxes, footnotes) is now the exact Uthmani mushaf text between ﴿ ﴾ (54 verses re-aligned word for word against `quran.txt`, including 112, 113, 114, 109, 2:255, 2:285, 3:190, 9:129, 13:28, 24:61 and others that were typed in plain spelling). New `quran/QuranSpans.kt` draws every ﴿…﴾ run with the Quran font chosen in the Quran tab and applies `QuranFonts.fix`; `AzkarPage.tv()` uses it for all text boxes.
+- **Arabic recheck**: the same mistake as «الأيمن» was found in `s_sleep.json` (الشق / شقك / خده «الأمن» ×3) and fixed. «سنن الآذان» (آذان = ears) is now «سنن الأذان». «يحرّر هذا المساحة» is now «هذه المساحة». «ميغابايت» is «ميجابايت» everywhere.
+- Not compiled or run here (no Android SDK in this workspace); data files were validated as JSON and every inline verse was checked against `quran.txt`.
+
 # Booky 1.30.4 — Mushaf page number beside the surah name
 
 - The page number is drawn in the header **right next to the surah name** (on its left side), in every mode. It is no longer in the middle of the header (behind a camera cut-out) and no longer at the foot of the page in full screen (`MushafPageView.onDraw`). The Juz stays on the left.

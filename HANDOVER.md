@@ -1,4 +1,4 @@
-# Booky — system and handover (version 1.30.4)
+# Booky — system and handover (version 1.31.0)
 
 Read this first when you start a new session on Booky. It says what the app is, how it is built and shipped, how the code is laid out,
 what Bader wants, the traps already hit, and what is open.
@@ -81,6 +81,7 @@ KFGQPC Uthmanic Hafs and Colour Tajweed (unmodified), Scheherazade New (OFL), No
 Delivered and **never built or run** since 1.15 (no build report received): 1.18.1 to 1.21.2 (see CHANGES.md) and then:
 1.21.3 (silent-letter sign), 1.21.4 (Home greeting no longer hidden by the intro animation), 1.22.0 (Notes page: search, colour filter, share a book as an HTML page; Quran word meanings by long-press, fetched once from api.quran.com and cached in `filesDir/quran_words`), 1.22.1 (silent-letter sign U+06DF is shown as U+06E0 in the King Fahd fonts, through `QuranFonts.fix`; Home spacing and tile polish; soft press on every MaterialButton in `Motion.enter`).
 1.22.2 (library loading shimmer via `ui/base/Shimmer.kt`, bookmark haptics).
+1.31.0 (verses inside azkar text are exact mushaf words between ﴿ ﴾ and are drawn by `quran/QuranSpans.kt` in the Quran-tab font; keep writing new verses this way; Setup-Kitaab.ps1 no longer waits for Enter when a google-services.json already exists; s_sleep «الأمن» typos fixed).
 1.30.4 (Mushaf page number drawn beside the surah name in the header, MushafPageView.onDraw).
 1.30.3 (QuranFonts.fix swaps U+06ED for the Hafs font; all mentions of النووي removed from azkar JSON; s_clothes typo).
 1.30.2 (Home toolbar icons use kTextPrimary via ToolbarThemeOnPage; dua_quran/dua_sunnah/ruqya completed from the book, texts typed from a scanned PDF).
@@ -113,6 +114,30 @@ Expect compile errors on the first build; ask Bader for `build-error.txt` and fi
 - Reminders run through the single-alarm `PrayerScheduler` (`PrayerEvent.tag`, kinds SUNNAH_DAY 9, SUNNAH_CH 10, RAWATIB 11; notification ids 7220, 7390+, 7400+). All off by default.
 - PDF guide `sunnah1000` needs `azkar-guide-sunnah.pdf` (14 MB) in the guides release (still to upload).
 - Share to Booky: `ui/home/ShareReceiverActivity` (no UI) → `LibraryActivity.ACTION_ADD_SHARED` → `stagePickedPdf`, the same path as the + button. Needs sign-in first; several files = first one only.
+
+
+## 9b. Enhancements and feature suggestions (from the 1.31.0 review)
+
+Quality and safety
+- Add a build-time test that loads every `assets/azkar/*.json`, finds each ﴿…﴾ run and checks it word for word against `quran.txt` (the script used for 1.31.0 is the model); also a test that rejects «الأمن» next to شق/خد/يد.
+- Setup script: a `-Quiet` switch that never asks anything (CI-like run), and a short log file of what it did.
+- Crash and error log screen in Settings (last 50 exceptions, shareable) to make real-phone testing faster.
+
+Reading
+- Reader: continuous scroll position per book remembered per zoom level; two-page spread on tablets and fold phones.
+- Search inside all downloaded PDFs at once (uses the existing OCR text files).
+- Highlight export to Markdown/Anki cards.
+
+Quran and azkar
+- Tap a verse inside an azkar note to open it in the Quran tab (the ﴿…﴾ runs are now easy to detect, `QuranSpans` can add a click span).
+- Audio of each azkar card (reciter files from Qurany once ready).
+- Hifz review schedule (spaced repetition) in Memorisation, with a daily review reminder.
+- Home screen widget: random ayah with the chosen Quran font.
+
+Polish
+- Shared-element animation from the book cover to the reader; haptic tick on page change option.
+- Backup the azkar counters and favourites in the weekly backup.
+- Optional Arabic-Indic digits everywhere (one setting).
 
 ## 9. Open and planned
 

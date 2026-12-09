@@ -53,7 +53,7 @@ object StorageUi {
     private fun confirm(activity: AppCompatActivity, p: Part, onChanged: () -> Unit) {
         com.pdfreader.app.ui.base.SheetDialog.Builder(activity)
             .setTitle(L.t("Clear ${p.title}?", "مسح ${p.title}؟"))
-            .setMessage(p.warn ?: L.t("This frees the space; it can be downloaded or created again when needed.", "يحرّر هذا المساحة، ويمكن تنزيله أو إنشاؤه من جديد عند الحاجة."))
+            .setMessage(p.warn ?: L.t("This frees the space; it can be downloaded or created again when needed.", "يحرّر هذه المساحة، ويمكن تنزيله أو إنشاؤه من جديد عند الحاجة."))
             .setPositiveButton(L.t("Clear", "مسح")) { _, _ ->
                 activity.lifecycleScope.launch {
                     withContext(Dispatchers.IO) { runCatching { p.clear?.invoke() } }

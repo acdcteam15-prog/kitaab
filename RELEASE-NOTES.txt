@@ -29,3 +29,4 @@ Prayer times now match the official Abu Dhabi table to the minute.
 Settings icon clear in light mode; Duaa from Quran and Sunnah and Ruqya completed from the book with sources.
 Black dots fixed in the Hafs Quran font, the Nawawi mentions removed from the azkar, and a typo fixed in the clothing sunnah.
 Mushaf page number now sits beside the surah name in the header.
+Setup no longer waits for Enter when Firebase auto-setup fails, verses inside azkar notes use the Quran font and exact mushaf text, and more Arabic typos fixed.
