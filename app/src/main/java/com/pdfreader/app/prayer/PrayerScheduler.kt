@@ -105,7 +105,7 @@ object PrayerScheduler {
         (ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pending(ctx))
     }
 
-    fun chimeUri(ctx: Context): Uri = Uri.parse("android.resource://${ctx.packageName}/${R.raw.prayer_chime}")
+    fun chimeUri(ctx: Context): Uri = Uri.parse("android.resource://${ctx.packageName}/${R.raw.notif_1}")
 
     fun ensureChannels(ctx: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return

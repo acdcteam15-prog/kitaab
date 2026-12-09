@@ -49,7 +49,7 @@ internal class AzkarAlertStore(ctx: Context) {
     fun quiet(a: AzkarAlert): Boolean = sp.getBoolean("quiet_${a.id}", false)
     fun setQuiet(a: AzkarAlert, v: Boolean) { sp.edit().putBoolean("quiet_${a.id}", v).apply() }
     /** Tone key (see PrayerTones); empty = the reminder tone of the prayer settings. */
-    fun tone(a: AzkarAlert): String = sp.getString("tone_${a.id}", "") ?: ""
+    fun tone(a: AzkarAlert): String = com.pdfreader.app.prayer.PrayerTones.normalize(sp.getString("tone_${a.id}", "") ?: "")
     fun setTone(a: AzkarAlert, v: String) { sp.edit().putString("tone_${a.id}", v).apply() }
     fun snooze(a: AzkarAlert): Boolean = sp.getBoolean("snooze_${a.id}", true)
     fun setSnooze(a: AzkarAlert, v: Boolean) { sp.edit().putBoolean("snooze_${a.id}", v).apply() }
@@ -80,7 +80,7 @@ internal class AzkarAlertStore(ctx: Context) {
         return when {
             d == 127 -> L.t("every day", "كل يوم")
             d == 1 shl 4 -> L.t("Fridays", "أيام الجمعة")
-            d == 31 -> L.t("Monday to Friday", "من الإثنين إلى الجمعة")
+            d == 31 -> L.t("Monday to Friday", "من الاثنين إلى الجمعة")
             else -> (1..7).filter { d and (1 shl (it - 1)) != 0 }.joinToString("، ") { dayName(it, false) }
         }
     }

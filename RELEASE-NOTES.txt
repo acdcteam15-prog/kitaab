@@ -1,7 +1,13 @@
-• تدرّج واضح ومختلف لكل مظهر: لكل مظهر (بوكي، كلاسيكي، ورقي، سماوي، نعناعي، محيطي، غابي، وردي، رمادي، أسود) ألوانه واتجاهه الخاص
-• التدرّج يظهر الآن في كل مكان: الخلفيات، البطاقات والمربعات، قوائم الكتب، الحقول والأزرار، شريط العنوان، وخلفية صفحة المصحف
-• تسمية الخيار في الإعدادات: «تدرّج واضح» أو «لون ثابت»
+• الصفحة الرئيسية: ست بطاقات متساوية في الحجم والشكل، اثنتان في كل صف
+• صفحة الصلاة: أسماء الصلوات لم تعد ملتصقة بحافة البطاقة
+• تصحيح الهمزة والألف المقصورة والتاء المربوطة في نصوص السنن (الأذان، الإقامة، إلى، أن، أو، إذا وغيرها)
+• سنن بعد الصلاة: سور الإخلاص والفلق والناس كاملة، لكل سورة بطاقة
+• حذف بطاقة سنن الإقامة الأولى وسطر «قال الحافظ» من سنن الذهاب إلى المسجد
+• حذف النغمات القديمة الإحدى عشرة وبقاء نغمات «إشعار ١–٧»
 
-• Clear gradient, different for every theme: each theme (Booky, Classic, Paper, Sky, Mint, Ocean, Forest, Rose, Graphite, Black) has its own colours and direction
-• The gradient now shows everywhere: backgrounds, cards and tiles, book lists, fields and buttons, the header band, and the Quran page background
-• The Settings option is now called "Gradient" or "Flat colour"
+• Home: six cards of equal size and shape, two per row
+• Prayer page: prayer names no longer touch the edge of the card
+• Fixed hamza, alif maqsura and taa marbuta in the sunnah texts (the adhan, the iqama, to, that, or, if and more)
+• Sunnah after the prayer: the full surahs Al-Ikhlas, Al-Falaq and An-Nas, one card each
+• Removed the first iqama sunnah card and the "Al-Hafiz said" line from going to the mosque
+• Removed the eleven old tones; the "Notification 1-7" tones stay

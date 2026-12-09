@@ -172,7 +172,7 @@ class PrayerActivity : BaseActivity() {
             val passed = times.millis(p) <= now
             val r = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
-                setPadding(PrayerUi.dp(context, 14), PrayerUi.dp(context, 4), PrayerUi.dp(context, 4), PrayerUi.dp(context, 4))
+                setPaddingRelative(PrayerUi.dp(context, 22), PrayerUi.dp(context, 4), PrayerUi.dp(context, 8), PrayerUi.dp(context, 4))   // start = right side: the name needs room from the card edge
                 if (isNext) background = rounded((th.accent and 0x00FFFFFF) or 0x26000000, 16f, context, th.accent, 1.2f)
                 alpha = if (passed && day == today && !isNext) 0.55f else 1f
             }
@@ -182,13 +182,13 @@ class PrayerActivity : BaseActivity() {
             val icon = when (mode) { PrayerMode.ADHAN -> R.drawable.ic_q_bell; PrayerMode.BEEP -> R.drawable.ic_q_volume; else -> R.drawable.ic_q_bell_off }
             r.addView(iconRes(this, icon, L.t("Alert", "التنبيه"), if (mode == PrayerMode.OFF) th.inkSoft else th.accent) { chooseMode(p) })
             rows.addView(r, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, PrayerUi.dp(this, 56)))
-            if (i < 5) rows.addView(PrayerUi.divider(this, th), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { marginStart = PrayerUi.dp(this@PrayerActivity, 14); marginEnd = PrayerUi.dp(this@PrayerActivity, 14) })
+            if (i < 5) rows.addView(PrayerUi.divider(this, th), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { marginStart = PrayerUi.dp(this@PrayerActivity, 22); marginEnd = PrayerUi.dp(this@PrayerActivity, 22) })
         }
         val (mid, third) = PrayerCalc.night(times, tomorrow)
         rows.addView(PrayerUi.divider(this, th), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { topMargin = PrayerUi.dp(this@PrayerActivity, 6) })
         fun extra(label: String, m: Int) = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(PrayerUi.dp(context, 14), PrayerUi.dp(context, 10), PrayerUi.dp(context, 14), PrayerUi.dp(context, 4))
+            setPaddingRelative(PrayerUi.dp(context, 22), PrayerUi.dp(context, 10), PrayerUi.dp(context, 22), PrayerUi.dp(context, 4))
             addView(PrayerUi.text(context, label, 14f, th.inkSoft), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             addView(PrayerUi.text(context, PrayerUi.ar(PrayerCalc.clock(m)), 15f, th.inkSoft).apply { textDirection = View.TEXT_DIRECTION_LTR })
         }

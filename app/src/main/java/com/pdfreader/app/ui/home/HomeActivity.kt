@@ -191,7 +191,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun updateSunnahCard() {
         val n = com.pdfreader.app.azkar.SunnahStore(this).rakaat(java.time.LocalDate.now())
         val ar = com.pdfreader.app.quran.QuranIndex::toArabicDigits
-        binding.tvSunnahSub.text = L.t("Rawatib today: $n of 12 rak'ahs · 1000 sunnahs of the day and night", "الرواتب اليوم: ${ar(n)} من ١٢ ركعة · ١٠٠٠ سنة في اليوم والليلة")
+        binding.tvSunnahSub.text = L.t("Rawatib today: $n of 12 rak'ahs", "الرواتب اليوم: ${ar(n)} من ١٢ ركعة")
     }
 
     /** Azkar card: today's progress over the three daily azkar and a button for the ones that fit the time of day. */
@@ -287,7 +287,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         binding.tvSunnahTitle.text = L.t("Daily Sunnah", "السنن اليومية")
         binding.tileSunnah.setOnClickListener { com.pdfreader.app.azkar.SunnahActivity.open(ctx) }
         binding.tvDuaaTitle.text = L.t("Duaa", "الدعاء")
-        binding.tvDuaaSub.text = L.t("Dua from the Sunnah, dua from the Quran and ruqya", "الدعاء من السنة، الدعاء من القرآن، والرقية الشرعية")
+        binding.tvDuaaSub.text = L.t("From the Sunnah, the Quran and ruqya", "من السنة والقرآن والرقية الشرعية")
         binding.tileDuaa.setOnClickListener { com.pdfreader.app.azkar.DuaaActivity.open(ctx) }
     }
 

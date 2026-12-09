@@ -1,4 +1,4 @@
-# Booky — system and handover (version 1.37.0)
+# Booky — system and handover (version 1.38.0)
 
 Read this first when you start a new session on Booky. It says what the app is, how it is built and shipped, how the code is laid out,
 what Bader wants, the traps already hit, and what is open.
@@ -88,6 +88,7 @@ Delivered and **never built or run** since 1.15 (no build report received): 1.18
 1.35.0 (no sentence that mentions ابن حجر / العسقلاني anywhere in the app, same as النووي; do not add either name in new azkar, duaa or sunnah material).
 1.36.0 (own icon per section: Home ic_h_*, sections ic_s_* set in AzkarModel.kt, keep them unique; Home tiles fill their gradient; when removing a scholar, remove only his mention and keep the other sources in the same footnote).
 1.37.0 (Gradients.kt has one recipe per theme key; add a recipe when you add a theme; code-built screens get it through rounded(th.surface/th.bg/…), so never fill a card with a flat colour by hand).
+1.38.0 (Home = six equal tiles; only the tones n1-n7 exist; texts are checked for hamza, ى/ي and ة/ه against the clean corpus before release; the blue-marked items the user draws on screenshots are removed).
 1.30.4 (Mushaf page number drawn beside the surah name in the header, MushafPageView.onDraw).
 1.30.3 (QuranFonts.fix swaps U+06ED for the Hafs font; all mentions of النووي removed from azkar JSON; s_clothes typo).
 1.30.2 (Home toolbar icons use kTextPrimary via ToolbarThemeOnPage; dua_quran/dua_sunnah/ruqya completed from the book, texts typed from a scanned PDF).

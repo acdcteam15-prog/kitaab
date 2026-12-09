@@ -1,3 +1,13 @@
+# Booky 1.38.0 — equal home cards, prayer names, blue marks, hamza, full surahs, old tones removed
+
+- **Home.** `activity_home.xml`: the four tall tiles and the two wide cards are now six identical tiles, two per row (Library, Quran / Azkar, Prayer / Daily Sunnah, Duaa), all `minHeight` 168dp, same corners, chip, title and up to three lines of text. Sunnah and Duaa subtitles were shortened (`HomeActivity.kt`) so they fit a half-width tile.
+- **Prayer page.** The rows used `setPadding(14, 4, 4, 4)` in an RTL row, so the right (name) side had only 4dp. Now `setPaddingRelative(22, 4, 8, 4)`, the dividers and the midnight / last-third rows use 22dp on both sides.
+- **Blue marks.** `s_iqama.json`: first card (the «السنن الأربعة الأولى … [٢٠]» card) removed. `s_mosque.json`: the line «قال الحافظ : أجمع أهل الفتوى…» removed from the Tahiyyat al-masjid card.
+- **Sunnah after salah, number 8.** The card with the three surahs typed in one line is now three cards from the mushaf (`q` 112:1-4, 113:1-5, 114:1-6, basmala on), each with the same hadith lines. The list has 19 cards, not 17.
+- **Hamza, ى/ي and ة/ه.** Every Arabic text of the app was checked word by word against the Quran, tafsir and the vocalised azkar texts. Fixed 75 words in the sunnah texts, mostly in `s_iqama.json`: الاذان→الأذان, الاقامة→الإقامة, الى→إلى, ان→أن, او→أو, اذا→إذا, اما→أما, الاصبعين→الإصبعين, الافصاح→الإفصاح, اثناء→أثناء, ياتي→يأتي, لاحد→لا حد, الا→إلا, بالالف→بالألف, الامور→الأمور, وإبعثه→وابعثه, إهدني→اهدني, إقض→اقض, ويجزء→ويجزئ, فأحرص يأخي→فاحرص يا أخي, أبوداود→أبو داود, شيئ→شيء, مافي→ما في, علي/إلي/صلي→على/إلى/صلى, حسنه/سيئه→حسنة/سيئة, خزيمه→خزيمة, وليله→وليلته, مأوي→مأوى, إتجاه→اتجاه, فابدءوا→فابدؤوا. Also الإثنين→الاثنين in two Kotlin files and the Arabic strings. Words that look wrong but are right were kept (الآكل, إلي = إليّ, تؤدى, ولاه, ونهي, the Quran spelling inside ﴿ ﴾).
+- **Tones.** The eleven old tones (رنين هادئ … نقرة) are removed from `PrayerTones`; only «إشعار ١–٧» remain. A tone saved by an older version becomes «إشعار ١» (`PrayerTones.normalize`), default alert tone is n1, reminder tone n2. `prayer_chime.wav` and `tone_*.wav` are no longer used: delete them from `res/raw` (list in `REMOVED-FILES.txt`).
+- Not compiled or run here (no Android SDK in this workspace).
+
 # Booky 1.37.0 — gradient that differs per theme and shows everywhere
 
 - **Why it looked the same.** The old gradient mixed only 7–15% of `kAccentDark` into the page and cards, and that colour is a warm amber/orange in almost every theme, so Ocean, Forest, Rose… all got the same faint beige. It also skipped list rows (RecyclerView), the header band, and any code-built card that used a flat `rounded(th.surface…)` fill.

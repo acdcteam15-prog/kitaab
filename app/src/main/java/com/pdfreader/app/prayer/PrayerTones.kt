@@ -13,15 +13,13 @@ import android.os.Build
 import com.pdfreader.app.R
 
 /**
- * Short alert tones, kept simple like a phone's message sounds. Eighteen are built in (original, made for this app, work offline),
+ * Short alert tones, kept simple like a phone's message sounds. Seven are built in (original, made for this app, work offline),
  * and any notification sound of the phone itself can be chosen too (that is where a Samsung or other phone's own message tones are).
  * A tone is stored as a key: a built-in name, or "sys:" followed by the phone sound's address.
  */
 object PrayerTones {
     class Tone(val key: String, val ar: String, val res: Int) {
         val name: String get() = if (com.pdfreader.app.ui.base.L.isAr()) ar else when (key) {
-            "chime" -> "Soft chime"; "glass" -> "Glass"; "bell" -> "Bell"; "crystal" -> "Crystal"; "harp" -> "Harp"; "marimba" -> "Marimba"
-            "soft" -> "Gentle"; "triple" -> "Triple tone"; "echo" -> "Echo"; "drop" -> "Drop"; "pop" -> "Pop"
             "n1" -> "Notification 1"; "n2" -> "Notification 2"; "n3" -> "Notification 3"; "n4" -> "Notification 4"
             "n5" -> "Notification 5"; "n6" -> "Notification 6"; "n7" -> "Notification 7"; else -> ar
         }
@@ -30,17 +28,6 @@ object PrayerTones {
     const val SYS = "sys:"
 
     val all = listOf(
-        Tone("chime", "رنين هادئ", R.raw.prayer_chime),
-        Tone("glass", "زجاج", R.raw.tone_glass),
-        Tone("bell", "جرس", R.raw.tone_bell),
-        Tone("crystal", "كريستال", R.raw.tone_crystal),
-        Tone("harp", "قيثارة", R.raw.tone_harp),
-        Tone("marimba", "ماريمبا", R.raw.tone_marimba),
-        Tone("soft", "ناعم", R.raw.tone_soft),
-        Tone("triple", "ثلاث نغمات", R.raw.tone_triple),
-        Tone("echo", "صدى", R.raw.tone_echo),
-        Tone("drop", "قطرة", R.raw.tone_drop),
-        Tone("pop", "نقرة", R.raw.tone_pop),
         Tone("n1", "إشعار ١", R.raw.notif_1),
         Tone("n2", "إشعار ٢", R.raw.notif_2),
         Tone("n3", "إشعار ٣", R.raw.notif_3),
@@ -51,6 +38,9 @@ object PrayerTones {
     )
 
     private fun builtIn(key: String): Tone = all.firstOrNull { it.key == key } ?: all[0]
+
+    /** A tone saved by an older version (the eleven first tones were removed) becomes Notification 1; phone sounds stay as they are. */
+    fun normalize(key: String): String = if (key.isEmpty() || isSystem(key) || all.any { it.key == key }) key else all[0].key
 
     fun isSystem(key: String) = key.startsWith(SYS)
 

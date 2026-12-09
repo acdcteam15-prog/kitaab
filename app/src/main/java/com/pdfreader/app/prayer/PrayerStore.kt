@@ -80,10 +80,10 @@ class PrayerStore(ctx: Context) {
 
     /** The short tone used for "short tone" alerts, and the one for reminders (before a prayer, suhoor, imsak). See [PrayerTones]. */
     var alertTone: String
-        get() = sp.getString("tone_alert", "chime") ?: "chime"
+        get() = PrayerTones.normalize(sp.getString("tone_alert", "n1") ?: "n1")
         set(v) = sp.edit().putString("tone_alert", v).apply()
     var preTone: String
-        get() = sp.getString("tone_pre", "soft") ?: "soft"
+        get() = PrayerTones.normalize(sp.getString("tone_pre", "n2") ?: "n2")
         set(v) = sp.edit().putString("tone_pre", v).apply()
 
     /** Ramadan mode: [Ramadan.AUTO] (from the Hijri date), [Ramadan.ON] or [Ramadan.OFF]. */

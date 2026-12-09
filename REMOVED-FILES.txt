@@ -1,0 +1,12 @@
+Delete these files from app/src/main/res/raw (no longer used):
+prayer_chime.wav
+tone_bell.wav
+tone_crystal.wav
+tone_drop.wav
+tone_echo.wav
+tone_glass.wav
+tone_harp.wav
+tone_marimba.wav
+tone_pop.wav
+tone_soft.wav
+tone_triple.wav

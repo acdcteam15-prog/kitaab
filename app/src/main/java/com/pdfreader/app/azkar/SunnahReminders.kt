@@ -51,7 +51,7 @@ internal object SunnahReminders {
 
     private fun modeText(m: Int) = when (m) {
         1 -> L.t("Every day", "كل يوم")
-        2 -> L.t("Monday to Friday", "من الإثنين إلى الجمعة")
+        2 -> L.t("Monday to Friday", "من الاثنين إلى الجمعة")
         3 -> L.t("Fridays", "أيام الجمعة")
         else -> L.t("Off", "متوقف")
     }
