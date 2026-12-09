@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Booky outline icon: 24 grid, thin round stroke, faint shadow above and below (generated) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <group android:translateY="-0.7">
+        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeAlpha="0.22" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M3.6000000000000005,7.2a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0"/>
+        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeAlpha="0.22" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M7.6,9H17"/>
+        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeAlpha="0.22" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M17,9V20.4"/>
+        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeAlpha="0.22" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M17,20.4h-2.6"/>
+        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeAlpha="0.22" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M9.6,9.4L13.8,15.6"/>
+    </group>
+    <group android:translateY="0.7">
+        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeAlpha="0.22" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M3.6000000000000005,7.2a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0"/>
+        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeAlpha="0.22" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M7.6,9H17"/>
+        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeAlpha="0.22" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M17,9V20.4"/>
+        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeAlpha="0.22" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M17,20.4h-2.6"/>
+        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeAlpha="0.22" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M9.6,9.4L13.8,15.6"/>
+    </group>
+    <group android:translateY="0">
+        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeAlpha="1.0" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M3.6000000000000005,7.2a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0"/>
+        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeAlpha="1.0" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M7.6,9H17"/>
+        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeAlpha="1.0" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M17,9V20.4"/>
+        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeAlpha="1.0" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M17,20.4h-2.6"/>
+        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeAlpha="1.0" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M9.6,9.4L13.8,15.6"/>
+    </group>
+</vector>

@@ -1,17 +1,7 @@
-• بطاقة جديدة «الدعاء» في الصفحة الرئيسية: الدعاء من السنة، الدعاء من القرآن، والرقية الشرعية
-• خيارات الخط لبطاقات الأذكار والأدعية: ست خطوط وأربعة أحجام للنص
-• اضغط مطولًا على أي بطاقة لنسخ النص أو البطاقة كاملة
-• أذان جديد (٤ أذانات) ونغمات إشعارات جديدة (٧ نغمات) مع الاستماع قبل الاختيار
-• تبدأ الأذكار من البطاقة الأولى بعد الوصول إلى الأخيرة
-• لا وميض بعد الآن في نوافذ التذكيرات عند اختيار الوقت أو الأيام أو النغمة
-• تصحيح بطاقات الآيات في الأدعية، وإصلاح القائمة المقطوعة الحروف
-• نافذة «المزايا والتحسينات» تعرض الآن الإصدار الأخير فقط بالعربية والإنجليزية
+• تدرّج واضح ومختلف لكل مظهر: لكل مظهر (بوكي، كلاسيكي، ورقي، سماوي، نعناعي، محيطي، غابي، وردي، رمادي، أسود) ألوانه واتجاهه الخاص
+• التدرّج يظهر الآن في كل مكان: الخلفيات، البطاقات والمربعات، قوائم الكتب، الحقول والأزرار، شريط العنوان، وخلفية صفحة المصحف
+• تسمية الخيار في الإعدادات: «تدرّج واضح» أو «لون ثابت»
 
-• New Duaa card on Home: Dua from the Sunnah, Dua from the Quran and Ruqya
-• Font options for the azkar and duaa cards: six fonts and four text sizes
-• Long-press any card to copy its text or the whole card
-• New adhans (4) and notification tones (7), with a preview before you choose
-• Azkar start again from the first card after you reach the last one
-• No more flicker in the reminder sheets when choosing the time, days or tone
-• Verse cards in the duaa corrected, and the list with clipped letters fixed
-• "Features and enhancements" now shows only the latest release, in Arabic and English
+• Clear gradient, different for every theme: each theme (Booky, Classic, Paper, Sky, Mint, Ocean, Forest, Rose, Graphite, Black) has its own colours and direction
+• The gradient now shows everywhere: backgrounds, cards and tiles, book lists, fields and buttons, the header band, and the Quran page background
+• The Settings option is now called "Gradient" or "Flat colour"

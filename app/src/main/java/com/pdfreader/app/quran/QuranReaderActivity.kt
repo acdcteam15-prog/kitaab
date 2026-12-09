@@ -210,14 +210,17 @@ class QuranReaderActivity : BaseActivity() {
         val d = resources.displayMetrics.density
         // The page draws under the camera cutout and the bars: the window is ours, the system bars are padded in by hand
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(th.bg))
-        window.statusBarColor = th.bg; window.navigationBarColor = th.bg
-        val frame = FrameLayout(this).apply { layoutDirection = View.LAYOUT_DIRECTION_RTL; setBackgroundColor(th.bg) }
+        val grad = com.pdfreader.app.ui.base.Gradients.on(this)       // the theme's gradient behind the mushaf page
+        val stops = com.pdfreader.app.ui.base.Gradients.pageColors(th.bg, th.accent)
+        window.setBackgroundDrawable(pageFill(th, this))
+        window.statusBarColor = if (grad) stops.first() else th.bg
+        window.navigationBarColor = if (grad) stops.last() else th.bg
+        val frame = FrameLayout(this).apply { layoutDirection = View.LAYOUT_DIRECTION_RTL; background = pageFill(th, this@QuranReaderActivity) }
         val col = QuranUi.vertical(this)
 
         val top = QuranUi.horizontal(this).apply {
             setPadding((6 * d).toInt(), (6 * d).toInt(), (6 * d).toInt(), (6 * d).toInt())
-            setBackgroundColor(th.bg)
+            if (!grad) setBackgroundColor(th.bg)
         }
         top.addView(iconRes(this, R.drawable.ic_q_back, L.t("Back", "رجوع"), th.ink) { finish() })
         titleView = TextView(this).apply { setTextColor(th.ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); maxLines = 2; setPadding((6 * d).toInt(), 0, (6 * d).toInt(), 0) }

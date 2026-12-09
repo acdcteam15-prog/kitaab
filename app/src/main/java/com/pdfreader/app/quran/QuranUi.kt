@@ -188,12 +188,16 @@ internal object QuranThemes {
     }
 }
 
-internal fun rounded(color: Int, radiusDp: Float, ctx: Context, strokeColor: Int? = null, strokeDp: Float = 1.2f) =
-    GradientDrawable().apply {
-        cornerRadius = radiusDp * ctx.resources.displayMetrics.density
+internal fun rounded(color: Int, radiusDp: Float, ctx: Context, strokeColor: Int? = null, strokeDp: Float = 1.2f): GradientDrawable {
+    val density = ctx.resources.displayMetrics.density
+    // The theme's own surface / background / card colour becomes the theme's gradient everywhere it is used
+    val g = com.pdfreader.app.ui.base.Gradients.fillFor(ctx, color, radiusDp * density) ?: GradientDrawable().apply {
+        cornerRadius = radiusDp * density
         setColor(color)
-        if (strokeColor != null) setStroke((strokeDp * ctx.resources.displayMetrics.density).toInt(), strokeColor)
     }
+    if (strokeColor != null) g.setStroke((strokeDp * density).toInt(), strokeColor)
+    return g
+}
 
 /** A filled accent shape: a soft gradient of the accent when gradients are on, a flat colour when off. */
 internal fun accentFill(color: Int, radiusDp: Float, ctx: Context): android.graphics.drawable.Drawable =

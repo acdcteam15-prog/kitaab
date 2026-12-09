@@ -153,7 +153,7 @@ internal object AppearanceSheet {
             setPadding(dp(4), dp(4), dp(4), dp(4))
         }
         val gradOn = com.pdfreader.app.utils.ReaderPrefs(act).gradients
-        for ((value, name) in listOf(true to (if (arabic) "تدرّج ناعم" else "Soft gradient"), false to (if (arabic) "لون ثابت" else "Flat colour"))) {
+        for ((value, name) in listOf(true to (if (arabic) "تدرّج واضح" else "Gradient"), false to (if (arabic) "لون ثابت" else "Flat colour"))) {
             val selected = gradOn == value
             gseg.addView(TextView(act).apply {
                 text = name; gravity = Gravity.CENTER; textSize = 14f

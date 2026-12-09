@@ -1,3 +1,24 @@
+# Booky 1.37.0 — gradient that differs per theme and shows everywhere
+
+- **Why it looked the same.** The old gradient mixed only 7–15% of `kAccentDark` into the page and cards, and that colour is a warm amber/orange in almost every theme, so Ocean, Forest, Rose… all got the same faint beige. It also skipped list rows (RecyclerView), the header band, and any code-built card that used a flat `rounded(th.surface…)` fill.
+- **New `Gradients.kt`.** Each theme key has a recipe (direction of page and cards, main colour, second colour, power) built from that theme's own `kBrand`, `kPrimaryLight`, `kPrimary` and `kAccent`, in light and dark. Page: three stops up to ~42% (light) / ~48% (dark) of the theme colour; cards and tiles: 22% from one corner and 11% of the second colour from the other; accent buttons and pills: lighter to deeper, shifted toward the second colour; header band (`kPrimary`) sweeps to `kPrimaryLight`.
+- **Everywhere.** `rounded()` in `QuranUi.kt` now returns the theme gradient whenever it is asked for the theme's surface, background or card colour, so every code-built card, field and chip is covered at once (Settings, Stats, Notes, Azkar, Prayer, Quran, Memorize, sheets). XML screens: `Gradients.apply` now also walks into RecyclerView rows (Library lists) as they appear, and the header band. Quran reader: the page gradient is behind the mushaf and the status/navigation bars match it. Prayer status bar matches the page too.
+- Settings: the option reads "Gradient" / "Flat colour" (Flat still switches all of it off).
+- Not done: progress bars stay a flat accent colour (Material progress indicators only take one colour).
+- Not compiled or run here (no Android SDK in this workspace).
+
+# Booky 1.36.0 — own icon for every section, unified Home, Ibn Hajar sources kept
+
+- **Icons.** 54 new outline icons (`ic_h_*` for Home, `ic_s_*` for sections, same thin-stroke style as the rest). Home: Quran = closed mushaf with a star, Azkar = prayer beads, Daily Sunnah = calendar with a check, Duaa = cupped hands (Library and Prayer keep the shelf and the mosque). `AzkarModel.kt`: all 52 sections now have a different icon that fits the topic (sunrise/sunset, moon with z, suitcase, scales, baby, shield, scroll, alarm, bed, door, drop, siwak, shoe, shirt, house, footsteps, minaret, rows, bowing/prostrating figures, counter, fork, glass, heart, hourglass, infinity, bulb, mimbar, flag, prayer rug, Kaaba, tawaf…). Before, 37 sunnah sections shared the open-book icon.
+- **Home look.** The gradient of the four big tiles only covered the inner text box, so the shorter tile of each row ended with a white strip (Library and Azkar in the screenshot). The inner box now fills the card (`match_parent`), and the two wide cards have the same minimum height, so the six cards share gradient, corners, icon chip and spacing.
+- **ابن حجر.** Only the mention is removed now, other sources are back: the footnote of «اللهم قنعني بما رزقتني» again names الحاكم, الذهبي and البيهقي (without ابن حجر) and `s_adhan.json` again says «رواه أبو داود وصححه ابن حبان». The two morning and two evening footnotes had only ابن حجر as source, so they stay removed.
+- Not compiled or run here (no Android SDK in this workspace).
+
+# Booky 1.35.0 — sentences that mention ابن حجر removed
+
+- **Every sentence that mentions ابن حجر / ابن حجر العسقلاني / الحافظ ابن حجر is removed** (whole sentence, not just the name), found with a search of all azkar data that ignores diacritics: the source footnotes «ابن حجر العسقلاني – نتائج الأفكار» of 2 cards in `morning.json` and 2 in `evening.json` (with the «(1)» marks that pointed to them), the footnote of «اللهم قنعني بما رزقتني» in `dua_sunnah.json` (the whole footnote, with its mark), and the grading line «رواه أبو داود وحسنه الحافظ ابن حجر وصححه ابن حبان» in `s_adhan.json`. A search of the other data (Quran, tafsir, intros, app texts) found no mention. The hadith and dua texts themselves are untouched. Same rule as النووي: do not add him back in new material.
+- Not compiled or run here (no Android SDK in this workspace).
+
 # Booky 1.34.0 — font options for the azkar cards, "Features and enhancements" in Arabic and English
 
 - **Font options for the azkar and duaa cards** (reader menu > Text font): Cairo (default), Scheherazade, Amiri, Uthmanic Hafs, Indopak and the phone's own font; each row is drawn in its own font and applies at once on the same card. **Text size** (reader menu): small, normal, large, extra large (a factor on every size of the card, the big text still shrinks to fit). Verses inside a card keep the Quran font chosen in the Quran tab. Saved in `azkar2` (`card_font`, `card_size`). New `azkar/AzkarFonts.kt`; `AzkarPage` takes its fonts and sizes from it; `SheetItem.font()` draws a sheet row in a font. The shared card picture uses the same choice.

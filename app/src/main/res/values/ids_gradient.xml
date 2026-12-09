@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Marks a RecyclerView whose rows already get the theme gradient as they appear (Gradients.kt) -->
+    <item name="tag_gradient_rows" type="id"/>
+</resources>

@@ -33,7 +33,7 @@ internal object PrayerUi {
     /** Window colours and status-bar icons from the theme, so the bars blend with the screen. */
     fun themeWindow(a: Activity, th: QTheme) {
         a.window.setBackgroundDrawable(com.pdfreader.app.quran.pageFill(th, a))
-        a.window.statusBarColor = th.bg
+        a.window.statusBarColor = if (com.pdfreader.app.ui.base.Gradients.on(a)) com.pdfreader.app.ui.base.Gradients.pageColors(th.bg, th.accent).first() else th.bg
         a.window.navigationBarColor = if (com.pdfreader.app.ui.base.Gradients.on(a)) com.pdfreader.app.ui.base.Gradients.pageColors(th.bg, th.accent).last() else th.bg
         WindowCompat.getInsetsController(a.window, a.window.decorView).apply {
             isAppearanceLightStatusBars = th.id != "night"; isAppearanceLightNavigationBars = th.id != "night"
