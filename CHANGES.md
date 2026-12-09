@@ -1,3 +1,10 @@
+# Booky 1.34.0 — font options for the azkar cards, "Features and enhancements" in Arabic and English
+
+- **Font options for the azkar and duaa cards** (reader menu > Text font): Cairo (default), Scheherazade, Amiri, Uthmanic Hafs, Indopak and the phone's own font; each row is drawn in its own font and applies at once on the same card. **Text size** (reader menu): small, normal, large, extra large (a factor on every size of the card, the big text still shrinks to fit). Verses inside a card keep the Quran font chosen in the Quran tab. Saved in `azkar2` (`card_font`, `card_size`). New `azkar/AzkarFonts.kt`; `AzkarPage` takes its fonts and sizes from it; `SheetItem.font()` draws a sheet row in a font. The shared card picture uses the same choice.
+- **The update screen is "Features and enhancements · المزايا والتحسينات"** and shows ONLY the latest release, an Arabic block then an English block (bullets). `RELEASE-NOTES.txt` is now rewritten for every release instead of growing (it had grown to all releases and was cut off at the bottom). Each line aligns by its own language (`activity_update.xml`).
+- **Arabic notes survive the build**: `Setup-Kitaab.ps1` sends the note as `b64:` + base64 of the UTF-8 text and `release.yml` decodes it, so Arabic and line breaks are not damaged by the Windows command line.
+- Not compiled or run here (no Android SDK in this workspace).
+
 # Booky 1.33.0 — Duaa card on Home, copy by long press, azkar restart after the last card, card fixes
 
 - **New Duaa card on Home** (under Daily Sunnah) opening `DuaaActivity`: Dua from the Sunnah, Dua from the Quran and Ruqya, with the favourites star. These three are moved out of the Azkar page (`AzkarSection.duaa = true`, the Supplications grid skips them); they still open in the same card reader and the Azkar search still finds them.

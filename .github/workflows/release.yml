@@ -171,6 +171,8 @@ jobs:
           NOTES_INPUT: ${{ github.event.inputs.notes }}
           VERSION: ${{ steps.pack.outputs.version }}
         run: |
+          # The setup script sends the note as "b64:" + base64 of the UTF-8 text, so Arabic and line breaks survive the command line.
+          case "$NOTES_INPUT" in b64:*) NOTES_INPUT="$(printf '%s' "${NOTES_INPUT#b64:}" | base64 -d)" ;; esac
           {
             if [ -n "$NOTES_INPUT" ]; then printf '%s\n' "$NOTES_INPUT"; else echo "Booky ${VERSION}"; fi
           } > dist/notes.md

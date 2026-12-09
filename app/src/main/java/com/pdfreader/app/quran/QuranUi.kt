@@ -234,6 +234,9 @@ internal fun iconRes(ctx: Context, res: Int, desc: String, tint: Int, sizeDp: In
 internal class SheetItem(val icon: Int, val label: String, val value: String? = null, val onClick: () -> Unit) {
     var keepOpen = false
     var selected = false
+    /** A font to draw the label in (the font choice rows show each font in itself). */
+    var face: Typeface? = null
+    fun font(t: Typeface?) = apply { face = t }
     fun keep() = apply { keepOpen = true }
     fun sel(on: Boolean) = apply { selected = on }
 }
@@ -308,7 +311,8 @@ private fun buildSheetBox(ctx: Context, th: QTheme, title: String, subtitle: Str
             val block = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
             block.addView(TextView(ctx).apply {
                 text = item.label; setTextColor(if (item.selected) th.accent else th.ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f)
-                if (item.selected) setTypeface(typeface, Typeface.BOLD)
+                if (item.face != null) { typeface = item.face; tag = TextStyle.KEEP_FONT }
+                else if (item.selected) setTypeface(typeface, Typeface.BOLD)
             })
             if (!item.value.isNullOrEmpty()) block.addView(TextView(ctx).apply { text = item.value; setTextColor(th.inkSoft); setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, (2 * d).toInt(), 0, 0) })
             row.addView(block, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))

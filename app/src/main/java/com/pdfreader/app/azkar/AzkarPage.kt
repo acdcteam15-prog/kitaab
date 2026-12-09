@@ -34,12 +34,13 @@ internal class PageHandle(val root: View, val refresh: (count: Int) -> Unit)
  * the chosen theme. Built in code, like the other Quran screens.
  */
 internal object AzkarPage {
-    private fun font(ctx: Context, id: Int): Typeface = ResourcesCompat.getFont(ctx, id) ?: Typeface.DEFAULT_BOLD
-    fun bold(ctx: Context) = font(ctx, R.font.cairo_bold)
-    fun semi(ctx: Context) = font(ctx, R.font.cairo_semibold)
+    /** The fonts of the card come from the choice in the reader menu (Cairo by default), see [AzkarFonts]. */
+    fun bold(ctx: Context) = AzkarFonts.typeface(ctx, heavy = true)
+    fun semi(ctx: Context) = AzkarFonts.typeface(ctx, heavy = false)
 
-    private fun tv(ctx: Context, s: CharSequence, sp: Float, color: Int, face: Typeface, center: Boolean = false) = TextView(ctx).apply {
-        text = if (face === com.pdfreader.app.quran.QuranFonts.load(ctx)) s else com.pdfreader.app.quran.QuranSpans.style(ctx, s); setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); setTextColor(color); typeface = face; tag = TextStyle.KEEP_FONT
+    /** [raw]: the text is already in the Quran font (verses of the card, the basmala), so no verse styling is applied again. Sizes follow the text size choice. */
+    private fun tv(ctx: Context, s: CharSequence, sp: Float, color: Int, face: Typeface, center: Boolean = false, raw: Boolean = false) = TextView(ctx).apply {
+        text = if (raw) s else com.pdfreader.app.quran.QuranSpans.style(ctx, s); setTextSize(TypedValue.COMPLEX_UNIT_SP, sp * AzkarFonts.scale(ctx)); setTextColor(color); typeface = face; tag = TextStyle.KEEP_FONT
         textDirection = View.TEXT_DIRECTION_RTL; layoutDirection = View.LAYOUT_DIRECTION_RTL
         gravity = if (center) Gravity.CENTER else Gravity.START
     }
@@ -69,7 +70,7 @@ internal object AzkarPage {
                 LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
         }
         if (c.b == 1) {
-            col.addView(tv(ctx, AzkarCards.BASMALA_TEXT, 21f, th.ink, com.pdfreader.app.quran.QuranFonts.load(ctx), true),
+            col.addView(tv(ctx, AzkarCards.BASMALA_TEXT, 21f, th.ink, com.pdfreader.app.quran.QuranFonts.load(ctx), true, raw = true),
                 LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         }
 
@@ -103,10 +104,11 @@ internal object AzkarPage {
             body.addView(sv, FrameLayout.LayoutParams(-1, -1))
         } else {
             val isQuran = c.q != null
-            val big = tv(ctx, main, 30f, th.ink, if (isQuran) com.pdfreader.app.quran.QuranFonts.load(ctx) else bold).apply {
+            val big = tv(ctx, main, 30f, th.ink, if (isQuran) com.pdfreader.app.quran.QuranFonts.load(ctx) else bold, raw = isQuran).apply {
                 setLineSpacing(0f, if (isQuran) 1.45f else 1.35f)
             }
-            TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(big, 14, if (isQuran) 30 else 36, 1, TypedValue.COMPLEX_UNIT_SP)
+            val sc = AzkarFonts.scale(ctx)
+            TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(big, (14 * sc).toInt(), ((if (isQuran) 30 else 36) * sc).toInt(), 1, TypedValue.COMPLEX_UNIT_SP)
             body.addView(big, FrameLayout.LayoutParams(-1, -1).apply { gravity = Gravity.CENTER_VERTICAL })
         }
         col.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))

@@ -36,8 +36,8 @@
     <string name="upd_not_configured">Updates work in the version built by GitHub. This copy was built on a computer, so it cannot check for updates.</string>
     <string name="upd_required">This update is required.</string>
     <string name="upd_skipped">You skipped this version. You can still install it.</string>
-    <string name="upd_whats_new">What\'s new</string>
-    <string name="upd_whats_in_this">What\'s in this version</string>
+    <string name="upd_whats_new">Features and enhancements · المزايا والتحسينات</string>
+    <string name="upd_whats_in_this">Features and enhancements · المزايا والتحسينات</string>
     <string name="upd_install">Download and install</string>
     <string name="upd_skip">Skip this version</string>
     <string name="upd_check">Check for updates</string>

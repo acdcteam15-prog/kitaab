@@ -1,4 +1,4 @@
-# Booky — system and handover (version 1.33.0)
+# Booky — system and handover (version 1.34.0)
 
 Read this first when you start a new session on Booky. It says what the app is, how it is built and shipped, how the code is laid out,
 what Bader wants, the traps already hit, and what is open.
@@ -14,7 +14,7 @@ tafsir, widgets and a read-aloud mode for scanned Arabic books. One user, Arabic
 - He **never uses Android Studio or a command line**. GitHub Actions builds and signs; Windows wizards (`START-HERE.bat`, `Rebuild-APK.bat`, run through his Remoty app) push the code and publish; the app **updates itself from GitHub Releases** (Settings → Update, resume and background download).
 - Work is delivered as **zips with the top folder `Booky/`**: a *changes zip* (only changed or new files, same folder structure, paste over the project) and a *full-app zip*. When a file is edited, return the full new version. Always say plainly that **nothing was compiled or run** (the sandbox cannot build the app).
 - If a build fails he pastes `build-error.txt`: fix every error and re-deliver one zip with the same file name.
-- Do not ask him for release notes or the `[required]` flag; fill `RELEASE-NOTES.txt` and `CHANGES.md` yourself and bump `version.properties` (`VERSION_NAME`; versionCode = `VERSION_CODE_OFFSET` 5000 + the GitHub run number).
+- Do not ask him for release notes or the `[required]` flag; fill `RELEASE-NOTES.txt` and `CHANGES.md` yourself and bump `version.properties` (`VERSION_NAME`; versionCode = `VERSION_CODE_OFFSET` 5000 + the GitHub run number). `RELEASE-NOTES.txt` holds ONLY the current release (not a growing list): an Arabic block of bullets, a blank line, then the same bullets in English; the update screen is titled "Features and enhancements · المزايا والتحسينات".
 - Preferences: Android apps never write on the C drive; never use Firebase "Damam"; no old libraries; ask pop-up questions (AskUserQuestion) when a choice is really his; prefers medium updates (one fix plus a few features); tests on real phones and sends screenshots or Logcat.
 - Sandbox layout used so far: repo `/home/claude/repo`, source root `app/src/main`, output zips `/home/claude/out`.
 
@@ -84,6 +84,7 @@ Delivered and **never built or run** since 1.15 (no build report received): 1.18
 1.31.0 (verses inside azkar text are exact mushaf words between ﴿ ﴾ and are drawn by `quran/QuranSpans.kt` in the Quran-tab font; keep writing new verses this way; Setup-Kitaab.ps1 no longer waits for Enter when a google-services.json already exists; s_sleep «الأمن» typos fixed).
 1.32.0 (4 adhans `res/raw/adhan_*.mp3` via `PrayerAdhans` in PrayerTones.kt, stored as "raw:adhan_n" in `PrayerStore.adhanFile`; 7 tones `notif_*.mp3` in `PrayerTones.all`; `showQuranSheet` keeps one sheet per screen and swaps content in place (`QuranSheetHost`), choices are pages via `showQuranChoices`; do not open an AlertDialog from a sheet row; six duaa `q` cards trimmed).
 1.33.0 (Duaa page `DuaaActivity` from a Home tile; sections with `duaa = true` live there, not in the Azkar hub; long-press copy via `AzkarCards.copyText`; item-list cards scroll instead of squeezing; reader restarts at card 1 after the last card).
+1.34.0 (azkar card fonts and sizes in `azkar/AzkarFonts.kt`, chosen from the reader menu; bilingual latest-release-only notes; the note travels as base64 through `gh workflow run`).
 1.30.4 (Mushaf page number drawn beside the surah name in the header, MushafPageView.onDraw).
 1.30.3 (QuranFonts.fix swaps U+06ED for the Hafs font; all mentions of النووي removed from azkar JSON; s_clothes typo).
 1.30.2 (Home toolbar icons use kTextPrimary via ToolbarThemeOnPage; dua_quran/dua_sunnah/ruqya completed from the book, texts typed from a scanned PDF).

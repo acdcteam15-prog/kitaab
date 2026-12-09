@@ -731,7 +731,9 @@ function Start-ReleaseRun([string]$full, [string]$branch, [string]$notes) {
   # gh prints the link of the new run; the number at the end of it is the run id (no clock comparison needed).
   $r = $null
   for ($try = 1; $try -le 6; $try++) {
-    $r = Invoke-Native 'gh' @('workflow', 'run', $WorkflowFile, '--repo', $full, '--ref', $branch, '-f', ('notes=' + $notes))
+    # UTF-8 as base64: Arabic and new lines would be damaged by the Windows command line (the workflow decodes it)
+    $notesArg = 'b64:' + [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes([string]$notes))
+    $r = Invoke-Native 'gh' @('workflow', 'run', $WorkflowFile, '--repo', $full, '--ref', $branch, '-f', ('notes=' + $notesArg))
     if ($r.Code -eq 0 -or $r.Out -notmatch '404') { break }
     Info 'GitHub is still reading the upload, trying again in 10 seconds...'
     Start-Sleep -Seconds 10

@@ -1,34 +1,17 @@
-Tidier Home (greeting and gear only), reading summary moved to the Library page, shorter Settings with icons on every row.
-Listening timer for the Quran, notes and highlights page, backup with preview and Quran data, Azkar widget, storage page, azkar button after prayer, page number moved off the camera.
-Choose which tafsir and translation tabs show, greeting moved up on Home.
-One-line Home header with the greeting restored.
-Quran: the black dots after some words are gone.
-Home greeting always visible at the top.
-Notes page: search, colour filter, share a book as one page. Quran: hold a word for its meaning.
-Home spacing and tiles polished, Quran silent-letter sign shown correctly, soft press on every button.
-Library loading shimmer, light haptic tick on bookmarks.
-Every pop-up now looks like the Appearance sheet: rounded bottom sheet, choices as cards.
-Azkar: search, daily streak with last 7 days, animated ring, Ayat al-Kursi in morning and evening, reminder permission, cards use your Quran font.
-One ayah ring instead of two, Restore in Arabic, gap between Home tiles, azkar week days aligned.
-Azkar page now shows cards (two per row) instead of a list.
-Azkar PDF guides no longer count as library books, in statistics or in sync.
-Daily Sunnah: chapters of the book "1000 Sunnah a day and night" (waking, Fajr, morning, night prayer, witr, sleep) as cards, plus the book as a PDF guide.
-Daily Sunnah part 2: toilet, wudu, siwak, shoes, clothes, home and going to the mosque.
-Daily Sunnah part 3: adhan, iqama, sutra, voluntary prayers, sitting after prayer and spoken sunnahs of the prayer.
-Daily Sunnah part 4: sunnahs of the prayer actions, ruku, sujud, after the prayer, meeting people, eating and drinking.
-Fixed the widget picker previews and the blurry book covers on the widgets. Daily Sunnah part 5: prayers at home, gatherings, intention, time, dhikr, blessings, finishing the Quran and ruqya.
-Daily Sunnah complete: Home tile, Sunnah page with the 12-rak'ah Rawatib tracker and week row, sunnah of the day, reminders (daily, Rawatib, per chapter) and the last chapters.
-Share to Booky: share a PDF from your file manager and it opens the same add-book page as the + button.
-Build fixes for Daily Sunnah and Share to Booky.
-Sunnah texts follow the book's print again (spelling corrections undone, ﷺ kept).
-Fixed 'Couldn't add widget' for the Quran mark and Prayer widgets.
-Soft gradient colours across the app (Settings > Theme > Gradient to switch back to flat colours), bigger widget text and a more modern prayer widget.
-Each prayer's alert, reminder and silence in one place, Do Not Disturb starts after a delay so the adhan is heard, new notification icons, Memorisation icon on the Quran page.
-Azkar reminders with full control: time after a prayer or fixed, days, quiet or tone, remind-me-later button, and a new Friday reminder.
-Prayer times now match the official Abu Dhabi table to the minute.
-Settings icon clear in light mode; Duaa from Quran and Sunnah and Ruqya completed from the book with sources.
-Black dots fixed in the Hafs Quran font, the Nawawi mentions removed from the azkar, and a typo fixed in the clothing sunnah.
-Mushaf page number now sits beside the surah name in the header.
-Setup no longer waits for Enter when Firebase auto-setup fails, verses inside azkar notes use the Quran font and exact mushaf text, and more Arabic typos fixed.
-Adhans and notification tones added to the app, no more flicker in the azkar reminder sheet, Quran duaa cards trimmed to the dua words.
-Duaa has its own card on Home (Dua from the Sunnah, Dua from the Quran, Ruqya), long-press a card to copy it, azkar start from the first card again after the last one, and the marked verses and the garbled list fixed.
+• بطاقة جديدة «الدعاء» في الصفحة الرئيسية: الدعاء من السنة، الدعاء من القرآن، والرقية الشرعية
+• خيارات الخط لبطاقات الأذكار والأدعية: ست خطوط وأربعة أحجام للنص
+• اضغط مطولًا على أي بطاقة لنسخ النص أو البطاقة كاملة
+• أذان جديد (٤ أذانات) ونغمات إشعارات جديدة (٧ نغمات) مع الاستماع قبل الاختيار
+• تبدأ الأذكار من البطاقة الأولى بعد الوصول إلى الأخيرة
+• لا وميض بعد الآن في نوافذ التذكيرات عند اختيار الوقت أو الأيام أو النغمة
+• تصحيح بطاقات الآيات في الأدعية، وإصلاح القائمة المقطوعة الحروف
+• نافذة «المزايا والتحسينات» تعرض الآن الإصدار الأخير فقط بالعربية والإنجليزية
+
+• New Duaa card on Home: Dua from the Sunnah, Dua from the Quran and Ruqya
+• Font options for the azkar and duaa cards: six fonts and four text sizes
+• Long-press any card to copy its text or the whole card
+• New adhans (4) and notification tones (7), with a preview before you choose
+• Azkar start again from the first card after you reach the last one
+• No more flicker in the reminder sheets when choosing the time, days or tone
+• Verse cards in the duaa corrected, and the list with clipped letters fixed
+• "Features and enhancements" now shows only the latest release, in Arabic and English

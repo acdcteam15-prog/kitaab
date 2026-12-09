@@ -17,7 +17,7 @@ import com.pdfreader.app.ui.base.L
 import com.pdfreader.app.ui.base.TextStyle
 
 /**
- * The fonts the Quran reader can use. Only the Quran text changes (the azkar cards keep their own font).
+ * The fonts the Quran reader can use. Only the Quran text changes (the azkar cards have their own font choice, see AzkarFonts).
  * Every font is a file in assets/quran/fonts/ (licences: FONTS-LICENSES.txt next to them).
  */
 internal object QuranFonts {

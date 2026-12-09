@@ -34,8 +34,8 @@
     <string name="upd_not_configured">التحديثات تعمل في النسخة التي يبنيها GitHub. هذه النسخة بُنيت على حاسوب، فلا يمكنها البحث عن تحديثات.</string>
     <string name="upd_required">هذا التحديث مطلوب.</string>
     <string name="upd_skipped">تجاوزت هذا الإصدار. ما زال بإمكانك تثبيته.</string>
-    <string name="upd_whats_new">ما الجديد</string>
-    <string name="upd_whats_in_this">ما في هذا الإصدار</string>
+    <string name="upd_whats_new">المزايا والتحسينات · Features and enhancements</string>
+    <string name="upd_whats_in_this">المزايا والتحسينات · Features and enhancements</string>
     <string name="upd_install">تنزيل وتثبيت</string>
     <string name="upd_skip">تجاوز هذا الإصدار</string>
     <string name="upd_check">البحث عن تحديثات</string>
