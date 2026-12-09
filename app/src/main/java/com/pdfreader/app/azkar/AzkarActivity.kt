@@ -144,7 +144,7 @@ class AzkarActivity : BaseActivity() {
 
         // ── Supplications
         content.addView(PrayerUi.section(this, th, L.t("Supplications", "الأدعية")))
-        content.addView(AzkarUi.grid(this, AzkarSections.ALL.filter { !it.daily && !it.sunnah && !it.isGuide }.mapIndexed { i, s ->
+        content.addView(AzkarUi.grid(this, AzkarSections.ALL.filter { !it.daily && !it.sunnah && !it.isGuide && !it.duaa }.mapIndexed { i, s ->
             val n = AzkarCards.load(this, s.id).size
             AzkarUi.tile(this, th, s, L.t("${num(n)} cards", "${num(n)} بطاقة"), null, 60L * i) { AzkarReaderActivity.open(this, s.id) }
         }))

@@ -46,6 +46,7 @@ internal object AzkarPage {
 
     fun build(
         ctx: Context, th: QTheme, c: ACard, main: String, source: String?, lowerFrac: Float,
+        onLongPress: (() -> Unit)? = null,
         onTap: (() -> Unit)?
     ): PageHandle {
         val d = ctx.resources.displayMetrics.density
@@ -92,12 +93,14 @@ internal object AzkarPage {
                 }
             }
         } else if (c.items != null) {
+            // a long list is never squeezed into the page: each line keeps its own height and the list scrolls
             val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL }
             c.items.forEachIndexed { i, s ->
                 box.addView(tv(ctx, "${QuranIndex.toArabicDigits(i + 1)}  $s", 20f, th.ink, bold).apply { setLineSpacing(0f, 1.3f) },
-                    LinearLayout.LayoutParams(-1, 0, 1f))
+                    LinearLayout.LayoutParams(-1, -2).apply { if (i > 0) topMargin = dp(8) })
             }
-            body.addView(box, FrameLayout.LayoutParams(-1, -1))
+            val sv = ScrollView(ctx).apply { isFillViewport = true; isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; addView(box, ViewGroup.LayoutParams(-1, -2)) }
+            body.addView(sv, FrameLayout.LayoutParams(-1, -1))
         } else {
             val isQuran = c.q != null
             val big = tv(ctx, main, 30f, th.ink, if (isQuran) com.pdfreader.app.quran.QuranFonts.load(ctx) else bold).apply {
@@ -139,7 +142,15 @@ internal object AzkarPage {
         }
         if (onTap != null) {
             root.setOnClickListener { onTap() }
-            fun spread(v: View) { if (v is TextView) v.setOnClickListener { onTap() }; if (v is ViewGroup) for (i in 0 until v.childCount) spread(v.getChildAt(i)) }
+            fun spread(v: View) {
+                if (v is TextView) {
+                    v.setOnClickListener { onTap() }
+                    // hold any text of the card to copy it
+                    if (onLongPress != null) v.setOnLongClickListener { onLongPress(); true }
+                }
+                if (v is ViewGroup) for (i in 0 until v.childCount) spread(v.getChildAt(i))
+            }
+            if (onLongPress != null) root.setOnLongClickListener { onLongPress(); true }
             spread(col)
         }
         return PageHandle(root, refresh)

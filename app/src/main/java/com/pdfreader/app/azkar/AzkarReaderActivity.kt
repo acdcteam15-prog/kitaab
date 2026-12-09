@@ -136,6 +136,8 @@ class AzkarReaderActivity : BaseActivity() {
         val given = intent.getIntExtra(EXTRA_POS, -1)
         if (given in entries.indices) return given
         if (sectionId == FAVS) return 0
+        // Reached the last card before? Then the next visit starts again from the first one.
+        if (store.resume(sectionId) >= entries.size - 1) return 0
         var p = store.resume(sectionId).coerceIn(0, entries.size - 1)
         if (store.count(sectionId, p) >= entries[p].card.need) {
             p = entries.indices.firstOrNull { store.count(sectionId, it) < entries[it].card.need } ?: 0
@@ -156,7 +158,7 @@ class AzkarReaderActivity : BaseActivity() {
             val e = entries[position]
             val box = h.itemView as FrameLayout
             box.removeAllViews()
-            val hd = AzkarPage.build(this@AzkarReaderActivity, th, e.card, e.main, e.source, 0.36f) { tap(position) }
+            val hd = AzkarPage.build(this@AzkarReaderActivity, th, e.card, e.main, e.source, 0.36f, onLongPress = { copySheet(e) }) { tap(position) }
             box.addView(hd.root, FrameLayout.LayoutParams(-1, -1))
             handles[position] = hd
             hd.refresh(store.count(e.section, e.index))
@@ -252,7 +254,26 @@ class AzkarReaderActivity : BaseActivity() {
         ), grid = false)
     }
 
-    override fun onPause() { super.onPause(); com.pdfreader.app.widget.AzkarWidget.refresh(this) }
+    /** Hold the text of a card: a small sheet to copy the dua alone or the whole card with its hadith and source. */
+    private fun copySheet(e: AzkarEntry) {
+        fun copy(full: Boolean) {
+            val text = AzkarCards.copyText(this, e.card, full)
+            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("azkar", text))
+            Toast.makeText(this, L.t("Copied", "تم النسخ"), Toast.LENGTH_SHORT).show()
+        }
+        showQuranSheet(this, th, L.t("Copy", "نسخ"), null, listOf(
+            SheetItem(R.drawable.ic_q_copy, L.t("Copy the text", "نسخ النص"), L.t("The dua or dhikr only", "الدعاء أو الذكر فقط")) { copy(false) },
+            SheetItem(R.drawable.ic_q_copy, L.t("Copy the whole card", "نسخ البطاقة كاملة"), L.t("With the hadith and the source", "مع الحديث والمصدر")) { copy(true) }
+        ), grid = false)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        // leaving on the last card: the next visit starts from the first one
+        if (sectionId != FAVS && entries.isNotEmpty() && pos >= entries.size - 1) store.setResume(sectionId, 0)
+        com.pdfreader.app.widget.AzkarWidget.refresh(this)
+    }
 
     override fun onDestroy() { handles.clear(); super.onDestroy() }
 

@@ -1,26 +1,21 @@
-[debug] [2026-12-09T08:07:34.619Z] ----------------------------------------------------------------------
-[debug] [2026-12-09T08:07:34.621Z] Command:       C:\Users\user\AppData\Local\KitaabSetup\tools\firebase.exe C:\Users\user\.cache\firebase\tools\lib\node_modules\firebase-tools\lib\bin\firebase apps:list ANDROID --project pdfreaderapp-e823a --json --account safe.side2026@gmail.com
-[debug] [2026-12-09T08:07:34.621Z] CLI Version:   15.34.2
-[debug] [2026-12-09T08:07:34.622Z] Platform:      win32
-[debug] [2026-12-09T08:07:34.622Z] Node Version:  v20.18.2
-[debug] [2026-12-09T08:07:34.622Z] Detected Agent: unknown
-[debug] [2026-12-09T08:07:34.622Z] Time:          Wed Dec 09 2026 12:07:34 GMT+0400 (GMT+04:00)
-[debug] [2026-12-09T08:07:34.622Z] ----------------------------------------------------------------------
+[debug] [2026-12-09T08:26:36.431Z] ----------------------------------------------------------------------
+[debug] [2026-12-09T08:26:36.433Z] Command:       C:\Users\user\AppData\Local\KitaabSetup\tools\firebase.exe C:\Users\user\.cache\firebase\tools\lib\node_modules\firebase-tools\lib\bin\firebase apps:list ANDROID --project pdfreaderapp-e823a --json --account safe.side2026@gmail.com
+[debug] [2026-12-09T08:26:36.434Z] CLI Version:   15.34.2
+[debug] [2026-12-09T08:26:36.434Z] Platform:      win32
+[debug] [2026-12-09T08:26:36.434Z] Node Version:  v20.18.2
+[debug] [2026-12-09T08:26:36.434Z] Detected Agent: unknown
+[debug] [2026-12-09T08:26:36.434Z] Time:          Wed Dec 09 2026 12:26:36 GMT+0400 (GMT+04:00)
+[debug] [2026-12-09T08:26:36.434Z] ----------------------------------------------------------------------
 [debug] 
-[debug] [2026-12-09T08:07:34.632Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
-[debug] [2026-12-09T08:07:34.632Z] > authorizing via signed-in user (safe.side2026@gmail.com)
-[debug] [2026-12-09T08:07:34.644Z] Checked if tokens are valid: false, expires at: 1796795163657
-[debug] [2026-12-09T08:07:34.645Z] Checked if tokens are valid: false, expires at: 1796795163657
-[debug] [2026-12-09T08:07:34.645Z] > refreshing access token with scopes: []
-[debug] [2026-12-09T08:07:34.647Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
-[debug] [2026-12-09T08:07:34.648Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
-[debug] [2026-12-09T08:07:37.733Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 200
-[debug] [2026-12-09T08:07:37.734Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
-[debug] [2026-12-09T08:07:37.754Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/pdfreaderapp-e823a/androidApps pageSize=100
-[debug] [2026-12-09T08:07:40.922Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/pdfreaderapp-e823a/androidApps 403
-[debug] [2026-12-09T08:07:40.922Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/pdfreaderapp-e823a/androidApps {"error":{"code":403,"message":"The caller does not have permission","status":"PERMISSION_DENIED"}}
-[debug] [2026-12-09T08:07:40.923Z] Request to https://firebase.googleapis.com/v1beta1/projects/pdfreaderapp-e823a/androidApps?pageSize=100 had HTTP Error: 403, The caller does not have permission
-[debug] [2026-12-09T08:07:40.924Z] FirebaseError: Request to https://firebase.googleapis.com/v1beta1/projects/pdfreaderapp-e823a/androidApps?pageSize=100 had HTTP Error: 403, The caller does not have permission
+[debug] [2026-12-09T08:26:36.444Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-12-09T08:26:36.444Z] > authorizing via signed-in user (safe.side2026@gmail.com)
+[debug] [2026-12-09T08:26:36.457Z] Checked if tokens are valid: true, expires at: 1796807256734
+[debug] [2026-12-09T08:26:36.457Z] Checked if tokens are valid: true, expires at: 1796807256734
+[debug] [2026-12-09T08:26:36.459Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/pdfreaderapp-e823a/androidApps pageSize=100
+[debug] [2026-12-09T08:26:39.672Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/pdfreaderapp-e823a/androidApps 403
+[debug] [2026-12-09T08:26:39.673Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/pdfreaderapp-e823a/androidApps {"error":{"code":403,"message":"The caller does not have permission","status":"PERMISSION_DENIED"}}
+[debug] [2026-12-09T08:26:39.673Z] Request to https://firebase.googleapis.com/v1beta1/projects/pdfreaderapp-e823a/androidApps?pageSize=100 had HTTP Error: 403, The caller does not have permission
+[debug] [2026-12-09T08:26:39.675Z] FirebaseError: Request to https://firebase.googleapis.com/v1beta1/projects/pdfreaderapp-e823a/androidApps?pageSize=100 had HTTP Error: 403, The caller does not have permission
     at responseToError (C:\Users\user\.cache\firebase\tools\lib\node_modules\firebase-tools\lib\responseToError.js:53:12)
     at RetryOperation._fn (C:\Users\user\.cache\firebase\tools\lib\node_modules\firebase-tools\lib\apiv2.js:415:77)
     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)

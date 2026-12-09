@@ -18,7 +18,7 @@ internal object AzkarShare {
     fun share(ctx: Context, th: QTheme, e: AzkarEntry) {
         try {
             val w = 1080; val h = 1920
-            val handle = AzkarPage.build(ctx, th, e.card, e.main, e.source, 0.62f, null)
+            val handle = AzkarPage.build(ctx, th, e.card, e.main, e.source, 0.62f, onTap = null)
             val v = handle.root
             handle.refresh(0)
             v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))

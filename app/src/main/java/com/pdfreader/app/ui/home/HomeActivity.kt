@@ -286,6 +286,9 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         binding.tilePrayer.setOnClickListener { startActivity(Intent(ctx, com.pdfreader.app.prayer.PrayerActivity::class.java)) }
         binding.tvSunnahTitle.text = L.t("Daily Sunnah", "السنن اليومية")
         binding.tileSunnah.setOnClickListener { com.pdfreader.app.azkar.SunnahActivity.open(ctx) }
+        binding.tvDuaaTitle.text = L.t("Duaa", "الدعاء")
+        binding.tvDuaaSub.text = L.t("Dua from the Sunnah, dua from the Quran and ruqya", "الدعاء من السنة، الدعاء من القرآن، والرقية الشرعية")
+        binding.tileDuaa.setOnClickListener { com.pdfreader.app.azkar.DuaaActivity.open(ctx) }
     }
 
     private fun updateQuranCard() {

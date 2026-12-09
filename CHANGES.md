@@ -1,3 +1,12 @@
+# Booky 1.33.0 — Duaa card on Home, copy by long press, azkar restart after the last card, card fixes
+
+- **New Duaa card on Home** (under Daily Sunnah) opening `DuaaActivity`: Dua from the Sunnah, Dua from the Quran and Ruqya, with the favourites star. These three are moved out of the Azkar page (`AzkarSection.duaa = true`, the Supplications grid skips them); they still open in the same card reader and the Azkar search still finds them.
+- **Long-press a card to copy** (azkar and duaa readers): hold any text of the card and a sheet offers "Copy the text" (the dua or dhikr only, verses as raw Uthmani text inside ﴿ ﴾ with the surah reference) or "Copy the whole card" (adds title, hadith boxes, footnotes). `AzkarCards.copyText`, `AzkarPage.build(onLongPress)`.
+- **Azkar start again from the first card** once you have reached the last one: opening the same section again starts at card 1 (`startPos` and `onPause` in `AzkarReaderActivity`). Counts of the day are kept.
+- **Garbled list fixed** (Dua from the Sunnah, "بعض الأوقات والأحوال والأماكن التي يستجاب فيها الدعاء"): its 20 lines were squeezed into the page height and each was clipped, so letters lost their dots and parts. Lists now keep each line's own height and scroll inside the card (also the lists of etiquette and obstacles of the duaa).
+- **Quran cards trimmed** (your screenshots): Al-Qasas 22 now starts at «عسى ربي أن يهديني سواء السبيل» (lead-in removed); the travel dua shows Az-Zukhruf 13-14 from «سبحان الذي سخر لنا هذا…» (the part up to «وتقولوا» removed). The last card of Dua from the Quran (the hadith text of «اللهم آتنا في الدنيا حسنة…», crossed out) is removed; the verse itself is still there as Al-Baqarah 201. Dua from the Quran has 61 cards now.
+- Not compiled or run here (no Android SDK in this workspace).
+
 # Booky 1.32.0 — adhans and tones added, reminder sheet no longer flickers, Quran duaa trimmed
 
 - **4 adhans and 7 notification tones added** (`res/raw/adhan_1..4.mp3`, `notif_1..7.mp3`, cover art stripped). The tones join the tone lists (prayer alert, reminders, every azkar reminder) as "Notification 1-7". The adhans are chosen in Prayer settings > Adhan for prayers / Fajr adhan: tap one to hear it, then Select. Your own file from the phone is still there as the last choice. When nothing is chosen the adhan service now plays Adhan 1 (before it played the alert tone); a deleted custom file falls back to Adhan 1, never to silence.

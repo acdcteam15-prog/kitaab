@@ -22,7 +22,9 @@ internal class AzkarSection(
     val guideFile: String? = null,
     val guideMb: Int = 0,
     /** A chapter of the Sunnah book (shown under "Daily Sunnah", not in the daily progress). */
-    val sunnah: Boolean = false
+    val sunnah: Boolean = false,
+    /** Shown on the Duaa page (Dua from the Sunnah, Dua from the Quran, Ruqya) instead of the Azkar page. */
+    val duaa: Boolean = false
 ) {
     val title: String get() = L.t(en, ar)
     val isGuide: Boolean get() = guideFile != null
@@ -62,9 +64,9 @@ internal object AzkarSections {
         AzkarSection("travel", "دعاء السفر", "Travel supplications", com.pdfreader.app.R.drawable.ic_q_compass),
         AzkarSection("istikhara", "دعاء الاستخارة", "Istikhara prayer", com.pdfreader.app.R.drawable.ic_q_book),
         AzkarSection("newborn", "التهنئة بالمولود", "Congratulating on a newborn", com.pdfreader.app.R.drawable.ic_q_note),
-        AzkarSection("dua_quran", "الدعاء من القرآن", "Dua from the Quran", com.pdfreader.app.R.drawable.ic_q_book),
-        AzkarSection("ruqya", "الرقية الشرعية", "Ruqya", com.pdfreader.app.R.drawable.ic_q_note),
-        AzkarSection("dua_sunnah", "الدعاء من السنة", "Dua from the Sunnah", com.pdfreader.app.R.drawable.ic_q_star),
+        AzkarSection("dua_quran", "الدعاء من القرآن", "Dua from the Quran", com.pdfreader.app.R.drawable.ic_q_book, duaa = true),
+        AzkarSection("ruqya", "الرقية الشرعية", "Ruqya", com.pdfreader.app.R.drawable.ic_q_note, duaa = true),
+        AzkarSection("dua_sunnah", "الدعاء من السنة", "Dua from the Sunnah", com.pdfreader.app.R.drawable.ic_q_star, duaa = true),
         AzkarSection("s_wake", "سنن الاستيقاظ من النوم", "Sunnahs on waking up", com.pdfreader.app.R.drawable.ic_q_clock, sunnah = true),
         AzkarSection("s_fajr", "سنن الفجر", "Fajr sunnahs", com.pdfreader.app.R.drawable.ic_q_sun, sunnah = true),
         AzkarSection("s_morning", "سنن تقال بعد الصباح", "Sunnahs said in the morning", com.pdfreader.app.R.drawable.ic_q_sun, sunnah = true),
@@ -145,6 +147,46 @@ internal object AzkarCards {
             return sb.append("﴾").toString()
         }
         return c.t ?: ""
+    }
+
+    /** The verses of a card as plain text for copying: the raw Uthmani words, inside ﴿ ﴾, with ۝ and the number after each full ayah. */
+    private fun quranCopy(ctx: Context, c: ACard): String {
+        val q = c.q ?: return ""
+        val idx = QuranData.index(ctx)
+        val from = if (q.size > 3) q[3].coerceAtLeast(1) else 1
+        val keep = if (q.size > 4) q[4].coerceAtLeast(0) else 0
+        val sb = StringBuilder("﴿")
+        for (a in q[1]..q[2]) {
+            var words = QuranData.ayah(ctx, idx.global(q[0], a)).trim().split(' ').filter { it.isNotEmpty() }
+            if (a == q[1] && from > 1) words = words.drop(from - 1)
+            var whole = true
+            if (a == q[2] && keep in 1 until words.size) { words = words.take(keep); whole = false }
+            sb.append(words.joinToString(" "))
+            if (whole && a < q[2]) sb.append(" \u06DD").append(QuranIndex.toArabicDigits(a))
+            if (a < q[2]) sb.append(' ')
+        }
+        return sb.append("﴾").toString()
+    }
+
+    /**
+     * The text of a card for the clipboard. [full] adds the title, the hadith boxes and the footnotes; otherwise only the dua or dhikr
+     * itself (with the surah reference for verses).
+     */
+    fun copyText(ctx: Context, c: ACard, full: Boolean): String {
+        val sb = StringBuilder()
+        fun block(s: String?) { if (!s.isNullOrBlank()) { if (sb.isNotEmpty()) sb.append("\n\n"); sb.append(s.trim()) } }
+        if (full) { block(c.title); block(c.pre) }
+        if (c.q != null && c.q.size >= 3) { block(quranCopy(ctx, c)); block(sourceLine(ctx, c)) }
+        else if (c.parts != null) block(c.parts.joinToString("\n") { "${it.text} (${QuranIndex.toArabicDigits(it.n)})" })
+        else if (c.items != null) block(c.items.mapIndexed { i, s -> "${QuranIndex.toArabicDigits(i + 1)}. $s" }.joinToString("\n"))
+        else block(c.t)
+        block(c.t2)
+        if (full) {
+            countLine(c)?.let { block(it) }
+            c.h?.forEach { block(it) }
+            c.f?.takeIf { it.isNotEmpty() }?.let { block(it.joinToString("\n")) }
+        }
+        return sb.toString()
     }
 
     /** "[الإخلاص: ١ – ٤]" under the verses. */

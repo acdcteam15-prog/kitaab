@@ -112,6 +112,7 @@
     <string name="login_folder_failed">تعذّر تجهيز مجلد Drive: %1$s</string>
     <string name="label_azkar">الأذكار</string>
     <string name="label_sunnah">السنن اليومية</string>
+    <string name="label_duaa">الدعاء</string>
     <string name="label_memorize">الحفظ</string>
     <string name="label_tafsir">التفسير</string>
 </resources>

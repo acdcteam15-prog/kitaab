@@ -136,6 +136,7 @@
         <activity android:name=".azkar.AzkarActivity" android:exported="false" android:label="@string/label_azkar" />
         <activity android:name=".azkar.AzkarReaderActivity" android:exported="false" android:label="@string/label_azkar" />
         <activity android:name=".azkar.SunnahActivity" android:exported="false" android:label="@string/label_sunnah" />
+        <activity android:name=".azkar.DuaaActivity" android:exported="false" android:label="@string/label_duaa" />
         <activity android:name=".quran.MemorizeActivity" android:exported="false" android:label="@string/label_memorize" />
 
         <activity
