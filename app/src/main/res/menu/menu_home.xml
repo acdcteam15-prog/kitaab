@@ -5,6 +5,6 @@
     <item android:id="@+id/action_settings"
         android:title="@string/ui_074"
         android:icon="@drawable/ic_q_settings"
-        app:iconTint="?attr/kOnPrimary"
+        app:iconTint="?attr/kTextPrimary"
         app:showAsAction="always"/>
 </menu>

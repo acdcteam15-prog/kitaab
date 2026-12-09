@@ -73,6 +73,9 @@ internal object QuranFonts {
         val o = current(ctx)
         var t = s
         if (o.id == "hafs" || o.id == "tajweed") t = t.replace('\u06DF', '\u06E0')
+        // The Hafs font draws the small low meem U+06ED as the same big dotted ring with a black dot (25:12, 24:60 ...).
+        // It has a ready kasra + U+06E2 shape (meem under the kasra), same length, so the text is swapped for display only.
+        if (o.id == "hafs") t = t.replace("\u064D\u06ED", "\u0650\u06E2").replace("\u06ED", "\u06E2")
         return if (o.waslaAsAlef) t.replace('ٱ', 'ا') else t
     }
 

@@ -12,7 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@android:color/transparent"
-        android:theme="@style/ToolbarTheme"
+        android:theme="@style/ToolbarThemeOnPage"
         app:elevation="0dp"
         app:liftOnScroll="false">
 
@@ -41,7 +41,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
                 android:background="@android:color/transparent"
-                app:titleTextColor="?attr/kOnPrimary"
+                app:titleTextColor="?attr/kTextPrimary"
                 app:popupTheme="@style/OverflowMenuStyle"/>
         </FrameLayout>
     </com.google.android.material.appbar.AppBarLayout>

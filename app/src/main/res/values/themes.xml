@@ -133,6 +133,13 @@
         <item name="colorControlNormal">?attr/kOnPrimary</item>
     </style>
 
+    <!-- Home header sits straight on the page (no coloured bar), so its icons follow the page text colour: dark in light mode, light in dark mode -->
+    <style name="ToolbarThemeOnPage" parent="ThemeOverlay.Material3.Dark.ActionBar">
+        <item name="android:textColorPrimary">?attr/kTextPrimary</item>
+        <item name="android:textColorSecondary">?attr/kTextSecondary</item>
+        <item name="colorControlNormal">?attr/kTextPrimary</item>
+    </style>
+
     <!-- The PDF reader's overlay toolbar sits on a dark scrim, so its icons and title stay light -->
     <style name="ToolbarThemeDark" parent="ThemeOverlay.Material3.Dark.ActionBar">
         <item name="android:textColorPrimary">#FFFFFF</item>

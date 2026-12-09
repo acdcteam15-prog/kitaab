@@ -1,4 +1,4 @@
-# Booky — system and handover (version 1.30.1)
+# Booky — system and handover (version 1.30.4)
 
 Read this first when you start a new session on Booky. It says what the app is, how it is built and shipped, how the code is laid out,
 what Bader wants, the traps already hit, and what is open.
@@ -81,6 +81,9 @@ KFGQPC Uthmanic Hafs and Colour Tajweed (unmodified), Scheherazade New (OFL), No
 Delivered and **never built or run** since 1.15 (no build report received): 1.18.1 to 1.21.2 (see CHANGES.md) and then:
 1.21.3 (silent-letter sign), 1.21.4 (Home greeting no longer hidden by the intro animation), 1.22.0 (Notes page: search, colour filter, share a book as an HTML page; Quran word meanings by long-press, fetched once from api.quran.com and cached in `filesDir/quran_words`), 1.22.1 (silent-letter sign U+06DF is shown as U+06E0 in the King Fahd fonts, through `QuranFonts.fix`; Home spacing and tile polish; soft press on every MaterialButton in `Motion.enter`).
 1.22.2 (library loading shimmer via `ui/base/Shimmer.kt`, bookmark haptics).
+1.30.4 (Mushaf page number drawn beside the surah name in the header, MushafPageView.onDraw).
+1.30.3 (QuranFonts.fix swaps U+06ED for the Hafs font; all mentions of النووي removed from azkar JSON; s_clothes typo).
+1.30.2 (Home toolbar icons use kTextPrimary via ToolbarThemeOnPage; dua_quran/dua_sunnah/ruqya completed from the book, texts typed from a scanned PDF).
 1.30.1 (UAE prayer method fitted to 4 days of the official table: per-time `rounding` + `sunriseAngle` in PrayerMethod; test in PrayerCalcTest).
 1.30.0 (azkar reminders: `AzkarAlertStore` + `AzkarReminders` sheets, scheduler kind AZKAR_ALERT=12 with tag, `AzkarSnoozeReceiver` for the 10-minute button, quiet channel `azkar_quiet`; PrayerStore.azkarMorning/Evening/Sleep are only the starting values).
 1.29.0 (per-prayer settings: `PrayerStore.pre/silent/silentDelay(p)` with fallback to the old global values, `PrayerSettingsActivity.prayerSheet`; DND starts after `silentDelay` (default 3 min); notification icons ic_stat_* per kind via `notify(icon=)`; Memorisation icon in the Quran top bar, not in Settings).

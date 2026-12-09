@@ -151,21 +151,22 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
         // header and footer, like the printed page
         small.textSize = 11.5f * d
         small.color = th.inkSoft
-        // One line: surah on the right, Juz on the left, the page number in the middle. In full screen the line sits in the camera
-        // band; a camera in the middle pushes the page number to its side.
+        // One line: surah name on the right with the page number right beside it (never in the middle, where a camera
+        // cut-out can hide it, and never at the foot), Juz on the left. In full screen the line sits in the camera band.
         val band = src.topBand
         val baseY = if (band > 0) band / 2f + small.textSize * 0.35f else 18 * d
         small.textAlign = Paint.Align.RIGHT
-        c.drawText(src.headerRight(page), width - 14 * d, baseY, small)
-        small.textAlign = Paint.Align.LEFT
-        c.drawText(src.headerLeft(page), 14 * d, baseY, small)
+        val surahName = src.headerRight(page)
+        c.drawText(surahName, width - 14 * d, baseY, small)
         val pn = QuranIndex.toArabicDigits(page + 1)
+        val nameW = small.measureText(surahName)
         small.color = th.ink
         small.isFakeBoldText = true
-        small.textAlign = Paint.Align.CENTER
-        if (band > 0) c.drawText(pn, width / 2f, height - 10 * d, small)   // like the printed Mushaf: page number at the foot of the page
-        else c.drawText(pn, width / 2f, baseY, small)
+        c.drawText(pn, width - 14 * d - nameW - 10 * d, baseY, small)
         small.isFakeBoldText = false
+        small.color = th.inkSoft
+        small.textAlign = Paint.Align.LEFT
+        c.drawText(src.headerLeft(page), 14 * d, baseY, small)
 
         val playing = src.playingG; val flash = src.flashG
         for (ln in lines) {

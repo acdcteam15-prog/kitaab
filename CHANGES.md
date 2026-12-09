@@ -1,3 +1,25 @@
+# Booky 1.30.4 — Mushaf page number beside the surah name
+
+- The page number is drawn in the header **right next to the surah name** (on its left side), in every mode. It is no longer in the middle of the header (behind a camera cut-out) and no longer at the foot of the page in full screen (`MushafPageView.onDraw`). The Juz stays on the left.
+- Not compiled or run here.
+
+# Booky 1.30.3 — black dots in the Quran, النووي removed, typo fixed
+
+- **Black dots in the Quran (Uthmanic Hafs font)**: the font draws the small low meem (U+06ED, the iqlab sign after a kasratan, as in 25:12 "مكانٍ بعيد", 24:60 and 97 other places) as a big dotted ring with a black dot. The display text now uses the font's own kasra + U+06E2 shape instead (same length, display only; stored text, search, copy and share unchanged), in `QuranFonts.fix`. Checked by shaping the font with HarfBuzz: the ring is gone. The Tajweed and other fonts already drew this sign correctly.
+- **Everything that mentioned النووي is removed** from the azkar data: footnotes, quoted sentences, "قال النووي" notes and references (evening, travel, newborn, ruqya, dua_sunnah, s_sleep, s_wake, s_home, s_clothes, s_mosque, s_people, s_dhikr, s_after_salah). Only the sentence or clause with his name was removed; the hadith texts and the other sources stay. One card that was only his note ("يستحب أن يقول بسم الله" in the home chapter) was removed.
+- **Typo** in "سنن اللباس": "ثم الأمن" is now "ثم الأيمن".
+- Not compiled or run here.
+
+# Booky 1.30.2 — Settings icon in light mode; Duaa and Ruqya completed from the book
+
+- **Settings icon on Home in light mode** was white on a light page. The Home toolbar sits on the page, so its icons now use the page text colour (`kTextPrimary`): menu item tint in `menu_home.xml`, a new `ToolbarThemeOnPage` overlay on the Home app bar (`themes.xml`, `activity_home.xml`) and the title colour. Other screens have a coloured toolbar and keep white icons.
+- **Duaa and Ruqya compared with the book "الدعاء ويليه العلاج بالرقى من الكتاب والسنة" (all 158 pages) and everything missing was added**, in the same style as Azkar (source footnotes under each text, and Quran verses as `q` cards that show the app's own mushaf text and the "[سورة: n]" reference):
+  - **Duaa from the Quran** (`dua_quran.json`): 20 missing verses as `q` cards in book order (1:1-7, 2:128, 2:285 end, 3:8, 3:191-194, 5:83, 7:155-156, 9:129, 12:101, 14:40, 14:41, 20:25-28, 21:87, 26:83-85, 26:87-89, 28:16, 28:22, 60:4, 60:5, 66:8), with the exact start word and length so only the dua words show; plus 6 text cards of the duas taken from verses (2:213, 2:269, 14:27, 49:7 and others) with "مقتبس من سورة…" footnotes.
+  - **Duaa from the Sunnah** (`dua_sunnah.json`): 68 missing duas of the book (numbers 55 to 148) with the tashkeel and the source footnote of the book (Bukhari, Muslim, Tirmidhi, Abu Dawud, Ahmad, Ibn Majah, Hakim and the grading), inserted before the salawat card.
+  - **Ruqya** (`ruqya.json`): the missing sunnah ruqya (Ibn Majah 3527 "من حسد حاسد", "اللهم رب السموات السبع", the eye dua "ما شاء الله لا قوة إلا بالله اللهم بارك عليه", the seven dates), the verse ranges set to the book's (7:117-122, 10:79-82, 20:65-70), and new chapters from the book: calamity, worry and grief, distress, fever, sting and bite, black seed, honey, Zamzam, diseases of the heart, and the dua against Satan's hold.
+- Texts were typed from the scanned pages (image-only PDF, no text layer), so one more read-through of the new cards against the book is worthwhile.
+- Not compiled or run here. JSON files checked to parse, and every `q` range checked against the ayah counts.
+
 # Booky 1.30.1 — prayer times match the official table
 
 - The UAE method now matches the official table of Abu Dhabi (the screenshots of the Awqaf/Islamic Affairs app) **exactly** on 7, 9, 11 and 13 December 2026: all 24 times identical. Before, some times were 1 minute off on the other days.
