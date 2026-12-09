@@ -15,11 +15,10 @@ import android.os.IBinder
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import com.pdfreader.app.R
-import java.io.File
 
 /**
  * Plays the adhan at prayer time with the screen off: a foreground service with a Stop button. The sound is the chosen adhan file
- * (a separate one for Fajr if set), or the chosen alert tone when none was chosen. It plays on the alarm volume.
+ * (a separate one for Fajr if set), a built-in adhan or a copied file; Adhan 1 when nothing was chosen. It plays on the alarm volume.
  */
 class PrayerAdhanService : Service() {
     private var player: MediaPlayer? = null
@@ -51,13 +50,12 @@ class PrayerAdhanService : Service() {
         release()
         wake = (getSystemService(Context.POWER_SERVICE) as PowerManager).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "booky:adhan").apply { acquire(10 * 60_000L) }
         val st = PrayerStore(this)
-        val path = (if (p == Prayer.FAJR) st.fajrAdhanFile else null) ?: st.adhanFile
-        val file = path?.let { File(it) }?.takeIf { it.exists() }
+        val chosen = (if (p == Prayer.FAJR) st.fajrAdhanFile else null) ?: st.adhanFile ?: (PrayerAdhans.RAW + PrayerAdhans.DEFAULT)
         val mp = MediaPlayer()
         try {
             mp.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
-            if (file != null) mp.setDataSource(file.absolutePath)
-            else PrayerTones.load(this, mp, st.alertTone)
+            // a copied file that was deleted falls back to the built-in adhan, never to silence
+            if (!PrayerAdhans.load(this, mp, chosen)) PrayerAdhans.load(this, mp, PrayerAdhans.RAW + PrayerAdhans.DEFAULT)
             mp.setOnCompletionListener { stopSelf() }
             mp.setOnErrorListener { _, _, _ -> stopSelf(); true }
             mp.prepare(); mp.start()

@@ -83,9 +83,8 @@ class PrayerSettingsActivity : BaseActivity() {
     private fun prayerSheet(p: Prayer) {
         fun back() { PrayerScheduler.schedule(this); render(); prayerSheet(p) }
         fun pick(title: String, labels: List<String>, current: Int, onPick: (Int) -> Unit) {
-            com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(title)
-                .setSingleChoiceItems(labels.toTypedArray(), current) { d, i -> d.dismiss(); onPick(i); back() }
-                .setNegativeButton(L.t("Cancel", "إلغاء")) { _, _ -> prayerSheet(p) }.show()
+            // the choices open inside the same sheet, so it does not close and re-open
+            com.pdfreader.app.quran.showQuranChoices(this, th, title, p.label, labels, current, { i -> onPick(i); back() }, { prayerSheet(p) })
         }
         val none = L.t("None", "بدون")
         val items = ArrayList<com.pdfreader.app.quran.SheetItem>()
@@ -193,11 +192,11 @@ class PrayerSettingsActivity : BaseActivity() {
         // ── Sounds
         content.addView(PrayerUi.section(this, th, L.t("Adhan sound", "صوت الأذان")))
         content.addView(group(
-            row(L.t("Adhan for prayers", "أذان الصلوات"), if (store.adhanFile != null) L.t("Custom file", "ملف مخصص") else L.t("Selected tone", "النغمة المختارة")) { chooseSound(false) },
-            row(L.t("Fajr adhan", "أذان الفجر"), if (store.fajrAdhanFile != null) L.t("Custom file", "ملف مخصص") else L.t("Same as the other prayers", "مثل بقية الصلوات")) { chooseSound(true) },
+            row(L.t("Adhan for prayers", "أذان الصلوات"), PrayerAdhans.label(store.adhanFile) ?: PrayerAdhans.all[0].name) { chooseSound(false) },
+            row(L.t("Fajr adhan", "أذان الفجر"), PrayerAdhans.label(store.fajrAdhanFile) ?: L.t("Same as the other prayers", "مثل بقية الصلوات")) { chooseSound(true) },
             row(L.t("Test the adhan now", "تجربة الأذان الآن"), null) { PrayerScheduler.startAdhan(this, Prayer.DHUHR) }
         ))
-        content.addView(PrayerUi.text(this, L.t("Pick an adhan file from your phone (mp3 or other). It is copied into the app and works offline.", "اختر ملف الأذان من هاتفك (mp3 أو غيره)، فهو يُنسخ داخل التطبيق ويعمل بلا إنترنت."), 12f, th.inkSoft).apply { setPadding(PrayerUi.dp(context, 6), PrayerUi.dp(context, 6), PrayerUi.dp(context, 6), 0) })
+        content.addView(PrayerUi.text(this, L.t("Choose one of the adhans in the app, or pick a file from your phone (mp3 or other). Both work offline.", "اختر أحد الأذانات المرفقة بالتطبيق، أو ملفًا من هاتفك (mp3 أو غيره). كلاهما يعمل بلا إنترنت."), 12f, th.inkSoft).apply { setPadding(PrayerUi.dp(context, 6), PrayerUi.dp(context, 6), PrayerUi.dp(context, 6), 0) })
 
         // ── What the alarms need from the phone
         content.addView(PrayerUi.section(this, th, L.t("So alerts arrive on time", "ليعمل التنبيه في وقته")))
@@ -407,16 +406,38 @@ class PrayerSettingsActivity : BaseActivity() {
 
     // ── sounds
     private fun chooseSound(fajr: Boolean) {
-        val has = (if (fajr) store.fajrAdhanFile else store.adhanFile) != null
-        val names = if (has) arrayOf(L.t("Choose a sound file from the phone", "اختيار ملف صوتي من الهاتف"), L.t("Back to default", "العودة إلى الافتراضي")) else arrayOf(L.t("Choose a sound file from the phone", "اختيار ملف صوتي من الهاتف"))
-        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(if (fajr) L.t("Fajr adhan", "أذان الفجر") else L.t("Adhan for prayers", "أذان الصلوات")).setItems(names) { _, i ->
-            if (i == 0) { pickForFajr = fajr; pickFile.launch(arrayOf("audio/*")) }
-            else {
-                (if (fajr) store.fajrAdhanFile else store.adhanFile)?.let { File(it).delete() }
-                if (fajr) store.fajrAdhanFile = null else store.adhanFile = null
-                render()
+        val cur = if (fajr) store.fajrAdhanFile else store.adhanFile
+        val adhans = PrayerAdhans.all
+        var picked = adhans.indexOfFirst { it.key == PrayerAdhans.key(cur) }.let { if (it >= 0) it else if (cur != null) adhans.size else if (fajr) -1 else 0 }
+        val names = (adhans.map { it.name } + L.t("Choose a sound file from the phone", "اختيار ملف صوتي من الهاتف")).toTypedArray()
+        val b = com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(if (fajr) L.t("Fajr adhan", "أذان الفجر") else L.t("Adhan for prayers", "أذان الصلوات"))
+            .setSingleChoiceItems(names, picked) { _, i ->
+                picked = i
+                if (i < adhans.size) PrayerAdhans.preview(this, adhans[i]) else PrayerAdhans.stopPreview()
             }
-        }.show()
+            .setPositiveButton(L.t("Select", "اختيار")) { _, _ ->
+                PrayerAdhans.stopPreview()
+                when {
+                    picked in adhans.indices -> {
+                        // a copied file is no longer needed once a built-in adhan is chosen
+                        if (cur != null && PrayerAdhans.builtIn(cur) == null) File(cur).delete()
+                        val v = PrayerAdhans.RAW + adhans[picked].key
+                        if (fajr) store.fajrAdhanFile = v else store.adhanFile = v
+                        render()
+                    }
+                    picked == adhans.size -> { pickForFajr = fajr; pickFile.launch(arrayOf("audio/*")) }
+                }
+            }
+            .setNegativeButton(L.t("Cancel", "إلغاء"), null)
+            .setOnDismissListener { PrayerAdhans.stopPreview() }
+        // Fajr can go back to "same as the other prayers"; the other prayers go back to Adhan 1
+        if (cur != null) b.setNeutralButton(L.t("Default", "الافتراضي")) { _, _ ->
+            PrayerAdhans.stopPreview()
+            if (PrayerAdhans.builtIn(cur) == null) File(cur).delete()
+            if (fajr) store.fajrAdhanFile = null else store.adhanFile = null
+            render()
+        }
+        b.show()
     }
 
     private fun importAdhan(uri: Uri, fajr: Boolean) {

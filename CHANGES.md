@@ -1,3 +1,10 @@
+# Booky 1.32.0 — adhans and tones added, reminder sheet no longer flickers, Quran duaa trimmed
+
+- **4 adhans and 7 notification tones added** (`res/raw/adhan_1..4.mp3`, `notif_1..7.mp3`, cover art stripped). The tones join the tone lists (prayer alert, reminders, every azkar reminder) as "Notification 1-7". The adhans are chosen in Prayer settings > Adhan for prayers / Fajr adhan: tap one to hear it, then Select. Your own file from the phone is still there as the last choice. When nothing is chosen the adhan service now plays Adhan 1 (before it played the alert tone); a deleted custom file falls back to Adhan 1, never to silence.
+- **Flicker in the azkar reminder sheet fixed** (video 83640). Every row used to close the sheet and open an AlertDialog, and the sheet came back with a new animation, so two sheets slid over each other. Now `showQuranSheet` keeps ONE sheet per screen and swaps its content in place with a short fade (`QuranSheetHost`); Time, After which prayer, How long, Days and Tone are pages inside the same sheet (`showQuranChoices`), with a Back row. Days tick on tap and save at once (no Save button). The same is used for the choices of the prayer sheet (alert, reminder before, silence). The clock for "At a fixed time" stays a small dialog over the sheet.
+- **Quran duaa cards trimmed** to the words of the dua (the marked words of your screenshots removed): Ta-Ha 25-28 (قال), Al-Kahf 10 (إذ أوى الفتية… فقالوا), Al-A'raf 155-156 (the final قال), Al-A'raf 23 (قالا), Al-Baqarah 201 (ومنهم من يقول), Al-Baqarah 126 (قال ومن كفر). Only the start word and length numbers in `dua_quran.json` changed, the verse text still comes from `quran.txt`.
+- Not compiled or run here (no Android SDK in this workspace).
+
 # Booky 1.31.0 — setup script starts the build by itself, verses use the Quran font, Arabic recheck
 
 - **Setup-Kitaab.ps1**: when the automatic Firebase setup fails (for example `apps:list` error) and a usable `google-services.json` is already in the app folder, the script carries on with it and starts the build at once. It only asks "Try again with a different Google account or project?" when there is nothing to fall back on.

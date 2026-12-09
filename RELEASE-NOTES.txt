@@ -30,3 +30,4 @@ Settings icon clear in light mode; Duaa from Quran and Sunnah and Ruqya complete
 Black dots fixed in the Hafs Quran font, the Nawawi mentions removed from the azkar, and a typo fixed in the clothing sunnah.
 Mushaf page number now sits beside the surah name in the header.
 Setup no longer waits for Enter when Firebase auto-setup fails, verses inside azkar notes use the Quran font and exact mushaf text, and more Arabic typos fixed.
+Adhans and notification tones added to the app, no more flicker in the azkar reminder sheet, Quran duaa cards trimmed to the dua words.

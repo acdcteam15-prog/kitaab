@@ -10,9 +10,9 @@ import com.pdfreader.app.prayer.PrayerTones
 import com.pdfreader.app.prayer.PrayerUi
 import com.pdfreader.app.quran.QTheme
 import com.pdfreader.app.quran.SheetItem
+import com.pdfreader.app.quran.showQuranChoices
 import com.pdfreader.app.quran.showQuranSheet
 import com.pdfreader.app.ui.base.L
-import com.pdfreader.app.ui.base.SheetDialog
 
 /**
  * The azkar reminders, controlled like the prayer alerts: for each one (morning, evening, before sleep, Friday) the person
@@ -37,68 +37,77 @@ internal object AzkarReminders {
         showQuranSheet(ctx, th, L.t("Azkar reminders", "تذكيرات الأذكار"), L.t("Tap a reminder to set its time, days and sound", "اضغط على تذكير لضبط وقته وأيامه وصوته"), items, grid = false)
     }
 
-    /** Everything for one reminder in one sheet; each row opens a short choice and the sheet comes back updated. */
+    /** Everything for one reminder in one sheet. Time, days and tone open as pages inside the same sheet, so nothing closes and re-opens. */
     private fun alertSheet(ctx: Context, th: QTheme, a: AzkarAlert) {
         val az = AzkarAlertStore(ctx)
         fun again() { PrayerScheduler.schedule(ctx); alertSheet(ctx, th, a) }
         val items = ArrayList<SheetItem>()
-        items += SheetItem(R.drawable.ic_q_bell, L.t("Reminder", "التذكير"), on(az.on(a))) { az.setOn(a, !az.on(a)); if (az.on(a)) ensureNotify(ctx); again() }
-        items += SheetItem(R.drawable.ic_q_clock, L.t("Time", "الوقت"), az.timeText(a)) { chooseTime(ctx, th, a) { again() } }
-        items += SheetItem(R.drawable.ic_q_history, L.t("Days", "الأيام"), az.daysText(a)) { chooseDays(ctx, a) { again() } }
-        items += SheetItem(R.drawable.ic_q_volume, L.t("Sound", "الصوت"), if (az.quiet(a)) L.t("Quiet (no sound or vibration)", "هادئ (بلا صوت أو اهتزاز)") else L.t("With a tone", "بنغمة")) { az.setQuiet(a, !az.quiet(a)); again() }
+        items += SheetItem(R.drawable.ic_q_bell, L.t("Reminder", "التذكير"), on(az.on(a))) { az.setOn(a, !az.on(a)); if (az.on(a)) ensureNotify(ctx); again() }.keep()
+        items += SheetItem(R.drawable.ic_q_clock, L.t("Time", "الوقت"), az.timeText(a)) { timePage(ctx, th, a) }.keep()
+        items += SheetItem(R.drawable.ic_q_history, L.t("Days", "الأيام"), az.daysText(a)) { daysPage(ctx, th, a) }.keep()
+        items += SheetItem(R.drawable.ic_q_volume, L.t("Sound", "الصوت"), if (az.quiet(a)) L.t("Quiet (no sound or vibration)", "هادئ (بلا صوت أو اهتزاز)") else L.t("With a tone", "بنغمة")) { az.setQuiet(a, !az.quiet(a)); again() }.keep()
         if (!az.quiet(a)) items += SheetItem(R.drawable.ic_q_play, L.t("Tone", "النغمة"),
-            PrayerTones.label(ctx, az.tone(a).ifEmpty { com.pdfreader.app.prayer.PrayerStore(ctx).preTone })) { chooseTone(ctx, a) { again() } }
-        items += SheetItem(R.drawable.ic_q_repeat, L.t("“Remind me later” button", "زر «ذكّرني لاحقًا»"), on(az.snooze(a)) + L.t(" · shows again after 10 min", " · يظهر بعد ١٠ دقائق")) { az.setSnooze(a, !az.snooze(a)); again() }
+            PrayerTones.label(ctx, az.tone(a).ifEmpty { com.pdfreader.app.prayer.PrayerStore(ctx).preTone })) { tonePage(ctx, th, a) }.keep()
+        items += SheetItem(R.drawable.ic_q_repeat, L.t("“Remind me later” button", "زر «ذكّرني لاحقًا»"), on(az.snooze(a)) + L.t(" · shows again after 10 min", " · يظهر بعد ١٠ دقائق")) { az.setSnooze(a, !az.snooze(a)); again() }.keep()
         items += SheetItem(R.drawable.ic_q_check, L.t("Send a test now", "إرسال تجربة الآن"), null) {
             ensureNotify(ctx)
             PrayerScheduler.fire(ctx, PrayerEvent(PrayerEvent.AZKAR_ALERT, Prayer.ISHA, System.currentTimeMillis(), a.id))
-        }
-        items += SheetItem(R.drawable.ic_q_back, L.t("Back to the list", "رجوع إلى القائمة"), null) { show(ctx, th) }
+        }.keep()
+        items += SheetItem(R.drawable.ic_q_back, L.t("Back to the list", "رجوع إلى القائمة"), null) { show(ctx, th) }.keep()
         showQuranSheet(ctx, th, a.title, az.summary(a), items, grid = false)
     }
 
-    private fun chooseTime(ctx: Context, th: QTheme, a: AzkarAlert, done: () -> Unit) {
+    private fun timePage(ctx: Context, th: QTheme, a: AzkarAlert) {
         val az = AzkarAlertStore(ctx)
-        val names = arrayOf(L.t("After a prayer", "بعد صلاة"), L.t("At a fixed time", "في وقت ثابت"))
-        SheetDialog.Builder(ctx).setTitle(L.t("Time", "الوقت")).setItems(names) { _, i ->
+        val names = listOf(L.t("After a prayer", "بعد صلاة"), L.t("At a fixed time", "في وقت ثابت"))
+        showQuranChoices(ctx, th, L.t("Time", "الوقت"), a.title, names, if (az.prayer(a) == null) 1 else 0, { i ->
             if (i == 1) {
+                // the clock is a small dialog over the sheet; the sheet stays where it is
                 val m = if (az.prayer(a) == null) az.minute(a) else 8 * 60
-                TimePickerDialog(ctx, { _, h, mi -> az.setTime(a, null, h * 60 + mi); az.setOn(a, true); ensureNotify(ctx); done() }, m / 60, m % 60, false).show()
-            } else {
-                val prayers = listOf(Prayer.FAJR, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA)
-                SheetDialog.Builder(ctx).setTitle(L.t("After which prayer?", "بعد أي صلاة؟"))
-                    .setSingleChoiceItems(prayers.map { it.label }.toTypedArray(), prayers.indexOf(az.prayer(a)).coerceAtLeast(0)) { d, k ->
-                        d.dismiss()
-                        val mins = intArrayOf(0, 5, 10, 15, 20, 30, 40, 60, 90, 120)
-                        SheetDialog.Builder(ctx).setTitle(L.t("How long after ${prayers[k].label}?", "بعد ${prayers[k].label} بكم؟"))
-                            .setSingleChoiceItems(mins.map { if (it == 0) L.t("Right at the prayer", "عند الصلاة مباشرة") else PrayerUi.ar(L.t("$it min", "$it دقيقة")) }.toTypedArray(),
-                                mins.indexOf(az.minute(a)).let { if (it < 0) 3 else it }) { d2, j ->
-                                d2.dismiss(); az.setTime(a, prayers[k], mins[j]); az.setOn(a, true); ensureNotify(ctx); done()
-                            }.setNegativeButton(L.t("Cancel", "إلغاء")) { _, _ -> done() }.show()
-                    }.setNegativeButton(L.t("Cancel", "إلغاء")) { _, _ -> done() }.show()
-            }
-        }.setNegativeButton(L.t("Cancel", "إلغاء")) { _, _ -> done() }.show()
+                TimePickerDialog(ctx, { _, h, mi ->
+                    az.setTime(a, null, h * 60 + mi); az.setOn(a, true); ensureNotify(ctx); PrayerScheduler.schedule(ctx); alertSheet(ctx, th, a)
+                }, m / 60, m % 60, false).show()
+            } else prayerPage(ctx, th, a)
+        }, { alertSheet(ctx, th, a) })
     }
 
-    private fun chooseDays(ctx: Context, a: AzkarAlert, done: () -> Unit) {
+    private fun prayerPage(ctx: Context, th: QTheme, a: AzkarAlert) {
+        val az = AzkarAlertStore(ctx)
+        val prayers = listOf(Prayer.FAJR, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA)
+        showQuranChoices(ctx, th, L.t("After which prayer?", "بعد أي صلاة؟"), a.title, prayers.map { it.label }, prayers.indexOf(az.prayer(a)),
+            { k -> minutesPage(ctx, th, a, prayers[k]) }, { timePage(ctx, th, a) })
+    }
+
+    private fun minutesPage(ctx: Context, th: QTheme, a: AzkarAlert, prayer: Prayer) {
+        val az = AzkarAlertStore(ctx)
+        val mins = intArrayOf(0, 5, 10, 15, 20, 30, 40, 60, 90, 120)
+        val cur = if (az.prayer(a) == prayer) mins.indexOf(az.minute(a)) else -1
+        showQuranChoices(ctx, th, L.t("How long after ${prayer.label}?", "بعد ${prayer.label} بكم؟"), a.title,
+            mins.map { if (it == 0) L.t("Right at the prayer", "عند الصلاة مباشرة") else PrayerUi.ar(L.t("$it min", "$it دقيقة")) }, cur,
+            { j -> az.setTime(a, prayer, mins[j]); az.setOn(a, true); ensureNotify(ctx); PrayerScheduler.schedule(ctx); alertSheet(ctx, th, a) },
+            { prayerPage(ctx, th, a) })
+    }
+
+    /** Each day is a row that ticks on tap and saves at once; no Save button, no second pop-up. */
+    private fun daysPage(ctx: Context, th: QTheme, a: AzkarAlert) {
         val az = AzkarAlertStore(ctx)
         val cur = az.days(a)
-        val checked = BooleanArray(7) { cur and (1 shl it) != 0 }
-        SheetDialog.Builder(ctx).setTitle(L.t("Days", "الأيام"))
-            .setMultiChoiceItems(Array(7) { AzkarAlertStore.dayName(it + 1) }, checked) { _, i, on -> checked[i] = on }
-            .setPositiveButton(L.t("Save", "حفظ")) { _, _ ->
-                var v = 0; for (i in 0 until 7) if (checked[i]) v = v or (1 shl i)
-                az.setDays(a, v); done()
-            }.setNegativeButton(L.t("Cancel", "إلغاء")) { _, _ -> done() }.show()
+        val items = ArrayList<SheetItem>()
+        for (i in 0 until 7) {
+            val isOn = cur and (1 shl i) != 0
+            items += SheetItem(0, AzkarAlertStore.dayName(i + 1), null) { az.setDays(a, cur xor (1 shl i)); daysPage(ctx, th, a) }.sel(isOn).keep()
+        }
+        items += SheetItem(R.drawable.ic_q_back, L.t("Back", "رجوع"), null) { PrayerScheduler.schedule(ctx); alertSheet(ctx, th, a) }.keep()
+        showQuranSheet(ctx, th, L.t("Days", "الأيام"), a.title, items, grid = false)
     }
 
-    private fun chooseTone(ctx: Context, a: AzkarAlert, done: () -> Unit) {
+    /** Tap a tone to hear it and choose it; Back returns to the reminder. */
+    private fun tonePage(ctx: Context, th: QTheme, a: AzkarAlert) {
         val az = AzkarAlertStore(ctx)
         val keys = PrayerTones.all.map { it.key }
-        var picked = keys.indexOf(az.tone(a).ifEmpty { com.pdfreader.app.prayer.PrayerStore(ctx).preTone }).coerceAtLeast(0)
-        SheetDialog.Builder(ctx).setTitle(L.t("Tone", "النغمة"))
-            .setSingleChoiceItems(PrayerTones.all.map { it.name }.toTypedArray(), picked) { _, i -> picked = i; PrayerTones.preview(ctx, keys[i]) }
-            .setPositiveButton(L.t("Select", "اختيار")) { _, _ -> PrayerTones.stopPreview(); az.setTone(a, keys[picked]); done() }
-            .setNegativeButton(L.t("Cancel", "إلغاء")) { _, _ -> PrayerTones.stopPreview(); done() }.show()
+        val cur = keys.indexOf(az.tone(a).ifEmpty { com.pdfreader.app.prayer.PrayerStore(ctx).preTone })
+        showQuranChoices(ctx, th, L.t("Tone", "النغمة"), a.title, PrayerTones.all.map { it.name }, cur,
+            { i -> az.setTone(a, keys[i]); PrayerTones.preview(ctx, keys[i]); tonePage(ctx, th, a) },
+            { PrayerTones.stopPreview(); PrayerScheduler.schedule(ctx); alertSheet(ctx, th, a) })
     }
 }

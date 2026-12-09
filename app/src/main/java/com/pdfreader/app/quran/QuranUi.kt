@@ -227,14 +227,36 @@ internal fun iconRes(ctx: Context, res: Int, desc: String, tint: Int, sizeDp: In
         setOnClickListener { onClick() }
     }
 
-internal class SheetItem(val icon: Int, val label: String, val value: String? = null, val onClick: () -> Unit)
-
 /**
- * A rounded bottom sheet. [grid] = tiles of icon + label, 3 per row; otherwise a list of rows.
- * Returns the dialog (already shown).
+ * One row or tile of a sheet. [keepOpen]: the sheet stays on screen after the tap (a switch that updates in place).
+ * [selected]: draws a check mark and the accent colour (used by the choice pages).
  */
-internal fun showQuranSheet(ctx: Context, th: QTheme, title: String, subtitle: String?, items: List<SheetItem>, grid: Boolean) {
-    val dlg = com.google.android.material.bottomsheet.BottomSheetDialog(ctx)
+internal class SheetItem(val icon: Int, val label: String, val value: String? = null, val onClick: () -> Unit) {
+    var keepOpen = false
+    var selected = false
+    fun keep() = apply { keepOpen = true }
+    fun sel(on: Boolean) = apply { selected = on }
+}
+
+/** The sheet that is on screen. A new sheet asked for from the same screen replaces its content in place instead of closing it and opening another. */
+internal class QuranSheetHost(val ctx: Context, val dlg: com.google.android.material.bottomsheet.BottomSheetDialog, val scroll: ScrollView) {
+    var gen = 0
+    private var pending: View? = null
+
+    /** Swaps the content with a short fade; the sheet itself never moves, so nothing flickers or overlaps. */
+    fun swap(v: View) {
+        pending = v; gen++
+        scroll.animate().cancel()
+        scroll.animate().alpha(0f).setDuration(60).withEndAction {
+            pending?.let { scroll.removeAllViews(); scroll.addView(it); scroll.scrollTo(0, 0); pending = null }
+            scroll.animate().alpha(1f).setDuration(120).start()
+        }.start()
+    }
+}
+
+private var liveSheet: QuranSheetHost? = null
+
+private fun buildSheetBox(ctx: Context, th: QTheme, title: String, subtitle: String?, items: List<SheetItem>, grid: Boolean, click: (SheetItem) -> Unit): View {
     val d = ctx.resources.displayMetrics.density
     val box = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
@@ -251,7 +273,6 @@ internal fun showQuranSheet(ctx: Context, th: QTheme, title: String, subtitle: S
     if (subtitle != null) box.addView(TextView(ctx).apply { text = subtitle; setTextColor(th.inkSoft); setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f); setPadding(0, (2 * d).toInt(), 0, 0) })
     box.addView(View(ctx), LinearLayout.LayoutParams(1, (12 * d).toInt()))
 
-    fun click(i: SheetItem): () -> Unit = { dlg.dismiss(); i.onClick() }
     if (grid) {
         items.chunked(3).forEach { rowItems ->
             val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
@@ -260,7 +281,7 @@ internal fun showQuranSheet(ctx: Context, th: QTheme, title: String, subtitle: S
                     orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
                     background = rounded(th.bg, 16f, ctx, th.inkSoft and 0x00FFFFFF or 0x33000000, 1f)
                     setPadding(0, (14 * d).toInt(), 0, (12 * d).toInt())
-                    setOnClickListener { click(item)() }
+                    setOnClickListener { click(item) }
                 }
                 tile.addView(android.widget.ImageView(ctx).apply { setImageResource(item.icon); setColorFilter(th.accent) },
                     LinearLayout.LayoutParams((26 * d).toInt(), (26 * d).toInt()))
@@ -280,22 +301,65 @@ internal fun showQuranSheet(ctx: Context, th: QTheme, title: String, subtitle: S
                 setPadding(0, (12 * d).toInt(), 0, (12 * d).toInt())
                 val tv = TypedValue()
                 if (ctx.theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true)) setBackgroundResource(tv.resourceId)
-                setOnClickListener { click(item)() }
+                setOnClickListener { click(item) }
             }
             if (item.icon != 0) row.addView(android.widget.ImageView(ctx).apply { setImageResource(item.icon); setColorFilter(th.accent) },
                 LinearLayout.LayoutParams((22 * d).toInt(), (22 * d).toInt()).apply { marginEnd = (16 * d).toInt() })
             val block = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-            block.addView(TextView(ctx).apply { text = item.label; setTextColor(th.ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f) })
+            block.addView(TextView(ctx).apply {
+                text = item.label; setTextColor(if (item.selected) th.accent else th.ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f)
+                if (item.selected) setTypeface(typeface, Typeface.BOLD)
+            })
             if (!item.value.isNullOrEmpty()) block.addView(TextView(ctx).apply { text = item.value; setTextColor(th.inkSoft); setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, (2 * d).toInt(), 0, 0) })
             row.addView(block, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            if (item.selected) row.addView(android.widget.ImageView(ctx).apply { setImageResource(R.drawable.ic_q_check); setColorFilter(th.accent) },
+                LinearLayout.LayoutParams((22 * d).toInt(), (22 * d).toInt()).apply { marginStart = (12 * d).toInt() })
             box.addView(row)
         }
     }
-    dlg.setContentView(ScrollView(ctx).apply { addView(box); isFillViewport = false })
+    return box
+}
+
+/** A tap: run the action; the sheet closes afterwards unless the action showed another sheet in it (or asked to stay open). */
+private fun tapSheetItem(host: QuranSheetHost, item: SheetItem) {
+    val g = host.gen
+    item.onClick()
+    if (!item.keepOpen) host.scroll.post { if (host.gen == g && host.dlg.isShowing) host.dlg.dismiss() }
+}
+
+/**
+ * A rounded bottom sheet. [grid] = tiles of icon + label, 3 per row; otherwise a list of rows.
+ * If a sheet is already open on this screen, its content is replaced in place (no closing and re-opening, no flicker).
+ */
+internal fun showQuranSheet(ctx: Context, th: QTheme, title: String, subtitle: String?, items: List<SheetItem>, grid: Boolean) {
+    val live = liveSheet?.takeIf { it.ctx === ctx && it.dlg.isShowing }
+    if (live != null) {
+        live.swap(buildSheetBox(ctx, th, title, subtitle, items, grid) { tapSheetItem(live, it) })
+        return
+    }
+    val dlg = com.google.android.material.bottomsheet.BottomSheetDialog(ctx)
+    val sv = ScrollView(ctx).apply { isFillViewport = false }
+    val host = QuranSheetHost(ctx, dlg, sv)
+    sv.addView(buildSheetBox(ctx, th, title, subtitle, items, grid) { tapSheetItem(host, it) })
+    dlg.setContentView(sv)
     dlg.setOnShowListener {
         dlg.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.setBackgroundColor(0)
         dlg.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
         dlg.behavior.skipCollapsed = true
     }
+    dlg.setOnDismissListener { if (liveSheet === host) liveSheet = null }
+    liveSheet = host
     dlg.show()
+}
+
+/**
+ * A short list of choices shown inside the open sheet (no new pop-up). Tapping one calls [onPick]; [onBack] is the "Back" row.
+ * [current] is the index to tick (or -1).
+ */
+internal fun showQuranChoices(ctx: Context, th: QTheme, title: String, subtitle: String?, labels: List<String>, current: Int,
+                              onPick: (Int) -> Unit, onBack: () -> Unit) {
+    val items = ArrayList<SheetItem>()
+    labels.forEachIndexed { i, l -> items += SheetItem(0, l, null) { onPick(i) }.sel(i == current).keep() }
+    items += SheetItem(R.drawable.ic_q_back, com.pdfreader.app.ui.base.L.t("Back", "رجوع"), null) { onBack() }.keep()
+    showQuranSheet(ctx, th, title, subtitle, items, grid = false)
 }

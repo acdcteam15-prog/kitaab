@@ -1,4 +1,4 @@
-# Booky — system and handover (version 1.31.0)
+# Booky — system and handover (version 1.32.0)
 
 Read this first when you start a new session on Booky. It says what the app is, how it is built and shipped, how the code is laid out,
 what Bader wants, the traps already hit, and what is open.
@@ -82,6 +82,7 @@ Delivered and **never built or run** since 1.15 (no build report received): 1.18
 1.21.3 (silent-letter sign), 1.21.4 (Home greeting no longer hidden by the intro animation), 1.22.0 (Notes page: search, colour filter, share a book as an HTML page; Quran word meanings by long-press, fetched once from api.quran.com and cached in `filesDir/quran_words`), 1.22.1 (silent-letter sign U+06DF is shown as U+06E0 in the King Fahd fonts, through `QuranFonts.fix`; Home spacing and tile polish; soft press on every MaterialButton in `Motion.enter`).
 1.22.2 (library loading shimmer via `ui/base/Shimmer.kt`, bookmark haptics).
 1.31.0 (verses inside azkar text are exact mushaf words between ﴿ ﴾ and are drawn by `quran/QuranSpans.kt` in the Quran-tab font; keep writing new verses this way; Setup-Kitaab.ps1 no longer waits for Enter when a google-services.json already exists; s_sleep «الأمن» typos fixed).
+1.32.0 (4 adhans `res/raw/adhan_*.mp3` via `PrayerAdhans` in PrayerTones.kt, stored as "raw:adhan_n" in `PrayerStore.adhanFile`; 7 tones `notif_*.mp3` in `PrayerTones.all`; `showQuranSheet` keeps one sheet per screen and swaps content in place (`QuranSheetHost`), choices are pages via `showQuranChoices`; do not open an AlertDialog from a sheet row; six duaa `q` cards trimmed).
 1.30.4 (Mushaf page number drawn beside the surah name in the header, MushafPageView.onDraw).
 1.30.3 (QuranFonts.fix swaps U+06ED for the Hafs font; all mentions of النووي removed from azkar JSON; s_clothes typo).
 1.30.2 (Home toolbar icons use kTextPrimary via ToolbarThemeOnPage; dua_quran/dua_sunnah/ruqya completed from the book, texts typed from a scanned PDF).
