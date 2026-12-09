@@ -78,6 +78,7 @@ class QuranHomeActivity : BaseActivity() {
         top.addView(iconRes(this, R.drawable.ic_q_back, L.t("Back", "رجوع"), th.ink) { finish() })
         top.addView(QuranUi.quranText(this, 27f).apply { text = L.t("The Holy Quran", "القرآن الكريم"); setTextColor(th.ink); setLineSpacing(0f, 1f); setPadding(P.dp(context, 6), 0, 0, 0) },
             QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        top.addView(iconRes(this, R.drawable.ic_q_repeat_one, L.t("Memorisation", "الحفظ"), th.accent) { MemorizeActivity.open(this) })
         top.addView(iconRes(this, R.drawable.ic_q_book, L.t("Reading", "القراءة"), th.accent) { chooseReading() })
         top.addView(iconRes(this, R.drawable.ic_q_play, L.t("Reciter", "القارئ"), th.accent) { chooseReciter() })
         root.addView(top)

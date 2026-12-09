@@ -18,6 +18,17 @@ class PrayerCalcTest {
         assertEquals("18:55", d.clock(Prayer.ISHA))
     }
 
+    @Test fun abuDhabiMatchesTheOfficialTableOfDecember2026() {
+        val table = mapOf(
+            9 to listOf("05:33", "06:51", "12:17", "15:15", "17:38", "18:56"),
+            11 to listOf("05:34", "06:52", "12:18", "15:16", "17:38", "18:57"),
+            13 to listOf("05:35", "06:54", "12:19", "15:16", "17:39", "18:57"))
+        for ((day, times) in table) {
+            val d = PrayerCalc.day(LocalDate.of(2026, 12, day), abuDhabi)
+            Prayer.values().forEachIndexed { i, p -> assertEquals("$day Dec ${p.name}", times[i], d.clock(p)) }
+        }
+    }
+
     @Test fun timesAreInOrderEveryDayOfTheYearInSeveralCities() {
         val cities = listOf(abuDhabi, PrayerSetup(21.3891, 39.8579, "Asia/Riyadh", "makkah"), PrayerSetup(51.5074, -0.1278, "Europe/London", "mwl"),
             PrayerSetup(-33.8688, 151.2093, "Australia/Sydney", "mwl"), PrayerSetup(40.7128, -74.0060, "America/New_York", "isna"))

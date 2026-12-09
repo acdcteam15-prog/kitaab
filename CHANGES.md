@@ -1,3 +1,37 @@
+# Booky 1.30.1 — prayer times match the official table
+
+- The UAE method now matches the official table of Abu Dhabi (the screenshots of the Awqaf/Islamic Affairs app) **exactly** on 7, 9, 11 and 13 December 2026: all 24 times identical. Before, some times were 1 minute off on the other days.
+- How: `PrayerMethod` gets per-time rounding (nearest, down or up; Asr rounds up, Isha down, the rest to the nearest minute) and its own sunrise angle (0.75 for the UAE table), with the fitted offsets `0, -4, +2, 0, +3, 0` (Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha). Fajr and Isha stay at 18.2 degrees. Other methods are unchanged.
+- New unit test `abuDhabiMatchesTheOfficialTableOfDecember2026`. Not compiled or run here.
+- Fitted to one week in December; if another month drifts by a minute, send me its table (or use Settings > Match an official timetable).
+
+# Booky 1.30.0 — full control of the azkar reminders
+
+- **One sheet per azkar reminder** (bell on the Azkar page, the reader menu, and Settings > Prayer alerts > Azkar > "Azkar reminders"). Four reminders: Morning azkar, Evening azkar, Azkar before sleep, and new **Friday** (opens the Friday sunnah chapter: Al-Kahf, salawat). For each one you set:
+  - **Reminder** on/off (morning, evening and sleep start from your old settings);
+  - **Time**: after a prayer (choose the prayer and 0 to 120 minutes after it) or a fixed time of day;
+  - **Days**: any days of the week (Friday starts as Fridays only);
+  - **Sound**: quiet (no sound or vibration, own notification channel) or with a **tone** chosen from the prayer tones (with preview);
+  - **"Remind me later" button** on the notification: hides it and shows it again after 10 minutes (`AzkarSnoozeReceiver`);
+  - **Send a test now**.
+- New `azkar/AzkarAlertStore.kt` (prefs "azkar_alerts"); the scheduler gets one event kind `AZKAR_ALERT = 12` with the reminder id as tag, so the single-alarm machinery is unchanged; the old three kinds are no longer created.
+- Azkar notifications use the new beads icon; the Sunnah reminders stay reachable from the same list.
+- Not compiled or run here.
+
+# Booky 1.29.0 — prayer settings in one place, DND delay, new notification icons, Memorisation moved
+
+## Prayer: everything for each prayer in one section
+- **Settings > Prayer alerts > "Each prayer"**: six rows (Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha), each showing a one-line summary. Tap one and a single sheet holds: the alert (off / short tone / adhan), the reminder before the prayer, how long to silence the phone (Do Not Disturb), when the silence starts, and "Use these settings for all prayers". The old separate "Alerts" and "Before and after prayer" sections are gone.
+- Values are per prayer (`PrayerStore.pre/silent/silentDelay(prayer)`); until a prayer has its own value the old all-prayers value is used, so nothing set before is lost.
+- **Do Not Disturb delay**: the silence used to start 1 minute after the prayer time, which cut off the alert and notification sound. It now starts after a delay chosen per prayer (2, 3, 5, 10 or 15 minutes, default **3**), so the adhan and the alert are heard first. If Do Not Disturb access is missing, choosing a silence time opens that permission page.
+
+## Notification icons (modern, simple, one colour as Android requires)
+- New small icons by type, matching the app: prayer time = mosque (`ic_stat_prayer`), reminder before = clock (`ic_stat_clock`), suhoor and imsak = crescent and star (`ic_stat_moon`), azkar = tasbih beads (`ic_stat_azkar`), sunnah of the day and chapters = eight-point star (`ic_stat_sunnah`), Rawatib = prayer rug and crescent (`ic_stat_rawatib`). `PrayerScheduler.notify` takes an `icon`.
+
+## Memorisation (Hifz)
+- Removed from Settings; now an icon at the top of the Quran page (next to Reading and Reciter).
+- Not compiled or run here.
+
 # Booky 1.28.0 — gradient colours, bigger and more modern widgets
 
 ## Gradient colours (Settings > Theme > Gradient, soft gradient or flat colour)

@@ -27,7 +27,13 @@ enum class Prayer(val ar: String, val isPrayer: Boolean) {
  * A calculation method: the sun's angle below the horizon for Fajr and Isha (or Isha a fixed time after Maghrib), and the small
  * per-time minute offsets a country's official table adds. [offsets] follows [Prayer] order.
  */
-class PrayerMethod(val id: String, val arName: String, val fajr: Double, val isha: Double, val ishaAfterMaghrib: Int, val offsets: IntArray) {
+class PrayerMethod(
+    val id: String, val arName: String, val fajr: Double, val isha: Double, val ishaAfterMaghrib: Int, val offsets: IntArray,
+    /** How each time is rounded to a minute ([Prayer] order): 0 nearest, 1 down, 2 up. Official tables differ per time. */
+    val rounding: IntArray = IntArray(6),
+    /** The sun's angle at sunrise (0.833 = standard; an official table may use a different one). */
+    val sunriseAngle: Double = 0.833
+) {
     val name: String get() = if (com.pdfreader.app.ui.base.L.isAr()) arName else when (id) {
         "uae" -> "UAE (General Authority of Islamic Affairs)"; "mwl" -> "Muslim World League"; "makkah" -> "Umm al-Qura (Makkah)"
         "egypt" -> "Egyptian General Authority of Survey"; "karachi" -> "University of Islamic Sciences, Karachi"; "isna" -> "North America (ISNA)"
@@ -36,9 +42,11 @@ class PrayerMethod(val id: String, val arName: String, val fajr: Double, val ish
 }
 
 object PrayerMethods {
-    // UAE: the official table (General Authority of Islamic Affairs); offsets fitted so Abu Dhabi on 7 Dec 2026 reads
-    // 05:32 06:50 12:16 15:15 17:37 18:55. Other days can be tuned with the calibration in the settings.
-    val uae = PrayerMethod("uae", "الإمارات (الهيئة العامة للشؤون الإسلامية)", 18.2, 18.2, 0, intArrayOf(0, -3, 2, 1, 3, -1))
+    // UAE: the official table (General Authority of Islamic Affairs / Awqaf app), Abu Dhabi. Fitted so the six times of
+    // 7, 9, 11 and 13 December 2026 match the table exactly: 05:32 06:50 12:16 15:15 17:37 18:55 / 05:33 06:51 12:17 15:15 17:38 18:56 /
+    // 05:34 06:52 12:18 15:16 17:38 18:57 / 05:35 06:54 12:19 15:16 17:39 18:57. Other months can be tuned with the calibration in the settings.
+    val uae = PrayerMethod("uae", "الإمارات (الهيئة العامة للشؤون الإسلامية)", 18.2, 18.2, 0, intArrayOf(0, -4, 2, 0, 3, 0),
+        rounding = intArrayOf(0, 0, 0, 2, 0, 1), sunriseAngle = 0.75)
     val mwl = PrayerMethod("mwl", "رابطة العالم الإسلامي", 18.0, 17.0, 0, intArrayOf(0, 0, 0, 0, 0, 0))
     val makkah = PrayerMethod("makkah", "أم القرى (مكة المكرمة)", 18.5, 0.0, 90, intArrayOf(0, 0, 0, 0, 0, 0))
     val egypt = PrayerMethod("egypt", "الهيئة المصرية العامة للمساحة", 19.5, 17.5, 0, intArrayOf(0, 0, 0, 0, 0, 0))
@@ -121,7 +129,7 @@ object PrayerCalc {
         val factor = if (s.hanafi) 2.0 else 1.0
         val asrAngle = -deg(atan(1.0 / (factor + tan(rad(abs(s.lat - asrDec))))))
         val fajrT = hourAngle(m.fajr, dec(5.0), s.lat)
-        val sunriseT = hourAngle(0.833, dec(6.0), s.lat)
+        val sunriseT = hourAngle(m.sunriseAngle, dec(6.0), s.lat)
         val asrT = hourAngle(asrAngle, asrDec, s.lat)
         val sunsetT = hourAngle(0.833, dec(18.0), s.lat)
         val ishaT = if (m.ishaAfterMaghrib > 0) Double.NaN else hourAngle(m.isha, dec(19.0), s.lat)
@@ -146,7 +154,8 @@ object PrayerCalc {
         val m = PrayerMethods.byId(s.methodId)
         val raw = rawHours(date, s, m)
         val out = IntArray(6) { i ->
-            val base = floor(raw[i] * 60.0 + 0.5).toInt()
+            val x = raw[i] * 60.0
+            val base = when (m.rounding[i]) { 1 -> floor(x).toInt(); 2 -> kotlin.math.ceil(x).toInt(); else -> floor(x + 0.5).toInt() }
             base + m.offsets[i] + (s.adjust.getOrElse(i) { 0 })
         }
         return DayTimes(date, out, s.zone)

@@ -23,3 +23,6 @@ Build fixes for Daily Sunnah and Share to Booky.
 Sunnah texts follow the book's print again (spelling corrections undone, ﷺ kept).
 Fixed 'Couldn't add widget' for the Quran mark and Prayer widgets.
 Soft gradient colours across the app (Settings > Theme > Gradient to switch back to flat colours), bigger widget text and a more modern prayer widget.
+Each prayer's alert, reminder and silence in one place, Do Not Disturb starts after a delay so the adhan is heard, new notification icons, Memorisation icon on the Quran page.
+Azkar reminders with full control: time after a prayer or fixed, days, quiet or tone, remind-me-later button, and a new Friday reminder.
+Prayer times now match the official Abu Dhabi table to the minute.

@@ -196,9 +196,6 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
                     }
                     .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
             }
-            card.valueRow(R.drawable.ic_q_repeat_one, L.t("Memorisation", "الحفظ"), L.t("Hide words, repeat, track what you know", "إخفاء الكلمات والتكرار وتتبع ما حفظته")) {
-                com.pdfreader.app.quran.MemorizeActivity.open(this)
-            }
             card.valueRow(R.drawable.ic_q_bell, L.t("Prayer alerts and calculation", "تنبيهات الصلاة وطريقة الحساب"), L.t("Method, adhan, location", "الطريقة والأذان والموقع")) {
                 startActivity(Intent(this, com.pdfreader.app.prayer.PrayerSettingsActivity::class.java))
             }

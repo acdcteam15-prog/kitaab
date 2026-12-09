@@ -69,6 +69,15 @@ class PrayerStore(ctx: Context) {
         get() = sp.getInt("silent", 0)
         set(v) = sp.edit().putInt("silent", v).apply()
 
+    // Per prayer (all in one sheet on the settings page). Until one is set for a prayer, the old all-prayers value is used.
+    fun pre(p: Prayer): Int = sp.getInt("pre_${p.ordinal}", preMinutes)
+    fun setPre(p: Prayer, v: Int) = sp.edit().putInt("pre_${p.ordinal}", v).apply()
+    fun silent(p: Prayer): Int = sp.getInt("silent_${p.ordinal}", silentMinutes)
+    fun setSilent(p: Prayer, v: Int) = sp.edit().putInt("silent_${p.ordinal}", v).apply()
+    /** Minutes after the prayer time before the phone goes silent, so the adhan and the alert are heard first (default 3). */
+    fun silentDelay(p: Prayer): Int = sp.getInt("silent_delay_${p.ordinal}", 3)
+    fun setSilentDelay(p: Prayer, v: Int) = sp.edit().putInt("silent_delay_${p.ordinal}", v.coerceIn(1, 30)).apply()
+
     /** The short tone used for "short tone" alerts, and the one for reminders (before a prayer, suhoor, imsak). See [PrayerTones]. */
     var alertTone: String
         get() = sp.getString("tone_alert", "chime") ?: "chime"

@@ -65,7 +65,64 @@ class PrayerSettingsActivity : BaseActivity() {
 
     private fun changed() { PrayerScheduler.schedule(this); render() }
 
-    private fun modeName(m: Int) = when (m) { PrayerMode.ADHAN -> L.t("Adhan", "الأذان"); PrayerMode.BEEP -> "نغمة قصيرة"; else -> L.t("None", "بدون") }
+    private fun modeName(m: Int) = when (m) { PrayerMode.ADHAN -> L.t("Adhan", "الأذان"); PrayerMode.BEEP -> L.t("Short tone", "نغمة قصيرة"); else -> L.t("None", "بدون") }
+    private fun mins(n: Int) = PrayerUi.ar(L.t("$n min", "$n دقيقة"))
+
+    /** "Adhan · reminder 10 min before · silent 15 min after 3 min" */
+    private fun prayerSummary(p: Prayer): String {
+        val parts = ArrayList<String>()
+        parts += modeName(store.mode(p))
+        if (store.mode(p) != PrayerMode.OFF && p.isPrayer) {
+            if (store.pre(p) > 0) parts += L.t("reminder ${mins(store.pre(p))} before", "تذكير قبلها بـ ${mins(store.pre(p))}")
+            if (store.silent(p) > 0) parts += L.t("silent ${mins(store.silent(p))} from ${mins(store.silentDelay(p))} after", "كتم ${mins(store.silent(p))} بعد ${mins(store.silentDelay(p))}")
+        }
+        return parts.joinToString(" · ")
+    }
+
+    /** Everything for one prayer in one sheet; each row opens a short choice and the sheet comes back updated. */
+    private fun prayerSheet(p: Prayer) {
+        fun back() { PrayerScheduler.schedule(this); render(); prayerSheet(p) }
+        fun pick(title: String, labels: List<String>, current: Int, onPick: (Int) -> Unit) {
+            com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(title)
+                .setSingleChoiceItems(labels.toTypedArray(), current) { d, i -> d.dismiss(); onPick(i); back() }
+                .setNegativeButton(L.t("Cancel", "إلغاء")) { _, _ -> prayerSheet(p) }.show()
+        }
+        val none = L.t("None", "بدون")
+        val items = ArrayList<com.pdfreader.app.quran.SheetItem>()
+        val modes = intArrayOf(PrayerMode.OFF, PrayerMode.BEEP, PrayerMode.ADHAN)
+        items += com.pdfreader.app.quran.SheetItem(com.pdfreader.app.R.drawable.ic_q_bell, L.t("Alert at prayer time", "التنبيه عند وقت الصلاة"), modeName(store.mode(p))) {
+            pick(L.t("Alert at prayer time", "التنبيه عند وقت الصلاة"), modes.map { modeName(it) }, modes.indexOf(store.mode(p)).coerceAtLeast(0)) { i -> store.setMode(p, modes[i]) }
+        }
+        if (p.isPrayer) {
+            val pres = intArrayOf(0, 5, 10, 15, 20, 30)
+            items += com.pdfreader.app.quran.SheetItem(com.pdfreader.app.R.drawable.ic_q_clock, L.t("Reminder before", "تذكير قبل الصلاة"), if (store.pre(p) == 0) none else mins(store.pre(p))) {
+                pick(L.t("Reminder before", "تذكير قبل الصلاة"), pres.map { if (it == 0) none else mins(it) }, pres.indexOf(store.pre(p)).coerceAtLeast(0)) { i -> store.setPre(p, pres[i]) }
+            }
+            val sil = intArrayOf(0, 5, 10, 15, 20, 30, 45, 60)
+            items += com.pdfreader.app.quran.SheetItem(com.pdfreader.app.R.drawable.ic_q_moon, L.t("Silence the phone for", "كتم الهاتف لمدة"),
+                (if (store.silent(p) == 0) none else mins(store.silent(p))) + if (store.silent(p) > 0 && !PrayerScheduler.hasPolicyAccess(this)) L.t(" · needs Do Not Disturb access", " · يحتاج إذن عدم الإزعاج") else "") {
+                pick(L.t("Silence the phone for", "كتم الهاتف لمدة"), sil.map { if (it == 0) none else mins(it) }, sil.indexOf(store.silent(p)).coerceAtLeast(0)) { i ->
+                    store.setSilent(p, sil[i])
+                    if (sil[i] > 0 && !PrayerScheduler.hasPolicyAccess(this)) {
+                        Toast.makeText(this, L.t("Allow Do Not Disturb access for Booky, then come back", "اسمح لـ Booky بالوصول إلى «عدم الإزعاج» ثم ارجع"), Toast.LENGTH_LONG).show()
+                        runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
+                    }
+                }
+            }
+            val delays = intArrayOf(2, 3, 5, 10, 15)
+            items += com.pdfreader.app.quran.SheetItem(com.pdfreader.app.R.drawable.ic_q_history, L.t("Silence starts after", "يبدأ الكتم بعد"), L.t("${mins(store.silentDelay(p))} (so the adhan is heard first)", "${mins(store.silentDelay(p))} (ليُسمع الأذان أولًا)")) {
+                pick(L.t("Silence starts after", "يبدأ الكتم بعد"), delays.map { mins(it) }, delays.indexOf(store.silentDelay(p)).let { if (it < 0) 1 else it }) { i -> store.setSilentDelay(p, delays[i]) }
+            }
+            items += com.pdfreader.app.quran.SheetItem(com.pdfreader.app.R.drawable.ic_q_copy, L.t("Use these settings for all prayers", "تطبيق هذه الإعدادات على كل الصلوات"), null) {
+                for (q in Prayer.values()) if (q.isPrayer && q != p) {
+                    store.setMode(q, store.mode(p)); store.setPre(q, store.pre(p)); store.setSilent(q, store.silent(p)); store.setSilentDelay(q, store.silentDelay(p))
+                }
+                back()
+            }
+        }
+        com.pdfreader.app.quran.showQuranSheet(this, th, p.label, prayerSummary(p), items, grid = false)
+    }
+
     private fun yes(b: Boolean) = if (b) L.t("Granted ✓", "ممنوح ✓") else L.t("Not granted", "غير ممنوح")
 
     private fun group(vararg views: View): LinearLayout {
@@ -112,22 +169,17 @@ class PrayerSettingsActivity : BaseActivity() {
         ))
         content.addView(PrayerUi.text(this, L.t("In Ramadan the prayer screen shows an iftar and imsak countdown, and Maghrib is called “Iftar” in alerts.", "في رمضان يظهر عدّاد الإفطار والإمساك في شاشة الصلاة، وتُسمّى صلاة المغرب «الإفطار» في التنبيهات."), 12f, th.inkSoft).apply { setPadding(PrayerUi.dp(context, 6), PrayerUi.dp(context, 6), PrayerUi.dp(context, 6), 0) })
 
-        // ── Alerts
-        content.addView(PrayerUi.section(this, th, L.t("Alerts", "التنبيهات")))
-        val modeRows = Prayer.values().map { p -> row(p.label, modeName(store.mode(p))) { chooseMode(p) } }
-        content.addView(group(*modeRows.toTypedArray()))
-        content.addView(PrayerUi.section(this, th, L.t("Before and after prayer", "قبل الصلاة وبعدها")))
-        content.addView(group(
-            row(L.t("Reminder before prayer", "تذكير قبل الصلاة"), if (store.preMinutes == 0) L.t("None", "بدون") else PrayerUi.ar(L.t("${store.preMinutes} min", "${store.preMinutes} دقيقة"))) { choosePre() },
-            row(L.t("Silence the phone after adhan", "كتم الهاتف بعد الأذان"), if (store.silentMinutes == 0) L.t("None", "بدون") else PrayerUi.ar(L.t("${store.silentMinutes} min", "${store.silentMinutes} دقيقة"))) { chooseSilent() }
-        ))
+        // ── Each prayer: alert, reminder and silence in one place
+        content.addView(PrayerUi.section(this, th, L.t("Each prayer", "كل صلاة")))
+        content.addView(group(*Prayer.values().map { p -> row(p.label, prayerSummary(p)) { prayerSheet(p) } }.toTypedArray()))
+        content.addView(PrayerUi.text(this, L.t("Tap a prayer to set its alert, the reminder before it, and when the phone goes silent (Do Not Disturb) after it.", "اضغط على الصلاة لضبط تنبيهها والتذكير قبلها ووقت كتم الهاتف («عدم الإزعاج») بعدها."), 12f, th.inkSoft).apply { setPadding(PrayerUi.dp(context, 6), PrayerUi.dp(context, 6), PrayerUi.dp(context, 6), 0) })
 
         // ── Azkar
         content.addView(PrayerUi.section(this, th, L.t("Azkar", "الأذكار")))
         content.addView(group(
-            row(L.t("Morning azkar reminder", "تذكير أذكار الصباح"), if (store.azkarMorning) L.t("On (40 min after Fajr)", "مفعّل (بعد الفجر بـ ٤٠ دقيقة)") else L.t("Off", "متوقف")) { store.azkarMorning = !store.azkarMorning; changed() },
-            row(L.t("Evening azkar reminder", "تذكير أذكار المساء"), if (store.azkarEvening) L.t("On (30 min after Asr)", "مفعّل (بعد العصر بـ ٣٠ دقيقة)") else L.t("Off", "متوقف")) { store.azkarEvening = !store.azkarEvening; changed() },
-            row(L.t("Azkar before sleep reminder", "تذكير أذكار النوم"), if (store.azkarSleep) L.t("On (${PrayerUi.ar("%02d:%02d".format(store.azkarSleepMinute / 60, store.azkarSleepMinute % 60))})", "مفعّل (${PrayerUi.ar("%02d:%02d".format(store.azkarSleepMinute / 60, store.azkarSleepMinute % 60))})") else L.t("Off", "متوقف")) { store.azkarSleep = !store.azkarSleep; changed() },
+            row(L.t("Azkar reminders", "تذكيرات الأذكار"), com.pdfreader.app.azkar.AzkarAlertStore.ALERTS.joinToString(" · ") { it.title.substringBefore(" (") + (if (com.pdfreader.app.azkar.AzkarAlertStore(this).on(it)) " ✓" else "") }) {
+                com.pdfreader.app.azkar.AzkarReminders.show(this, th)
+            },
             row(L.t("Open the azkar", "فتح الأذكار"), null) { com.pdfreader.app.azkar.AzkarActivity.open(this) }
         ))
 
