@@ -188,6 +188,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
                     Triple(online, pending, up)
                 }.collectLatest { (online, pending, up) ->
                     animateVisibility(binding.tvOfflineBanner, !online)
+                    binding.tvSyncStatus.visibility = if (pending > 0 || up.count > 0) View.VISIBLE else View.GONE
                     binding.tvSyncStatus.text = when {
                         up.count > 0 && !online -> L.t("⏸ ${up.count} upload(s) waiting for internet", "⏸ ${up.count} ملف بانتظار الإنترنت للرفع")
                         up.count > 0            -> uploadingLabel(up)
@@ -544,27 +545,20 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
         lifecycleScope.launch {
             val summary = progressRepo.getWeeklySummary(prefs)
             if (summary.pagesThisWeek > 0 || summary.minutesThisWeek > 0) {
-                binding.cardWeeklySummary.visibility = View.VISIBLE
+                binding.weekRow.visibility = View.VISIBLE
                 binding.tvWeekPages.text   = summary.pagesThisWeek.toString()
                 binding.tvWeekMinutes.text = summary.minutesThisWeek.toString()
                 binding.tvWeekDays.text    = summary.daysActive.toString()
                 weekPages = summary.pagesThisWeek
                 updateHeaderSubtitle()
             } else {
-                binding.cardWeeklySummary.visibility = View.GONE
+                binding.weekRow.visibility = View.GONE
             }
         }
     }
 
-    private fun updateStreakBanner() {
-        val streak = prefs.readingStreakDays
-        if (streak >= 2) {
-            binding.tvStreakBanner.visibility = View.VISIBLE
-            binding.tvStreakBanner.text = L.t("🔥 $streak-day streak", "🔥 $streak يومًا متتاليًا")
-        } else {
-            binding.tvStreakBanner.visibility = View.GONE
-        }
-    }
+    /** The streak now lives in the card's single line. */
+    private fun updateStreakBanner() = updateHeaderSubtitle()
 
     private val notifPermission = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
@@ -635,25 +629,19 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val parts = mutableListOf<String>()
         val reading = allBooks.count { (_, p) -> p != null && p.currentPage > 0 && !p.isFinished }
         if (reading > 0) parts += L.t("$reading in progress", "$reading قيد القراءة")
-        if (weekPages > 0) parts += L.t("$weekPages pages this week", "$weekPages صفحة هذا الأسبوع")
         if (finishedCount > 0) parts += L.t("$finishedCount finished", "$finishedCount منتهية")
+        val streak = prefs.readingStreakDays
+        if (streak >= 2) parts += L.t("🔥 $streak-day streak", "🔥 $streak يومًا متتاليًا")
         binding.tvHeaderSubtitle.text = if (parts.isEmpty()) L.t("What are we reading today?", "ماذا نقرأ اليوم؟") else parts.joinToString("  •  ")
     }
 
     private var finishedCount = 0
 
-    /** Goal ring, streak, this-week card and the shortcuts: all the reading summary lives on this page now. */
+    /** One summary card: goal ring, reading line (with streak), this week. Stats and Shelves are in the top menu. */
     private fun setupSummary() {
-        val ctx = this
         setupGoalRing()
         updateStreakBanner()
         loadWeeklySummary()
-        binding.chipStats.text = L.t("📊 Reading stats", "📊 إحصاءات القراءة")
-        binding.chipShelves.text = L.t("🗂 Shelves", "🗂 أرففي")
-        binding.chipFinished.text = L.t("🏆 Finished", "🏆 المنتهية")
-        binding.chipStats.setOnClickListener { startActivity(Intent(ctx, StatsActivity::class.java)) }
-        binding.chipShelves.setOnClickListener { startActivity(Intent(ctx, com.pdfreader.app.ui.shelves.ShelvesActivity::class.java)) }
-        binding.chipFinished.setOnClickListener { startActivity(Intent(ctx, FinishedShelfActivity::class.java)) }
     }
 
     // ── Recycler ──────────────────────────────────────────────────────────────
@@ -984,6 +972,8 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
         android.R.id.home    -> { finish(); true }
         R.id.action_refresh  -> { app.requestSync("menu-refresh"); loadBooks(); true }
         R.id.action_sort     -> { showSortDialog(); true }
+        R.id.action_stats    -> { startActivity(Intent(this, StatsActivity::class.java)); true }
+        R.id.action_shelves  -> { startActivity(Intent(this, com.pdfreader.app.ui.shelves.ShelvesActivity::class.java)); true }
         R.id.action_finished -> { startActivity(Intent(this, FinishedShelfActivity::class.java)); true }
         else -> super.onOptionsItemSelected(item)
     }

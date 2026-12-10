@@ -77,4 +77,6 @@
     <string name="ui_074">Settings</string>
     <string name="ui_075">Bookmark Page</string>
     <string name="ui_076">Reading options</string>
+    <string name="ui_lib_stats">Reading stats</string>
+    <string name="ui_lib_shelves">Shelves</string>
 </resources>

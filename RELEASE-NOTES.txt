@@ -1,5 +1,3 @@
-• الودجات: كل الودجات التسعة تتبع ثيم التطبيق وتدرّجه بالضبط، ولون الخط يتبدل بين الفاتح والداكن ليبقى واضحًا
-• تتحدث الودجات فورًا عند تغيير الثيم أو التدرج أو الوضع الفاتح/الداكن
+• الأمان: إيقاف النسخ الاحتياطي التلقائي لنظام أندرويد لبيانات التطبيق الخاصة (النسخ الاحتياطي إلى Google Drive داخل التطبيق يعمل كما هو)
 
-• Widgets: all nine widgets follow the app's theme and gradient exactly, and the text colour switches between light and dark so it stays readable
-• Widgets redraw as soon as you change the theme, the gradient or light / dark mode
+• Security: Android's automatic backup of the app's private data is switched off (the in-app Drive backup works as before)

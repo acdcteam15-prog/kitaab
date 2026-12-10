@@ -77,4 +77,6 @@
     <string name="ui_074">الإعدادات</string>
     <string name="ui_075">علامة للصفحة</string>
     <string name="ui_076">خيارات القراءة</string>
+    <string name="ui_lib_stats">إحصاءات القراءة</string>
+    <string name="ui_lib_shelves">أرففي</string>
 </resources>

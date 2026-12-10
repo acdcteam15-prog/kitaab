@@ -1,4 +1,4 @@
-# Booky — system and handover (version 1.40.0)
+# Booky — system and handover (version 1.40.1)
 
 Read this first when you start a new session on Booky. It says what the app is, how it is built and shipped, how the code is laid out,
 what Bader wants, the traps already hit, and what is open.

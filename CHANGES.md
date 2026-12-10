@@ -1,3 +1,9 @@
+# Booky 1.40.1 — security hardening
+
+- `AndroidManifest.xml`: `allowBackup="false"` (no `adb backup` / cloud auto-backup of private app data).
+- `.gitignore`: `*.log` and `firebase-debug.log` (the setup wizard's Firebase log had been committed; it shows the signed-in Google account email and local paths). Also delete `firebase-debug.log` from your project folder.
+- The same two changes are in GitHub pull request kitaab#17.
+
 # Booky 1.40.0 — widgets follow the app theme; GitHub Actions storage
 
 - **Widgets.** New `widget/WidgetTheme.kt`: builds a context with the app's colour theme and its light / dark choice (Settings > Appearance, not only the phone's), draws the same card gradient as the in-app cards (flat when gradients are off) at each widget's own size into a new `wBg` ImageView, and colours the texts by role (primary / secondary / accent) from `kTextPrimary`, `kTextSecondary`, `kAccent` / `kAccentDark` with a contrast check against the card, so text is dark on light themes and light on dark ones. All nine layouts are now a `FrameLayout` (same root id) holding `wBg` and the old content. Progress bars and the next-prayer pill follow the accent on Android 12+; older versions keep the gold from the layout. `WidgetTheme.refreshAll` runs when the theme, gradient or appearance changes and when the phone switches light / dark (`KitaabApplication.onConfigurationChanged`). Picker previews are unchanged.

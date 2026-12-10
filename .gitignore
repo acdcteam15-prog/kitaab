@@ -39,6 +39,6 @@ tools/**/__pycache__/
 *.pdf
 !guides/*.pdf
 
-# Tool logs: they hold local paths and the signed-in account's email
+# Tool logs: they hold local paths and the signed-in account email
 *.log
 firebase-debug.log
