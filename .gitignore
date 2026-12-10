@@ -38,3 +38,7 @@ tools/**/__pycache__/
 *.ocr.json
 *.pdf
 !guides/*.pdf
+
+# Tool logs: they hold local paths and the signed-in account's email
+*.log
+firebase-debug.log
