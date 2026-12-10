@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Home-screen widget, one line: countdown to the next prayer, then the five times (next one in gold) -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/wpRoot"
     android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Theme background (gradient of the chosen app theme), drawn by WidgetTheme -->
+    <ImageView android:id="@+id/wBg" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:contentDescription="@null" android:scaleType="fitXY"/>
+
+    <LinearLayout
+    android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_widget_quran"
     android:gravity="center_vertical"
     android:layoutDirection="rtl"
     android:orientation="horizontal"
@@ -39,7 +46,7 @@
             android:textStyle="bold"/>
     </LinearLayout>
 
-    <ImageView android:contentDescription="@null" android:layout_width="1dp" android:layout_height="28dp" android:background="#33FFFFFF"/>
+    <ImageView android:id="@+id/wpDiv" android:contentDescription="@null" android:layout_width="1dp" android:layout_height="28dp" android:background="#33FFFFFF"/>
 
     <TextView android:id="@+id/wp1" android:paddingTop="5dp" android:paddingBottom="5dp" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="14sp" android:textColor="#CCFFFFFF"/>
     <TextView android:id="@+id/wp2" android:paddingTop="5dp" android:paddingBottom="5dp" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="14sp" android:textColor="#CCFFFFFF"/>
@@ -47,3 +54,4 @@
     <TextView android:id="@+id/wp4" android:paddingTop="5dp" android:paddingBottom="5dp" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="14sp" android:textColor="#CCFFFFFF"/>
     <TextView android:id="@+id/wp5" android:paddingTop="5dp" android:paddingBottom="5dp" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="2" android:textSize="14sp" android:textColor="#CCFFFFFF"/>
 </LinearLayout>
+</FrameLayout>

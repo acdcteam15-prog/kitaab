@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Small widget: the next prayer (iftar / imsak in Ramadan) with a live countdown -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/wnRoot"
     android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Theme background (gradient of the chosen app theme), drawn by WidgetTheme -->
+    <ImageView android:id="@+id/wBg" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:contentDescription="@null" android:scaleType="fitXY"/>
+
+    <LinearLayout
+    android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_widget_quran"
     android:gravity="center"
     android:layoutDirection="rtl"
     android:orientation="vertical"
@@ -19,3 +26,4 @@
     <Chronometer android:id="@+id/wnChrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_marginTop="2dp" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold"/>
 </LinearLayout>
+</FrameLayout>

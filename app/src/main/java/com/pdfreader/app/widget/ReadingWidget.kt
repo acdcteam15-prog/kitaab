@@ -55,6 +55,7 @@ class ReadingWidget : AppWidgetProvider() {
             val progress = if (owner.isNotEmpty() && bookId.isNotEmpty())
                 AppDatabase.getInstance(context).progressDao().getProgress(bookId, owner) else null
 
+            val look = WidgetTheme.look(context)
             val views = RemoteViews(context.packageName, R.layout.widget_reading)
             if (progress != null && !progress.isFinished) {
                 views.setTextViewText(R.id.wTitle, prettyTitle(progress.bookName.ifEmpty { L.t("Your book", "كتابك") }))
@@ -83,7 +84,8 @@ class ReadingWidget : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widgetRoot, PendingIntent.getActivity(
                 context, 7, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
 
-            manager.updateAppWidget(ids, views)
+            WidgetTheme.finish(context, manager, ids, views, look, primary = intArrayOf(R.id.wTitle),
+                secondary = intArrayOf(R.id.wLabel, R.id.wPage), accent = intArrayOf(R.id.wToday), progress = intArrayOf(R.id.wProgress))
         }
     }
 }

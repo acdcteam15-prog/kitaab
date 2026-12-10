@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Home-screen widget: continue the Quran from the last mark -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/wqRoot"
     android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Theme background (gradient of the chosen app theme), drawn by WidgetTheme -->
+    <ImageView android:id="@+id/wBg" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:contentDescription="@null" android:scaleType="fitXY"/>
+
+    <LinearLayout
+    android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_widget_quran"
     android:gravity="center_vertical"
     android:layoutDirection="rtl"
     android:orientation="horizontal"
@@ -55,3 +62,4 @@
             android:textSize="16sp"/>
     </LinearLayout>
 </LinearLayout>
+</FrameLayout>

@@ -69,12 +69,14 @@ jobs:
       - name: Debug APK
         run: bash .github/gradle.sh assembleDebug
 
+      # The debug APK is only kept when you start this workflow by hand (it counts against the free 2 GB of Actions storage).
       - uses: actions/upload-artifact@v7
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: Booky-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
 
       - uses: actions/upload-artifact@v7
         if: failure()
@@ -82,4 +84,4 @@ jobs:
           name: test-reports
           path: app/build/reports/tests/
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 1

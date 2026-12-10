@@ -1,13 +1,5 @@
-• الصفحة الرئيسية: ست بطاقات متساوية في الحجم والشكل، اثنتان في كل صف
-• صفحة الصلاة: أسماء الصلوات لم تعد ملتصقة بحافة البطاقة
-• تصحيح الهمزة والألف المقصورة والتاء المربوطة في نصوص السنن (الأذان، الإقامة، إلى، أن، أو، إذا وغيرها)
-• سنن بعد الصلاة: سور الإخلاص والفلق والناس كاملة، لكل سورة بطاقة
-• حذف بطاقة سنن الإقامة الأولى وسطر «قال الحافظ» من سنن الذهاب إلى المسجد
-• حذف النغمات القديمة الإحدى عشرة وبقاء نغمات «إشعار ١–٧»
+• الودجات: كل الودجات التسعة تتبع ثيم التطبيق وتدرّجه بالضبط، ولون الخط يتبدل بين الفاتح والداكن ليبقى واضحًا
+• تتحدث الودجات فورًا عند تغيير الثيم أو التدرج أو الوضع الفاتح/الداكن
 
-• Home: six cards of equal size and shape, two per row
-• Prayer page: prayer names no longer touch the edge of the card
-• Fixed hamza, alif maqsura and taa marbuta in the sunnah texts (the adhan, the iqama, to, that, or, if and more)
-• Sunnah after the prayer: the full surahs Al-Ikhlas, Al-Falaq and An-Nas, one card each
-• Removed the first iqama sunnah card and the "Al-Hafiz said" line from going to the mosque
-• Removed the eleven old tones; the "Notification 1-7" tones stay
+• Widgets: all nine widgets follow the app's theme and gradient exactly, and the text colour switches between light and dark so it stays readable
+• Widgets redraw as soon as you change the theme, the gradient or light / dark mode

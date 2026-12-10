@@ -93,6 +93,7 @@ internal object AppearanceSheet {
                 setOnClickListener {
                     if (prefs.appearance != key) {
                         prefs.appearance = key
+                        com.pdfreader.app.widget.WidgetTheme.refreshAll(act)
                         closeSheet()
                         Themes.applyAppearance(act)      // rebuilds the open screens in the new mode
                     }
@@ -120,6 +121,7 @@ internal object AppearanceSheet {
                 setOnClickListener {
                     if (!chosen) {
                         prefs.colorTheme = e.key
+                        com.pdfreader.app.widget.WidgetTheme.refreshAll(act)
                         closeSheet()
                         act.recreate()
                     }
@@ -164,6 +166,7 @@ internal object AppearanceSheet {
                 setOnClickListener {
                     if (gradOn != value) {
                         com.pdfreader.app.utils.ReaderPrefs(act).gradients = value
+                        com.pdfreader.app.widget.WidgetTheme.refreshAll(act)
                         closeSheet()
                         act.recreate()
                     }

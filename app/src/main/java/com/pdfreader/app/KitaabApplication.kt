@@ -35,6 +35,12 @@ class KitaabApplication : Application() {
         maybeQuietUpdateCheck()
     }
 
+    /** The phone switched between light and dark: the widgets follow the app's theme, so redraw them. */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        runCatching { com.pdfreader.app.widget.WidgetTheme.refreshAll(this) }
+    }
+
     /** Looks for a new release at most every 6 hours when the app starts (no message when nothing is new). */
     private fun maybeQuietUpdateCheck() {
         val prefs = com.pdfreader.app.update.UpdatePrefs(this)

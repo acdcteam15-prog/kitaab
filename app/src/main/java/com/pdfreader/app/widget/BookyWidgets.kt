@@ -37,8 +37,6 @@ import java.time.LocalDate
 /** Shared helpers for the small home-screen widgets below. */
 internal object WidgetKit {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    const val GOLD = 0xFFD8B24A.toInt()
-    const val SOFT = 0xCCFFFFFF.toInt()
 
     /**
      * Loads a saved cover for a widget at the largest size that is still safe for the widget memory limit.
@@ -112,7 +110,8 @@ class NextPrayerWidget : AppWidgetProvider() {
             v.setChronometerCountDown(R.id.wnChrono, true)
             v.setChronometer(R.id.wnChrono, SystemClock.elapsedRealtime() + (at - now), null, true)
             v.setOnClickPendingIntent(R.id.wnRoot, PrayerScheduler.open(ctx))
-            manager.updateAppWidget(ids, v)
+            WidgetTheme.finish(ctx, manager, ids, v, WidgetTheme.look(ctx),
+                primary = intArrayOf(R.id.wnTime, R.id.wnChrono), secondary = intArrayOf(R.id.wnTag), accent = intArrayOf(R.id.wnName))
         }
     }
 }
@@ -145,15 +144,16 @@ class PrayerListWidget : AppWidgetProvider() {
             val names = intArrayOf(R.id.wl0Name, R.id.wl1Name, R.id.wl2Name, R.id.wl3Name, R.id.wl4Name)
             val times = intArrayOf(R.id.wl0Time, R.id.wl1Time, R.id.wl2Time, R.id.wl3Time, R.id.wl4Time)
             val chronos = intArrayOf(R.id.wl0Chrono, R.id.wl1Chrono, R.id.wl2Chrono, R.id.wl3Chrono, R.id.wl4Chrono)
+            val look = WidgetTheme.look(ctx)
             val v = RemoteViews(ctx.packageName, R.layout.widget_prayer_list)
             v.setTextViewText(R.id.wlHead, st.placeLabel)
             for ((i, p) in order.withIndex()) {
                 val isNext = p == next
                 v.setTextViewText(names[i], if (ramadan && p == Prayer.MAGHRIB) L.t("Maghrib · Iftar", "المغرب · الإفطار") else p.label)
                 v.setTextViewText(times[i], shownDay.clock(p))
-                v.setTextColor(names[i], if (isNext) WidgetKit.GOLD else WidgetKit.SOFT)
-                v.setTextColor(times[i], if (isNext) WidgetKit.GOLD else WidgetKit.SOFT)
-                v.setInt(rows[i], "setBackgroundColor", if (isNext) 0x33D8B24A else 0)
+                v.setTextColor(names[i], if (isNext) look.accent else look.secondary)
+                v.setTextColor(times[i], if (isNext) look.accent else look.secondary)
+                v.setInt(rows[i], "setBackgroundColor", if (isNext) look.soft else 0)
                 if (isNext) {
                     val at = if (today.millis(p) > now) today.millis(p) else PrayerCalc.day(date.plusDays(1), s).millis(p)
                     v.setViewVisibility(chronos[i], View.VISIBLE)
@@ -162,7 +162,7 @@ class PrayerListWidget : AppWidgetProvider() {
                 } else v.setViewVisibility(chronos[i], View.GONE)
             }
             v.setOnClickPendingIntent(R.id.wlRoot, PrayerScheduler.open(ctx))
-            manager.updateAppWidget(ids, v)
+            WidgetTheme.finish(ctx, manager, ids, v, look, secondary = intArrayOf(R.id.wlHead), accent = chronos)
         }
     }
 }
@@ -187,7 +187,8 @@ class StreakWidget : AppWidgetProvider() {
             v.setProgressBar(R.id.wsBar, 100, (today * 100 / goal).coerceIn(0, 100), false)
             v.setTextViewText(R.id.wsToday, if (today >= goal) L.t("✓ Today's goal done", "✓ أنجزت هدف اليوم") else L.t("Today $today of $goal pages", "اليوم ${PrayerUi.ar(today.toString())} من ${PrayerUi.ar(goal.toString())} صفحة"))
             v.setOnClickPendingIntent(R.id.wsRoot, WidgetKit.open(ctx, 11, Intent(ctx, HomeActivity::class.java)))
-            manager.updateAppWidget(ids, v)
+            WidgetTheme.finish(ctx, manager, ids, v, WidgetTheme.look(ctx), primary = intArrayOf(R.id.wsToday),
+                secondary = intArrayOf(R.id.wsLabel), accent = intArrayOf(R.id.wsStreak), progress = intArrayOf(R.id.wsBar))
         }
     }
 }
@@ -220,7 +221,8 @@ class AzkarWidget : AppWidgetProvider() {
             v.setProgressBar(R.id.waBar, 100, pct, false)
             v.setTextViewText(R.id.waDetail, lines.joinToString(" · "))
             v.setOnClickPendingIntent(R.id.waRoot, WidgetKit.open(ctx, 12, Intent(ctx, com.pdfreader.app.azkar.AzkarActivity::class.java)))
-            manager.updateAppWidget(ids, v)
+            WidgetTheme.finish(ctx, manager, ids, v, WidgetTheme.look(ctx), primary = intArrayOf(R.id.waDetail),
+                secondary = intArrayOf(R.id.waTitle), accent = intArrayOf(R.id.waPercent), progress = intArrayOf(R.id.waBar))
         }
     }
 }
@@ -257,7 +259,8 @@ class AyahWidget : AppWidgetProvider() {
             v.setTextViewText(R.id.wyRef, "${idx.label(g)} ۝")
             v.setTextViewText(R.id.wyLabel, com.pdfreader.app.ui.base.L.t("Ayah of the day", "آية اليوم"))
             v.setOnClickPendingIntent(R.id.wyRoot, WidgetKit.open(ctx, 12, Intent(ctx, TafsirActivity::class.java).putExtra(TafsirActivity.EXTRA_G, g)))
-            manager.updateAppWidget(ids, v)
+            WidgetTheme.finish(ctx, manager, ids, v, WidgetTheme.look(ctx), primary = intArrayOf(R.id.wyText),
+                secondary = intArrayOf(R.id.wyRef), accent = intArrayOf(R.id.wyLabel))
         }
     }
 }
@@ -298,7 +301,7 @@ class ShelfWidget : AppWidgetProvider() {
                 v.setOnClickPendingIntent(imgs[i], WidgetKit.open(ctx, 20 + i, intent))
             }
             v.setOnClickPendingIntent(R.id.wbRoot, WidgetKit.open(ctx, 19, Intent(ctx, HomeActivity::class.java)))
-            manager.updateAppWidget(ids, v)
+            WidgetTheme.finish(ctx, manager, ids, v, WidgetTheme.look(ctx), primary = titles)
         }
     }
 }

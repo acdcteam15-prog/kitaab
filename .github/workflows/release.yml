@@ -214,7 +214,7 @@ jobs:
             dist/patches.json
             dist/version.json
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 1
 
       # The release is made as a draft, gets ALL its files (APK, checksum, version.json, small update files) and only then
       # becomes public, so a phone never sees a release that is still missing files.
@@ -265,4 +265,4 @@ jobs:
         with:
           name: Booky-release-apk
           path: dist/*
-          retention-days: 30
+          retention-days: 1

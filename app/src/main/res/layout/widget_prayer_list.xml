@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Tall widget: the five prayer times; the next one is highlighted and shows the time left -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/wlRoot"
     android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Theme background (gradient of the chosen app theme), drawn by WidgetTheme -->
+    <ImageView android:id="@+id/wBg" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:contentDescription="@null" android:scaleType="fitXY"/>
+
+    <LinearLayout
+    android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_widget_quran"
     android:layoutDirection="rtl"
     android:orientation="vertical"
     android:padding="10dp">
@@ -58,3 +65,4 @@
             android:textColor="#CCFFFFFF" android:textSize="18sp"/>
     </LinearLayout>
 </LinearLayout>
+</FrameLayout>

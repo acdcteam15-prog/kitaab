@@ -42,6 +42,7 @@ class PrayerWidget : AppWidgetProvider() {
             val now = System.currentTimeMillis()
             val (p, at) = next(ctx, now)
             val shown = if (at > today.millis(Prayer.ISHA) && today.millis(Prayer.ISHA) <= now) PrayerCalc.day(date.plusDays(1), s) else today
+            val look = com.pdfreader.app.widget.WidgetTheme.look(ctx)
             val v = RemoteViews(ctx.packageName, R.layout.widget_prayer)
             v.setTextViewText(R.id.wpName, p.label)
             v.setChronometerCountDown(R.id.wpChrono, true)
@@ -50,11 +51,16 @@ class PrayerWidget : AppWidgetProvider() {
             val order = listOf(Prayer.FAJR, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA)
             for ((i, q) in order.withIndex()) {
                 v.setTextViewText(cols[i], q.label + "\n" + shown.clock(q))
-                v.setTextColor(cols[i], if (q == p) 0xFFD8B24A.toInt() else 0xCCFFFFFF.toInt())
-                v.setInt(cols[i], "setBackgroundResource", if (q == p) R.drawable.bg_widget_chip else 0)   // the next prayer sits in a soft gold pill
+                v.setTextColor(cols[i], if (q == p) look.accent else look.secondary)
+                // the next prayer sits in a soft pill of the theme's accent (Android 12 and later; older versions keep the gold pill)
+                if (q == p && android.os.Build.VERSION.SDK_INT >= 31) {
+                    v.setInt(cols[i], "setBackgroundResource", R.drawable.bg_widget_chip_tint)
+                    v.setColorStateList(cols[i], "setBackgroundTintList", android.content.res.ColorStateList.valueOf(look.soft))
+                } else v.setInt(cols[i], "setBackgroundResource", if (q == p) R.drawable.bg_widget_chip else 0)
             }
             v.setOnClickPendingIntent(R.id.wpRoot, PrayerScheduler.open(ctx))
-            manager.updateAppWidget(ids, v)
+            com.pdfreader.app.widget.WidgetTheme.finish(ctx, manager, ids, v, look, primary = intArrayOf(R.id.wpChrono),
+                accent = intArrayOf(R.id.wpName), dividers = intArrayOf(R.id.wpDiv))
         }
     }
 }

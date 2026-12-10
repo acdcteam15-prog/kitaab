@@ -39,6 +39,14 @@ class QuranMarkWidget : AppWidgetProvider() {
             scope.launch { render(app, manager, ids, onlyIfChanged = true) }
         }
 
+        /** Redraws now, even when what it shows is unchanged (the theme or light / dark changed). */
+        fun refreshNow(context: Context) {
+            val app = context.applicationContext
+            val manager = AppWidgetManager.getInstance(app)
+            val ids = manager.getAppWidgetIds(ComponentName(app, QuranMarkWidget::class.java))
+            if (ids.isNotEmpty()) scope.launch { render(app, manager, ids) }
+        }
+
         /** What the widget shows, as a key, so a page turn (which only moves the position) does not redraw it. */
         private fun keyOf(st: QuranState): String {
             val g = st.progressG()
@@ -64,9 +72,11 @@ class QuranMarkWidget : AppWidgetProvider() {
                 views.setTextViewText(R.id.wqTitle, "${idx.label(g)} · ${com.pdfreader.app.ui.base.L.t("p.", "ص")} ${ar(idx.pageOf(g))}")
                 views.setTextViewText(R.id.wqText, ayat.getOrNull(g)?.let { if (it.length > 90) it.take(90).trimEnd() + "…" else it } ?: "")
                 views.setInt(R.id.wqStrip, "setBackgroundColor", QuranMarks.argb(0))
+                val look = com.pdfreader.app.widget.WidgetTheme.look(context)
                 views.setOnClickPendingIntent(R.id.wqRoot, open(context, 8, Intent(context, QuranReaderActivity::class.java)
                     .putExtra(QuranReaderActivity.EXTRA_G, g)))
-                manager.updateAppWidget(ids, views)
+                com.pdfreader.app.widget.WidgetTheme.finish(context, manager, ids, views, look, primary = intArrayOf(R.id.wqTitle, R.id.wqText),
+                    accent = intArrayOf(R.id.wqLabel))
                 lastKey = key
             } catch (t: Throwable) {
                 // Never leave the widget blank or broken: show a plain button that opens the Quran
@@ -74,7 +84,10 @@ class QuranMarkWidget : AppWidgetProvider() {
                 views.setTextViewText(R.id.wqTitle, com.pdfreader.app.ui.base.L.t("Open the Quran", "افتح المصحف"))
                 views.setTextViewText(R.id.wqText, "")
                 views.setOnClickPendingIntent(R.id.wqRoot, open(context, 8, Intent(context, QuranHomeActivity::class.java)))
-                runCatching { manager.updateAppWidget(ids, views) }
+                runCatching {
+                    com.pdfreader.app.widget.WidgetTheme.finish(context, manager, ids, views, com.pdfreader.app.widget.WidgetTheme.look(context),
+                        primary = intArrayOf(R.id.wqTitle, R.id.wqText), accent = intArrayOf(R.id.wqLabel))
+                }
             }
         }
 

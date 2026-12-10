@@ -1,3 +1,20 @@
+# Booky 1.40.0 — widgets follow the app theme; GitHub Actions storage
+
+- **Widgets.** New `widget/WidgetTheme.kt`: builds a context with the app's colour theme and its light / dark choice (Settings > Appearance, not only the phone's), draws the same card gradient as the in-app cards (flat when gradients are off) at each widget's own size into a new `wBg` ImageView, and colours the texts by role (primary / secondary / accent) from `kTextPrimary`, `kTextSecondary`, `kAccent` / `kAccentDark` with a contrast check against the card, so text is dark on light themes and light on dark ones. All nine layouts are now a `FrameLayout` (same root id) holding `wBg` and the old content. Progress bars and the next-prayer pill follow the accent on Android 12+; older versions keep the gold from the layout. `WidgetTheme.refreshAll` runs when the theme, gradient or appearance changes and when the phone switches light / dark (`KitaabApplication.onConfigurationChanged`). Picker previews are unchanged.
+- **Actions storage.** `build.yml`: the debug APK is uploaded only on a manual run, kept 1 day; test reports 1 day. `release.yml`: artifacts kept 1 day (the APKs people download live in the Release, which does not count). New `cleanup.yml`: every Sunday deletes artifacts older than 1 day and finished runs older than 7 days (also runnable by hand).
+- Not compiled or run here.
+
+# Booky 1.39.1 — after-salah cleanup
+
+- `s_after_salah.json`: cards 16–19 (the fruits-of-the-sunnah lines) removed; the list now has 15 cards and ends with the "500 trees in Paradise" card.
+- `sleep.json`: a copy of that card added as the last card of أذكار النوم (20 cards).
+
+# Booky 1.39.0 — one simple card on the Library screen
+
+- **Library.** `activity_library.xml`: the hero card, the sync and streak pills, the three shortcut chips and the separate "this week" card are replaced by ONE card (`cardWeeklySummary`): the reading line («N قيد القراءة • N منتهية • 🔥 streak») with the daily goal ring (tap to change goal), the three week numbers (shown only when there is activity) and the sync line (shown only when changes or uploads are waiting).
+- **Menu.** «إحصاءات القراءة» and «أرففي» are now items in the library's top menu (`menu_library.xml`, strings `ui_lib_stats`, `ui_lib_shelves`); Finished keeps its trophy button.
+- `LibraryActivity.kt`, `Motion.kt` (removed the chip press animation). Not compiled or run here.
+
 # Booky 1.38.0 — equal home cards, prayer names, blue marks, hamza, full surahs, old tones removed
 
 - **Home.** `activity_home.xml`: the four tall tiles and the two wide cards are now six identical tiles, two per row (Library, Quran / Azkar, Prayer / Daily Sunnah, Duaa), all `minHeight` 168dp, same corners, chip, title and up to three lines of text. Sunnah and Duaa subtitles were shortened (`HomeActivity.kt`) so they fit a half-width tile.
