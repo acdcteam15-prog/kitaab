@@ -91,10 +91,13 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
     companion object {
         /** Widget / reminder tap: open the last book straight away. */
         const val EXTRA_OPEN_LAST = "open_last"
+        /** Shelf widget tap: open this exact book straight away. */
+        const val EXTRA_OPEN_BOOK_ID = "open_book_id"
         private const val THIRTY_DAYS = 30L * 24 * 60 * 60 * 1000
     }
 
     private var pendingOpenLast = false
+    private var pendingOpenBookId: String? = null
 
     private val app get() = application as KitaabApplication
 
@@ -112,6 +115,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         setupHeader()
         setupTiles()
         pendingOpenLast = intent.getBooleanExtra(EXTRA_OPEN_LAST, false)
+        pendingOpenBookId = intent.getStringExtra(EXTRA_OPEN_BOOK_ID)
         setupSwipeRefresh()
         setupContinueReading()
         applyAutoNightMode()
@@ -457,6 +461,14 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     /** Widget / reminder tap: open the last book straight away. */
     private fun tryOpenLast() {
+        val wanted = pendingOpenBookId
+        if (wanted != null) {
+            allBooks.find { it.first.id == wanted }?.let {
+                pendingOpenBookId = null; pendingOpenLast = false
+                openBook(it.first, it.second)
+            }
+            return
+        }
         if (!pendingOpenLast) return
         allBooks.find { it.first.id == prefs.lastOpenedBookId && it.first.localPath != null }?.let {
             pendingOpenLast = false
@@ -466,7 +478,12 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.getBooleanExtra(EXTRA_OPEN_LAST, false)) {
+        setIntent(intent)
+        val id = intent.getStringExtra(EXTRA_OPEN_BOOK_ID)
+        if (id != null) {
+            pendingOpenBookId = id
+            if (allBooks.isNotEmpty()) tryOpenLast()
+        } else if (intent.getBooleanExtra(EXTRA_OPEN_LAST, false)) {
             pendingOpenLast = true
             if (allBooks.isNotEmpty()) tryOpenLast()
         }

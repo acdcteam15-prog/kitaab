@@ -45,22 +45,39 @@ class PrayerWidget : AppWidgetProvider() {
             val look = com.pdfreader.app.widget.WidgetTheme.look(ctx)
             val v = RemoteViews(ctx.packageName, R.layout.widget_prayer)
             v.setTextViewText(R.id.wpName, p.label)
+            v.setTextViewText(R.id.wpLeft, com.pdfreader.app.ui.base.L.t("remaining", "متبقي"))
             v.setChronometerCountDown(R.id.wpChrono, true)
             v.setChronometer(R.id.wpChrono, SystemClock.elapsedRealtime() + (at - now), null, true)
-            val cols = intArrayOf(R.id.wp1, R.id.wp2, R.id.wp3, R.id.wp4, R.id.wp5)
+            val cells = intArrayOf(R.id.wpc1, R.id.wpc2, R.id.wpc3, R.id.wpc4, R.id.wpc5)
+            val names = intArrayOf(R.id.wp1, R.id.wp2, R.id.wp3, R.id.wp4, R.id.wp5)
+            val times = intArrayOf(R.id.wp1t, R.id.wp2t, R.id.wp3t, R.id.wp4t, R.id.wp5t)
             val order = listOf(Prayer.FAJR, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA)
+            // text on the filled pill: dark on a light accent, white on a dark one
+            val onAccent = if (androidx.core.graphics.ColorUtils.calculateLuminance(look.accent) > 0.5) 0xFF1B1B1F.toInt() else 0xFFFFFFFF.toInt()
+            val rest = ArrayList<Int>(); val restTimes = ArrayList<Int>()
             for ((i, q) in order.withIndex()) {
-                v.setTextViewText(cols[i], q.label + "\n" + shown.clock(q))
-                v.setTextColor(cols[i], if (q == p) look.accent else look.secondary)
-                // the next prayer sits in a soft pill of the theme's accent (Android 12 and later; older versions keep the gold pill)
-                if (q == p && android.os.Build.VERSION.SDK_INT >= 31) {
-                    v.setInt(cols[i], "setBackgroundResource", R.drawable.bg_widget_chip_tint)
-                    v.setColorStateList(cols[i], "setBackgroundTintList", android.content.res.ColorStateList.valueOf(look.soft))
-                } else v.setInt(cols[i], "setBackgroundResource", if (q == p) R.drawable.bg_widget_chip else 0)
+                v.setTextViewText(names[i], q.label)
+                v.setTextViewText(times[i], shown.clock(q))
+                val isNext = q == p
+                if (isNext && android.os.Build.VERSION.SDK_INT >= 31) {
+                    // the next prayer is a filled pill in the theme's accent
+                    v.setInt(cells[i], "setBackgroundResource", R.drawable.bg_widget_cell)
+                    v.setColorStateList(cells[i], "setBackgroundTintList", android.content.res.ColorStateList.valueOf(look.accent))
+                    v.setTextColor(names[i], onAccent); v.setTextColor(times[i], onAccent)
+                } else if (isNext) {
+                    v.setInt(cells[i], "setBackgroundResource", R.drawable.bg_widget_chip)
+                    v.setTextColor(names[i], look.accent); v.setTextColor(times[i], look.accent)
+                } else {
+                    if (android.os.Build.VERSION.SDK_INT >= 31) {
+                        v.setInt(cells[i], "setBackgroundResource", R.drawable.bg_widget_cell)
+                        v.setColorStateList(cells[i], "setBackgroundTintList", android.content.res.ColorStateList.valueOf(look.divider))
+                    } else v.setInt(cells[i], "setBackgroundResource", 0)
+                    rest.add(names[i]); restTimes.add(times[i])
+                }
             }
             v.setOnClickPendingIntent(R.id.wpRoot, PrayerScheduler.open(ctx))
-            com.pdfreader.app.widget.WidgetTheme.finish(ctx, manager, ids, v, look, primary = intArrayOf(R.id.wpChrono),
-                accent = intArrayOf(R.id.wpName), dividers = intArrayOf(R.id.wpDiv))
+            com.pdfreader.app.widget.WidgetTheme.finish(ctx, manager, ids, v, look, primary = restTimes.toIntArray() + intArrayOf(R.id.wpChrono),
+                secondary = rest.toIntArray() + intArrayOf(R.id.wpLeft), accent = intArrayOf(R.id.wpName), dividers = intArrayOf(R.id.wpDiv))
         }
     }
 }

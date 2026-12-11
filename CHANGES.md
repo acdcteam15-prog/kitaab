@@ -1,3 +1,11 @@
+# Booky 1.40.2 — search dots, widget book tap, prayer widgets
+
+- **Search dots.** `QuranHomeActivity.runSearch` showed the raw verse, so the King Fahd fonts drew U+06DF as a dotted ring with a black dot (e.g. «استقاموا●»). The text now goes through `QuranFonts.fix` (same length, so the highlight ranges are unchanged), as the reader's search already did.
+- **Shelf widget.** Each cover now sends `HomeActivity.EXTRA_OPEN_BOOK_ID` (new). `HomeActivity` keeps `pendingOpenBookId`, handled in `tryOpenLast` after the books load and in `onNewIntent` (which now also calls `setIntent`). Before, the tap only opened Home.
+- **Next-prayer widget (small).** `widget_next_prayer.xml`: five rows with weights; every text uses `autoSizeTextType="uniform"`, so the countdown (the largest), the name, the time and the labels shrink instead of being cut. New `wnLeft` label «متبقي» under the countdown.
+- **Prayer-times widget (wide).** `widget_prayer.xml` redrawn: left block = name, big countdown, «متبقي»; five pills, each with the name (13sp) and the time (17sp bold, both auto-sized) in two views (`wp1`…`wp5`, `wp1t`…`wp5t`, pill `wpc1`…`wpc5`). New `bg_widget_cell.xml`. On Android 12+ the pills are tinted with the theme (soft) and the next prayer is filled with the accent colour with dark or white text by contrast; older versions keep the gold chip. Previews updated.
+- Not compiled or run here.
+
 # Booky 1.40.1 — security hardening
 
 - `AndroidManifest.xml`: `allowBackup="false"` (no `adb backup` / cloud auto-backup of private app data).

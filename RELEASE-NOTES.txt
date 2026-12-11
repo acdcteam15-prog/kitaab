@@ -1,3 +1,9 @@
-• الأمان: إيقاف النسخ الاحتياطي التلقائي لنظام أندرويد لبيانات التطبيق الخاصة (النسخ الاحتياطي إلى Google Drive داخل التطبيق يعمل كما هو)
+• البحث في القرآن: اختفت النقاط السوداء من نتائج البحث في الصفحة الرئيسية للقرآن
+• أداة الأرفف: الضغط على غلاف كتاب يفتحه مباشرة
+• أداة الصلاة القادمة: عدّاد تنازلي كبير وواضح مع كلمة «متبقي» وخطوط تتكيّف مع الحجم فلا يُقطع شيء
+• أداة أوقات الصلاة: تصميم أحدث بأزرار ناعمة، والصلاة القادمة بلون التطبيق، وخطوط أكبر
 
-• Security: Android's automatic backup of the app's private data is switched off (the in-app Drive backup works as before)
+• Quran search: the black dots are gone from the search results on the Quran home screen
+• Shelf widget: tapping a book cover opens that book directly
+• Next-prayer widget: a big, clear countdown with a "remaining" label; texts shrink to fit so nothing is cut off
+• Prayer-times widget: a more modern design with soft pills, the next prayer filled in the app colour, and bigger fonts

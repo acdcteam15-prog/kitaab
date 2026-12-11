@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Small widget: the next prayer (iftar / imsak in Ramadan) with a live countdown -->
+<!-- Small widget: the next prayer (iftar / imsak in Ramadan) with its time and a big live countdown. Every text shrinks to fit, so nothing is cut off. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/wnRoot"
     android:layout_width="match_parent"
@@ -15,15 +15,21 @@
     android:gravity="center"
     android:layoutDirection="rtl"
     android:orientation="vertical"
-    android:padding="10dp">
-
-    <TextView android:id="@+id/wnTag" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:textColor="#B3FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
-    <TextView android:id="@+id/wnName" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:textColor="#D8B24A" android:textSize="26sp" android:textStyle="bold"/>
-    <TextView android:id="@+id/wnTime" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:textColor="#FFFFFF" android:textSize="18sp"/>
-    <Chronometer android:id="@+id/wnChrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_marginTop="2dp" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold"/>
+    android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="8dp" android:paddingBottom="8dp">
+    <TextView android:id="@+id/wnTag" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:maxLines="1"
+        android:includeFontPadding="false" android:textColor="#B3FFFFFF" android:textSize="13sp" android:textStyle="bold"
+        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="0.5sp"/>
+    <TextView android:id="@+id/wnName" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="2" android:gravity="center" android:maxLines="1"
+        android:includeFontPadding="false" android:textColor="#D8B24A" android:textSize="26sp" android:textStyle="bold"
+        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp" android:autoSizeMaxTextSize="26sp" android:autoSizeStepGranularity="0.5sp"/>
+    <TextView android:id="@+id/wnTime" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.3" android:gravity="center" android:maxLines="1"
+        android:includeFontPadding="false" android:textColor="#FFFFFF" android:textSize="16sp"
+        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="16sp" android:autoSizeStepGranularity="0.5sp"/>
+    <Chronometer android:id="@+id/wnChrono" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="2.4" android:gravity="center" android:maxLines="1"
+        android:includeFontPadding="false" android:textColor="#FFFFFF" android:textSize="34sp" android:textStyle="bold"
+        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="34sp" android:autoSizeStepGranularity="0.5sp"/>
+    <TextView android:id="@+id/wnLeft" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:maxLines="1"
+        android:includeFontPadding="false" android:textColor="#B3FFFFFF" android:textSize="12sp"
+        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="0.5sp"/>
 </LinearLayout>
 </FrameLayout>

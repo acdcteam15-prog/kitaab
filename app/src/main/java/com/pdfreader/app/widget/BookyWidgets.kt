@@ -107,11 +107,12 @@ class NextPrayerWidget : AppWidgetProvider() {
                 v.setTextViewText(R.id.wnName, p.label)
                 v.setTextViewText(R.id.wnTime, shown.clock(p))
             }
+            v.setTextViewText(R.id.wnLeft, L.t("remaining", "متبقي"))
             v.setChronometerCountDown(R.id.wnChrono, true)
             v.setChronometer(R.id.wnChrono, SystemClock.elapsedRealtime() + (at - now), null, true)
             v.setOnClickPendingIntent(R.id.wnRoot, PrayerScheduler.open(ctx))
             WidgetTheme.finish(ctx, manager, ids, v, WidgetTheme.look(ctx),
-                primary = intArrayOf(R.id.wnTime, R.id.wnChrono), secondary = intArrayOf(R.id.wnTag), accent = intArrayOf(R.id.wnName))
+                primary = intArrayOf(R.id.wnTime, R.id.wnChrono), secondary = intArrayOf(R.id.wnTag, R.id.wnLeft), accent = intArrayOf(R.id.wnName))
         }
     }
 }
@@ -297,7 +298,7 @@ class ShelfWidget : AppWidgetProvider() {
                 if (thumb.exists()) {
                     WidgetKit.cover(thumb, 300)?.let { v.setImageViewBitmap(imgs[i], it) }   // 3 covers of about 0.5 MB each stay under the widget limit
                 }
-                val intent = Intent(ctx, HomeActivity::class.java).putExtra(HomeActivity.EXTRA_OPEN_LAST, false)
+                val intent = Intent(ctx, HomeActivity::class.java).putExtra(HomeActivity.EXTRA_OPEN_BOOK_ID, b.bookId)
                 v.setOnClickPendingIntent(imgs[i], WidgetKit.open(ctx, 20 + i, intent))
             }
             v.setOnClickPendingIntent(R.id.wbRoot, WidgetKit.open(ctx, 19, Intent(ctx, HomeActivity::class.java)))

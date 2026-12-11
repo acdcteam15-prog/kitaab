@@ -252,7 +252,7 @@ class QuranHomeActivity : BaseActivity() {
             val accent = QuranUi.color(this@QuranHomeActivity, R.attr.kAccent)
             val hlc = (accent and 0x00FFFFFF) or 0x66000000
             adapter.rows = listOf(head) + hits.map { g ->
-                val t = android.text.SpannableStringBuilder(ayat[g])
+                val t = android.text.SpannableStringBuilder(com.pdfreader.app.quran.QuranFonts.fix(this@QuranHomeActivity, ayat[g]))
                 for (r in ArabicText.highlight(ayat[g], QuranData.searchLine(this@QuranHomeActivity, g), q, wholeWord))
                     t.setSpan(android.text.style.BackgroundColorSpan(hlc), r.first, r.last + 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 QRow(idx.label(g), t, L.t("p. ${idx.pageOf(g)}", "ص ${ar(idx.pageOf(g))}"), quranSubtitle = true) { QuranReaderActivity.open(this@QuranHomeActivity, g) }
