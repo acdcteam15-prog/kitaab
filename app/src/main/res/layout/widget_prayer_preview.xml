@@ -28,8 +28,6 @@
             android:includeFontPadding="false" android:textColor="#FFFFFF" android:textSize="28sp" android:textStyle="bold"
             android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="28sp" android:autoSizeStepGranularity="0.5sp"/>
 
-        <TextView android:id="@+id/wpLeft" android:text="متبقي" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1"
-            android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="11sp"/>
     </LinearLayout>
 
     <ImageView android:id="@+id/wpDiv" android:contentDescription="@null" android:layout_width="1dp" android:layout_height="32dp" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" android:background="#33FFFFFF"/>

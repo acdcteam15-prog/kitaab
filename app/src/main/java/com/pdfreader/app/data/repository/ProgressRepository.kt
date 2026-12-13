@@ -91,11 +91,35 @@ class ProgressRepository(private val context: Context) {
                 if (pushed > 0 || updated > 0)
                     logEvent(ownerName, "SYNC", detail = "$reason — sent $pushed, received $updated")
                 updated
+            } catch (e: java.util.concurrent.CancellationException) {
+                throw e   // a job that was stopped (network change, app closed) is not a failure and is not logged as one
             } catch (e: Exception) {
-                logEvent(ownerName, "ERROR", detail = "$reason — ${e.javaClass.simpleName}: ${e.message?.take(120)}")
+                if (isTransientNetwork(e)) {
+                    // no working internet (DNS, timeout, dropped connection): one calm line every half hour, then it retries by itself
+                    val now = System.currentTimeMillis()
+                    if (now - lastNetNoteAt > 30 * 60_000L) {
+                        lastNetNoteAt = now
+                        logEvent(ownerName, "SYNC", bookName = com.pdfreader.app.ui.base.L.t("Waiting for internet", "بانتظار الإنترنت"),
+                            detail = "$reason — " + com.pdfreader.app.ui.base.L.t("no connection to Google yet, will retry", "لا اتصال بخوادم Google الآن، ستُعاد المحاولة تلقائيًا"))
+                    }
+                } else {
+                    logEvent(ownerName, "ERROR", detail = "$reason — ${e.javaClass.simpleName}: ${e.message?.take(120)}")
+                }
                 throw e
             }
         }
+    }
+
+    /** Connection trouble rather than a bug: unreachable host / DNS, timeout, reset, TLS drop. */
+    private fun isTransientNetwork(e: Throwable): Boolean {
+        var t: Throwable? = e
+        var depth = 0
+        while (t != null && depth++ < 5) {
+            if (t is java.net.UnknownHostException || t is java.net.SocketTimeoutException || t is java.net.ConnectException ||
+                t is java.net.SocketException || t is javax.net.ssl.SSLException || t is java.io.InterruptedIOException) return true
+            t = t.cause
+        }
+        return false
     }
 
     /** Push only (used right after a local change). Throws on failure so callers can reschedule. */
@@ -661,6 +685,7 @@ class ProgressRepository(private val context: Context) {
         private const val TAG = "SYNC_DEBUG"
         /** ONE lock for every Drive read/write in the process. */
         private val syncMutex = Mutex()
+        @Volatile private var lastNetNoteAt = 0L
         private val bgScope   = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         private val _remotePosition = MutableSharedFlow<RemotePosition>(extraBufferCapacity = 8)
     }

@@ -70,6 +70,8 @@ class KitaabApplication : Application() {
             appScope.launch {
                 try {
                     ProgressRepository(this@KitaabApplication).syncNow(owner, reason)
+                } catch (e: java.util.concurrent.CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     Log.e(TAG, "Sync ($reason) failed: ${e.message} — scheduling worker")
                     SyncWorker.schedule(this@KitaabApplication)

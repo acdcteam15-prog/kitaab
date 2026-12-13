@@ -23,6 +23,8 @@
     <string name="widget_azkar_description">تقدمك في أذكار الصباح والمساء والنوم اليوم</string>
     <string name="widget_sunnah_description">سجّل السنن الرواتب الخمس من الشاشة الرئيسية، مع تقدم اليوم وسلسلة الأيام وآخر سبعة أيام</string>
     <string name="widget_sunnah_label">تسجيل السنن الرواتب</string>
+    <string name="widget_sunnah_mini_description">سجّل السنن الرواتب الخمس في صف رفيع واحد على الشاشة الرئيسية</string>
+    <string name="widget_sunnah_mini_label">السنن الرواتب (رفيع)</string>
     <string name="widget_ayah_description">آية كل يوم؛ اضغط لتفسيرها</string>
     <string name="widget_shelf_description">آخر ثلاثة كتب قرأتها</string>
     <string name="widget_prayer_list_description">أوقات الصلوات الخمس مع تمييز القادمة والوقت المتبقي</string>

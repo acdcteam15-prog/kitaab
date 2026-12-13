@@ -174,22 +174,22 @@ object PrayerScheduler {
                 }
             }
             PrayerEvent.PRE -> {
-                notify(ctx, e.prayer, reminderChannel(ctx, st), L.t("In ${st.pre(e.prayer)} min: ", "بعد ${st.pre(e.prayer)} دقيقة: ") + (if (e.prayer == Prayer.MAGHRIB && st.ramadanActive(java.time.LocalDate.now(st.setup().zone))) L.t("Iftar", "الإفطار") else e.prayer.label), st.today().clock(e.prayer), icon = R.drawable.ic_stat_clock, loud = loud(st))
+                notify(ctx, e.prayer, reminderChannel(ctx, st), L.t("In ${st.pre(e.prayer)} min: ", "بعد ${st.pre(e.prayer)} دقيقة: ") + (if (e.prayer == Prayer.MAGHRIB && st.ramadanActive(java.time.LocalDate.now(st.setup().zone))) L.t("Iftar", "الإفطار") else e.prayer.label), st.today().clock(e.prayer), icon = R.drawable.ic_stat_clock, loud = loud(st), tone = st.preTone)
             }
             PrayerEvent.SUHOOR -> {
                 val t = st.today()
-                notify(ctx, e.prayer, reminderChannel(ctx, st), L.t("Suhoor time", "وقت السحور"), L.t("Imsak in ${st.suhoorMinutes} min · ${PrayerCalc.clock(t.minute(Prayer.FAJR) - st.imsakMinutes)}", "الإمساك بعد ${PrayerUi.ar(st.suhoorMinutes.toString())} دقيقة · ${PrayerUi.ar(PrayerCalc.clock(t.minute(Prayer.FAJR) - st.imsakMinutes))}"), 7210, icon = R.drawable.ic_stat_moon, loud = loud(st))
+                notify(ctx, e.prayer, reminderChannel(ctx, st), L.t("Suhoor time", "وقت السحور"), L.t("Imsak in ${st.suhoorMinutes} min · ${PrayerCalc.clock(t.minute(Prayer.FAJR) - st.imsakMinutes)}", "الإمساك بعد ${PrayerUi.ar(st.suhoorMinutes.toString())} دقيقة · ${PrayerUi.ar(PrayerCalc.clock(t.minute(Prayer.FAJR) - st.imsakMinutes))}"), 7210, icon = R.drawable.ic_stat_moon, loud = loud(st), tone = st.preTone)
             }
             PrayerEvent.IMSAK -> {
                 val t = st.today()
-                notify(ctx, e.prayer, reminderChannel(ctx, st), L.t("Imsak", "الإمساك"), L.t("Fajr adhan ${t.clock(Prayer.FAJR)}", "أذان الفجر ${PrayerUi.ar(t.clock(Prayer.FAJR))}"), 7211, icon = R.drawable.ic_stat_moon, loud = loud(st))
+                notify(ctx, e.prayer, reminderChannel(ctx, st), L.t("Imsak", "الإمساك"), L.t("Fajr adhan ${t.clock(Prayer.FAJR)}", "أذان الفجر ${PrayerUi.ar(t.clock(Prayer.FAJR))}"), 7211, icon = R.drawable.ic_stat_moon, loud = loud(st), tone = st.preTone)
             }
             PrayerEvent.AZKAR_AM -> notify(ctx, e.prayer, preChannel(ctx, st), L.t("Morning azkar", "أذكار الصباح"), L.t("Tap to open the azkar", "اضغط لفتح الأذكار"), 7212,
-                azkarIntent(ctx, "morning"), icon = R.drawable.ic_stat_azkar)
+                azkarIntent(ctx, "morning"), icon = R.drawable.ic_stat_azkar, tone = st.preTone)
             PrayerEvent.AZKAR_PM -> notify(ctx, e.prayer, preChannel(ctx, st), L.t("Evening azkar", "أذكار المساء"), L.t("Tap to open the azkar", "اضغط لفتح الأذكار"), 7213,
-                azkarIntent(ctx, "evening"), icon = R.drawable.ic_stat_azkar)
+                azkarIntent(ctx, "evening"), icon = R.drawable.ic_stat_azkar, tone = st.preTone)
             PrayerEvent.AZKAR_SLEEP -> notify(ctx, e.prayer, preChannel(ctx, st), L.t("Azkar before sleep", "أذكار النوم"), L.t("Tap to open the azkar", "اضغط لفتح الأذكار"), 7214,
-                azkarIntent(ctx, "sleep"), icon = R.drawable.ic_stat_azkar)
+                azkarIntent(ctx, "sleep"), icon = R.drawable.ic_stat_azkar, tone = st.preTone)
             PrayerEvent.AZKAR_ALERT -> {
                 val al = com.pdfreader.app.azkar.AzkarAlertStore.byId(e.tag) ?: return
                 val az = com.pdfreader.app.azkar.AzkarAlertStore(ctx)
@@ -197,19 +197,19 @@ object PrayerScheduler {
                 else PrayerTones.ensureChannel(ctx, az.tone(al).ifEmpty { st.preTone }, L.t("Azkar reminders", "تذكيرات الأذكار"), st.loudLevel == PrayerStore.LOUD_ALL)
                 val text = if (al.id == "friday") L.t("Surat Al-Kahf, salawat and the sunnahs of Friday", "سورة الكهف والصلاة على النبي وسنن الجمعة") else L.t("Tap to open the azkar", "اضغط لفتح الأذكار")
                 notify(ctx, e.prayer, channel, al.title, text, al.notifId, readerIntent(ctx, al.section, -1, al.notifId),
-                    icon = R.drawable.ic_stat_azkar, snoozeId = if (az.snooze(al)) al.id else null, loud = st.loudLevel == PrayerStore.LOUD_ALL && !az.quiet(al))
+                    icon = R.drawable.ic_stat_azkar, snoozeId = if (az.snooze(al)) al.id else null, loud = st.loudLevel == PrayerStore.LOUD_ALL && !az.quiet(al), tone = az.tone(al).ifEmpty { st.preTone })
             }
             PrayerEvent.SUNNAH_DAY -> {
                 val sn = com.pdfreader.app.azkar.SunnahStore(ctx)
                 val pick = sn.pick(java.time.LocalDate.now(st.setup().zone))
-                if (pick != null) notify(ctx, e.prayer, preChannel(ctx, st), L.t("Sunnah of the day: ", "سنة اليوم: ") + pick.title, pick.snippet, 7220, readerIntent(ctx, pick.section, pick.index, 7220), icon = R.drawable.ic_stat_sunnah)
+                if (pick != null) notify(ctx, e.prayer, preChannel(ctx, st), L.t("Sunnah of the day: ", "سنة اليوم: ") + pick.title, pick.snippet, 7220, readerIntent(ctx, pick.section, pick.index, 7220), icon = R.drawable.ic_stat_sunnah, tone = st.preTone)
             }
             PrayerEvent.SUNNAH_CH -> {
                 val sec = com.pdfreader.app.azkar.AzkarSections.get(e.tag)
                 if (sec != null) {
                     val sn = com.pdfreader.app.azkar.SunnahStore(ctx)
                     val code = 7400 + sn.chapterIndex(e.tag)
-                    notify(ctx, e.prayer, preChannel(ctx, st), L.t("Sunnah: ", "سنة: ") + sec.title, sn.firstLine(e.tag), code, readerIntent(ctx, e.tag, -1, code), icon = R.drawable.ic_stat_sunnah)
+                    notify(ctx, e.prayer, preChannel(ctx, st), L.t("Sunnah: ", "سنة: ") + sec.title, sn.firstLine(e.tag), code, readerIntent(ctx, e.tag, -1, code), icon = R.drawable.ic_stat_sunnah, tone = st.preTone)
                 }
             }
             PrayerEvent.RAWATIB -> {
@@ -219,7 +219,7 @@ object PrayerScheduler {
                 if (unit != null && !sn.ticked(java.time.LocalDate.now(st.setup().zone), unit.id)) {
                     val code = 7390 + com.pdfreader.app.azkar.SunnahStore.RAWATIB.indexOf(unit)
                     notify(ctx, e.prayer, preChannel(ctx, st), L.t("Rawatib sunnah", "السنن الرواتب"), unit.label, code,
-                        PendingIntent.getActivity(ctx, code, Intent(ctx, com.pdfreader.app.azkar.SunnahActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE), icon = R.drawable.ic_stat_rawatib)
+                        PendingIntent.getActivity(ctx, code, Intent(ctx, com.pdfreader.app.azkar.SunnahActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE), icon = R.drawable.ic_stat_rawatib, tone = st.preTone)
                 }
             }
             PrayerEvent.SILENT_START -> silence(ctx, true)
@@ -252,7 +252,10 @@ object PrayerScheduler {
         PendingIntent.getActivity(ctx, 7105, Intent(ctx, com.pdfreader.app.azkar.AzkarActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
-    private fun notify(ctx: Context, p: Prayer, channel: String, title: String, text: String, id: Int = 7200 + p.ordinal, tap: PendingIntent? = null, azkarButton: Boolean = false, icon: Int = R.drawable.ic_stat_prayer, snoozeId: String? = null, loud: Boolean = false) {
+    private fun notify(ctx: Context, p: Prayer, channel: String, title: String, text: String, id: Int = 7200 + p.ordinal, tap: PendingIntent? = null, azkarButton: Boolean = false, icon: Int = R.drawable.ic_stat_prayer, snoozeId: String? = null, loud: Boolean = false, tone: String? = null) {
+        // the channel decides: the "alarm volume" channel has no sound of its own, the app plays the tone instead
+        val onAlarm = loud || channel == PrayerTones.ALARM_CH
+        if (onAlarm) PrayerTones.playAlarm(ctx, tone ?: PrayerStore(ctx).alertTone)
         if (!canNotify(ctx)) return
         val n = NotificationCompat.Builder(ctx, channel).apply {
             if (azkarButton) addAction(0, L.t("Azkar after prayer", "أذكار بعد الصلاة"), azkarAfterPrayer(ctx))
@@ -261,7 +264,7 @@ object PrayerScheduler {
             .setSmallIcon(icon)
             .setContentTitle(title).setContentText(text)
             // an alarm-category notification on an alarm-volume channel is also let through "alarms only" Do Not Disturb
-            .setCategory(if (loud) NotificationCompat.CATEGORY_ALARM else NotificationCompat.CATEGORY_REMINDER).setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(if (onAlarm) NotificationCompat.CATEGORY_ALARM else NotificationCompat.CATEGORY_REMINDER).setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true).setContentIntent(tap ?: open(ctx)).build()
         try { NotificationManagerCompat.from(ctx).notify(id, n) } catch (_: SecurityException) {}
     }
@@ -294,6 +297,9 @@ class PrayerReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         val app = ctx.applicationContext
         val pending = goAsync()
+        val finished = java.util.concurrent.atomic.AtomicBoolean(false)
+        val finish = { if (finished.compareAndSet(false, true)) pending.finish() }
+        var waiting = false
         try {
             if (intent.action == PrayerScheduler.ACTION_FIRE) {
                 val st = PrayerStore(app)
@@ -307,6 +313,8 @@ class PrayerReceiver : BroadcastReceiver() {
                 if (due.isNotEmpty()) st.lastHandled = due.last().at
             }
             PrayerScheduler.schedule(app)
-        } finally { pending.finish() }
+            // a short tone is played by the app itself: the receiver stays alive until it ends
+            waiting = PrayerTones.whenIdle(finish)
+        } finally { if (!waiting) finish() }
     }
 }

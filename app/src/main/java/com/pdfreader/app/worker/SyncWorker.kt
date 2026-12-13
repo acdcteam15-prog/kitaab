@@ -21,6 +21,8 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
             Log.d(TAG, "Worker sync (push → pull)…")
             ProgressRepository(applicationContext).syncNow(owner, "SyncWorker")
             Result.success()
+        } catch (e: java.util.concurrent.CancellationException) {
+            throw e   // stopped by the system: not a failure
         } catch (e: Exception) {
             Log.e(TAG, "Worker sync failed: ${e.message}")
             if (runAttemptCount < 10) Result.retry() else Result.failure()

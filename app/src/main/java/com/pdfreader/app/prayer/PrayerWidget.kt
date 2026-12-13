@@ -45,7 +45,6 @@ class PrayerWidget : AppWidgetProvider() {
             val look = com.pdfreader.app.widget.WidgetTheme.look(ctx)
             val v = RemoteViews(ctx.packageName, R.layout.widget_prayer)
             v.setTextViewText(R.id.wpName, p.label)
-            v.setTextViewText(R.id.wpLeft, com.pdfreader.app.ui.base.L.t("remaining", "متبقي"))
             v.setChronometerCountDown(R.id.wpChrono, true)
             v.setChronometer(R.id.wpChrono, SystemClock.elapsedRealtime() + (at - now), null, true)
             val cells = intArrayOf(R.id.wpc1, R.id.wpc2, R.id.wpc3, R.id.wpc4, R.id.wpc5)
@@ -77,7 +76,7 @@ class PrayerWidget : AppWidgetProvider() {
             }
             v.setOnClickPendingIntent(R.id.wpRoot, PrayerScheduler.open(ctx))
             com.pdfreader.app.widget.WidgetTheme.finish(ctx, manager, ids, v, look, primary = restTimes.toIntArray() + intArrayOf(R.id.wpChrono),
-                secondary = rest.toIntArray() + intArrayOf(R.id.wpLeft), accent = intArrayOf(R.id.wpName), dividers = intArrayOf(R.id.wpDiv))
+                secondary = rest.toIntArray(), accent = intArrayOf(R.id.wpName), dividers = intArrayOf(R.id.wpDiv))
         }
     }
 }

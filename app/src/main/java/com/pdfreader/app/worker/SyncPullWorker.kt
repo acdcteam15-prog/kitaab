@@ -28,6 +28,8 @@ class SyncPullWorker(context: Context, params: WorkerParameters) : CoroutineWork
             }
             Log.d(TAG, "Sync done ✓ — $updated book(s) updated")
             Result.success()
+        } catch (e: java.util.concurrent.CancellationException) {
+            throw e   // stopped by the system: not a failure
         } catch (e: Exception) {
             Log.e(TAG, "Sync failed: ${e.message}")
             if (runAttemptCount < 5) Result.retry() else Result.failure()

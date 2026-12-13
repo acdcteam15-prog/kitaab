@@ -6,7 +6,12 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.MediaPlayer
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
@@ -56,17 +61,24 @@ object PrayerTones {
     }
 
     private const val PREFIX = "prayer_tone_"
-    /** A "loud" channel (suffix _a) plays on the alarm volume, so it is heard on silent and vibrate; the usage of a channel cannot change later. */
-    fun channelId(key: String, loud: Boolean = false) = PREFIX + Integer.toHexString(key.hashCode()) + if (loud) "_a" else ""
+    fun channelId(key: String) = PREFIX + Integer.toHexString(key.hashCode())
 
-    /** A sound is fixed when its channel is created, so every tone gets its own channel (and its own loud twin). Returns the channel id. */
+    /** The channel of alerts that the app plays itself on the alarm volume: it has no sound of its own, so nothing is heard twice. */
+    const val ALARM_CH = "tone_on_alarm_volume"
+
+    /**
+     * A sound is fixed when its channel is created, so every tone gets its own channel. Returns the channel id.
+     * With [loud] the id of the silent "played on the alarm volume" channel comes back instead: the phone's own notification sound is
+     * muted by the ringer switch even for alarm-type sounds, so [playAlarm] plays the tone itself.
+     */
     fun ensureChannel(ctx: Context, key: String, title: String, loud: Boolean = false): String {
-        val id = channelId(key, loud)
+        if (loud) return alarmChannel(ctx)
+        val id = channelId(key)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return id
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (nm.getNotificationChannel(id) == null) {
-            val attrs = AudioAttributes.Builder().setUsage(if (loud) AudioAttributes.USAGE_ALARM else AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
-            nm.createNotificationChannel(NotificationChannel(id, "$title · ${label(ctx, key)}" + if (loud) L.t(" (also on silent)", " (حتى في الصامت)") else "", NotificationManager.IMPORTANCE_HIGH).apply {
+            val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+            nm.createNotificationChannel(NotificationChannel(id, "$title · ${label(ctx, key)}", NotificationManager.IMPORTANCE_HIGH).apply {
                 description = L.t("Short tone", "نغمة قصيرة"); setSound(uri(ctx, key), attrs); enableVibration(true)
                 vibrationPattern = longArrayOf(0, 300, 200, 300)
             })
@@ -74,12 +86,89 @@ object PrayerTones {
         return id
     }
 
+    private fun alarmChannel(ctx: Context): String {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            if (nm.getNotificationChannel(ALARM_CH) == null) {
+                nm.createNotificationChannel(NotificationChannel(ALARM_CH, L.t("Alerts on the alarm volume (heard on silent)", "تنبيهات بصوت المنبّه (تُسمَع في الصامت)"), NotificationManager.IMPORTANCE_HIGH).apply {
+                    description = L.t("The app plays the tone itself on the alarm volume", "التطبيق يشغّل النغمة بنفسه على صوت المنبّه")
+                    setSound(null, null); enableVibration(true); vibrationPattern = longArrayOf(0, 300, 200, 300)
+                })
+            }
+        }
+        return ALARM_CH
+    }
+
     /** Removes the channels of tones that are no longer chosen, so the phone's settings stay tidy. */
     fun cleanChannels(ctx: Context, keep: Set<String>) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val keepIds = keep.flatMap { listOf(channelId(it), channelId(it, true)) }.toSet()
+        val keepIds = keep.map { channelId(it) }.toSet()
         for (c in nm.notificationChannels) if (c.id.startsWith(PREFIX) && c.id !in keepIds) nm.deleteNotificationChannel(c.id)
+    }
+
+
+    // ---- a tone played on the alarm volume, so it is heard with the phone on silent or vibrate ----
+    private val main = Handler(Looper.getMainLooper())
+    private var alarmPlayer: MediaPlayer? = null
+    private var alarmFocus: AudioFocusRequest? = null
+    private var alarmWake: PowerManager.WakeLock? = null
+    private var alarmSaved = -1
+    private var appCtx: Context? = null
+    private val whenDone = mutableListOf<() -> Unit>()
+    private val cutOff = Runnable { stopAlarm() }
+
+    /** Plays [key] on the alarm stream. A zero alarm volume is lifted to half for the length of the tone and put back after. */
+    fun playAlarm(ctx: Context, key: String) {
+        if (Looper.myLooper() != Looper.getMainLooper()) { main.post { playAlarm(ctx, key) }; return }
+        stopAlarm()
+        val app = ctx.applicationContext
+        appCtx = app
+        val am = app.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+        val mp = MediaPlayer()
+        try {
+            runCatching {
+                if (am.getStreamVolume(AudioManager.STREAM_ALARM) == 0) {
+                    alarmSaved = 0
+                    am.setStreamVolume(AudioManager.STREAM_ALARM, Math.round(am.getStreamMaxVolume(AudioManager.STREAM_ALARM) / 2f).coerceAtLeast(1), 0)
+                }
+            }
+            runCatching {
+                val r = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(attrs).setAcceptsDelayedFocusGain(false).build()
+                am.requestAudioFocus(r); alarmFocus = r
+            }
+            runCatching { alarmWake = (app.getSystemService(Context.POWER_SERVICE) as PowerManager).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "booky:tone").apply { acquire(12_000L) } }
+            mp.setAudioAttributes(attrs)
+            mp.setDataSource(app, uri(app, key))
+            mp.setOnCompletionListener { stopAlarm() }
+            mp.setOnErrorListener { _, _, _ -> stopAlarm(); true }
+            mp.prepare(); mp.start()
+            alarmPlayer = mp
+            main.postDelayed(cutOff, 8_000L)
+        } catch (e: Exception) { runCatching { mp.release() }; stopAlarm() }
+    }
+
+    private fun stopAlarm() {
+        main.removeCallbacks(cutOff)
+        val mp = alarmPlayer; alarmPlayer = null
+        runCatching { mp?.stop() }; runCatching { mp?.release() }
+        runCatching { if (alarmWake?.isHeld == true) alarmWake?.release() }; alarmWake = null
+        val ctx = appCtx
+        if (ctx != null) {
+            val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            runCatching { alarmFocus?.let { am.abandonAudioFocusRequest(it) } }
+            runCatching { if (alarmSaved >= 0) am.setStreamVolume(AudioManager.STREAM_ALARM, alarmSaved, 0) }
+        }
+        alarmFocus = null; alarmSaved = -1
+        val cbs = whenDone.toList(); whenDone.clear()
+        cbs.forEach { runCatching { it() } }
+    }
+
+    /** True if a tone is playing now; [done] then runs when it ends (a broadcast receiver stays alive until then). */
+    fun whenIdle(done: () -> Unit): Boolean {
+        if (alarmPlayer == null) return false
+        whenDone.add(done); return true
     }
 
     private var preview: MediaPlayer? = null

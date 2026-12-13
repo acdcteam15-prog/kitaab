@@ -65,22 +65,6 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun build() {
         val root = binding.settingsRoot
         root.removeAllViews()
-        root.addView(android.widget.EditText(this).apply {
-            hint = L.t("Search settings", "ابحث في الإعدادات")
-            setHintTextColor(th.inkSoft); setTextColor(th.ink); textSize = 15f
-            setSingleLine(); imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
-            background = rounded(th.surface, 16f, this@SettingsActivity, line, 1f)
-            setPadding(dp(16), dp(12), dp(16), dp(12))
-            setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_q_search, 0, 0, 0)
-            compoundDrawablePadding = dp(10)
-            compoundDrawableTintList = android.content.res.ColorStateList.valueOf(th.inkSoft)
-            addTextChangedListener(object : android.text.TextWatcher {
-                override fun afterTextChanged(e: android.text.Editable?) { filterSettings(root, e?.toString().orEmpty().trim()) }
-                override fun beforeTextChanged(a: CharSequence?, b: Int, c: Int, d: Int) {}
-                override fun onTextChanged(a: CharSequence?, b: Int, c: Int, d: Int) {}
-            })
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-
         // ── Appearance and reader ───────────────────────────────────────────────
         group(root, L.t("Appearance and reader", "المظهر والقارئ")) { card ->
             card.valueRow(R.drawable.ic_q_language, L.t("Language", "اللغة"), languageName()) { chooseLanguage() }
@@ -225,34 +209,9 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
         com.pdfreader.app.ui.base.TextStyle.apply(root, this)
     }
 
-    /** The search box: hides the rows that do not contain the text, and the sections left empty. Child 0 is the box itself. */
     private var storageRow: View? = null
     private fun refreshStorage() {
         lifecycleScope.launch { storageRow?.findViewWithTag<TextView>("val")?.text = StorageUi.total(this@SettingsActivity) }
-    }
-
-    private fun filterSettings(root: LinearLayout, q: String) {
-        fun textOf(v: View): String = when (v) {
-            is TextView -> v.text.toString()
-            is ViewGroup -> (0 until v.childCount).joinToString(" ") { textOf(v.getChildAt(it)) }
-            else -> ""
-        }
-        var i = 1
-        while (i + 1 < root.childCount) {
-            val header = root.getChildAt(i); val card = root.getChildAt(i + 1) as? ViewGroup ?: break
-            var any = false
-            for (k in 0 until card.childCount) {
-                val row = card.getChildAt(k)
-                if (row !is ViewGroup) { row.visibility = if (q.isEmpty()) View.VISIBLE else View.GONE; continue }
-                val hit = q.isEmpty() || textOf(row).contains(q, ignoreCase = true) || textOf(header).contains(q, ignoreCase = true)
-                row.visibility = if (hit) View.VISIBLE else View.GONE
-                if (hit) any = true
-            }
-            val show = q.isEmpty() || any
-            header.visibility = if (show) View.VISIBLE else View.GONE
-            card.visibility = if (show) View.VISIBLE else View.GONE
-            i += 2
-        }
     }
 
     // ── Row builders ──────────────────────────────────────────────────────────

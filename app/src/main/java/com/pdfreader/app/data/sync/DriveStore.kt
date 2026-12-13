@@ -174,7 +174,13 @@ class DriveStore(private val context: Context) {
         cachedDrive?.let { (k, d) -> if (k == key) return d }
         val cred = GoogleAccountCredential.usingOAuth2(context, listOf(DriveScopes.DRIVE))
             .apply { selectedAccount = account.account }
-        val drive = Drive.Builder(NetHttpTransport(), GsonFactory.getDefaultInstance(), cred)
+        // patient timeouts: a slow mobile connection used to give "SocketTimeoutException: timeout" on a large pull
+        val init = com.google.api.client.http.HttpRequestInitializer { req ->
+            cred.initialize(req)
+            req.setConnectTimeout(30_000)
+            req.setReadTimeout(90_000)
+        }
+        val drive = Drive.Builder(NetHttpTransport(), GsonFactory.getDefaultInstance(), init)
             .setApplicationName("PDFReader").build()
         cachedDrive = key to drive
         return drive

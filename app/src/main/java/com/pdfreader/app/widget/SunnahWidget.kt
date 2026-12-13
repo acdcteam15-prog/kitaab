@@ -26,14 +26,16 @@ class SunnahWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = render(context.applicationContext, manager, ids)
 
     companion object {
+        /** Redraws the wide widget and the slim one. */
         fun refresh(context: Context) {
             val app = context.applicationContext
             val ids = WidgetKit.ids(app, SunnahWidget::class.java)
             if (ids.isNotEmpty()) render(app, AppWidgetManager.getInstance(app), ids)
+            SunnahMiniWidget.refresh(app)
         }
 
         /** Short names for the pills: "قبل الفجر ٢", "Before Fajr 2". */
-        private fun shortName(id: String, rakaat: Int): String {
+        internal fun shortName(id: String, rakaat: Int): String {
             val n = PrayerUi.ar(rakaat.toString())
             return when (id) {
                 "fajr2" -> L.t("Before Fajr $n", "قبل الفجر $n")
@@ -44,7 +46,7 @@ class SunnahWidget : AppWidgetProvider() {
             }
         }
 
-        private fun tickIntent(ctx: Context, index: Int, id: String): PendingIntent =
+        internal fun tickIntent(ctx: Context, index: Int, id: String): PendingIntent =
             PendingIntent.getBroadcast(ctx, 7500 + index,
                 Intent(ctx, SunnahTickReceiver::class.java).setAction(SunnahTickReceiver.ACTION).putExtra(SunnahTickReceiver.EXTRA_ID, id),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -96,6 +98,52 @@ class SunnahWidget : AppWidgetProvider() {
             }
             v.setOnClickPendingIntent(R.id.wsuRoot, WidgetKit.open(ctx, 13, Intent(ctx, SunnahActivity::class.java)))
             WidgetTheme.finish(ctx, manager, ids, v, look, secondary = intArrayOf(R.id.wsuCount), accent = intArrayOf(R.id.wsuTitle, R.id.wsuStreak), progress = intArrayOf(R.id.wsuBar))
+        }
+    }
+}
+
+/** Slim widget (4x1): only the five tick pills of [SunnahWidget], for a home screen with little room. */
+class SunnahMiniWidget : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = render(context.applicationContext, manager, ids)
+
+    companion object {
+        fun refresh(context: Context) {
+            val app = context.applicationContext
+            val ids = WidgetKit.ids(app, SunnahMiniWidget::class.java)
+            if (ids.isNotEmpty()) render(app, AppWidgetManager.getInstance(app), ids)
+        }
+
+        private fun render(ctx: Context, manager: AppWidgetManager, ids: IntArray) {
+            val st = SunnahStore(ctx)
+            val today = LocalDate.now()
+            val look = WidgetTheme.look(ctx)
+            val v = RemoteViews(ctx.packageName, R.layout.widget_sunnah_mini)
+            val cells = intArrayOf(R.id.wsmc1, R.id.wsmc2, R.id.wsmc3, R.id.wsmc4, R.id.wsmc5)
+            val names = intArrayOf(R.id.wsm1, R.id.wsm2, R.id.wsm3, R.id.wsm4, R.id.wsm5)
+            val marks = intArrayOf(R.id.wsm1m, R.id.wsm2m, R.id.wsm3m, R.id.wsm4m, R.id.wsm5m)
+            val onAccent = if (ColorUtils.calculateLuminance(look.accent) > 0.5) 0xFF1B1B1F.toInt() else 0xFFFFFFFF.toInt()
+            for ((i, u) in SunnahStore.RAWATIB.withIndex()) {
+                val on = st.ticked(today, u.id)
+                v.setTextViewText(names[i], SunnahWidget.shortName(u.id, u.rakaat))
+                v.setTextViewText(marks[i], if (on) "✓" else "○")
+                if (on && Build.VERSION.SDK_INT >= 31) {
+                    v.setInt(cells[i], "setBackgroundResource", R.drawable.bg_widget_cell)
+                    v.setColorStateList(cells[i], "setBackgroundTintList", ColorStateList.valueOf(look.accent))
+                    v.setTextColor(names[i], onAccent); v.setTextColor(marks[i], onAccent)
+                } else if (on) {
+                    v.setInt(cells[i], "setBackgroundResource", R.drawable.bg_widget_chip)
+                    v.setTextColor(names[i], look.accent); v.setTextColor(marks[i], look.accent)
+                } else {
+                    if (Build.VERSION.SDK_INT >= 31) {
+                        v.setInt(cells[i], "setBackgroundResource", R.drawable.bg_widget_cell)
+                        v.setColorStateList(cells[i], "setBackgroundTintList", ColorStateList.valueOf(look.divider))
+                    } else v.setInt(cells[i], "setBackgroundResource", 0)
+                    v.setTextColor(names[i], look.secondary); v.setTextColor(marks[i], look.primary)
+                }
+                v.setOnClickPendingIntent(cells[i], SunnahWidget.tickIntent(ctx, i, u.id))
+            }
+            v.setOnClickPendingIntent(R.id.wsmRoot, WidgetKit.open(ctx, 14, Intent(ctx, SunnahActivity::class.java)))
+            WidgetTheme.finish(ctx, manager, ids, v, look)
         }
     }
 }

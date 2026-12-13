@@ -107,12 +107,11 @@ class NextPrayerWidget : AppWidgetProvider() {
                 v.setTextViewText(R.id.wnName, p.label)
                 v.setTextViewText(R.id.wnTime, shown.clock(p))
             }
-            v.setTextViewText(R.id.wnLeft, L.t("remaining", "متبقي"))
             v.setChronometerCountDown(R.id.wnChrono, true)
             v.setChronometer(R.id.wnChrono, SystemClock.elapsedRealtime() + (at - now), null, true)
             v.setOnClickPendingIntent(R.id.wnRoot, PrayerScheduler.open(ctx))
             WidgetTheme.finish(ctx, manager, ids, v, WidgetTheme.look(ctx),
-                primary = intArrayOf(R.id.wnTime, R.id.wnChrono), secondary = intArrayOf(R.id.wnTag, R.id.wnLeft), accent = intArrayOf(R.id.wnName))
+                primary = intArrayOf(R.id.wnTime, R.id.wnChrono), secondary = intArrayOf(R.id.wnTag), accent = intArrayOf(R.id.wnName))
         }
     }
 }
