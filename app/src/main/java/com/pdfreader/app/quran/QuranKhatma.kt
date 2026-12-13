@@ -35,7 +35,7 @@ internal object QuranKhatma {
             append(L.t("\nDay ${dayNo.toInt()}", "\nاليوم ${ar(dayNo.toInt())}"))
             if (k.days > 0) {
                 append(L.t(" of ${k.days}\n", " من ${ar(k.days)}\n"))
-                val left = k.remainingToday(today)
+                val left = k.remainingToday(today, st.readToday(today))
                 if (left == 0) append(L.t("✅ Today's wird is done\n", "✅ أتممت ورد اليوم\n"))
                 else append(L.t("Today's wird: $left ayat left\n", "ورد اليوم: بقي ${ar(left)} آية\n"))
                 append(L.t("To finish on time: ${k.neededPerDay(today)} ayat a day\n", "لتختم في موعدك: ${ar(k.neededPerDay(today))} آية يومياً\n"))

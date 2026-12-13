@@ -56,16 +56,17 @@ object PrayerTones {
     }
 
     private const val PREFIX = "prayer_tone_"
-    fun channelId(key: String) = PREFIX + Integer.toHexString(key.hashCode())
+    /** A "loud" channel (suffix _a) plays on the alarm volume, so it is heard on silent and vibrate; the usage of a channel cannot change later. */
+    fun channelId(key: String, loud: Boolean = false) = PREFIX + Integer.toHexString(key.hashCode()) + if (loud) "_a" else ""
 
-    /** A sound is fixed when its channel is created, so every tone gets its own channel. Returns the channel id. */
-    fun ensureChannel(ctx: Context, key: String, title: String): String {
-        val id = channelId(key)
+    /** A sound is fixed when its channel is created, so every tone gets its own channel (and its own loud twin). Returns the channel id. */
+    fun ensureChannel(ctx: Context, key: String, title: String, loud: Boolean = false): String {
+        val id = channelId(key, loud)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return id
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (nm.getNotificationChannel(id) == null) {
-            val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
-            nm.createNotificationChannel(NotificationChannel(id, "$title · ${label(ctx, key)}", NotificationManager.IMPORTANCE_HIGH).apply {
+            val attrs = AudioAttributes.Builder().setUsage(if (loud) AudioAttributes.USAGE_ALARM else AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+            nm.createNotificationChannel(NotificationChannel(id, "$title · ${label(ctx, key)}" + if (loud) L.t(" (also on silent)", " (حتى في الصامت)") else "", NotificationManager.IMPORTANCE_HIGH).apply {
                 description = L.t("Short tone", "نغمة قصيرة"); setSound(uri(ctx, key), attrs); enableVibration(true)
                 vibrationPattern = longArrayOf(0, 300, 200, 300)
             })
@@ -77,7 +78,7 @@ object PrayerTones {
     fun cleanChannels(ctx: Context, keep: Set<String>) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val keepIds = keep.map { channelId(it) }.toSet()
+        val keepIds = keep.flatMap { listOf(channelId(it), channelId(it, true)) }.toSet()
         for (c in nm.notificationChannels) if (c.id.startsWith(PREFIX) && c.id !in keepIds) nm.deleteNotificationChannel(c.id)
     }
 
@@ -88,7 +89,8 @@ object PrayerTones {
         stopPreview()
         val mp = MediaPlayer()
         try {
-            mp.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+            // a preview uses the media volume, so it is heard even when the phone's notification sounds are muted
+            mp.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
             mp.setDataSource(ctx.applicationContext, uri(ctx, key))
             mp.setOnCompletionListener { it.release(); if (preview === it) preview = null }
             mp.setOnErrorListener { p, _, _ -> p.release(); if (preview === p) preview = null; true }
@@ -158,7 +160,27 @@ object PrayerAdhans {
         } catch (e: Exception) { runCatching { mp.release() } }
     }
 
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val autoStop = Runnable { stopPreview() }
+
+    /** The first seconds of the adhan chosen for [p] (its own file, the Fajr one, or the default), so choosing "Adhan" is heard right away. */
+    fun previewChosen(ctx: Context, p: Prayer, st: PrayerStore, ms: Long = 9000L) {
+        stopPreview()
+        val path = (if (p == Prayer.FAJR) st.fajrAdhanFile else null) ?: st.adhanFile ?: (RAW + DEFAULT)
+        val mp = MediaPlayer()
+        try {
+            mp.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+            if (!load(ctx, mp, path)) load(ctx, mp, RAW + DEFAULT)
+            mp.setOnCompletionListener { it.release(); if (preview === it) preview = null }
+            mp.setOnErrorListener { q, _, _ -> q.release(); if (preview === q) preview = null; true }
+            mp.prepare(); mp.start()
+            preview = mp
+            handler.postDelayed(autoStop, ms)
+        } catch (e: Exception) { runCatching { mp.release() } }
+    }
+
     fun stopPreview() {
+        handler.removeCallbacks(autoStop)
         runCatching { preview?.stop() }; runCatching { preview?.release() }; preview = null
     }
 }

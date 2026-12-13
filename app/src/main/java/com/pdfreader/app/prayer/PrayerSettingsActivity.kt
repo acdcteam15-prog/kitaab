@@ -153,6 +153,10 @@ class PrayerSettingsActivity : BaseActivity() {
         content.addView(PrayerUi.section(this, th, L.t("Calculation", "حساب الأوقات")))
         content.addView(group(
             row(L.t("Method", "طريقة الحساب"), m.name) { chooseMethod() },
+            row(L.t("Official reference point (UAE)", "النقطة المرجعية الرسمية (الإمارات)"), refSummary(m)) {
+                if (m.id != "uae") Toast.makeText(this, L.t("This applies to the UAE method only", "هذا الخيار للطريقة الإماراتية فقط"), Toast.LENGTH_SHORT).show()
+                else { store.officialRef = !store.officialRef; changed() }
+            },
             row(L.t("Asr", "العصر"), if (store.hanafi) L.t("Two shadows (Hanafi)", "ظل المثلين (حنفي)") else L.t("One shadow (majority)", "ظل المثل (الجمهور)")) { store.hanafi = !store.hanafi; changed() },
             row(L.t("Hijri date correction", "تصحيح التاريخ الهجري"), if (store.hijriShift == 0) L.t("None", "بدون") else PrayerUi.ar(L.t("%+d days", "%+d يوم").format(store.hijriShift))) { chooseHijriShift() },
             row(L.t("Match an official timetable", "مطابقة جدول رسمي"), L.t("Enter today's times from your timetable", "أدخل أوقات اليوم من جدولك")) { calibrate() },
@@ -188,6 +192,17 @@ class PrayerSettingsActivity : BaseActivity() {
             row(L.t("Short alert tone", "نغمة التنبيه القصير"), PrayerTones.label(this, store.alertTone)) { chooseTone(false) },
             row(L.t("Reminder tone (before prayer, suhoor, imsak)", "نغمة التذكيرات (قبل الصلاة، السحور، الإمساك)"), PrayerTones.label(this, store.preTone)) { chooseTone(true) }
         ))
+
+        // ── Silent phone
+        content.addView(PrayerUi.section(this, th, L.t("Sound on a silent phone", "الصوت والهاتف صامت")))
+        val muted = PrayerScheduler.alarmMuted(this)
+        content.addView(group(
+            row(L.t("Alerts when the phone is silent", "التنبيهات عندما يكون الهاتف صامتًا"), loudName(store.loudLevel)) { chooseLoud() },
+            row(L.t("Adhan volume", "مستوى صوت الأذان"), if (store.adhanVolume == 0) L.t("Phone's alarm volume", "صوت المنبّه في الهاتف") else PrayerUi.ar("${store.adhanVolume}%")) { chooseAdhanVolume() },
+            row(L.t("Alarm volume", "صوت المنبّه"), if (muted) L.t("Zero: nothing will be heard · tap to raise", "صفر: لن يُسمع شيء · اضغط لرفعه") else L.t("Tap to change", "اضغط للتعديل")) { PrayerScheduler.showAlarmVolume(this) },
+            row(L.t("Test the short tone now", "تجربة النغمة القصيرة الآن"), L.t("Put the phone on silent first", "اجعل الهاتف صامتًا أولًا")) { PrayerScheduler.testAlert(this) }
+        ))
+        content.addView(PrayerUi.text(this, L.t("Tones and reminders then play on the alarm volume, like an alarm clock, so they are heard on silent and vibrate. The adhan always does. Raise the alarm volume once; the phone's ringer volume is not used.", "تُشغَّل النغمات والتذكيرات حينها على صوت المنبّه كالمنبّه تمامًا، فتُسمع والهاتف صامت أو على الاهتزاز. أما الأذان فهكذا دائمًا. ارفع صوت المنبّه مرة واحدة؛ ولا يُستخدم صوت الرنين."), 12f, th.inkSoft).apply { setPadding(PrayerUi.dp(context, 6), PrayerUi.dp(context, 6), PrayerUi.dp(context, 6), 0) })
 
         // ── Sounds
         content.addView(PrayerUi.section(this, th, L.t("Adhan sound", "صوت الأذان")))
@@ -340,6 +355,36 @@ class PrayerSettingsActivity : BaseActivity() {
             .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
     }
 
+    private fun refSummary(m: PrayerMethod): String = when {
+        m.id != "uae" -> L.t("UAE method only", "للطريقة الإماراتية فقط")
+        !store.officialRef -> L.t("Off · exact GPS position", "متوقف · موقعك الدقيق")
+        else -> store.officialCity()?.let { L.t("On · times for ${it.label}, as the printed table", "مفعّل · أوقات ${it.label} كالجدول المطبوع") } ?: L.t("On · no UAE city near you", "مفعّل · لا توجد مدينة إماراتية قريبة")
+    }
+
+    // ── sound on a silent phone
+    private fun loudName(l: Int) = when (l) {
+        PrayerStore.LOUD_OFF -> L.t("Follow the phone's silent mode", "حسب وضع الصمت في الهاتف")
+        PrayerStore.LOUD_ALL -> L.t("Prayer alerts and azkar reminders", "تنبيهات الصلاة وتذكيرات الأذكار")
+        else -> L.t("Prayer alerts and reminders", "تنبيهات الصلاة وتذكيراتها")
+    }
+
+    private fun chooseLoud() {
+        val vals = intArrayOf(PrayerStore.LOUD_PRAYER, PrayerStore.LOUD_ALL, PrayerStore.LOUD_OFF)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Alerts when the phone is silent", "التنبيهات عندما يكون الهاتف صامتًا"))
+            .setSingleChoiceItems(vals.map { loudName(it) }.toTypedArray(), vals.indexOf(store.loudLevel).coerceAtLeast(0)) { d, i ->
+                d.dismiss(); store.loudLevel = vals[i]
+                PrayerScheduler.ensureChannels(this); changed()
+            }.setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
+    }
+
+    private fun chooseAdhanVolume() {
+        val vals = intArrayOf(0, 40, 60, 80, 100)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Adhan volume", "مستوى صوت الأذان"))
+            .setSingleChoiceItems(vals.map { if (it == 0) L.t("Phone's alarm volume (raised if it is zero)", "صوت المنبّه في الهاتف (يُرفع إن كان صفرًا)") else PrayerUi.ar("$it%") }.toTypedArray(), vals.indexOf(store.adhanVolume).coerceAtLeast(0)) { d, i ->
+                d.dismiss(); store.adhanVolume = vals[i]; render()
+            }.setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
+    }
+
     // ── tones
     private fun setTone(pre: Boolean, key: String) {
         if (pre) store.preTone = key else store.alertTone = key
@@ -380,7 +425,11 @@ class PrayerSettingsActivity : BaseActivity() {
     private fun chooseMode(p: Prayer) {
         val modes = intArrayOf(PrayerMode.ADHAN, PrayerMode.BEEP, PrayerMode.OFF)
         com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Alert: ${p.label}", "تنبيه ${p.label}"))
-            .setSingleChoiceItems(arrayOf(L.t("Adhan", "الأذان"), L.t("Short tone (${PrayerTones.label(this, store.alertTone)})", "نغمة قصيرة (${PrayerTones.label(this, store.alertTone)})"), L.t("No alert", "بدون تنبيه")), modes.indexOf(store.mode(p)).coerceAtLeast(0)) { d, i -> d.dismiss(); store.setMode(p, modes[i]); changed() }
+            .setSingleChoiceItems(arrayOf(L.t("Adhan", "الأذان"), L.t("Short tone (${PrayerTones.label(this, store.alertTone)})", "نغمة قصيرة (${PrayerTones.label(this, store.alertTone)})"), L.t("No alert", "بدون تنبيه")), modes.indexOf(store.mode(p)).coerceAtLeast(0)) { d, i ->
+                d.dismiss(); store.setMode(p, modes[i]); changed()
+                // hear the choice at once
+                when (modes[i]) { PrayerMode.ADHAN -> PrayerAdhans.previewChosen(this, p, store); PrayerMode.BEEP -> PrayerTones.preview(this, store.alertTone) }
+            }
             .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
     }
 

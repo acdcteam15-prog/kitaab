@@ -63,7 +63,7 @@ object QuranStats {
             else -> L.t("A good start: $p%", "بداية موفقة: ${ar(p)}٪")
         }
         if (k.days > 0) {
-            val behind = k.remainingToday(today)
+            val behind = k.remainingToday(today, st.readToday(today))
             parts += if (behind == 0) L.t("You are on plan today", "أنت على الخطة اليوم") else L.t("$behind ayat left for today's wird", "بقي ${ar(behind)} آية لورد اليوم")
         }
         if (streak >= 2) parts += L.t("$streak days in a row", "${ar(streak)} أيام متتالية")

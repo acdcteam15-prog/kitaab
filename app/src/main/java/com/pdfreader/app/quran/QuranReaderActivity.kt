@@ -1049,7 +1049,7 @@ class QuranReaderActivity : BaseActivity() {
             val c = runCatching { f.get() }.getOrNull() ?: return@addListener
             controller = c
             c.addListener(playerListener)
-            syncFromPlayer(c.currentMediaItem)
+            syncFromPlayer(c.currentMediaItem, follow = false)   // the last-played ayah must not pull the page away from where you opened
             playBtn.setImageResource(if (c.isPlaying) R.drawable.ic_q_pause else R.drawable.ic_q_play)
             updatePlayerBar()
         }, ContextCompat.getMainExecutor(this))
@@ -1064,7 +1064,7 @@ class QuranReaderActivity : BaseActivity() {
         }
     }
 
-    private fun syncFromPlayer(item: MediaItem?) {
+    private fun syncFromPlayer(item: MediaItem?, follow: Boolean = true) {
         val old = playingG
         playingG = QuranAudio.globalOf(item?.mediaId)
         if (old >= 0) refreshAyah(old)
@@ -1072,7 +1072,7 @@ class QuranReaderActivity : BaseActivity() {
             refreshAyah(playingG)
             nowText.text = (item?.mediaMetadata?.title ?: idx.label(playingG)).toString() + "\n" + (item?.mediaMetadata?.artist ?: "")
             // Follow the reciter unless you scrolled yourself in the last 8 seconds.
-            if (System.currentTimeMillis() - lastUserScroll > 8000) {
+            if (follow && System.currentTimeMillis() - lastUserScroll > 8000) {
                 if (pageMode) {
                     val e = localOf(playingG)
                     val pg = layoutNow.pageOfAyah(e)

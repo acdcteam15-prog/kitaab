@@ -173,7 +173,7 @@ class QuranHomeActivity : BaseActivity() {
         if (k == null || k.finished) {
             kLabel.text = L.t("Khatma", "الختمة"); kMain.text = L.t("Start tracking a khatma", "ابدأ تتبع ختمة"); kSub.text = L.t("Completed khatmas: ${st.khatmasDone}", "الختمات المكتملة: ${ar(st.khatmasDone)}")
         } else {
-            val left = k.remainingToday(today)
+            val left = k.remainingToday(today, st.readToday(today))
             kLabel.text = L.t("Khatma ${k.percent()}%", "الختمة ${ar(k.percent())}٪")
             kMain.text = if (k.days <= 0) L.t("Today: ${st.readToday(today)} ayat", "اليوم: ${ar(st.readToday(today))} آية") else if (left == 0) L.t("✅ Today's wird is done", "✅ أتممت ورد اليوم") else L.t("Today's wird: $left ayat left", "ورد اليوم: بقي ${ar(left)} آية")
             kSub.text = st.progressG().takeIf { it >= 0 }?.let { L.t("Mark: ${idx.label(it)}", "العلامة: ${idx.label(it)}") } ?: L.t("Set the progress mark", "ضع علامة التقدم")

@@ -1,6 +1,7 @@
 package com.pdfreader.app.prayer
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
@@ -27,6 +28,17 @@ class PrayerCalcTest {
             val d = PrayerCalc.day(LocalDate.of(2026, 12, day), abuDhabi)
             Prayer.values().forEachIndexed { i, p -> assertEquals("$day Dec ${p.name}", times[i], d.clock(p)) }
         }
+    }
+
+    @Test fun aGpsFixInsideTheUaeUsesTheOfficialCityPoint() {
+        assertEquals("Abu Dhabi", PrayerCities.officialRef(24.46, 54.58)?.en)    // about 20 km east of the centre (Yas Island side)
+        assertEquals("Dubai", PrayerCities.officialRef(25.20, 55.30)?.en)
+        assertNull(PrayerCities.officialRef(21.4225, 39.8262))                  // Makkah: not the UAE
+        // the official TAMM table of Sunday 13 December 2026, calculated for the city point, not the exact fix
+        val ref = PrayerCities.officialRef(24.46, 54.58)!!
+        val d = PrayerCalc.day(LocalDate.of(2026, 12, 13), PrayerSetup(ref.lat, ref.lng, "Asia/Dubai"))
+        val official = listOf("05:35", "06:54", "12:19", "15:16", "17:39", "18:57")
+        Prayer.values().forEachIndexed { i, p -> assertEquals(p.name, official[i], d.clock(p)) }
     }
 
     @Test fun timesAreInOrderEveryDayOfTheYearInSeveralCities() {

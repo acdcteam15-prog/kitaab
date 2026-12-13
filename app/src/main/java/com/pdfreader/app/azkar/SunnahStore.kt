@@ -55,6 +55,21 @@ internal class SunnahStore(ctx: Context) {
         return n
     }
 
+    // ── Order of the chapter tiles on the Sunnah page (the person's own, by drag)
+    /** Chapter ids in the order the person arranged them; empty = the book's own order. */
+    var chapterOrder: List<String>
+        get() = (sp.getString("order_chapters", "") ?: "").split(',').filter { it.isNotEmpty() }
+        set(v) { sp.edit().putString("order_chapters", v.joinToString(",")).apply() }
+
+    /** The chapters in the person's order; a chapter not in their list (a new one) goes at the end. The book's own order stays in [chapters]. */
+    fun orderedChapters(): List<AzkarSection> {
+        val all = chapters()
+        val saved = chapterOrder
+        if (saved.isEmpty()) return all
+        val byId = all.associateBy { it.id }
+        return saved.mapNotNull { byId[it] } + all.filter { it.id !in saved }
+    }
+
     // ── Reminder settings
     /** One sunnah a day at a time of the person's choice (default 09:00). */
     var dailyOn: Boolean

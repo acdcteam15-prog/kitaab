@@ -304,7 +304,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 val ar = com.pdfreader.app.quran.QuranIndex::toArabicDigits
                 val k = st.khatma
                 val wird = if (k == null || k.finished || k.days <= 0) "" else {
-                    val left = k.remainingToday(com.pdfreader.app.quran.QuranStore.today())
+                    val left = k.remainingToday(com.pdfreader.app.quran.QuranStore.today(), st.readToday(com.pdfreader.app.quran.QuranStore.today()))
                     " · " + if (left == 0) L.t("✅ Today's wird done", "✅ ورد اليوم") else L.t("Wird: $left ayat left", "الورد: ${ar(left)} آية")
                 }
                 L.t("${idx.label(st.lastG)} · p. ${idx.pageOf(st.lastG)}$wird", "${idx.label(st.lastG)} · ص ${ar(idx.pageOf(st.lastG))}$wird")

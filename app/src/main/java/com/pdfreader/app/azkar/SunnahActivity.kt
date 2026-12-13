@@ -114,13 +114,22 @@ class SunnahActivity : BaseActivity() {
 
         // ── Chapters
         content.addView(PrayerUi.section(this, th, L.t("Chapters of the book", "أبواب الكتاب")))
-        content.addView(PrayerUi.text(this, L.t("From the book \"1000 Sunnah a day and night\" (rasoulallah.net)", "من كتاب «١٠٠٠ سنة في اليوم والليلة» — rasoulallah.net"), 11.5f, th.inkSoft).apply { setPadding(6 * d, 0, 6 * d, 8 * d) })
-        content.addView(AzkarUi.grid(this, SunnahStore.chapters().mapIndexed { i, s ->
+        content.addView(PrayerUi.text(this, L.t("From the book \"1000 Sunnah a day and night\" (rasoulallah.net)", "من كتاب «١٠٠٠ سنة في اليوم والليلة» — rasoulallah.net"), 11.5f, th.inkSoft).apply { setPadding(6 * d, 0, 6 * d, 2 * d) })
+        content.addView(PrayerUi.text(this, L.t("Hold a card, then drag it to rearrange the chapters", "اضغط مطولًا على أي بطاقة ثم اسحبها لإعادة ترتيب الأبواب"), 11.5f, th.inkSoft).apply { setPadding(6 * d, 0, 6 * d, 4 * d) })
+        if (store.chapterOrder.isNotEmpty()) {
+            content.addView(PrayerUi.text(this, L.t("Back to the book's order", "العودة إلى ترتيب الكتاب"), 12.5f, th.accent, true).apply {
+                setPadding(6 * d, 2 * d, 6 * d, 8 * d); isClickable = true
+                setOnClickListener { store.chapterOrder = emptyList(); render() }
+            })
+        } else content.addView(View(this), LinearLayout.LayoutParams(-1, 4 * d))
+        val grid = ReorderGrid(this) { ids -> store.chapterOrder = ids }
+        grid.setTiles(store.orderedChapters().mapIndexed { i, s ->
             val cards = AzkarCards.load(this, s.id)
             val dn = azkar.done(s.id, cards)
             AzkarUi.tile(this, th, s, L.t("${num(dn)} of ${num(cards.size)} today", "${num(dn)} من ${num(cards.size)} اليوم"),
-                if (cards.isEmpty()) 0f else dn.toFloat() / cards.size, (40L * i).coerceAtMost(500L)) { AzkarReaderActivity.open(this, s.id) }
-        }))
+                if (cards.isEmpty()) 0f else dn.toFloat() / cards.size, (40L * i).coerceAtMost(500L)) { AzkarReaderActivity.open(this, s.id) }.also { it.tag = s.id }
+        })
+        content.addView(grid, LinearLayout.LayoutParams(-1, -2))
         scroll.post { scroll.scrollTo(0, y) }
     }
 
@@ -165,6 +174,7 @@ class SunnahActivity : BaseActivity() {
             row.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
             if (on) chk.animate().scaleX(1.25f).scaleY(1.25f).setDuration(110).withEndAction { chk.animate().scaleX(1f).scaleY(1f).setDuration(160).setInterpolator(android.view.animation.OvershootInterpolator(2.5f)).start() }.start()
             refreshTop()
+            com.pdfreader.app.widget.SunnahWidget.refresh(this)
         }
         return row
     }

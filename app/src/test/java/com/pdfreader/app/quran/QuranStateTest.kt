@@ -38,15 +38,29 @@ class QuranStateTest {
         s.startKhatma(today = 1000, days = 30, fromG = 0, now = 1)
         val k = s.khatma!!
         assertEquals(208, k.targetEnd(1000))         // ceil(6236/30)
-        assertEquals(208, k.remainingToday(1000))
+        assertEquals(208, k.remainingToday(1000, 0))
         assertFalse(s.advanceKhatma(150, 1000, 2))
         assertEquals(150, s.readToday(1000))
-        assertEquals(58, k.remainingToday(1000))
+        assertEquals(58, k.remainingToday(1000, s.readToday(1000)))
         assertFalse(s.advanceKhatma(100, 1000, 3))   // going back never un-reads
         assertEquals(150, k.pos)
         assertTrue(s.advanceKhatma(QuranIndex.TOTAL, 1001, 4))
         assertEquals(1, s.khatmasDone)
         assertEquals(100, k.percent())
+    }
+
+    @Test fun beingAheadOfThePlanDoesNotMarkTodaysWirdDone() {
+        // day 8 of a 40-day plan, the mark far ahead (45%): nothing read today, so today's wird is NOT done
+        val k = Khatma(startDay = 100, days = 40, startG = 0, pos = 2800)
+        val wird = k.wirdToday(107, 0)
+        assertEquals(105, wird)                                // ceil((6236 - 2800) / 33 days left)
+        assertEquals(wird, k.remainingToday(107, 0))
+        // reading it: the target stays, what remains goes down to zero only when it is really read
+        k.pos = 2800 + 50
+        assertEquals(wird, k.wirdToday(107, 50))
+        assertEquals(wird - 50, k.remainingToday(107, 50))
+        k.pos = 2800 + wird
+        assertEquals(0, k.remainingToday(107, wird))
     }
 
     @Test fun samePlanOnTwoPhonesKeepsTheMarkSetLast() {

@@ -163,6 +163,23 @@ object PrayerCities {
         .replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ة', 'ه').replace('ى', 'ي').replace('ئ', 'ي').replace('ؤ', 'و')
         .replace(Regex("[\\u064B-\\u0652]"), "")
 
+    /**
+     * The official UAE timetable is printed for a city, not for every GPS point: the Awqaf / TAMM times for Abu Dhabi are the same
+     * for the whole city. Inside the UAE (a listed UAE city within [UAE_RADIUS_KM]) the calculation uses that city's own point, so
+     * a phone standing 20 km east of the centre still reads the printed table. Null outside the UAE or far from every listed city.
+     */
+    fun officialRef(lat: Double, lng: Double): PrayerCity? {
+        val c = all.filter { it.method == "uae" && it.tz == "Asia/Dubai" }.minByOrNull { km(it.lat, it.lng, lat, lng) } ?: return null
+        return if (km(c.lat, c.lng, lat, lng) <= UAE_RADIUS_KM) c else null
+    }
+
+    const val UAE_RADIUS_KM = 45.0
+
+    private fun km(lat1: Double, lng1: Double, lat2: Double, lng2: Double): Double {
+        val dl = Math.toRadians(lng1 - lng2) * Math.cos(Math.toRadians((lat1 + lat2) / 2)); val dp = Math.toRadians(lat1 - lat2)
+        return Math.sqrt(dl * dl + dp * dp) * 6371.0
+    }
+
     /** The listed city nearest to a point (km-ish, flat approximation is enough to pick a time zone and method). */
     fun nearest(lat: Double, lng: Double): PrayerCity = all.minByOrNull {
         val dl = (it.lng - lng) * Math.cos(Math.toRadians(lat)); val dp = it.lat - lat

@@ -52,8 +52,20 @@ data class Khatma(
         return (startG + (span * d + days - 1) / days).toInt().coerceAtMost(QuranIndex.TOTAL)
     }
 
-    /** Ayat still to read today to stay on plan (0 = done for today). */
-    fun remainingToday(today: Long) = max(0, targetEnd(today) - pos)
+    /**
+     * Today's wird: what was left when today began, spread over the days left (today included). It is fixed for the whole day, so
+     * reading lowers what remains but never the target. [readToday] = ayat counted as read today. (Before 1.42.0 the wird was
+     * "where the plan says you should be today", so anyone ahead of the plan saw "today's wird is done" with nothing read.)
+     */
+    fun wirdToday(today: Long, readToday: Int): Int {
+        if (days <= 0) return 0
+        val atDawn = (pos - readToday).coerceIn(startG, QuranIndex.TOTAL)
+        val daysLeft = (startDay + days - today).coerceAtLeast(1)
+        return ((QuranIndex.TOTAL - atDawn + daysLeft - 1) / daysLeft).toInt()
+    }
+
+    /** Ayat still to read today (0 = today's wird is really done, i.e. [readToday] reached it). */
+    fun remainingToday(today: Long, readToday: Int) = max(0, wirdToday(today, readToday) - readToday)
 
     /** Ayat per day needed from now on to finish on time. */
     fun neededPerDay(today: Long): Int {

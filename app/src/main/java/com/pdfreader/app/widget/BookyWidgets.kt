@@ -63,7 +63,7 @@ internal object WidgetKit {
 
     /** Redraws every widget that follows the prayer times (called whenever the prayer alarm is re-armed). */
     fun refreshPrayerWidgets(ctx: Context) {
-        NextPrayerWidget.refresh(ctx); PrayerListWidget.refresh(ctx); AyahWidget.refresh(ctx); AzkarWidget.refresh(ctx)
+        NextPrayerWidget.refresh(ctx); PrayerListWidget.refresh(ctx); AyahWidget.refresh(ctx); AzkarWidget.refresh(ctx); SunnahWidget.refresh(ctx)
     }
 
     /** Redraws the widgets that follow reading. */

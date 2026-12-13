@@ -84,7 +84,7 @@ class PrayerActivity : BaseActivity() {
         handler.post(tick)
     }
 
-    override fun onPause() { handler.removeCallbacks(tick); super.onPause() }
+    override fun onPause() { handler.removeCallbacks(tick); PrayerAdhans.stopPreview(); PrayerTones.stopPreview(); super.onPause() }
 
     private fun build() {
         val ctx = this
@@ -163,7 +163,9 @@ class PrayerActivity : BaseActivity() {
         placeTv.text = "📍 ${store.placeLabel}"
         hijriTv.text = PrayerUi.ar(PrayerHijri.hijriText(day, store.hijriShift))
         gregTv.text = PrayerUi.ar(PrayerHijri.gregorianText(day)) + if (day == today) L.t("  ·  Today", "  ·  اليوم") else ""
-        methodTv.text = L.t("Method: ${PrayerMethods.byId(store.methodId).name}  ·  tap to change", "طريقة الحساب: ${PrayerMethods.byId(store.methodId).name}  ·  اضغط للتعديل")
+        val ref = store.officialCity()
+        methodTv.text = L.t("Method: ${PrayerMethods.byId(store.methodId).name}  ·  tap to change", "طريقة الحساب: ${PrayerMethods.byId(store.methodId).name}  ·  اضغط للتعديل") +
+            (if (ref != null) L.t("\nTimes for ${ref.label}, the official reference point, same as the printed timetable", "\nالأوقات لـ ${ref.label} (النقطة المرجعية الرسمية)، مطابقة للجدول المطبوع") else "")
         val nextP = PrayerWidget.next(this).first
         rows.removeAllViews()
         val now = System.currentTimeMillis()
@@ -228,14 +230,16 @@ class PrayerActivity : BaseActivity() {
         val problems = ArrayList<String>()
         if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) problems += L.t("Notifications are off", "الإشعارات مغلقة")
         if (!PrayerScheduler.canExact(this)) problems += L.t("Exact alarm permission not granted", "إذن المنبّه الدقيق غير ممنوح")
+        // tones and reminders set to sound on silent use the alarm volume: at zero they cannot be heard
+        if (store.loudLevel != PrayerStore.LOUD_OFF && PrayerScheduler.alarmMuted(this)) problems += L.t("Alarm volume is zero, so tones will not be heard", "صوت المنبّه صفر فلن تُسمع النغمات")
         warning.visibility = if (problems.isEmpty()) View.GONE else View.VISIBLE
         warning.text = "⚠ " + problems.joinToString(" · ") + L.t(" — tap to fix alerts", " — اضغط لإصلاح التنبيهات")
     }
 
     private fun chooseMode(p: Prayer) {
         showQuranSheet(this, th, L.t("Alert: ${p.label}", "تنبيه ${p.label}"), null, listOf(
-            SheetItem(R.drawable.ic_q_bell, L.t("Adhan", "الأذان")) { store.setMode(p, PrayerMode.ADHAN); changed() },
-            SheetItem(R.drawable.ic_q_volume, L.t("Short tone", "نغمة قصيرة"), PrayerTones.label(this, store.alertTone)) { store.setMode(p, PrayerMode.BEEP); changed() },
+            SheetItem(R.drawable.ic_q_bell, L.t("Adhan", "الأذان")) { store.setMode(p, PrayerMode.ADHAN); PrayerAdhans.previewChosen(this, p, store); changed() },
+            SheetItem(R.drawable.ic_q_volume, L.t("Short tone", "نغمة قصيرة"), PrayerTones.label(this, store.alertTone)) { store.setMode(p, PrayerMode.BEEP); PrayerTones.preview(this, store.alertTone); changed() },
             SheetItem(R.drawable.ic_q_bell_off, L.t("No alert", "بدون تنبيه")) { store.setMode(p, PrayerMode.OFF); changed() },
             SheetItem(R.drawable.ic_q_play, L.t("Test the sound now", "تجربة الصوت الآن")) { PrayerScheduler.startAdhan(this, p) }
         ), grid = false)

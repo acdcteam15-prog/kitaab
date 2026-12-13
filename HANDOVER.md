@@ -1,4 +1,4 @@
-# Booky — system and handover (version 1.40.2)
+# Booky — system and handover (version 1.40.3)
 
 Read this first when you start a new session on Booky. It says what the app is, how it is built and shipped, how the code is laid out,
 what Bader wants, the traps already hit, and what is open.
@@ -90,6 +90,9 @@ Delivered and **never built or run** since 1.15 (no build report received): 1.18
 1.37.0 (Gradients.kt has one recipe per theme key; add a recipe when you add a theme; code-built screens get it through rounded(th.surface/th.bg/…), so never fill a card with a flat colour by hand).
 1.38.0 (Home = six equal tiles; only the tones n1-n7 exist; texts are checked for hamza, ى/ي and ة/ه against the clean corpus before release; the blue-marked items the user draws on screenshots are removed).
 1.39.0 (Library header is one MaterialCardView `cardWeeklySummary`: goal ring, reading line with streak, week row, sync line only when pending; Reading stats and Shelves are menu items `action_stats`, `action_shelves`).
+1.42.0 (khatma wird = `Khatma.wirdToday/remainingToday(today, readToday)`, never "position vs plan"; Sunnah chapter tiles drag-to-reorder via `azkar/ReorderGrid.kt` + `SunnahStore.chapterOrder`; Rawatib tick widget `widget/SunnahWidget.kt` + `SunnahTickReceiver`, ids `wsu*`/`wsd*`).
+1.41.0 (prayer alerts sound on a silent phone: `PrayerStore.loudLevel`, loud channel twins `PrayerTones.channelId(key, loud)` with `USAGE_ALARM`, `PrayerScheduler.notify(loud)`; adhan volume + audio focus in `PrayerAdhanService`; UAE method calculates for the official city point `PrayerCities.officialRef` via `PrayerStore.setup()`, so the times equal the printed table).
+1.40.3 (`syncFromPlayer(item, follow)`: never follow the last-played item on connect; `PrayerAdhans.previewChosen`; previews use the media stream).
 1.40.2 (Quran home search text goes through `QuranFonts.fix`; `HomeActivity.EXTRA_OPEN_BOOK_ID` opens one book from the shelf widget; prayer widgets use `autoSizeTextType` so texts shrink, never get cut; wide prayer widget = pills `wpc1..5` with name `wpN` + time `wpNt`).
 1.40.0 (Widgets: each layout is a FrameLayout with the background ImageView `wBg`; `WidgetTheme.look/finish` draws the theme card gradient at the widget size and colours texts by role with a contrast check; Actions storage: artifacts kept 1 day, debug APK only on manual runs, weekly `cleanup.yml`).
 1.30.4 (Mushaf page number drawn beside the surah name in the header, MushafPageView.onDraw).

@@ -9,6 +9,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.Build
 import android.os.IBinder
@@ -23,6 +25,9 @@ import com.pdfreader.app.R
 class PrayerAdhanService : Service() {
     private var player: MediaPlayer? = null
     private var wake: PowerManager.WakeLock? = null
+    private var focus: AudioFocusRequest? = null
+    /** The alarm volume the phone had before the adhan lifted or set it; -1 = it was left alone. */
+    private var savedAlarmVolume = -1
 
     override fun onBind(i: Intent?): IBinder? = null
 
@@ -53,7 +58,10 @@ class PrayerAdhanService : Service() {
         val chosen = (if (p == Prayer.FAJR) st.fajrAdhanFile else null) ?: st.adhanFile ?: (PrayerAdhans.RAW + PrayerAdhans.DEFAULT)
         val mp = MediaPlayer()
         try {
-            mp.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+            val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()
+            setAlarmVolume(st.adhanVolume)
+            takeFocus(attrs)
+            mp.setAudioAttributes(attrs)
             // a copied file that was deleted falls back to the built-in adhan, never to silence
             if (!PrayerAdhans.load(this, mp, chosen)) PrayerAdhans.load(this, mp, PrayerAdhans.RAW + PrayerAdhans.DEFAULT)
             mp.setOnCompletionListener { stopSelf() }
@@ -63,7 +71,37 @@ class PrayerAdhanService : Service() {
         } catch (e: Exception) { mp.release(); stopSelf() }
     }
 
+    /**
+     * The adhan plays on the alarm volume, so it is heard with the phone on silent. [percent] 0 keeps the phone's own alarm volume,
+     * except that a volume of zero (nothing would be heard) is lifted to half; any other value sets that share of the maximum.
+     * The old volume is put back when the adhan ends.
+     */
+    private fun setAlarmVolume(percent: Int) {
+        runCatching {
+            val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val max = am.getStreamMaxVolume(AudioManager.STREAM_ALARM)
+            val cur = am.getStreamVolume(AudioManager.STREAM_ALARM)
+            val target = when {
+                percent > 0 -> Math.round(max * percent / 100f).coerceIn(1, max)
+                cur == 0 -> Math.round(max / 2f).coerceIn(1, max)
+                else -> cur
+            }
+            if (target != cur) { if (savedAlarmVolume < 0) savedAlarmVolume = cur; am.setStreamVolume(AudioManager.STREAM_ALARM, target, 0) }
+        }
+    }
+
+    /** Other apps' music and videos pause while the adhan plays and continue after it. */
+    private fun takeFocus(attrs: AudioAttributes) {
+        runCatching {
+            val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val r = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(attrs).setAcceptsDelayedFocusGain(false).build()
+            am.requestAudioFocus(r); focus = r
+        }
+    }
+
     private fun release() {
+        runCatching { focus?.let { (getSystemService(Context.AUDIO_SERVICE) as AudioManager).abandonAudioFocusRequest(it) } }; focus = null
+        runCatching { if (savedAlarmVolume >= 0) (getSystemService(Context.AUDIO_SERVICE) as AudioManager).setStreamVolume(AudioManager.STREAM_ALARM, savedAlarmVolume, 0) }; savedAlarmVolume = -1
         runCatching { player?.stop() }; runCatching { player?.release() }; player = null
         runCatching { if (wake?.isHeld == true) wake?.release() }; wake = null
     }

@@ -1,0 +1,119 @@
+package com.pdfreader.app.widget
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.res.ColorStateList
+import android.os.Build
+import android.widget.RemoteViews
+import androidx.core.graphics.ColorUtils
+import com.pdfreader.app.R
+import com.pdfreader.app.azkar.SunnahActivity
+import com.pdfreader.app.azkar.SunnahStore
+import com.pdfreader.app.prayer.PrayerUi
+import com.pdfreader.app.ui.base.L
+import java.time.LocalDate
+
+/**
+ * Wide widget (4x2) for the twelve Rawatib rak'ahs: the five groups are tick pills (a tap ticks or unticks the group right on the
+ * home screen, no app opened), with today's rak'ahs of twelve and a bar, the day streak, and seven dots for the last seven days.
+ * The header opens the Sunnah page. Ticks live in [SunnahStore], so the page and the widget always agree.
+ */
+class SunnahWidget : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = render(context.applicationContext, manager, ids)
+
+    companion object {
+        fun refresh(context: Context) {
+            val app = context.applicationContext
+            val ids = WidgetKit.ids(app, SunnahWidget::class.java)
+            if (ids.isNotEmpty()) render(app, AppWidgetManager.getInstance(app), ids)
+        }
+
+        /** Short names for the pills: "قبل الفجر ٢", "Before Fajr 2". */
+        private fun shortName(id: String, rakaat: Int): String {
+            val n = PrayerUi.ar(rakaat.toString())
+            return when (id) {
+                "fajr2" -> L.t("Before Fajr $n", "قبل الفجر $n")
+                "dhuhr4" -> L.t("Before Dhuhr $n", "قبل الظهر $n")
+                "dhuhr2" -> L.t("After Dhuhr $n", "بعد الظهر $n")
+                "maghrib2" -> L.t("After Maghrib $n", "بعد المغرب $n")
+                else -> L.t("After Isha $n", "بعد العشاء $n")
+            }
+        }
+
+        private fun tickIntent(ctx: Context, index: Int, id: String): PendingIntent =
+            PendingIntent.getBroadcast(ctx, 7500 + index,
+                Intent(ctx, SunnahTickReceiver::class.java).setAction(SunnahTickReceiver.ACTION).putExtra(SunnahTickReceiver.EXTRA_ID, id),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+        private fun render(ctx: Context, manager: AppWidgetManager, ids: IntArray) {
+            val st = SunnahStore(ctx)
+            val today = LocalDate.now()
+            val look = WidgetTheme.look(ctx)
+            val v = RemoteViews(ctx.packageName, R.layout.widget_sunnah)
+            val n = st.rakaat(today)
+            v.setTextViewText(R.id.wsuTitle, L.t("Rawatib sunnah", "السنن الرواتب"))
+            v.setTextViewText(R.id.wsuCount, if (n >= 12) L.t("All twelve done ✓", "أتممت الاثنتي عشرة ✓") else L.t("$n of 12 rak'ahs", "${PrayerUi.ar(n.toString())} من ١٢ ركعة"))
+            v.setProgressBar(R.id.wsuBar, 12, n, false)
+            val streak = st.streak()
+            if (streak > 0) { v.setViewVisibility(R.id.wsuStreak, android.view.View.VISIBLE); v.setTextViewText(R.id.wsuStreak, "🔥 " + PrayerUi.ar(streak.toString())) }
+            else v.setViewVisibility(R.id.wsuStreak, android.view.View.GONE)
+
+            // seven days, the oldest on the right in Arabic (like the page): all twelve = full, some = half, none = faint
+            val dots = intArrayOf(R.id.wsd0, R.id.wsd1, R.id.wsd2, R.id.wsd3, R.id.wsd4, R.id.wsd5, R.id.wsd6)
+            for ((k, id) in dots.withIndex()) {
+                val r = st.rakaat(today.minusDays((6 - k).toLong()))
+                v.setInt(id, "setColorFilter", when { r >= 12 -> look.accent; r > 0 -> ColorUtils.setAlphaComponent(look.accent, 0x80); else -> look.divider })
+            }
+
+            val cells = intArrayOf(R.id.wsuc1, R.id.wsuc2, R.id.wsuc3, R.id.wsuc4, R.id.wsuc5)
+            val names = intArrayOf(R.id.wsu1, R.id.wsu2, R.id.wsu3, R.id.wsu4, R.id.wsu5)
+            val marks = intArrayOf(R.id.wsu1m, R.id.wsu2m, R.id.wsu3m, R.id.wsu4m, R.id.wsu5m)
+            // text on a filled pill: dark on a light accent, white on a dark one
+            val onAccent = if (ColorUtils.calculateLuminance(look.accent) > 0.5) 0xFF1B1B1F.toInt() else 0xFFFFFFFF.toInt()
+            for ((i, u) in SunnahStore.RAWATIB.withIndex()) {
+                val on = st.ticked(today, u.id)
+                v.setTextViewText(names[i], shortName(u.id, u.rakaat))
+                v.setTextViewText(marks[i], if (on) "✓" else "○")
+                if (on && Build.VERSION.SDK_INT >= 31) {
+                    v.setInt(cells[i], "setBackgroundResource", R.drawable.bg_widget_cell)
+                    v.setColorStateList(cells[i], "setBackgroundTintList", ColorStateList.valueOf(look.accent))
+                    v.setTextColor(names[i], onAccent); v.setTextColor(marks[i], onAccent)
+                } else if (on) {
+                    v.setInt(cells[i], "setBackgroundResource", R.drawable.bg_widget_chip)
+                    v.setTextColor(names[i], look.accent); v.setTextColor(marks[i], look.accent)
+                } else {
+                    if (Build.VERSION.SDK_INT >= 31) {
+                        v.setInt(cells[i], "setBackgroundResource", R.drawable.bg_widget_cell)
+                        v.setColorStateList(cells[i], "setBackgroundTintList", ColorStateList.valueOf(look.divider))
+                    } else v.setInt(cells[i], "setBackgroundResource", 0)
+                    v.setTextColor(names[i], look.secondary); v.setTextColor(marks[i], look.primary)
+                }
+                v.setOnClickPendingIntent(cells[i], tickIntent(ctx, i, u.id))
+            }
+            v.setOnClickPendingIntent(R.id.wsuRoot, WidgetKit.open(ctx, 13, Intent(ctx, SunnahActivity::class.java)))
+            WidgetTheme.finish(ctx, manager, ids, v, look, secondary = intArrayOf(R.id.wsuCount), accent = intArrayOf(R.id.wsuTitle, R.id.wsuStreak), progress = intArrayOf(R.id.wsuBar))
+        }
+    }
+}
+
+/** A tap on one pill of [SunnahWidget]: ticks or unticks that group for today and redraws the widget. */
+class SunnahTickReceiver : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, intent: Intent) {
+        val app = ctx.applicationContext
+        val id = intent.getStringExtra(EXTRA_ID) ?: return
+        if (SunnahStore.RAWATIB.none { it.id == id }) return
+        val st = SunnahStore(app)
+        val today = LocalDate.now()
+        st.setTicked(today, id, !st.ticked(today, id))
+        SunnahWidget.refresh(app)
+    }
+
+    companion object {
+        const val ACTION = "com.pdfreader.app.widget.SUNNAH_TICK"
+        const val EXTRA_ID = "unit"
+    }
+}

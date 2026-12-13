@@ -47,7 +47,7 @@ class QuranProgressTest {
 
     @Test fun noTargetMeansNoDailyWird() {
         val k = running(days = 0).khatma!!
-        assertEquals(0, k.remainingToday(1000))
+        assertEquals(0, k.remainingToday(1000, 0))
         assertEquals(0, k.neededPerDay(1000))
     }
 

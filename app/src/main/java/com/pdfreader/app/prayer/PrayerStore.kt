@@ -44,6 +44,13 @@ class PrayerStore(ctx: Context) {
     var methodId: String
         get() = sp.getString("method", "uae") ?: "uae"
         set(v) = sp.edit().putString("method", v).apply()
+    /**
+     * UAE method only: calculate for the official city point (see [PrayerCities.officialRef]) instead of the exact GPS fix, so the
+     * times equal the printed Awqaf / TAMM table. On by default; turn it off to use the exact position.
+     */
+    var officialRef: Boolean
+        get() = sp.getBoolean("official_ref", true)
+        set(v) = sp.edit().putBoolean("official_ref", v).apply()
     var hanafi: Boolean
         get() = sp.getBoolean("hanafi", false)
         set(v) = sp.edit().putBoolean("hanafi", v).apply()
@@ -85,6 +92,19 @@ class PrayerStore(ctx: Context) {
     var preTone: String
         get() = PrayerTones.normalize(sp.getString("tone_pre", "n2") ?: "n2")
         set(v) = sp.edit().putString("tone_pre", v).apply()
+
+    /**
+     * Alerts that sound even when the phone is on silent or vibrate (they play on the alarm volume, like an alarm clock):
+     * [LOUD_OFF] follow the phone's silent mode, [LOUD_PRAYER] prayer alerts, reminders before prayer, suhoor and imsak (default),
+     * [LOUD_ALL] the azkar and Sunnah reminders as well (a reminder set to "quiet" stays quiet).
+     */
+    var loudLevel: Int
+        get() = sp.getInt("loud_level", LOUD_PRAYER)
+        set(v) = sp.edit().putInt("loud_level", v).apply()
+    /** Alarm volume used while the adhan plays, in percent; 0 = the phone's own alarm volume (lifted to half only when it is zero). */
+    var adhanVolume: Int
+        get() = sp.getInt("adhan_vol", 0)
+        set(v) = sp.edit().putInt("adhan_vol", v.coerceIn(0, 100)).apply()
 
     /** Ramadan mode: [Ramadan.AUTO] (from the Hijri date), [Ramadan.ON] or [Ramadan.OFF]. */
     var ramadanMode: Int
@@ -132,9 +152,20 @@ class PrayerStore(ctx: Context) {
         get() = sp.getInt("saved_filter", -1)
         set(v) = sp.edit().putInt("saved_filter", v).apply()
 
-    fun setup() = PrayerSetup(lat, lng, tzId, methodId, hanafi, adjust(), hijriShift)
+    /** The position the times are calculated for: the official city point for the UAE method (when on), else the saved position. */
+    fun calcPoint(): Pair<Double, Double> {
+        if (methodId == "uae" && officialRef) PrayerCities.officialRef(lat, lng)?.let { return it.lat to it.lng }
+        return lat to lng
+    }
+
+    /** Name of the official reference city when the times are calculated for it instead of the saved position, else null. */
+    fun officialCity(): PrayerCity? = if (methodId == "uae" && officialRef) PrayerCities.officialRef(lat, lng) else null
+
+    fun setup(): PrayerSetup { val (la, ln) = calcPoint(); return PrayerSetup(la, ln, tzId, methodId, hanafi, adjust(), hijriShift) }
 
     fun today(): DayTimes = PrayerCalc.day(LocalDate.now(setup().zone), setup())
 
     fun place(c: PrayerCity) { lat = c.lat; lng = c.lng; tzId = c.tz; placeName = c.ar }
+
+    companion object { const val LOUD_OFF = 0; const val LOUD_PRAYER = 1; const val LOUD_ALL = 2 }
 }
