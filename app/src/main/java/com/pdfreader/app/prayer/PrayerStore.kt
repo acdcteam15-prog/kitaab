@@ -59,6 +59,16 @@ class PrayerStore(ctx: Context) {
         set(v) = sp.edit().putInt("hijri_shift", v.coerceIn(-2, 2)).apply()
 
     /** Minutes added to each time ([Prayer] order). */
+    /** A silent countdown to the next prayer on the lock screen / notification shade. */
+    var lockCountdown: Boolean
+        get() = sp.getBoolean("lock_countdown", false)
+        set(v) = sp.edit().putBoolean("lock_countdown", v).apply()
+    /** Minutes from the call to prayer to the iqama, per time ([Prayer] order). Defaults follow the Awqaf page; the sunrise has none. */
+    fun iqama(p: Prayer): Int = sp.getInt("iqama${p.ordinal}", DEFAULT_IQAMA[p.ordinal])
+    fun setIqama(p: Prayer, v: Int) = sp.edit().putInt("iqama${p.ordinal}", v.coerceIn(0, 90)).apply()
+    fun resetIqama() { val e = sp.edit(); for (i in 0 until 6) e.remove("iqama$i"); e.apply() }
+    fun iqamaIsDefault(): Boolean = Prayer.values().all { iqama(it) == DEFAULT_IQAMA[it.ordinal] }
+
     fun adjust(): IntArray = IntArray(6) { sp.getInt("adj$it", 0) }
     fun setAdjust(i: Int, v: Int) = sp.edit().putInt("adj$i", v.coerceIn(-60, 60)).apply()
     fun setAllAdjust(a: IntArray) { val e = sp.edit(); for (i in 0 until 6) e.putInt("adj$i", a[i].coerceIn(-60, 60)); e.apply() }
@@ -167,5 +177,5 @@ class PrayerStore(ctx: Context) {
 
     fun place(c: PrayerCity) { lat = c.lat; lng = c.lng; tzId = c.tz; placeName = c.ar }
 
-    companion object { const val LOUD_OFF = 0; const val LOUD_PRAYER = 1; const val LOUD_ALL = 2 }
+    companion object { val DEFAULT_IQAMA = intArrayOf(25, 0, 20, 20, 8, 20); const val LOUD_OFF = 0; const val LOUD_PRAYER = 1; const val LOUD_ALL = 2 }
 }

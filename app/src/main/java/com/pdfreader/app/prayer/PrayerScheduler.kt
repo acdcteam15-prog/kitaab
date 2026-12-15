@@ -99,6 +99,7 @@ object PrayerScheduler {
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.at, pi)
         }
         PrayerWidget.refresh(app)
+        PrayerCountdown.update(app)
     }
 
     fun cancel(ctx: Context) {
@@ -165,6 +166,7 @@ object PrayerScheduler {
     /** Do what an event asks. */
     fun fire(ctx: Context, e: PrayerEvent) {
         val st = PrayerStore(ctx)
+        if (e.kind == PrayerEvent.TIME) PrayerCountdown.update(ctx)
         when (e.kind) {
             PrayerEvent.TIME -> {
                 if (!e.prayer.isPrayer && st.mode(e.prayer) == PrayerMode.OFF) return

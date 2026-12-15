@@ -77,7 +77,40 @@ class PrayerMonthActivity : BaseActivity() {
             dayCell.addView(PrayerUi.text(this, PrayerUi.ar("${h.day}/${h.month}"), 10.5f, th.inkSoft).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER })
             row.addView(dayCell)
             for (p in Prayer.values()) row.addView(cell(PrayerUi.ar(t.clock(p)), 1f, if (p == Prayer.SUNRISE) th.inkSoft else th.ink, isToday))
+            row.setOnClickListener { showDay(date, t) }
             table.addView(row)
         }
+        val official = PrayerCalc.isOfficial(month, s)
+        val note = if (official) L.t("Times are the official Awqaf / TAMM table (Abu Dhabi area). Tap a day for the iqama times.", "الأوقات من الجدول الرسمي للأوقاف / تم (منطقة أبوظبي). اضغط على اليوم لعرض الإقامة.")
+        else L.t("Times are calculated for this month. Tap a day for the iqama times.", "أوقات هذا الشهر محسوبة بالمعادلة. اضغط على اليوم لعرض الإقامة.")
+        table.addView(PrayerUi.text(this, note, 11.5f, th.inkSoft).apply { setPadding(PrayerUi.dp(context, 8), PrayerUi.dp(context, 14), PrayerUi.dp(context, 8), 0); textAlignment = View.TEXT_ALIGNMENT_CENTER })
+    }
+
+    /** Iqama gap after the call to prayer, in minutes: the person's own setting (defaults from the Awqaf page). */
+    private fun iqamaGap(p: Prayer) = if (p == Prayer.SUNRISE) 0 else store.iqama(p)
+
+    private fun showDay(date: LocalDate, t: DayTimes) {
+        val h = PrayerHijri.of(date, store.hijriShift)
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(PrayerUi.dp(context, 20), PrayerUi.dp(context, 8), PrayerUi.dp(context, 20), PrayerUi.dp(context, 4))
+        }
+        box.addView(PrayerUi.text(this, PrayerUi.ar("${date.dayOfMonth} ${PrayerHijri.gregorianMonths[date.monthValue - 1]} ${date.year}  ·  ${h.day}/${h.month}/${h.year}"), 13f, th.inkSoft))
+        val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(0, PrayerUi.dp(context, 10), 0, PrayerUi.dp(context, 4)) }
+        head.addView(cell("", 1.3f, th.accent, true, 12f))
+        head.addView(cell(L.t("Time", "الوقت"), 1f, th.accent, true, 12f))
+        head.addView(cell(L.t("Iqama", "الإقامة"), 1f, th.accent, true, 12f))
+        box.addView(head)
+        for (p in Prayer.values()) {
+            val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(0, PrayerUi.dp(context, 7), 0, PrayerUi.dp(context, 7)) }
+            r.addView(cell(p.label, 1.3f, th.ink, true, 14f))
+            r.addView(cell(PrayerUi.ar(t.clock(p)), 1f, th.ink, false, 14f))
+            val gap = iqamaGap(p)
+            r.addView(cell(if (gap > 0) PrayerUi.ar(PrayerCalc.clock(t.minute(p) + gap)) else "—", 1f, th.inkSoft, false, 14f))
+            box.addView(r)
+        }
+        box.addView(PrayerUi.text(this, L.t("Iqama is the usual gap after the call after the call, as set in Prayer settings > Iqama minutes.", "الإقامة حسب الفاصل بعد الأذان كما ضبطته في إعدادات الصلاة > دقائق الإقامة."), 11.5f, th.inkSoft).apply { setPadding(0, PrayerUi.dp(context, 10), 0, 0) })
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(PrayerHijri.weekdays[date.dayOfWeek.value - 1]).setView(ScrollView(this).apply { addView(box) })
+            .setNegativeButton(L.t("Close", "إغلاق"), null).show()
     }
 }

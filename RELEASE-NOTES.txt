@@ -1,11 +1,7 @@
-• تنبيهات الصلاة تُسمَع الآن والهاتف صامت: التطبيق يشغّل النغمة القصيرة بنفسه على صوت المنبّه (كانت تُكتَم بزر الصامت)، وتشمل التذكيرات قبل الصلاة والسحور والإمساك
-• ويدجت جديد رفيع «السنن الرواتب (رفيع)» (٤×١): الخمس سنن في صف واحد، اضغط أي سنة لتسجيلها
-• حُذفت كلمة «متبقي» من ويدجت الصلاة
-• حُذف مربع البحث من الإعدادات
-• سجل المزامنة: انقطاع الإنترنت أو بطؤه لم يعد يُسجَّل كأنه أخطاء كثيرة (سطر هادئ واحد ثم إعادة تلقائية)، وإيقاف النظام للمهمة لم يعد يظهر «فشل»، وزادت مهلة الاتصال بـ Google Drive
+• وقت الإقامة صار قابلًا للتعديل: الإعدادات > دقائق الإقامة (لكل صلاة على حدة، مع زر العودة للافتراضي)، ويظهر في جدول الشهر
+• عدّاد الصلاة القادمة على شاشة القفل: إشعار هادئ يعدّ تنازليًا إلى الصلاة القادمة مع وقت الإقامة (فعّله من إعدادات الصلاة)
+• زر «مطابقة الجدول الرسمي» في تعديل دقائق كل وقت: يلغي أي دقائق إضافية ويعتمد جدول الأوقاف الرسمي
 
-• Prayer alerts now sound on a silent phone: the app plays the short tone itself on the alarm volume (the phone's silent switch used to mute it); this covers the reminder before prayer, suhoor and imsak too
-• New slim widget "Rawatib ticks (slim)" (4x1): the five sunnahs in one row, tap one to tick it
-• The word "remaining" was removed from the prayer widgets
-• The search box was removed from Settings
-• Sync log: no internet or a slow connection is no longer logged as many errors (one calm line, then an automatic retry), a job stopped by the system no longer shows as "Failed", and the connection timeout to Google Drive is longer
+• The iqama time is now adjustable: Settings > Iqama minutes (per prayer, with a back-to-defaults button), and it shows in the month table
+• Next-prayer countdown on the lock screen: a quiet notification counting down to the next prayer with the iqama time (turn it on in prayer settings)
+• New "Match the official table" button in the per-prayer minutes list: clears any extra minutes and uses the official Awqaf table

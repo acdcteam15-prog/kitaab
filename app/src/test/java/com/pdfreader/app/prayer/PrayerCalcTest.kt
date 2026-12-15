@@ -30,6 +30,23 @@ class PrayerCalcTest {
         }
     }
 
+    @Test fun printedTableDatesAreExact() {
+        fun t(y: Int, m: Int, d: Int) = PrayerCalc.day(LocalDate.of(y, m, d), abuDhabi).let { x -> Prayer.values().map { x.clock(it) } }
+        assertEquals(listOf("05:36", "06:54", "12:19", "15:17", "17:39", "18:58"), t(2026, 12, 14))
+        assertEquals(listOf("04:58", "06:11", "12:15", "15:36", "18:12", "19:25"), t(2026, 10, 1))
+        assertEquals(listOf("04:27", "05:45", "12:22", "15:48", "18:54", "20:13"), t(2027, 4, 30))
+        assertEquals(listOf("05:44", "07:03", "12:28", "15:26", "17:48", "19:07"), t(2027, 1, 1))
+    }
+
+    @Test fun datesOutsideThePrintedTableAreCalculatedWithinAMinuteOfLastYear() {
+        // 20 May 2027 is not in the printed table; the calculation must land within 2 minutes of the printed 20 May 2026
+        val calc = PrayerCalc.day(LocalDate.of(2027, 5, 20), abuDhabi)
+        val ref = UaeOfficialTable.minutes(LocalDate.of(2026, 5, 20))!!
+        for (i in 0 until 6) assertTrue("${Prayer.values()[i]}", kotlin.math.abs(calc.minutes[i] - ref[i]) <= 2)
+        assertTrue(!PrayerCalc.isOfficial(LocalDate.of(2027, 5, 20), abuDhabi))
+        assertTrue(PrayerCalc.isOfficial(LocalDate.of(2027, 4, 30), abuDhabi))
+    }
+
     @Test fun aGpsFixInsideTheUaeUsesTheOfficialCityPoint() {
         assertEquals("Abu Dhabi", PrayerCities.officialRef(24.46, 54.58)?.en)    // about 20 km east of the centre (Yas Island side)
         assertEquals("Dubai", PrayerCities.officialRef(25.20, 55.30)?.en)

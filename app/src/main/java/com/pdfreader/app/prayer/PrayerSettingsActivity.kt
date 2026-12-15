@@ -160,7 +160,15 @@ class PrayerSettingsActivity : BaseActivity() {
             row(L.t("Asr", "العصر"), if (store.hanafi) L.t("Two shadows (Hanafi)", "ظل المثلين (حنفي)") else L.t("One shadow (majority)", "ظل المثل (الجمهور)")) { store.hanafi = !store.hanafi; changed() },
             row(L.t("Hijri date correction", "تصحيح التاريخ الهجري"), if (store.hijriShift == 0) L.t("None", "بدون") else PrayerUi.ar(L.t("%+d days", "%+d يوم").format(store.hijriShift))) { chooseHijriShift() },
             row(L.t("Match an official timetable", "مطابقة جدول رسمي"), L.t("Enter today's times from your timetable", "أدخل أوقات اليوم من جدولك")) { calibrate() },
-            row(L.t("Adjust minutes per prayer", "تعديل دقائق كل وقت"), adjustSummary()) { chooseAdjust() }
+            row(L.t("Adjust minutes per prayer", "تعديل دقائق كل وقت"), adjustSummary()) { chooseAdjust() },
+            row(L.t("Iqama minutes", "دقائق الإقامة"), iqamaSummary()) { chooseIqama() },
+            row(L.t("Next-prayer countdown on the lock screen", "عدّاد الصلاة القادمة على شاشة القفل"), if (store.lockCountdown) L.t("On", "مفعّل") else L.t("Off", "متوقف")) {
+                store.lockCountdown = !store.lockCountdown
+                if (!store.lockCountdown) androidx.core.app.NotificationManagerCompat.from(this).cancel(PrayerCountdown.ID)
+                else if (!androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled())
+                    Toast.makeText(this, L.t("Allow notifications for Booky first", "اسمح بإشعارات Booky أولًا"), Toast.LENGTH_LONG).show()
+                changed()
+            }
         ))
 
         // ── Ramadan
@@ -285,12 +293,46 @@ class PrayerSettingsActivity : BaseActivity() {
         return if (a.all { it == 0 }) L.t("None", "بدون") else L.t("Adjusted", "معدّل")
     }
 
+    private fun iqamaSummary(): String =
+        if (store.iqamaIsDefault()) L.t("Default (Fajr 25 · Dhuhr 20 · Asr 20 · Maghrib 8 · Isha 20)", "الافتراضي (الفجر ٢٥ · الظهر ٢٠ · العصر ٢٠ · المغرب ٨ · العشاء ٢٠)")
+        else Prayer.values().filter { it != Prayer.SUNRISE }.joinToString(" · ") { "${it.label} ${PrayerUi.ar(store.iqama(it).toString())}" }
+
+    /** Choose how many minutes after the call to prayer the iqama is, per prayer. */
+    private fun chooseIqama() {
+        val list = Prayer.values().filter { it != Prayer.SUNRISE }
+        val names = list.map { "${it.label}  ${PrayerUi.ar(store.iqama(it).toString())}" + L.t(" min", " د") }.toMutableList()
+        names += L.t("Back to the defaults", "العودة إلى الافتراضي")
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Minutes from the call to the iqama", "الدقائق بين الأذان والإقامة")).setItems(names.toTypedArray()) { _, i ->
+            if (i == list.size) { store.resetIqama(); changed(); return@setItems }
+            val p = list[i]
+            val input = EditText(this).apply { hint = L.t("Minutes (0 - 90)", "عدد الدقائق (٠ - ٩٠)"); inputType = InputType.TYPE_CLASS_NUMBER; setText(store.iqama(p).toString()) }
+            val box = LinearLayout(this).apply { setPadding(PrayerUi.dp(context, 20), PrayerUi.dp(context, 8), PrayerUi.dp(context, 20), 0); addView(input, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)) }
+            com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(p.label).setView(box).setPositiveButton(L.t("Save", "حفظ")) { _, _ ->
+                store.setIqama(p, input.text.toString().trim().toIntOrNull() ?: store.iqama(p)); changed()
+            }.setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
+        }.setNegativeButton(L.t("Close", "إغلاق"), null).show()
+    }
+
+    /** One tap: back to the printed official minutes (no extra minutes) when the official table covers this place. */
+    private fun matchOfficial() {
+        val s = store.setup()
+        if (!PrayerCalc.isOfficial(LocalDate.now(s.zone), s)) {
+            Toast.makeText(this, L.t("The official table covers the Abu Dhabi area with the UAE method (Asr: majority)", "الجدول الرسمي يخص منطقة أبوظبي بالطريقة الإماراتية (العصر: الجمهور)"), Toast.LENGTH_LONG).show()
+            return
+        }
+        store.setAllAdjust(IntArray(6)); changed()
+        val end = UaeOfficialTable.range().second
+        Toast.makeText(this, L.t("Matched: the official table is used until ${end}", "تمت المطابقة: الجدول الرسمي مستخدم حتى ${PrayerUi.ar(end.toString())}"), Toast.LENGTH_LONG).show()
+    }
+
     private fun chooseAdjust() {
         val a = store.adjust()
         val names = Prayer.values().map { "${it.label}  ${PrayerUi.ar("%+d".format(a[it.ordinal]))}" + L.t(" min", " د") }.toMutableList()
         names += L.t("Reset all to zero", "إعادة الكل إلى صفر")
+        names += L.t("Match the official table", "مطابقة الجدول الرسمي")
         com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Add or subtract minutes", "إضافة أو إنقاص دقائق")).setItems(names.toTypedArray()) { _, i ->
             if (i == 6) { store.setAllAdjust(IntArray(6)); changed(); return@setItems }
+            if (i == 7) { matchOfficial(); return@setItems }
             val p = Prayer.values()[i]
             val input = EditText(this).apply { hint = L.t("Minutes (e.g. 2 or -3)", "عدد الدقائق (مثل 2 أو -3)"); inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED; setText(a[i].toString()) }
             val box = LinearLayout(this).apply { setPadding(PrayerUi.dp(context, 20), PrayerUi.dp(context, 8), PrayerUi.dp(context, 20), 0); addView(input, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)) }
