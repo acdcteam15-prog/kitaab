@@ -63,6 +63,10 @@ class PrayerStore(ctx: Context) {
     var lockCountdown: Boolean
         get() = sp.getBoolean("lock_countdown", false)
         set(v) = sp.edit().putBoolean("lock_countdown", v).apply()
+    /** After the call to prayer, a silent countdown to the iqama that removes itself at the iqama (on by default). */
+    var iqamaCountdown: Boolean
+        get() = sp.getBoolean("iqama_countdown", true)
+        set(v) = sp.edit().putBoolean("iqama_countdown", v).apply()
     /** Minutes from the call to prayer to the iqama, per time ([Prayer] order). Defaults follow the Awqaf page; the sunrise has none. */
     fun iqama(p: Prayer): Int = sp.getInt("iqama${p.ordinal}", DEFAULT_IQAMA[p.ordinal])
     fun setIqama(p: Prayer, v: Int) = sp.edit().putInt("iqama${p.ordinal}", v.coerceIn(0, 90)).apply()

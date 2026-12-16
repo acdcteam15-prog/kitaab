@@ -1,7 +1,7 @@
-• وقت الإقامة صار قابلًا للتعديل: الإعدادات > دقائق الإقامة (لكل صلاة على حدة، مع زر العودة للافتراضي)، ويظهر في جدول الشهر
-• عدّاد الصلاة القادمة على شاشة القفل: إشعار هادئ يعدّ تنازليًا إلى الصلاة القادمة مع وقت الإقامة (فعّله من إعدادات الصلاة)
-• زر «مطابقة الجدول الرسمي» في تعديل دقائق كل وقت: يلغي أي دقائق إضافية ويعتمد جدول الأوقاف الرسمي
+• علامات الوقف في المصحف (ۖ صلى، ۗ قلى، ۚ ج، ۘ م، ۛ) مثل مصحف المدينة، مع شرح معانيها: القائمة ← علامات الوقف (إظهار/إخفاء وتلوين)
+• خلفية للمصحف مستقلة عن مظهر التطبيق: القائمة ← خلفية المصحف (ألوان جاهزة أو أي لون برمز hex، وشريط أفتح/أغمق، ولون النص يتبع الخلفية)
+• إشعار الإقامة يظهر الآن بعد الأذان فقط ويختفي عند الإقامة؛ عدّاد الصلاة القادمة الدائم صار اختياريًا وبلا وقت الإقامة
 
-• The iqama time is now adjustable: Settings > Iqama minutes (per prayer, with a back-to-defaults button), and it shows in the month table
-• Next-prayer countdown on the lock screen: a quiet notification counting down to the next prayer with the iqama time (turn it on in prayer settings)
-• New "Match the official table" button in the per-prayer minutes list: clears any extra minutes and uses the official Awqaf table
+• Stop marks in the Quran as in the Madinah mushaf (ۖ, ۗ, ۚ, ۘ, ۛ) with a legend of what they mean: Menu > Stop marks (show/hide and colour)
+• A Quran background of its own, separate from the app theme: Menu > Quran background (ready colours or any hex colour, a lighter/darker slider, text colour follows the background)
+• The iqama notification now appears only after the adhan and disappears at the iqama; the always-on next-prayer countdown is optional and no longer shows the iqama

@@ -162,7 +162,12 @@ class PrayerSettingsActivity : BaseActivity() {
             row(L.t("Match an official timetable", "مطابقة جدول رسمي"), L.t("Enter today's times from your timetable", "أدخل أوقات اليوم من جدولك")) { calibrate() },
             row(L.t("Adjust minutes per prayer", "تعديل دقائق كل وقت"), adjustSummary()) { chooseAdjust() },
             row(L.t("Iqama minutes", "دقائق الإقامة"), iqamaSummary()) { chooseIqama() },
-            row(L.t("Next-prayer countdown on the lock screen", "عدّاد الصلاة القادمة على شاشة القفل"), if (store.lockCountdown) L.t("On", "مفعّل") else L.t("Off", "متوقف")) {
+            row(L.t("Iqama countdown after the adhan", "عدّاد الإقامة بعد الأذان"), if (store.iqamaCountdown) L.t("On: shown only until the iqama", "مفعّل: يظهر حتى الإقامة فقط") else L.t("Off", "متوقف")) {
+                store.iqamaCountdown = !store.iqamaCountdown
+                if (!store.iqamaCountdown) androidx.core.app.NotificationManagerCompat.from(this).cancel(PrayerCountdown.IQAMA_ID)
+                changed()
+            },
+            row(L.t("Always-on next-prayer countdown", "عدّاد الصلاة القادمة الدائم"), if (store.lockCountdown) L.t("On", "مفعّل") else L.t("Off", "متوقف")) {
                 store.lockCountdown = !store.lockCountdown
                 if (!store.lockCountdown) androidx.core.app.NotificationManagerCompat.from(this).cancel(PrayerCountdown.ID)
                 else if (!androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled())

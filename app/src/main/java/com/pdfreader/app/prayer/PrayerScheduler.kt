@@ -166,7 +166,7 @@ object PrayerScheduler {
     /** Do what an event asks. */
     fun fire(ctx: Context, e: PrayerEvent) {
         val st = PrayerStore(ctx)
-        if (e.kind == PrayerEvent.TIME) PrayerCountdown.update(ctx)
+        if (e.kind == PrayerEvent.TIME) { PrayerCountdown.update(ctx); PrayerCountdown.iqama(ctx, e.prayer, e.at) }
         when (e.kind) {
             PrayerEvent.TIME -> {
                 if (!e.prayer.isPrayer && st.mode(e.prayer) == PrayerMode.OFF) return

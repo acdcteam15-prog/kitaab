@@ -165,7 +165,9 @@ internal class QRowAdapter(private val th: QTheme? = null) : RecyclerView.Adapte
 /** The look of the Quran screens: warm "mushaf paper" (default), plain white, or deep night green. */
 internal class QTheme(
     val id: String, val name: String,
-    val bg: Int, val surface: Int, val ink: Int, val inkSoft: Int, val accent: Int, val banner: Int, val onAccent: Int
+    val bg: Int, val surface: Int, val ink: Int, val inkSoft: Int, val accent: Int, val banner: Int, val onAccent: Int,
+    /** True for the reader's own background (see QuranBackground): drawn as a plain colour, never as the theme's gradient. */
+    val custom: Boolean = false
 )
 
 /**
@@ -173,6 +175,9 @@ internal class QTheme(
  * (Settings > Appearance), so the library, the PDF reader, the Quran and the prayer screens always match.
  */
 internal object QuranThemes {
+    /** The theme of the Quran reader: the app theme, unless the person chose a background of their own for the Quran (see [QuranBackground]). */
+    fun reader(ctx: Context): QTheme = QuranBackground.apply(ctx, current(ctx))
+
     fun current(ctx: Context): QTheme {
         fun c(attr: Int) = ThemeColors.get(ctx, attr)
         val bg = c(R.attr.kBackground)
@@ -214,7 +219,7 @@ internal fun surfaceFill(th: QTheme, radiusDp: Float, ctx: Context, strokeColor:
 
 /** The page behind a code-built screen. */
 internal fun pageFill(th: QTheme, ctx: Context): android.graphics.drawable.Drawable =
-    if (com.pdfreader.app.ui.base.Gradients.on(ctx)) com.pdfreader.app.ui.base.Gradients.page(th.bg, th.accent)
+    if (!th.custom && com.pdfreader.app.ui.base.Gradients.on(ctx)) com.pdfreader.app.ui.base.Gradients.page(th.bg, th.accent)
     else android.graphics.drawable.ColorDrawable(th.bg)
 
 /** A vector icon button (tinted), 44dp touch target. */

@@ -16,6 +16,7 @@ object QuranData {
 
     @Volatile private var _index: QuranIndex? = null
     @Volatile private var _ayat: List<String>? = null
+    @Volatile private var _marked: List<String>? = null
     @Volatile private var _search: List<String>? = null
     @Volatile private var _tafsir: List<String>? = null
     @Volatile private var _intro: List<String>? = null
@@ -50,8 +51,18 @@ object QuranData {
         readingFonts.getOrPut(id) { runCatching { android.graphics.Typeface.createFromAsset(ctx.assets, "quran/readings/fonts/$id.ttf") }.getOrNull() }
     }
 
-    fun ayat(ctx: Context): List<String> = _ayat ?: synchronized(this) {
+    /** The plain text of quran.txt, exactly as the Tanzil file has it. */
+    private fun plain(ctx: Context): List<String> = _ayat ?: synchronized(this) {
         _ayat ?: lines(ctx, "quran.txt").also { check(it.size == QuranIndex.TOTAL) { "quran.txt is damaged" }; _ayat = it }
+    }
+
+    /** The ayat as the reader shows them: with the stop marks at the end of their words when the person has them on (see [QuranWaqf]). */
+    fun ayat(ctx: Context): List<String> {
+        val base = plain(ctx)
+        if (!QuranWaqf.enabled(ctx)) return base
+        return _marked ?: synchronized(this) {
+            _marked ?: runCatching { QuranWaqf.build(ctx, base) }.getOrDefault(base).also { _marked = it }
+        }
     }
 
     fun ayah(ctx: Context, g: Int): String = ayat(ctx)[g]

@@ -142,7 +142,7 @@ class QuranReaderActivity : BaseActivity() {
     private var hlQuery: String? = null                 // words of the last search, coloured in the text
     private var hlWhole = false
 
-    private val th by lazy { QuranThemes.current(this) }
+    private val th by lazy { QuranThemes.reader(this) }
     private var rowToG = IntArray(0)         // >= 0: first ayah of a flowing block of ayat; < 0: header of surah -value
     private var rowEnd = IntArray(0)         // last ayah of that block
     private var gToRow = IntArray(0)
@@ -210,7 +210,7 @@ class QuranReaderActivity : BaseActivity() {
         val d = resources.displayMetrics.density
         // The page draws under the camera cutout and the bars: the window is ours, the system bars are padded in by hand
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        val grad = com.pdfreader.app.ui.base.Gradients.on(this)       // the theme's gradient behind the mushaf page
+        val grad = com.pdfreader.app.ui.base.Gradients.on(this) && !th.custom       // the theme's gradient behind the mushaf page
         val stops = com.pdfreader.app.ui.base.Gradients.pageColors(th.bg, th.accent)
         window.setBackgroundDrawable(pageFill(th, this))
         window.statusBarColor = if (grad) stops.first() else th.bg
@@ -476,6 +476,7 @@ class QuranReaderActivity : BaseActivity() {
         }
         val textStart = sb.length
         sb.append(QuranFonts.fix(this, ayat[g]))
+        if (QuranWaqf.colored(this)) QuranWaqf.colorMarks(sb, textStart, accent)
         hlQuery?.let { q ->
             val hl = (accent and 0x00FFFFFF) or 0x66000000
             for (r in ArabicText.highlight(ayat[g], QuranData.searchLine(this, g), q, hlWhole))
@@ -858,6 +859,8 @@ class QuranReaderActivity : BaseActivity() {
             QuranFonts.pick(this, th.ink, th.inkSoft, th.accent, th.surface) { recreate() }   // the position is saved when the screen pauses
         }
         items += SheetItem(R.drawable.ic_q_sun, L.t("Appearance", "المظهر"), th.name) { com.pdfreader.app.ui.base.AppearanceSheet.show(this, true) }
+        items += SheetItem(R.drawable.ic_q_sun, L.t("Quran background", "خلفية المصحف"), QuranBackground.summary(this)) { QuranBackground.show(this, th) { recreate() } }
+        items += SheetItem(R.drawable.ic_q_book, L.t("Stop marks", "علامات الوقف"), if (QuranWaqf.enabled(this)) L.t("On", "مفعّل") else L.t("Off", "متوقف")) { QuranWaqf.show(this, th) { recreate() } }
         if (pageMode) {
             items += SheetItem(R.drawable.ic_q_range, L.t("Font size and spacing", "حجم الخط والتباعد")) { showPageLook() }
             items += SheetItem(R.drawable.ic_q_next, L.t("Page turning", "التقليب"), if (turnStyle == "v") L.t("Up / down", "أعلى / أسفل") else L.t("Left / right", "يمين / يسار")) { chooseTurnStyle() }
