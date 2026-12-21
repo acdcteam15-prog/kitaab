@@ -32,6 +32,7 @@ internal object QuranKhatma {
         val msg = buildString {
             append(L.t("Progress: ${k.percent()}% — ", "التقدم: ${ar(k.percent())}٪ — "))
             append(if (g >= 0) L.t("You reached ${idx.label(g)}", "وصلت إلى ${idx.label(g)}") else L.t("No progress mark yet", "لم تضع علامة التقدم بعد"))
+            if (g >= 0) append(L.t("\nPage ${idx.pageOf(g)} of 604 · ${k.pagesLeft()} pages left", "\nالصفحة ${ar(idx.pageOf(g))} من ٦٠٤ · بقي ${ar(k.pagesLeft())} صفحة"))
             append(L.t("\nDay ${dayNo.toInt()}", "\nاليوم ${ar(dayNo.toInt())}"))
             if (k.days > 0) {
                 append(L.t(" of ${k.days}\n", " من ${ar(k.days)}\n"))

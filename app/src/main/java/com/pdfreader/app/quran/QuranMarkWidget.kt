@@ -67,7 +67,7 @@ class QuranMarkWidget : AppWidgetProvider() {
 
                 val views = RemoteViews(context.packageName, R.layout.widget_quran_mark)
                 views.setTextViewText(R.id.wqLabel, if (mark != null)
-                    com.pdfreader.app.ui.base.L.t("Khatma progress $pct%", "تقدم الختمة ${ar(pct)}٪")
+                    com.pdfreader.app.ui.base.L.t("Khatma progress $pct% · ${st.khatma?.pagesLeft() ?: 0} pages left", "تقدم الختمة ${ar(pct)}٪ · بقي ${ar(st.khatma?.pagesLeft() ?: 0)} صفحة")
                 else com.pdfreader.app.ui.base.L.t("Continue from the last position", "المتابعة من آخر موضع"))
                 views.setTextViewText(R.id.wqTitle, "${idx.label(g)} · ${com.pdfreader.app.ui.base.L.t("p.", "ص")} ${ar(idx.pageOf(g))}")
                 views.setTextViewText(R.id.wqText, ayat.getOrNull(g)?.let { if (it.length > 90) it.take(90).trimEnd() + "…" else it } ?: "")

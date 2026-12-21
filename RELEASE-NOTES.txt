@@ -1,7 +1,7 @@
-• علامات الوقف في المصحف (ۖ صلى، ۗ قلى، ۚ ج، ۘ م، ۛ) مثل مصحف المدينة، مع شرح معانيها: القائمة ← علامات الوقف (إظهار/إخفاء وتلوين)
-• خلفية للمصحف مستقلة عن مظهر التطبيق: القائمة ← خلفية المصحف (ألوان جاهزة أو أي لون برمز hex، وشريط أفتح/أغمق، ولون النص يتبع الخلفية)
-• إشعار الإقامة يظهر الآن بعد الأذان فقط ويختفي عند الإقامة؛ عدّاد الصلاة القادمة الدائم صار اختياريًا وبلا وقت الإقامة
+• نسبة تقدم الختمة صارت دقيقة: تُحسب بصفحات المصحف لا بعدد الآيات (الصفحة ٣٧٩ تظهر ٦٣٪ تقريبًا)، في صفحة المصحف وفي الودجت وشاشة القفل، مع عدد الصفحات المتبقية
+• خط السجدة فوق كلمة السجدة في صفحة المصحف مثل مصحف المدينة، إضافة إلى علامة ۩
+• عدّاد الإقامة على شاشة القفل: عدّاد حقيقي يعدّ تنازليًا بنفسه بعد الأذان حتى الإقامة (بخط كبير، وكـ«تحديث مباشر» في أندرويد ١٦)، وصار يظهر على شاشة القفل حتى لو كانت الإشعارات الصامتة مخفية
 
-• Stop marks in the Quran as in the Madinah mushaf (ۖ, ۗ, ۚ, ۘ, ۛ) with a legend of what they mean: Menu > Stop marks (show/hide and colour)
-• A Quran background of its own, separate from the app theme: Menu > Quran background (ready colours or any hex colour, a lighter/darker slider, text colour follows the background)
-• The iqama notification now appears only after the adhan and disappears at the iqama; the always-on next-prayer countdown is optional and no longer shows the iqama
+• Khatma progress is now accurate: counted in mushaf pages, not ayat (page 379 now reads about 63%), in the Quran page, the widget and the lock screen, with the pages left
+• A sajda line above the sajda word on the mushaf page, as in the Madinah mushaf, besides the ۩ sign
+• Iqama countdown on the lock screen: a real self-ticking countdown from the adhan to the iqama (big digits, and a live update on Android 16), now shown on the lock screen even when silent notifications are hidden

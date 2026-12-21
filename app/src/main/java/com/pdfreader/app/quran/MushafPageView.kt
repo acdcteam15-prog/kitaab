@@ -16,6 +16,7 @@ internal interface MushafSource {
     fun words(g: Int): List<String>
     fun ayahNumber(g: Int): Int
     fun isSajda(g: Int): Boolean
+    fun sajdaWords(g: Int): IntRange?      // the words of ayah g to draw the sajda line above, or null
     fun surahName(n: Int): String
     fun marks(g: Int): Int                 // bit 1 = bookmark, bit 2 = note, bits 4-12 = mark colour index (value shr 2)
     val playingG: Int
@@ -53,6 +54,7 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val rect = RectF()
     private val ribbon = android.graphics.Path()
+    private val sajdaLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
 
     private var page = -1
     private var lines: List<Line> = emptyList()
@@ -203,6 +205,20 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
                             c.drawRoundRect(rect, size * 0.3f, size * 0.3f, fill)
                         }
                         i = j + 1
+                    }
+                    // sajda: a line above the word(s) where the prostration is made, as in the printed mushaf
+                    var sl = Float.MAX_VALUE; var sr = -Float.MAX_VALUE
+                    for (cell in ln.cells) {
+                        if (cell.kind == 0 && cell.g >= 0 && src.sajdaWords(cell.g)?.contains(cell.word) == true) {
+                            if (cell.x < sl) sl = cell.x
+                            if (cell.x + cell.w > sr) sr = cell.x + cell.w
+                        }
+                    }
+                    if (sr > sl) {
+                        sajdaLine.color = th.accent
+                        sajdaLine.strokeWidth = maxOf(1.6f * d, size * 0.055f)
+                        val ly = ln.top + rowH * 0.11f
+                        c.drawLine(sl - size * 0.04f, ly, sr + size * 0.04f, ly, sajdaLine)
                     }
                     for (cell in ln.cells) {
                         if (cell.kind == 0) {

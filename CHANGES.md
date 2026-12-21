@@ -1,3 +1,10 @@
+# Booky 1.47.0 — accurate khatma %, sajda line, real iqama countdown
+
+- **Khatma percent by pages.** `Khatma.percent()` was `(pos - startG) / (TOTAL - startG)` in AYAT, which understates the reading (page 379 of 604 showed 51%). Now `QuranIndex.pageFraction(g)` (set from `meta.txt` page starts when the index loads, `QuranIndex.pageTable`) gives the position in printed pages, so percent = pages read / pages of the plan (rounded, 99 max until the khitma is finished). `Khatma.pagesLeft()` is new and shown in the khatma sheet and the lock-screen/home widget label. Widget, reader toast, Quran home and stats all read `percent()`, so they agree.
+- **Sajda line.** New `QuranSajda` (15 ayat -> word range). `MushafSource.sajdaWords(g)`; `MushafPageView.onDraw` draws a line above those words (per line, accent colour) next to the existing ۩ cell. Not for other readings (their font already carries the sign). List mode is unchanged.
+- **Iqama countdown.** `PrayerCountdown` uses channel `prayer_countdown2` at IMPORTANCE_DEFAULT (no sound/vibration/pop-up) because LOW channels are "silent" and phones can hide them from the lock screen; the old channel is deleted. The iqama notification is ongoing + `setTimeoutAfter`. Android 16 (SDK 36+): `android.requestPromotedOngoing` extra (live update, manifest permission `POST_PROMOTED_NOTIFICATIONS`). Older: `DecoratedCustomViewStyle` with `layout/notif_iqama.xml` whose `Chronometer` (count-down) is ticked by the system.
+- Not compiled or run here.
+
 # Booky 1.46.0 — stop marks, Quran background, iqama notification only after the adhan
 
 - **Iqama notification.** `PrayerCountdown.iqama(ctx, prayer, at)` is called from `PrayerScheduler.fire` at every TIME event: a silent chronometer notification (id `IQAMA_ID` 7191) counting down to `at + iqama gap`, with `setTimeoutAfter` so it removes itself at the iqama; nothing is shown at other times. Setting `PrayerStore.iqamaCountdown` (on by default). The always-on next-prayer notification (`lockCountdown`, off by default) no longer shows the iqama. One channel `prayer_countdown` for both.

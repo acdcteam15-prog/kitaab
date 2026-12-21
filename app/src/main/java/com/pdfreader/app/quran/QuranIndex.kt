@@ -33,6 +33,7 @@ class QuranIndex(metaLines: List<String>) {
         }
         require(list.size == 114 && start == TOTAL) { "meta.txt is damaged" }
         surahs = list; juzStarts = j; quarterStarts = q; pageStarts = p; sajdas = d.toSet()
+        pageTable = p   // lets Khatma.percent() count progress in mushaf pages
     }
 
     fun global(surah: Int, ayah: Int): Int {
@@ -78,6 +79,19 @@ class QuranIndex(metaLines: List<String>) {
 
     companion object {
         const val TOTAL = 6236
+
+        /** First ayah of every printed page (set when the index is loaded); empty until then. */
+        @Volatile var pageTable: IntArray = IntArray(0)
+
+        /** Where ayah [g] starts, in pages from the start of the mushaf (0.0 .. 604.0); 604.0 for [TOTAL]. Needs [pageTable]. */
+        fun pageFraction(g: Int): Double {
+            val t = pageTable
+            if (t.isEmpty()) return g * 604.0 / TOTAL
+            if (g >= TOTAL) return t.size.toDouble()
+            val i = floorIndex(t, g.coerceAtLeast(0))
+            val next = if (i + 1 < t.size) t[i + 1] else TOTAL
+            return i + (g - t[i]).toDouble() / (next - t[i]).coerceAtLeast(1)
+        }
 
         fun toArabicDigits(n: Int): String = n.toString().map { if (it in '0'..'9') '٠' + (it - '0') else it }.joinToString("")
         fun toLatinDigits(s: String): String = buildString(s.length) {

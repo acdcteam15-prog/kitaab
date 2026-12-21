@@ -75,7 +75,21 @@ data class Khatma(
         return ((left + daysLeft - 1) / daysLeft).toInt()
     }
 
-    fun percent(): Int = if (QuranIndex.TOTAL == startG) 100 else ((pos - startG) * 100 / (QuranIndex.TOTAL - startG)).coerceIn(0, 100)
+    /**
+     * Progress in PRINTED PAGES, not ayat: ayat differ hugely in length (one ayah of Al-Baqarah fills a page, a hundred short ones
+     * fill another), so counting ayat showed ~51% at page 379 of 604. Now the mark at page 379 reads 62-63%, as the page number says.
+     * 100 only when the khitma is finished.
+     */
+    fun percent(): Int {
+        if (finished) return 100
+        val a = QuranIndex.pageFraction(startG)
+        val total = QuranIndex.pageFraction(QuranIndex.TOTAL) - a
+        if (total <= 0.0) return 100
+        return Math.round((QuranIndex.pageFraction(pos) - a) * 100.0 / total).toInt().coerceIn(0, 99)
+    }
+
+    /** Printed pages still to read (0 when finished). */
+    fun pagesLeft(): Int = if (finished) 0 else Math.ceil(QuranIndex.pageFraction(QuranIndex.TOTAL) - QuranIndex.pageFraction(pos)).toInt().coerceAtLeast(0)
 }
 
 data class QuranState(

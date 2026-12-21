@@ -507,6 +507,7 @@ class QuranReaderActivity : BaseActivity() {
         override fun words(g: Int): List<String> = wordCache[g] ?: QuranFonts.fix(this@QuranReaderActivity, (reading?.ayat ?: ayat)[g]).split(' ').also { wordCache[g] = it }
         override fun ayahNumber(g: Int) = reading?.ayahNumber(g) ?: idx.ayahOf(g)
         override fun isSajda(g: Int) = reading == null && idx.isSajda(g)   // a reading's own text already carries its sajda sign
+        override fun sajdaWords(g: Int) = if (reading == null) QuranSajda.words(g) else null
         override fun surahName(n: Int) = idx.surahs[(n - 1).coerceIn(0, 113)].name
         override fun marks(g: Int): Int {
             val st = store.state
