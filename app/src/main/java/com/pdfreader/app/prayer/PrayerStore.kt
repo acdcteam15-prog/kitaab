@@ -67,6 +67,18 @@ class PrayerStore(ctx: Context) {
     var iqamaCountdown: Boolean
         get() = sp.getBoolean("iqama_countdown", true)
         set(v) = sp.edit().putBoolean("iqama_countdown", v).apply()
+    /** Look of that countdown: [IQAMA_CARD] our own card with big digits (default), [IQAMA_LIVE] the system's live update. */
+    var iqamaStyle: Int
+        get() = sp.getInt("iqama_style", IQAMA_CARD)
+        set(v) = sp.edit().putInt("iqama_style", v).apply()
+    /** At the iqama: a soft vibration and "Iqama now" for five minutes (on by default). */
+    var iqamaAlert: Boolean
+        get() = sp.getBoolean("iqama_alert", true)
+        set(v) = sp.edit().putBoolean("iqama_alert", v).apply()
+    /** The iqama (its moment) whose countdown the person hid; the next one shows again. */
+    var iqamaHidden: Long
+        get() = sp.getLong("iqama_hidden", 0L)
+        set(v) = sp.edit().putLong("iqama_hidden", v).apply()
     /** Minutes from the call to prayer to the iqama, per time ([Prayer] order). Defaults follow the Awqaf page; the sunrise has none. */
     fun iqama(p: Prayer): Int = sp.getInt("iqama${p.ordinal}", DEFAULT_IQAMA[p.ordinal])
     fun setIqama(p: Prayer, v: Int) = sp.edit().putInt("iqama${p.ordinal}", v.coerceIn(0, 90)).apply()
@@ -181,5 +193,5 @@ class PrayerStore(ctx: Context) {
 
     fun place(c: PrayerCity) { lat = c.lat; lng = c.lng; tzId = c.tz; placeName = c.ar }
 
-    companion object { val DEFAULT_IQAMA = intArrayOf(25, 0, 20, 20, 8, 20); const val LOUD_OFF = 0; const val LOUD_PRAYER = 1; const val LOUD_ALL = 2 }
+    companion object { val DEFAULT_IQAMA = intArrayOf(25, 0, 20, 20, 8, 20); const val LOUD_OFF = 0; const val LOUD_PRAYER = 1; const val LOUD_ALL = 2; const val IQAMA_CARD = 0; const val IQAMA_LIVE = 1 }
 }

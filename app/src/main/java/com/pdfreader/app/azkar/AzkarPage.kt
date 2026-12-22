@@ -40,7 +40,7 @@ internal object AzkarPage {
 
     /** [raw]: the text is already in the Quran font (verses of the card, the basmala), so no verse styling is applied again. Sizes follow the text size choice. */
     private fun tv(ctx: Context, s: CharSequence, sp: Float, color: Int, face: Typeface, center: Boolean = false, raw: Boolean = false) = TextView(ctx).apply {
-        text = if (raw) s else com.pdfreader.app.quran.QuranSpans.style(ctx, s); setTextSize(TypedValue.COMPLEX_UNIT_SP, sp * AzkarFonts.scale(ctx)); setTextColor(color); typeface = face; tag = TextStyle.KEEP_FONT
+        text = if (raw) s else AzkarNotes.style(com.pdfreader.app.quran.QuranSpans.style(ctx, s), QuranUi.color(ctx, R.attr.kAccent)); setTextSize(TypedValue.COMPLEX_UNIT_SP, sp * AzkarFonts.scale(ctx)); setTextColor(color); typeface = face; tag = TextStyle.KEEP_FONT
         textDirection = View.TEXT_DIRECTION_RTL; layoutDirection = View.LAYOUT_DIRECTION_RTL
         gravity = if (center) Gravity.CENTER else Gravity.START
     }

@@ -9,6 +9,10 @@
     <color name="accent">#F5A623</color>
     <color name="accent_dark">#B97A00</color>
     <color name="success">#2E9E5B</color>
+    <!-- Iqama countdown: digits and bar; "soon" is the last three minutes -->
+    <color name="iqama_accent">#9A6500</color>
+    <color name="iqama_soon">#C63B2F</color>
+    <color name="iqama_track">#1F000000</color>
 
     <!-- Surfaces -->
     <color name="background">#F6F4FB</color>

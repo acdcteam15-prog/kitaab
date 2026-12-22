@@ -164,7 +164,16 @@ class PrayerSettingsActivity : BaseActivity() {
             row(L.t("Iqama minutes", "دقائق الإقامة"), iqamaSummary()) { chooseIqama() },
             row(L.t("Iqama countdown after the adhan", "عدّاد الإقامة بعد الأذان"), if (store.iqamaCountdown) L.t("On: shown only until the iqama", "مفعّل: يظهر حتى الإقامة فقط") else L.t("Off", "متوقف")) {
                 store.iqamaCountdown = !store.iqamaCountdown
-                if (!store.iqamaCountdown) androidx.core.app.NotificationManagerCompat.from(this).cancel(PrayerCountdown.IQAMA_ID)
+                store.iqamaHidden = 0L
+                changed()
+            },
+            row(L.t("Look of the iqama countdown", "شكل عدّاد الإقامة"), if (store.iqamaStyle == PrayerStore.IQAMA_LIVE) L.t("System live update (status bar too)", "تحديث مباشر من النظام (وفي شريط الحالة)") else L.t("Big card with a progress bar", "بطاقة كبيرة مع شريط تقدّم")) {
+                store.iqamaStyle = if (store.iqamaStyle == PrayerStore.IQAMA_LIVE) PrayerStore.IQAMA_CARD else PrayerStore.IQAMA_LIVE
+                store.iqamaHidden = 0L
+                changed()
+            },
+            row(L.t("When the iqama comes", "عند وقت الإقامة"), if (store.iqamaAlert) L.t("Soft vibration and “Iqama now”", "اهتزاز خفيف وإشعار «الإقامة الآن»") else L.t("Nothing", "بدون")) {
+                store.iqamaAlert = !store.iqamaAlert
                 changed()
             },
             row(L.t("Always-on next-prayer countdown", "عدّاد الصلاة القادمة الدائم"), if (store.lockCountdown) L.t("On", "مفعّل") else L.t("Off", "متوقف")) {

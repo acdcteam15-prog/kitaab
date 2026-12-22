@@ -108,6 +108,7 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
+        <receiver android:name=".prayer.IqamaReceiver" android:exported="false" />
         <receiver android:name=".azkar.AzkarSnoozeReceiver" android:exported="false" />
         <receiver android:name=".prayer.PrayerWidget" android:exported="false">
             <intent-filter>

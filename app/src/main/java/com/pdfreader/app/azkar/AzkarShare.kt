@@ -36,7 +36,7 @@ internal object AzkarShare {
             val send = Intent(Intent.ACTION_SEND).apply {
                 type = "image/png"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_TEXT, e.main.replace("﴿", "").replace("﴾", ""))
+                putExtra(Intent.EXTRA_TEXT, AzkarNotes.strip(e.main).replace("﴿", "").replace("﴾", ""))
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             ctx.startActivity(Intent.createChooser(send, L.t("Share this card", "مشاركة البطاقة")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

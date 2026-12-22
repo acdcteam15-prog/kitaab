@@ -122,13 +122,13 @@ internal class SunnahStore(ctx: Context) {
         if (all.isEmpty()) return null
         val (sec, i) = all[(day.toEpochDay() % all.size).toInt()]
         val c = AzkarCards.load(app, sec)[i]
-        return SunnahPick(sec, i, c.title ?: AzkarSections.get(sec)?.title ?: "", clip(AzkarCards.mainText(app, c)))
+        return SunnahPick(sec, i, c.title ?: AzkarSections.get(sec)?.title ?: "", clip(AzkarNotes.strip(AzkarCards.mainText(app, c))))
     }
 
     /** The first lines of the first card of a chapter, for its reminder. */
     fun firstLine(id: String): String {
         val c = AzkarCards.load(app, id).firstOrNull { (it.t ?: "").isNotBlank() || it.q != null } ?: return L.t("Tap to read", "اضغط للقراءة")
-        return clip(AzkarCards.mainText(app, c))
+        return clip(AzkarNotes.strip(AzkarCards.mainText(app, c)))
     }
 
     fun chapterIndex(id: String): Int = chapters().indexOfFirst { it.id == id }.coerceAtLeast(0)

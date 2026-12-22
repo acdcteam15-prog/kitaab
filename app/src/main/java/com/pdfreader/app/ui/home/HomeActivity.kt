@@ -186,8 +186,14 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         binding.tvPrayerNext.text = "$name · ${ar(shown.clock(p))}"
         val left = ((at - now) / 1000L).coerceAtLeast(0)
         val count = ar("%02d:%02d:%02d".format(left / 3600, left % 3600 / 60, left % 60))
-        binding.tvPrayerCountdown.text = count
-        prayerName = name; prayerClock = ar(shown.clock(p)); prayerCount = count; prayerLeft = left
+        // between an adhan and its iqama the tile and the Today card count down to the iqama instead
+        val iq = com.pdfreader.app.prayer.PrayerCountdown.iqamaNow(st, now)
+        iqama = iq
+        if (iq != null) {
+            binding.tvPrayerNext.text = L.t("Iqama of ${iq.prayer.label} in", "إقامة ${iq.prayer.label} بعد")
+            binding.tvPrayerCountdown.text = com.pdfreader.app.prayer.PrayerCountdown.digits(iq.left(now))
+        } else binding.tvPrayerCountdown.text = count
+        prayerName = name; prayerClock = ar(shown.clock(p)); prayerLeft = left
         updateTodayCard(false)
     }
 
@@ -218,32 +224,53 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private var prayerClock = ""
 
-    private var prayerCount = ""
-
     private var prayerLeft = 0L
+
+    /** The iqama being waited for, or null. */
+    private var iqama: com.pdfreader.app.prayer.PrayerCountdown.Iqama? = null
 
     private var quranLineText = ""
 
-    /** Soon before a prayer: the countdown. Morning / evening / night: that azkar. Otherwise: go on with the Quran. */
+    /** After an adhan: the iqama. Soon before a prayer: the countdown. Morning / evening / night: that azkar. Otherwise: go on with the Quran. */
     private fun updateTodayCard(force: Boolean) {
         val ctx = this
         val h = java.time.LocalTime.now().hour
+        val iq = iqama
         val mode = when {
+            iq != null -> "iqama"
             prayerLeft in 1..1800 -> "prayer"
             h in 3..10 -> "morning"
             h in 15..20 -> "evening"
             h >= 21 || h < 3 -> "sleep"
             else -> "quran"
         }
-        if (mode == "prayer") {
-            binding.tvTodayTitle.text = L.t("$prayerName in $prayerCount", "$prayerName بعد $prayerCount")
+        binding.tvTodayBig.visibility = if (mode == "prayer" || mode == "iqama") View.VISIBLE else View.GONE
+        if (iq != null) {
+            val now = System.currentTimeMillis()
+            binding.tvTodayTitle.text = L.t("Iqama of ${iq.prayer.label}", "إقامة ${iq.prayer.label}")
+            binding.tvTodayBig.text = com.pdfreader.app.prayer.PrayerCountdown.digits(iq.left(now))
+            binding.tvTodaySub.text = if (iq.soon(now)) L.t("Get ready for the prayer", "استعد للصلاة")
+                else L.t("The adhan was called, pray the sunnah and make dua", "رُفع الأذان، فصلِّ السنة وأكثر من الدعاء")
+            binding.pbToday.visibility = View.VISIBLE
+            binding.pbToday.setProgressCompat((iq.passed(now) * 100).toInt(), true)
+            if (mode == todayMode && !force) return
+        } else if (mode == "prayer") {
+            binding.tvTodayTitle.text = prayerName
+            binding.tvTodayBig.text = com.pdfreader.app.prayer.PrayerCountdown.digits(prayerLeft * 1000L)
             if (mode == todayMode && !force) return
         } else if (mode == todayMode && !force) return
         val changed = mode != todayMode
         todayMode = mode
         val ar = com.pdfreader.app.quran.QuranIndex::toArabicDigits
-        binding.tvTodayLabel.text = L.t("TODAY", "اليوم")
+        val hijri = com.pdfreader.app.prayer.PrayerHijri.hijriText(java.time.LocalDate.now(), com.pdfreader.app.prayer.PrayerStore(ctx).hijriShift)
+        binding.tvTodayLabel.text = L.t("Today · $hijri", "اليوم · $hijri")
         when (mode) {
+            "iqama" -> {
+                binding.ivTodayIcon.setImageResource(R.drawable.ic_q_mosque)
+                binding.tvTodayAction.text = L.t("Azkar of the adhan", "أذكار الأذان")
+                binding.cardToday.setOnClickListener { startActivity(Intent(ctx, com.pdfreader.app.prayer.PrayerActivity::class.java)) }
+                binding.tvTodayAction.setOnClickListener { com.pdfreader.app.azkar.AzkarReaderActivity.open(ctx, "s_adhan") }
+            }
             "prayer" -> {
                 binding.ivTodayIcon.setImageResource(R.drawable.ic_q_mosque)
                 binding.tvTodaySub.text = L.t("Prayer time at $prayerClock", "موعد الصلاة $prayerClock")

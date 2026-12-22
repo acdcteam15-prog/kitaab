@@ -1,42 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lock-screen / shade countdown to the iqama: the Chronometer is drawn and ticked by the system, so it counts down by itself. -->
+<!-- Iqama countdown, one-row form (48dp at most): name and time on the right, digits on the left, a thin bar under them.
+     The Chronometer is drawn and ticked by the system. Always right to left, like the rest of the app. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:gravity="center_vertical"
-    android:paddingTop="4dp"
-    android:paddingBottom="4dp">
+    android:layoutDirection="rtl"
+    android:orientation="vertical">
 
     <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
         <TextView
             android:id="@+id/nqTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:maxLines="1"
             android:ellipsize="end"
-            android:textAppearance="@android:style/TextAppearance.Material.Notification.Title" />
+            android:maxLines="1"
+            android:textAppearance="@android:style/TextAppearance.Material.Notification.Title"
+            android:textSize="15sp" />
 
         <TextView
             android:id="@+id/nqSub"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:maxLines="1"
             android:ellipsize="end"
-            android:textAppearance="@android:style/TextAppearance.Material.Notification" />
+            android:maxLines="1"
+            android:textAppearance="@android:style/TextAppearance.Material.Notification"
+            android:textSize="12sp" />
+        </LinearLayout>
+
+        <Chronometer
+            android:id="@+id/nqTime"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textAppearance="@android:style/TextAppearance.Material.Notification.Title"
+            android:textDirection="ltr"
+            android:textSize="28sp" />
     </LinearLayout>
 
-    <Chronometer
-        android:id="@+id/nqTime"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:textSize="30sp"
-        android:textStyle="bold"
-        android:textAppearance="@android:style/TextAppearance.Material.Notification.Title" />
+    <ProgressBar
+        android:id="@+id/nqBar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:layout_marginTop="4dp"
+        android:max="1000"
+        android:mirrorForRtl="false"
+        android:progressDrawable="@drawable/notif_iqama_bar" />
 </LinearLayout>

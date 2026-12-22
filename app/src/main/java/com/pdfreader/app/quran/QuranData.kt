@@ -16,7 +16,8 @@ object QuranData {
 
     @Volatile private var _index: QuranIndex? = null
     @Volatile private var _ayat: List<String>? = null
-    @Volatile private var _marked: List<String>? = null
+    /** The marked text and whether it was built with the «لا» signs. */
+    @Volatile private var _marked: Pair<Boolean, List<String>>? = null
     @Volatile private var _search: List<String>? = null
     @Volatile private var _tafsir: List<String>? = null
     @Volatile private var _intro: List<String>? = null
@@ -60,8 +61,11 @@ object QuranData {
     fun ayat(ctx: Context): List<String> {
         val base = plain(ctx)
         if (!QuranWaqf.enabled(ctx)) return base
-        return _marked ?: synchronized(this) {
-            _marked ?: runCatching { QuranWaqf.build(ctx, base) }.getOrDefault(base).also { _marked = it }
+        val la = QuranWaqf.la(ctx)
+        _marked?.let { if (it.first == la) return it.second }
+        return synchronized(this) {
+            _marked?.takeIf { it.first == la }?.second
+                ?: runCatching { QuranWaqf.build(ctx, base, la) }.getOrDefault(base).also { _marked = la to it }
         }
     }
 

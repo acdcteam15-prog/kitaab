@@ -13,7 +13,6 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -42,11 +41,9 @@ class PrayerActivity : BaseActivity() {
     private val handler = Handler(Looper.getMainLooper())
 
     private lateinit var placeTv: TextView
-    private lateinit var nextLabel: TextView
-    private lateinit var nextName: TextView
-    private lateinit var nextTime: TextView
-    private lateinit var countdown: TextView
-    private lateinit var progress: ProgressBar
+    private lateinit var ring: PrayerRing
+    /** Which wait the ring and the rows show ("" = the next prayer), to redraw the rows when it changes. */
+    private var shownWait: String? = null
     private lateinit var ramadanCard: LinearLayout
     private lateinit var ramadanTitle: TextView
     private lateinit var ramadanLeft: TextView
@@ -111,23 +108,17 @@ class PrayerActivity : BaseActivity() {
         ramadanCard.addView(ramadanTitle); ramadanCard.addView(ramadanLeft)
         body.addView(ramadanCard, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = PrayerUi.dp(ctx, 10) })
 
-        // Hero: where, the next prayer, its time, the countdown and how much of the wait has passed
-        val hero = PrayerUi.card(ctx, th, 20, 26f)
-        placeTv = PrayerUi.text(ctx, "", 14f, th.inkSoft).apply { setOnClickListener { chooseLocation() } }
-        nextLabel = PrayerUi.text(ctx, L.t("Next prayer", "الصلاة القادمة"), 13f, th.inkSoft).apply { setPadding(0, PrayerUi.dp(ctx, 10), 0, 0) }
-        nextName = PrayerUi.text(ctx, "", 32f, th.accent, true)
-        nextTime = PrayerUi.text(ctx, "", 46f, th.ink, true)
-        countdown = PrayerUi.text(ctx, "", 16f, th.inkSoft)
-        progress = ProgressBar(ctx, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = 1000
-            progressDrawable = android.graphics.drawable.LayerDrawable(arrayOf(
-                rounded((th.inkSoft and 0x00FFFFFF) or 0x33000000, 4f, ctx),
-                android.graphics.drawable.ClipDrawable(accentFill(th.accent, 4f, ctx), Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL))).also {
-                it.setId(0, android.R.id.background); it.setId(1, android.R.id.progress)
-            }
+        // Hero: where we are, and one circle: the next prayer, or the iqama in the minutes after an adhan
+        val hero = PrayerUi.card(ctx, th, 18, 28f).apply { gravity = Gravity.CENTER_HORIZONTAL }
+        placeTv = PrayerUi.text(ctx, "", 13.5f, th.inkSoft).apply {
+            gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
+            background = rounded((th.inkSoft and 0x00FFFFFF) or 0x1A000000, 18f, ctx)
+            setPadding(PrayerUi.dp(ctx, 14), PrayerUi.dp(ctx, 7), PrayerUi.dp(ctx, 14), PrayerUi.dp(ctx, 7))
+            setOnClickListener { chooseLocation() }
         }
-        listOf(placeTv, nextLabel, nextName, nextTime, countdown).forEach { hero.addView(it) }
-        hero.addView(progress, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, PrayerUi.dp(ctx, 6)).apply { topMargin = PrayerUi.dp(ctx, 12) })
+        hero.addView(placeTv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        ring = PrayerRing(ctx, th.ink, th.inkSoft, th.accent)
+        hero.addView(ring, LinearLayout.LayoutParams(PrayerUi.dp(ctx, 248), ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = PrayerUi.dp(ctx, 14) })
         body.addView(hero)
 
         // Date with day navigation: right = earlier day, left = later day
@@ -178,12 +169,20 @@ class PrayerActivity : BaseActivity() {
                 if (isNext) background = rounded((th.accent and 0x00FFFFFF) or 0x26000000, 16f, context, th.accent, 1.2f)
                 alpha = if (passed && day == today && !isNext) 0.55f else 1f
             }
-            r.addView(PrayerUi.text(this, p.label, 18f, if (isNext) th.accent else th.ink, isNext), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            val names = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
+            names.addView(PrayerUi.text(this, p.label, 18f, if (isNext) th.accent else th.ink, isNext))
+            val gap = store.iqama(p)
+            if (p.isPrayer && gap > 0) {
+                val waiting = day == today && now >= times.millis(p) && now < times.millis(p) + gap * 60_000L
+                names.addView(PrayerUi.text(this, L.t("Iqama ", "الإقامة ") + PrayerUi.ar(PrayerCalc.clock((times.minute(p) + gap) % 1440)), 12f, if (waiting) th.accent else th.inkSoft, waiting))
+                if (waiting) r.alpha = 1f
+            }
+            r.addView(names, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             r.addView(PrayerUi.text(this, PrayerUi.ar(times.clock(p)), 22f, th.ink, true).apply { textDirection = View.TEXT_DIRECTION_LTR })
             val mode = store.mode(p)
             val icon = when (mode) { PrayerMode.ADHAN -> R.drawable.ic_q_bell; PrayerMode.BEEP -> R.drawable.ic_q_volume; else -> R.drawable.ic_q_bell_off }
             r.addView(iconRes(this, icon, L.t("Alert", "التنبيه"), if (mode == PrayerMode.OFF) th.inkSoft else th.accent) { chooseMode(p) })
-            rows.addView(r, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, PrayerUi.dp(this, 56)))
+            rows.addView(r, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, PrayerUi.dp(this, 60)))
             if (i < 5) rows.addView(PrayerUi.divider(this, th), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { marginStart = PrayerUi.dp(this@PrayerActivity, 22); marginEnd = PrayerUi.dp(this@PrayerActivity, 22) })
         }
         val (mid, third) = PrayerCalc.night(times, tomorrow)
@@ -204,16 +203,25 @@ class PrayerActivity : BaseActivity() {
         val now = System.currentTimeMillis()
         val today = PrayerCalc.day(LocalDate.now(s.zone), s)
         val (p, at) = PrayerWidget.next(this, now)
-        val shown = if (today.millis(Prayer.ISHA) <= now) PrayerCalc.day(LocalDate.now(s.zone).plusDays(1), s) else today
-        nextName.text = p.label
-        nextTime.text = PrayerUi.ar(shown.clock(p))
-        val left = ((at - now) / 1000L).coerceAtLeast(0)
-        countdown.text = L.t("Left  ", "متبقي  ") + PrayerUi.ar("%02d:%02d:%02d".format(left / 3600, left % 3600 / 60, left % 60))
+        updateRamadan(s, now)
+        val iq = PrayerCountdown.iqamaNow(store, now)
+        // a prayer or an iqama has just come: the marked row moves on too
+        val wait = (iq?.prayer?.name ?: "") + p.name
+        if (shownWait != null && shownWait != wait) { shownWait = wait; refresh(); return }
+        shownWait = wait
+        if (iq != null) {
+            val soon = iq.soon(now)
+            ring.set(if (soon) L.t("Get ready", "استعد للصلاة") else L.t("Iqama in", "الإقامة بعد"), iq.prayer.label, PrayerCountdown.digits(iq.left(now)),
+                L.t("Iqama ", "الإقامة ") + PrayerUi.ar(clockOf(iq.iqamaAt, s)), iq.passed(now), if (soon) SOON_COLOR else th.accent)
+            return
+        }
         // how far between the previous time and the next one
         val prev = (listOf(PrayerCalc.day(LocalDate.now(s.zone).minusDays(1), s), today).flatMap { d -> Prayer.values().map { d.millis(it) } }).filter { it <= now }.maxOrNull() ?: (at - 6 * 3600_000L)
-        updateRamadan(s, now)
-        progress.progress = (((now - prev).toDouble() / (at - prev).coerceAtLeast(1L)) * 1000).toInt().coerceIn(0, 1000)
+        ring.set(L.t("Next", "القادمة"), p.label, PrayerCountdown.digits(at - now), PrayerUi.ar(clockOf(at, s)),
+            ((now - prev).toDouble() / (at - prev).coerceAtLeast(1L)).toFloat(), th.accent)
     }
+
+    private fun clockOf(at: Long, s: PrayerSetup): String = java.time.Instant.ofEpochMilli(at).atZone(s.zone).let { PrayerCalc.clock(it.hour * 60 + it.minute) }
 
     private fun updateRamadan(s: PrayerSetup, now: Long) {
         val date = LocalDate.now(s.zone)
@@ -273,4 +281,6 @@ class PrayerActivity : BaseActivity() {
             changed()
         }
     }
+
+    private companion object { const val SOON_COLOR = 0xFFE2675A.toInt() }
 }

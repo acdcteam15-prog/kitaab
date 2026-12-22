@@ -186,7 +186,8 @@ internal object AzkarCards {
             c.h?.forEach { block(it) }
             c.f?.takeIf { it.isNotEmpty() }?.let { block(it.joinToString("\n")) }
         }
-        return sb.toString()
+        // with its notes the card keeps the marks (as stars); the dua alone needs none
+        return if (full) AzkarNotes.plain(sb.toString()) else AzkarNotes.strip(sb.toString())
     }
 
     /** "[الإخلاص: ١ – ٤]" under the verses. */
@@ -329,5 +330,5 @@ internal object AzkarSearch {
         return out
     }
 
-    private fun snippet(s: String): String = s.replace('\n', ' ').trim().let { if (it.length > 90) it.take(90) + "…" else it }
+    private fun snippet(s: String): String = AzkarNotes.strip(s).replace('\n', ' ').trim().let { if (it.length > 90) it.take(90) + "…" else it }
 }

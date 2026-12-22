@@ -1,3 +1,14 @@
+# Booky 1.48.0 — iqama countdown redone, «لا» stop mark, footnote stars, new prayer page
+
+- **Iqama countdown** (`PrayerCountdown`). `iqamaNow(st, now)` is the single source for the notification, Home and the prayer page. Two looks (`PrayerStore.iqamaStyle`): card (`notif_iqama`, `notif_iqama_big`, bar `drawable/notif_iqama_bar`) and the system live update. The digits are ticked by the system; the bar is redrawn once a minute by `IqamaReceiver.TICK` (`setExact` RTC without wake-up, so nothing runs while the screen is off). Hide/swipe = `iqamaHidden` for that prayer only. `PrayerScheduler.schedule` calls `refreshIqama`, so it survives a restart.
+- **At the iqama.** New event `PrayerEvent.IQAMA` (13) -> `iqamaCame`: soft vibration with `USAGE_ALARM` (felt on silent / Do Not Disturb) and "Iqama now" for 5 minutes. Setting `iqamaAlert`, on by default.
+- **Prayer page.** `PrayerRing` replaces the hero texts and the bar; iqama time under each prayer.
+- **Home.** Today card: `tvTodayBig` digits, mode "iqama", Hijri date in the label; tiles 132dp instead of 168dp; Sunnah and Duaa tiles animate like the others.
+- **«لا» stop mark.** `assets/quran/waqf_la.txt`, 67 places. Source: a first-edition Madani text (npm `holy-quran`, 68 marks in 64 ayat), checked against the list on mtafsir.net thread 33221 (58 ayat agree) and, for the 6 others, against the Quran.com Uthmani text (all confirmed). The list's 7:135 is a slip for 7:35. 74:31 "ملائكة" keeps the ۖ of the newer print. Switch `QuranWaqf.la`.
+- **Footnote stars.** `AzkarNotes`: "(1)" in the JSON is drawn as a small raised "*", "(2)" as "**"... The JSON files are unchanged. Copying the dua alone, sharing, search and reminders drop the mark.
+- Prayer notifications use Arabic digits when the app is in Arabic.
+- Kotlin syntax and references inside the app were checked with the Kotlin 2.0.21 compiler; no Android build or phone run here.
+
 # Booky 1.47.0 — accurate khatma %, sajda line, real iqama countdown
 
 - **Khatma percent by pages.** `Khatma.percent()` was `(pos - startG) / (TOTAL - startG)` in AYAT, which understates the reading (page 379 of 604 showed 51%). Now `QuranIndex.pageFraction(g)` (set from `meta.txt` page starts when the index loads, `QuranIndex.pageTable`) gives the position in printed pages, so percent = pages read / pages of the plan (rounded, 99 max until the khitma is finished). `Khatma.pagesLeft()` is new and shown in the khatma sheet and the lock-screen/home widget label. Widget, reader toast, Quran home and stats all read `percent()`, so they agree.

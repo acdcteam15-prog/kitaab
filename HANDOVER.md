@@ -1,4 +1,4 @@
-# Booky — system and handover (version 1.40.3)
+# Booky — system and handover (version 1.48.0)
 
 Read this first when you start a new session on Booky. It says what the app is, how it is built and shipped, how the code is laid out,
 what Bader wants, the traps already hit, and what is open.
@@ -95,6 +95,7 @@ Delivered and **never built or run** since 1.15 (no build report received): 1.18
 1.44.0 (UAE prayer times: printed Awqaf table `UaeOfficialTable` is exact for 1 Jan 2026 - 30 Apr 2027, extend it by copying months from awqaf.gov.ae/prayer-times; other dates use the NOAA `rawHoursPrecise` formula; month-table day sheet shows iqama).
 1.45.0 (iqama minutes are a setting `PrayerStore.iqama`; lock-screen countdown = `PrayerCountdown` chronometer notification refreshed from `PrayerScheduler`; "match official" resets extra minutes).
 1.46.0 (stop marks: `assets/quran/waqf.txt` + `QuranWaqf`, `QuranData.ayat` returns the marked text, signs are appended to words without a space so word indexes never change; Quran-only background `QuranBackground`/`QuranThemes.reader`; iqama notification = `PrayerCountdown.iqama`, only from the adhan to the iqama).
+1.48.0 (iqama: `PrayerCountdown.iqamaNow` feeds the notification, Home and `PrayerRing`; styles `iqamaStyle`; `IqamaReceiver` tick/hide; event IQAMA=13; notification layouts have no plain View; «لا» marks `waqf_la.txt` + `QuranWaqf.la`; footnote marks are drawn as stars by `AzkarNotes`, keep typing "(1)" in the JSON).
 1.47.0 (khatma % counted in mushaf pages: `QuranIndex.pageTable/pageFraction`, `Khatma.percent/pagesLeft`; sajda line above the word: `QuranSajda` + `MushafPageView`; iqama countdown: channel `prayer_countdown2` default importance, Android 16 promoted ongoing, older = custom `notif_iqama` chronometer).
 1.41.0 (prayer alerts sound on a silent phone: `PrayerStore.loudLevel`, loud channel twins `PrayerTones.channelId(key, loud)` with `USAGE_ALARM`, `PrayerScheduler.notify(loud)`; adhan volume + audio focus in `PrayerAdhanService`; UAE method calculates for the official city point `PrayerCities.officialRef` via `PrayerStore.setup()`, so the times equal the printed table).
 1.40.3 (`syncFromPlayer(item, follow)`: never follow the last-played item on connect; `PrayerAdhans.previewChosen`; previews use the media stream).
