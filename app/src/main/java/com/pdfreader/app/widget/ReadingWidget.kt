@@ -4,7 +4,6 @@ import com.pdfreader.app.ui.base.L
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
-import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -26,7 +25,7 @@ import java.io.File
  * Home-screen widget: last book's cover, title, progress, today's pages vs goal and streak.
  * Tap → opens the book directly. Refreshed when you leave the reader and on Home resume.
  */
-class ReadingWidget : AppWidgetProvider() {
+class ReadingWidget : com.pdfreader.app.widget.BookyWidget() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         val pending = goAsync()
@@ -60,11 +59,11 @@ class ReadingWidget : AppWidgetProvider() {
             if (progress != null && !progress.isFinished) {
                 views.setTextViewText(R.id.wTitle, prettyTitle(progress.bookName.ifEmpty { L.t("Your book", "كتابك") }))
                 views.setProgressBar(R.id.wProgress, 100, progress.percent, false)
-                views.setTextViewText(R.id.wPage, L.t("Page ${progress.currentPage + 1} / ${progress.totalPages}  •  ${progress.percent}%", "صفحة ${progress.currentPage + 1} / ${progress.totalPages}  •  ${progress.percent}%"))
+                views.setTextViewText(R.id.wPage, L.t("Page ${progress.currentPage + 1} / ${progress.totalPages}  •  ${progress.percent}%", com.pdfreader.app.prayer.PrayerUi.ar("صفحة ${progress.currentPage + 1} من ${progress.totalPages}  •  ${progress.percent}٪")))
                 views.setViewVisibility(R.id.wProgress, View.VISIBLE)
                 val thumb = File(File(context.getExternalFilesDir(null), "thumbs"), "$bookId.png")
                 if (thumb.exists()) {
-                    WidgetKit.cover(thumb, 300)?.let { views.setImageViewBitmap(R.id.wCover, it) }
+                    WidgetKit.cover(thumb, 300)?.let { c -> val d = context.resources.displayMetrics.density; views.setImageViewBitmap(R.id.wCover, WidgetPictures.cover(c, (64 * d).toInt(), (90 * d).toInt(), 10 * d)) }
                 }
             } else {
                 views.setTextViewText(R.id.wTitle, L.t("Pick your next book", "اختر كتابك التالي"))
@@ -74,8 +73,8 @@ class ReadingWidget : AppWidgetProvider() {
             val today = prefs.pagesToday; val goal = prefs.dailyPageGoal
             val streak = prefs.readingStreakDays
             views.setTextViewText(R.id.wToday, buildString {
-                append(if (today >= goal) L.t("✓ Goal done ($today pages)", "✓ تحقق الهدف ($today صفحة)") else L.t("Today: $today / $goal pages", "اليوم: $today / $goal صفحة"))
-                if (streak >= 2) append("   🔥 $streak")
+                append(if (today >= goal) L.t("✓ Goal done ($today pages)", com.pdfreader.app.prayer.PrayerUi.ar("✓ تحقق الهدف ($today صفحة)")) else L.t("Today: $today / $goal pages", com.pdfreader.app.prayer.PrayerUi.ar("اليوم: $today من $goal صفحة")))
+                if (streak >= 2) append(com.pdfreader.app.prayer.PrayerUi.ar("   🔥 $streak"))
             })
 
             val intent = Intent(context, HomeActivity::class.java)

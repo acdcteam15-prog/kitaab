@@ -86,7 +86,7 @@ class PrayerActivity : BaseActivity() {
     private fun build() {
         val ctx = this
         val root = PrayerUi.root(ctx, th)
-        root.addView(PrayerUi.topBar(ctx, th, L.t("Prayer times", "مواقيت الصلاة"), { finish() },
+        root.addView(PrayerUi.topBar(ctx, th, L.t("Prayer times", "مواقيت الصلاة"), null,
             iconRes(ctx, R.drawable.ic_q_sun, L.t("Azkar", "الأذكار"), th.ink) { com.pdfreader.app.azkar.AzkarActivity.open(ctx) },
             iconRes(ctx, R.drawable.ic_q_compass, L.t("Qibla", "القبلة"), th.ink) { startActivity(Intent(ctx, PrayerQiblaActivity::class.java)) },
             iconRes(ctx, R.drawable.ic_q_range, L.t("Month", "الشهر"), th.ink) { startActivity(Intent(ctx, PrayerMonthActivity::class.java)) },
@@ -143,6 +143,7 @@ class PrayerActivity : BaseActivity() {
         body.addView(methodTv)
 
         root.addView(ScrollView(ctx).apply { addView(body); isFillViewport = true }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        root.addView(com.pdfreader.app.ui.base.MainBar.bar(ctx, com.pdfreader.app.ui.base.MainBar.Tab.PRAYER), com.pdfreader.app.ui.base.MainBar.params(ctx))
         setContentView(root)
     }
 
@@ -170,11 +171,12 @@ class PrayerActivity : BaseActivity() {
                 alpha = if (passed && day == today && !isNext) 0.55f else 1f
             }
             val names = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
-            names.addView(PrayerUi.text(this, p.label, 18f, if (isNext) th.accent else th.ink, isNext))
-            val gap = store.iqama(p)
-            if (p.isPrayer && gap > 0) {
+            names.addView(PrayerUi.text(this, store.name(p, day), 18f, if (isNext) th.accent else th.ink, isNext))
+            val gap = store.wait(times, p)
+            if (gap > 0) {
+                val word = if (p == Prayer.DHUHR && store.isFriday(day)) L.t("Khutbah ", "الخطبة ") else L.t("Iqama ", "الإقامة ")
                 val waiting = day == today && now >= times.millis(p) && now < times.millis(p) + gap * 60_000L
-                names.addView(PrayerUi.text(this, L.t("Iqama ", "الإقامة ") + PrayerUi.ar(PrayerCalc.clock((times.minute(p) + gap) % 1440)), 12f, if (waiting) th.accent else th.inkSoft, waiting))
+                names.addView(PrayerUi.text(this, word + PrayerUi.ar(PrayerCalc.clock((times.minute(p) + gap) % 1440)), 12f, if (waiting) th.accent else th.inkSoft, waiting))
                 if (waiting) r.alpha = 1f
             }
             r.addView(names, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -211,13 +213,13 @@ class PrayerActivity : BaseActivity() {
         shownWait = wait
         if (iq != null) {
             val soon = iq.soon(now)
-            ring.set(if (soon) L.t("Get ready", "استعد للصلاة") else L.t("Iqama in", "الإقامة بعد"), iq.prayer.label, PrayerCountdown.digits(iq.left(now)),
-                L.t("Iqama ", "الإقامة ") + PrayerUi.ar(clockOf(iq.iqamaAt, s)), iq.passed(now), if (soon) SOON_COLOR else th.accent)
+            ring.set(if (soon) L.t("Get ready", "استعد للصلاة") else L.t("${iq.word} in", "${iq.word} بعد"), iq.name, PrayerCountdown.digits(iq.left(now)),
+                iq.word + " " + PrayerUi.ar(clockOf(iq.iqamaAt, s)), iq.passed(now), if (soon) SOON_COLOR else th.accent)
             return
         }
         // how far between the previous time and the next one
         val prev = (listOf(PrayerCalc.day(LocalDate.now(s.zone).minusDays(1), s), today).flatMap { d -> Prayer.values().map { d.millis(it) } }).filter { it <= now }.maxOrNull() ?: (at - 6 * 3600_000L)
-        ring.set(L.t("Next", "القادمة"), p.label, PrayerCountdown.digits(at - now), PrayerUi.ar(clockOf(at, s)),
+        ring.set(L.t("Next", "القادمة"), store.name(p, java.time.Instant.ofEpochMilli(at).atZone(s.zone).toLocalDate()), PrayerCountdown.digits(at - now), PrayerUi.ar(clockOf(at, s)),
             ((now - prev).toDouble() / (at - prev).coerceAtLeast(1L)).toFloat(), th.accent)
     }
 

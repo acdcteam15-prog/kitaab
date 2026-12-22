@@ -482,7 +482,9 @@ class QuranReaderActivity : BaseActivity() {
             for (r in ArabicText.highlight(ayat[g], QuranData.searchLine(this, g), q, hlWhole))
                 sb.setSpan(BackgroundColorSpan(hl), textStart + r.first, textStart + r.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
-        sb.append(" " + QuranFonts.endMark(this, idx.ayahOf(g)), ForegroundColorSpan(accent), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        val markAt = sb.length
+        sb.append("\u00A0" + QuranFonts.endMark(this, idx.ayahOf(g)), ForegroundColorSpan(accent), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        QuranFonts.markFace(this)?.let { sb.setSpan(QuranTypefaceSpan(it), markAt, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
         if (idx.isSajda(g)) sb.append(" ۩", ForegroundColorSpan(accent), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         val marks = (if (g == st.progressG()) " 🔖" else "") + (if (st.noteOf(g) != null) " 📝" else "")
         if (marks.isNotEmpty()) sb.append(marks, RelativeSizeSpan(0.6f), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -712,7 +714,7 @@ class QuranReaderActivity : BaseActivity() {
             .setNegativeButton(L.t("Previous", "السابقة"), null).create()
         fun show() {
             dlg.setTitle(L.t("Simplified tafsir · ${idx.label(g)}", "التفسير الميسر · ${idx.label(g)}"))
-            ayahTv.text = QuranFonts.fix(this@QuranReaderActivity, ayat[g]) + " " + QuranFonts.endMark(this@QuranReaderActivity, idx.ayahOf(g))
+            ayahTv.text = QuranFonts.marks(this@QuranReaderActivity, QuranFonts.fix(this@QuranReaderActivity, ayat[g]) + "\u00A0" + QuranFonts.endMark(this@QuranReaderActivity, idx.ayahOf(g)))
             tafTv.text = "…"
             lifecycleScope.launch {
                 val t = withContext(Dispatchers.IO) { QuranData.tafsir(this@QuranReaderActivity, g) }

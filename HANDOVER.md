@@ -1,4 +1,4 @@
-# Booky — system and handover (version 1.48.0)
+# Booky — system and handover (version 1.51.0)
 
 Read this first when you start a new session on Booky. It says what the app is, how it is built and shipped, how the code is laid out,
 what Bader wants, the traps already hit, and what is open.
@@ -16,6 +16,7 @@ tafsir, widgets and a read-aloud mode for scanned Arabic books. One user, Arabic
 - If a build fails he pastes `build-error.txt`: fix every error and re-deliver one zip with the same file name.
 - Do not ask him for release notes or the `[required]` flag; fill `RELEASE-NOTES.txt` and `CHANGES.md` yourself and bump `version.properties` (`VERSION_NAME`; versionCode = `VERSION_CODE_OFFSET` 5000 + the GitHub run number). `RELEASE-NOTES.txt` holds ONLY the current release (not a growing list): an Arabic block of bullets, a blank line, then the same bullets in English; the update screen is titled "Features and enhancements · المزايا والتحسينات".
 - Preferences: Android apps never write on the C drive; never use Firebase "Damam"; no old libraries; ask pop-up questions (AskUserQuestion) when a choice is really his; prefers medium updates (one fix plus a few features); tests on real phones and sends screenshots or Logcat.
+- Do not suggest these again (he said so, December 2026): saving a tafsir passage to notes, comparing two tafsirs, tapping a * in the azkar for its footnote, a prayer log.
 - Sandbox layout used so far: repo `/home/claude/repo`, source root `app/src/main`, output zips `/home/claude/out`.
 
 ## 3. Build, release, update
@@ -68,6 +69,7 @@ KFGQPC Uthmanic Hafs and Colour Tajweed (unmodified), Scheherazade New (OFL), No
 - Do not call `loadBooks()` from both `onCreate` and `onResume`; guard double taps that open a book; guard sync pulls against overwriting unsynced local progress.
 - RTL page numbers: fill `rtlTotalPages` before `onPageChange` fires.
 - Firebase callbacks in coroutines need a resume path on every branch.
+- Never put a bare ۝ in a text: it is an empty ring. Use `QuranFonts.endMark` inside `QuranFonts.marks`, in the Quran font.
 - A custom page-flip animation was abandoned (it broke touch handling); use the library's native one.
 - Keep a function named `typeface()` out of classes that extend `TextView`-like members (name clash): `QuranFonts.load` exists for that reason.
 - In a `companion object` of an Activity, `MODE_PRIVATE` must be written `android.content.Context.MODE_PRIVATE`.
@@ -95,6 +97,9 @@ Delivered and **never built or run** since 1.15 (no build report received): 1.18
 1.44.0 (UAE prayer times: printed Awqaf table `UaeOfficialTable` is exact for 1 Jan 2026 - 30 Apr 2027, extend it by copying months from awqaf.gov.ae/prayer-times; other dates use the NOAA `rawHoursPrecise` formula; month-table day sheet shows iqama).
 1.45.0 (iqama minutes are a setting `PrayerStore.iqama`; lock-screen countdown = `PrayerCountdown` chronometer notification refreshed from `PrayerScheduler`; "match official" resets extra minutes).
 1.46.0 (stop marks: `assets/quran/waqf.txt` + `QuranWaqf`, `QuranData.ayat` returns the marked text, signs are appended to words without a space so word indexes never change; Quran-only background `QuranBackground`/`QuranThemes.reader`; iqama notification = `PrayerCountdown.iqama`, only from the adhan to the iqama).
+1.51.0 (`MainBar`, `res/font/booky_ui`, `TextStyle.face`, `TafsirListen` + `TafsirListenService`, `WidgetPictures`, `QuranFonts.marks`).
+1.50.0 (tafsir: `SwipeScrollView`, `TafsirSearchActivity`/`TafsirFold`, `TafsirVoice`; Friday: `PrayerStore.wait/name/khutbah`; widgets: `PrayerCountdown.waiting`).
+1.49.0 (one notification after the adhan: see `PrayerCountdown.iqama/withAdhan`; tafsir editors' notes `¬…¥` removed by `TafsirText.clean`; keep its regexes ICU-safe: escape braces and brackets inside sets).
 1.48.0 (iqama: `PrayerCountdown.iqamaNow` feeds the notification, Home and `PrayerRing`; styles `iqamaStyle`; `IqamaReceiver` tick/hide; event IQAMA=13; notification layouts have no plain View; «لا» marks `waqf_la.txt` + `QuranWaqf.la`; footnote marks are drawn as stars by `AzkarNotes`, keep typing "(1)" in the JSON).
 1.47.0 (khatma % counted in mushaf pages: `QuranIndex.pageTable/pageFraction`, `Khatma.percent/pagesLeft`; sajda line above the word: `QuranSajda` + `MushafPageView`; iqama countdown: channel `prayer_countdown2` default importance, Android 16 promoted ongoing, older = custom `notif_iqama` chronometer).
 1.41.0 (prayer alerts sound on a silent phone: `PrayerStore.loudLevel`, loud channel twins `PrayerTones.channelId(key, loud)` with `USAGE_ALARM`, `PrayerScheduler.notify(loud)`; adhan volume + audio focus in `PrayerAdhanService`; UAE method calculates for the official city point `PrayerCities.officialRef` via `PrayerStore.setup()`, so the times equal the printed table).

@@ -75,8 +75,7 @@ class QuranHomeActivity : BaseActivity() {
         val P = com.pdfreader.app.prayer.PrayerUi
         val root = P.root(this, th)
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(P.dp(context, 6), P.dp(context, 6), P.dp(context, 6), P.dp(context, 6)) }
-        top.addView(iconRes(this, R.drawable.ic_q_back, L.t("Back", "رجوع"), th.ink) { finish() })
-        top.addView(QuranUi.quranText(this, 27f).apply { text = L.t("The Holy Quran", "القرآن الكريم"); setTextColor(th.ink); setLineSpacing(0f, 1f); setPadding(P.dp(context, 6), 0, 0, 0) },
+        top.addView(QuranUi.quranText(this, 27f).apply { text = L.t("The Holy Quran", "القرآن الكريم"); setTextColor(th.ink); setLineSpacing(0f, 1f); setPaddingRelative(P.dp(context, 12), 0, 0, 0) },
             QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         top.addView(iconRes(this, R.drawable.ic_q_repeat_one, L.t("Memorisation", "الحفظ"), th.accent) { MemorizeActivity.open(this) })
         top.addView(iconRes(this, R.drawable.ic_q_book, L.t("Reading", "القراءة"), th.accent) { chooseReading() })
@@ -142,6 +141,7 @@ class QuranHomeActivity : BaseActivity() {
         list.clipToPadding = false
         list.setPadding(0, 0, 0, P.dp(this, 20))
         root.addView(list, QuranUi.lp(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        root.addView(com.pdfreader.app.ui.base.MainBar.bar(this, com.pdfreader.app.ui.base.MainBar.Tab.QURAN), com.pdfreader.app.ui.base.MainBar.params(this))
         setContentView(root)
     }
 
@@ -182,7 +182,7 @@ class QuranHomeActivity : BaseActivity() {
             val on = i == tab && !searching
             t.setTextColor(if (on) th.onAccent else th.inkSoft)
             t.background = if (on) accentFill(th.accent, 20f, this) else rounded(th.surface, 20f, this)
-            t.setTypeface(null, if (on) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+            t.typeface = com.pdfreader.app.ui.base.TextStyle.face(this, on)
         }
         if (searching) return
         adapter.rows = when (tab) {

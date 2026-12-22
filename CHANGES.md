@@ -1,3 +1,29 @@
+# Booky 1.51.0 — calm look, bottom bar, tafsir with the screen locked, widgets
+
+- **Look.** Font `res/font/booky_ui` (Cairo, OFL; tighter lines, equal-width Arabic digits through `tnum`) put on by `ThemeOverlay.Booky.Font` in `Themes.apply`, so pop-ups have it too; `TextStyle.face(ctx, bold)` for text drawn or set in code. Only the phone's own font is ever replaced: Quran and azkar fonts keep theirs. `ReaderPrefs.moveToCalmLook()` runs once: gradients off, Cairo on; both can be changed again.
+- **Bottom bar.** `MainBar` on Home, Quran, Prayer, Library. Home stays at the bottom of the stack; the other three replace each other. Hidden while the keyboard is open.
+- **Home.** `cardToday` is always the next prayer (or the iqama / khutbah); `cardNow` offers the azkar of the hour; the Quran, Prayer and Library tiles are gone (they are in the bar).
+- **Listening.** `TafsirListen` (the reading itself, no activity) + `TafsirListenService` (media notification, lock screen, headset buttons). The page follows it. A call or the adhan interrupts it and it goes on afterwards; a recitation ends its turn. Fifteen minutes on pause end it.
+- **Widgets.** `BookyWidget` (redraw on resize), `WidgetPictures` (ayah in the Quran font, covers of one size), one RemoteViews copy per widget. Sunnah: `wsuDone` / `wsmDone` when all twelve are ticked, "Edit" brings the pills back.
+- **Ayah ring.** The Indo-Pak font has no Arabic digits, so its ring was empty: `QuranFonts.marks` / `markFace` draw the ayah signs with Amiri Quran there. All five fonts were checked by drawing 5, 47 and 285.
+- Checked with the Kotlin compiler for syntax and references inside the app. No Android build here.
+
+# Booky 1.50.0 — tafsir search, listening and sliding, Friday mode, iqama on the widgets
+
+- **Slide between books.** `SwipeScrollView`: the page follows the finger; finger to the right = next tab (tabs run right to left). Taken over only by a clearly sideways movement, so scrolling and text selection stay.
+- **Search.** `TafsirSearchActivity` + `TafsirFold` (one pass, skips the editors' notes) + `TafsirDb.scan`. No index and no extra storage. First 300 results; ayat explained together are listed once. Opening a result marks the words.
+- **Listening.** `TafsirVoice` over the existing `VoiceReader` (new `language` parameter: ar, en, bn). Marks the sentence, goes on to the next ayah with its own text, stops other sound (audio focus), pauses when the app leaves the screen.
+- **Friday mode** (`PrayerStore`: `fridayMode`, `jumuahMinute`, `kahfMinute`, `wait(day, prayer)`, `name(prayer, date)`). Always use `wait` and `name` instead of `iqama` and `label` for a real day. Khutbah: 12:45 for Asia/Dubai (Awqaf, all UAE mosques since 2 January 2026), elsewhere the Dhuhr iqama. The phone stays silent until 30 minutes after the khutbah begins. Event KAHF=14 opens Al-Kahf (ayah index 2140).
+- **Widgets.** `PrayerCountdown.waiting` in the three prayer widgets. The IQAMA event is now always scheduled, so the widgets return to the next prayer.
+- Checked with the Kotlin compiler for syntax and references inside the app; search folding and sentence cutting were run on samples. No Android build here.
+
+# Booky 1.49.0 — one prayer notification, tafsir in the author's words
+
+- **One notification after the adhan.** With an iqama countdown, `PrayerScheduler.fire` posts only the countdown (`PrayerCountdown.iqamaFor` decides). Adhan mode: the player service uses that card (id `IQAMA_ID`) as its own notification with a stop button, then detaches it. Tone mode: the card itself is the alert, on the alert channel (`iqamaAlertChannel`). The "in 10 minutes" reminder is removed too. Without a countdown nothing changes.
+- **Tafsir text** (`TafsirText.clean`, applied when reading, no new download). The database marks editors' notes as `¬note¥`; the old code dropped only `¥`, so the notes ran into the text. Counted over all rows: Ibn Kathir 33,534 notes, al-Tabari 68,784 and 94,696 `<br>`, al-Baghawi 7,998, al-Sa'di 2,994, reasons of revelation 325. Broken notes are handled one by one. Editors' square brackets are dropped but the words in them stay (author's text from another manuscript); verse references such as [البقرة: 23] stay. al-Sa'di: the editor's line "لم يفسرها الشيخ" is removed (about 120 ayat), and the page says there is no text.
+- **Tafsir page.** Verses coloured, stressed words bold, text size, copy, share, surah then ayah picker, scroll to the top, chosen source kept in view.
+- Checked with the Kotlin compiler for syntax and references inside the app; `TafsirText` was run on samples. No Android build here.
+
 # Booky 1.48.0 — iqama countdown redone, «لا» stop mark, footnote stars, new prayer page
 
 - **Iqama countdown** (`PrayerCountdown`). `iqamaNow(st, now)` is the single source for the notification, Home and the prayer page. Two looks (`PrayerStore.iqamaStyle`): card (`notif_iqama`, `notif_iqama_big`, bar `drawable/notif_iqama_bar`) and the system live update. The digits are ticked by the system; the bar is redrawn once a minute by `IqamaReceiver.TICK` (`setExact` RTC without wake-up, so nothing runs while the screen is off). Hide/swipe = `iqamaHidden` for that prayer only. `PrayerScheduler.schedule` calls `refreshIqama`, so it survives a restart.

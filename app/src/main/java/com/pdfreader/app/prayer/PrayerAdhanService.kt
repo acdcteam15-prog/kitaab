@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import com.pdfreader.app.R
 
 /**
@@ -35,18 +36,20 @@ class PrayerAdhanService : Service() {
         if (intent?.action == ACTION_STOP) { stopSelf(); return START_NOT_STICKY }
         val p = Prayer.values().getOrElse(intent?.getIntExtra(PrayerScheduler.EXTRA_PRAYER, 0) ?: 0) { Prayer.FAJR }
         PrayerScheduler.ensureChannels(this)
-        val stop = PendingIntent.getService(this, 7102, Intent(this, PrayerAdhanService::class.java).setAction(ACTION_STOP),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val n: Notification = NotificationCompat.Builder(this, PrayerScheduler.CH_ADHAN)
+        // with an iqama countdown the player shows that card (with a stop button), so there is never a second notification
+        val q = intent?.getLongExtra(EXTRA_ADHAN_AT, 0L)?.takeIf { it > 0L }?.let { PrayerCountdown.iqamaFor(this, p, it) }
+        iqamaAt = q?.iqamaAt ?: 0L
+        val id = if (q != null) PrayerCountdown.IQAMA_ID else 7300
+        val n: Notification = if (q != null) PrayerCountdown.withAdhan(this, q) else NotificationCompat.Builder(this, PrayerScheduler.CH_ADHAN)
             .setSmallIcon(R.drawable.ic_stat_prayer)
             .setContentTitle(PrayerScheduler.timeTitle(this, p))
-            .setContentText(PrayerStore(this).today().clock(p))
+            .setContentText(PrayerUi.ar(PrayerStore(this).today().clock(p)))
             .setCategory(NotificationCompat.CATEGORY_ALARM).setOngoing(true)
             .setContentIntent(PrayerScheduler.open(this))
-            .addAction(0, L.t("Stop adhan", "إيقاف الأذان"), stop)
+            .addAction(0, L.t("Stop adhan", "إيقاف الأذان"), stopIntent(this))
             .apply { if (p.isPrayer) addAction(0, L.t("Azkar after prayer", "أذكار بعد الصلاة"), PrayerScheduler.azkarAfterPrayer(this@PrayerAdhanService)) }
             .build()
-        if (Build.VERSION.SDK_INT >= 29) startForeground(7300, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK) else startForeground(7300, n)
+        if (Build.VERSION.SDK_INT >= 29) startForeground(id, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK) else startForeground(id, n)
         play(p)
         return START_NOT_STICKY
     }
@@ -106,7 +109,26 @@ class PrayerAdhanService : Service() {
         runCatching { if (wake?.isHeld == true) wake?.release() }; wake = null
     }
 
-    override fun onDestroy() { release(); super.onDestroy() }
+    override fun onDestroy() {
+        release()
+        if (iqamaAt > 0L) {
+            // the adhan is over: the same card stays and counts on, now without the stop button
+            iqamaAt = 0L
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
+            PrayerCountdown.refreshIqama(this)
+        }
+        super.onDestroy()
+    }
 
-    companion object { const val ACTION_STOP = "com.pdfreader.app.prayer.STOP" }
+    companion object {
+        const val ACTION_STOP = "com.pdfreader.app.prayer.STOP"
+        const val EXTRA_ADHAN_AT = "adhan_at"
+
+        /** The iqama whose countdown card is the notification of the running adhan; 0 when no adhan plays or it has its own notification. */
+        @Volatile var iqamaAt = 0L
+            private set
+
+        fun stopIntent(ctx: Context): PendingIntent = PendingIntent.getService(ctx, 7102, Intent(ctx, PrayerAdhanService::class.java).setAction(ACTION_STOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    }
 }

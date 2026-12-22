@@ -38,10 +38,27 @@ object TafsirDb {
 
     fun close() { synchronized(this) { runCatching { db?.close() }; db = null } }
 
-    /** Drops the stray footnote marks (¥) that the source text carries. */
-    private fun clean(t: String) = t.replace("¥", "").replace(" .", ".").trim()
+    /**
+     * Goes through a whole source for search: [each] gets the ayah (0-based) and the text as the database holds it, and returns false to stop.
+     * Call off the main thread.
+     */
+    fun scan(ctx: Context, src: TafsirSource, each: (Int, String) -> Boolean) {
+        val idx = QuranData.index(ctx)
+        if (src.builtIn) { for (g in 0 until com.pdfreader.app.quran.QuranIndex.TOTAL) if (!each(g, QuranData.tafsir(ctx, g))) return; return }
+        val d = open(ctx) ?: return
+        runCatching {
+            d.rawQuery("SELECT ${src.surahCol}, ${src.ayahCol}, ${src.column} FROM ${src.table}", null).use { c ->
+                while (c.moveToNext()) {
+                    val s = idx.surahs.getOrNull(c.getInt(0) - 1) ?: continue
+                    val a = c.getInt(1); if (a !in 1..s.ayahCount) continue
+                    val t = c.getString(2) ?: continue
+                    if (!each(s.start + a - 1, t)) return
+                }
+            }
+        }
+    }
 
-    /** The text of one source for ayah [g] (0-based global index); empty when there is none. Call off the main thread. */
+    /** The author's own text (see [TafsirText]) of one source for ayah [g] (0-based global index); empty when there is none. Call off the main thread. */
     fun text(ctx: Context, src: TafsirSource, g: Int): String {
         if (src.builtIn) return QuranData.tafsir(ctx, g)
         val idx = QuranData.index(ctx)
@@ -52,7 +69,7 @@ object TafsirDb {
         return runCatching {
             d.rawQuery(sql, arrayOf(sn.toString(), an.toString())).use { c ->
                 val sb = StringBuilder()
-                while (c.moveToNext()) { val t = c.getString(0); if (!t.isNullOrBlank()) { if (sb.isNotEmpty()) sb.append("\n\n"); sb.append(clean(t)) } }
+                while (c.moveToNext()) { val t = TafsirText.clean(c.getString(0) ?: "", src.key); if (t.isNotEmpty()) { if (sb.isNotEmpty()) sb.append("\n\n"); sb.append(t) } }
                 sb.toString()
             }
         }.getOrDefault("")

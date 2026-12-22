@@ -21,7 +21,9 @@ internal class PrayerRing(ctx: Context, private val ink: Int, private val soft: 
     private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = stroke; color = (soft and 0x00FFFFFF) or 0x26000000 }
     private val arc = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = stroke; strokeCap = Paint.Cap.ROUND; color = accent }
     private val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt() }
-    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; fontFeatureSettings = "tnum" }
+    private val heavy: Typeface = com.pdfreader.app.ui.base.TextStyle.face(ctx, true)
+    private val plain: Typeface = com.pdfreader.app.ui.base.TextStyle.face(ctx, false)
     private val oval = RectF()
     private var shown = 0f
     private var target = -1f
@@ -77,7 +79,7 @@ internal class PrayerRing(ctx: Context, private val ink: Int, private val soft: 
 
     private fun line(c: Canvas, s: String, x: Float, y: Float, size: Float, color: Int, bold: Boolean, room: Float) {
         if (s.isEmpty()) return
-        text.color = color; text.typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        text.color = color; text.typeface = if (bold) heavy else plain
         text.textSize = size * sp
         val w = text.measureText(s)
         if (w > room) text.textSize *= room / w      // never wider than the circle

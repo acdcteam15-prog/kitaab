@@ -122,7 +122,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityLibraryBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        setContentView(com.pdfreader.app.ui.base.MainBar.wrap(this, binding.root, com.pdfreader.app.ui.base.MainBar.Tab.LIBRARY))
 
         prefs        = PreferenceManager(this)
         driveRepo    = DriveRepository(this)
@@ -130,7 +130,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
         currentSort  = runCatching { SortMode.valueOf(getSharedPreferences("library_ui", MODE_PRIVATE).getString("sort", "LAST_READ") ?: "LAST_READ") }.getOrDefault(SortMode.LAST_READ)
 
         setSupportActionBar(binding.toolbar)
-        supportActionBar?.apply { setDisplayHomeAsUpEnabled(true); title = L.t("Library", "المكتبة") }
+        supportActionBar?.apply { setDisplayHomeAsUpEnabled(false); title = L.t("Library", "المكتبة") }
         startSkeleton()
 
         setupRecycler()

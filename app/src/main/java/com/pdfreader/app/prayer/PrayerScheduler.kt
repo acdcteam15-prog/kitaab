@@ -22,7 +22,7 @@ import java.time.LocalDate
 
 /** One moment the alarm machinery must act on. */
 class PrayerEvent(val kind: Int, val prayer: Prayer, val at: Long, val tag: String = "") {
-    companion object { const val TIME = 0; const val PRE = 1; const val SILENT_START = 2; const val SILENT_END = 3; const val SUHOOR = 4; const val IMSAK = 5; const val AZKAR_AM = 6; const val AZKAR_PM = 7; const val AZKAR_SLEEP = 8; const val SUNNAH_DAY = 9; const val SUNNAH_CH = 10; const val RAWATIB = 11; const val AZKAR_ALERT = 12; const val IQAMA = 13 }
+    companion object { const val TIME = 0; const val PRE = 1; const val SILENT_START = 2; const val SILENT_END = 3; const val SUHOOR = 4; const val IMSAK = 5; const val AZKAR_AM = 6; const val AZKAR_PM = 7; const val AZKAR_SLEEP = 8; const val SUNNAH_DAY = 9; const val SUNNAH_CH = 10; const val RAWATIB = 11; const val AZKAR_ALERT = 12; const val IQAMA = 13; const val KAHF = 14 }
 }
 
 /**
@@ -35,6 +35,8 @@ object PrayerScheduler {
     const val CH_PRE = "prayer_pre"
     const val EXTRA_KIND = "kind"
     const val EXTRA_PRAYER = "prayer"
+    /** Al-Kahf 1 as a 0-based ayah index. */
+    private const val KAHF_G = 2140
     const val ACTION_FIRE = "com.pdfreader.app.prayer.FIRE"
     private const val MINUTE = 60_000L
 
@@ -56,10 +58,13 @@ object PrayerScheduler {
             }
             com.pdfreader.app.azkar.AzkarAlertStore(ctx).addEvents(date, day, s.zone, out)
             com.pdfreader.app.azkar.SunnahStore(ctx).addEvents(date, day, s.zone, out)
+            if (st.isFriday(date) && st.kahfMinute >= 0)
+                out += PrayerEvent(PrayerEvent.KAHF, Prayer.DHUHR, date.atStartOfDay(s.zone).plusMinutes(st.kahfMinute.toLong()).toInstant().toEpochMilli())
             for (p in Prayer.values()) {
                 val t = day.millis(p)
                 out += PrayerEvent(PrayerEvent.TIME, p, t)                       // always: the widget and the screen follow it
-                if (p.isPrayer && st.iqamaAlert && st.iqama(p) > 0) out += PrayerEvent(PrayerEvent.IQAMA, p, t + st.iqama(p) * MINUTE)
+                val wait = st.wait(day, p)
+                if (wait > 0) out += PrayerEvent(PrayerEvent.IQAMA, p, t + wait * MINUTE)     // always: the widgets go back to the next prayer
                 val mode = st.mode(p)
                 if (mode != PrayerMode.OFF && p.isPrayer) {
                     if (st.pre(p) > 0) out += PrayerEvent(PrayerEvent.PRE, p, t - st.pre(p) * MINUTE)
@@ -67,7 +72,9 @@ object PrayerScheduler {
                         // silent only after the adhan and the alert have been heard (delay chosen per prayer)
                         val from = t + st.silentDelay(p) * MINUTE
                         out += PrayerEvent(PrayerEvent.SILENT_START, p, from)
-                        out += PrayerEvent(PrayerEvent.SILENT_END, p, from + st.silent(p) * MINUTE)
+                        // on Friday the phone stays silent through the khutbah and the prayer
+                        val end = from + st.silent(p) * MINUTE
+                        out += PrayerEvent(PrayerEvent.SILENT_END, p, if (p == Prayer.DHUHR && st.isFriday(date)) maxOf(end, t + (wait + 30) * MINUTE) else end)
                     }
                 }
             }
@@ -168,17 +175,20 @@ object PrayerScheduler {
     /** Do what an event asks. */
     fun fire(ctx: Context, e: PrayerEvent) {
         val st = PrayerStore(ctx)
-        if (e.kind == PrayerEvent.TIME) { PrayerCountdown.update(ctx); PrayerCountdown.iqama(ctx, e.prayer, e.at) }
+        if (e.kind == PrayerEvent.TIME) PrayerCountdown.update(ctx)
         when (e.kind) {
             PrayerEvent.TIME -> {
                 if (!e.prayer.isPrayer && st.mode(e.prayer) == PrayerMode.OFF) return
+                // with an iqama countdown there is one notification only: the countdown, which also makes the prayer sound
+                val q = PrayerCountdown.iqamaFor(ctx, e.prayer, e.at)
                 when (st.mode(e.prayer)) {
-                    PrayerMode.ADHAN -> startAdhan(ctx, e.prayer)
-                    PrayerMode.BEEP -> notify(ctx, e.prayer, alertChannel(ctx, st), timeTitle(ctx, e.prayer), PrayerUi.ar(st.today().clock(e.prayer)), azkarButton = e.prayer.isPrayer, loud = loud(st))
+                    PrayerMode.ADHAN -> startAdhan(ctx, e.prayer, q)
+                    PrayerMode.BEEP -> if (q != null) countdownAlert(ctx, st, q) else notify(ctx, e.prayer, alertChannel(ctx, st), timeTitle(ctx, e.prayer), PrayerUi.ar(st.today().clock(e.prayer)), azkarButton = e.prayer.isPrayer, loud = loud(st))
+                    else -> if (q != null) PrayerCountdown.iqama(ctx, q, null)
                 }
             }
             PrayerEvent.PRE -> {
-                notify(ctx, e.prayer, reminderChannel(ctx, st), L.t("In ${st.pre(e.prayer)} min: ", "بعد ${PrayerUi.ar(st.pre(e.prayer).toString())} دقيقة: ") + (if (e.prayer == Prayer.MAGHRIB && st.ramadanActive(java.time.LocalDate.now(st.setup().zone))) L.t("Iftar", "الإفطار") else e.prayer.label), PrayerUi.ar(st.today().clock(e.prayer)), icon = R.drawable.ic_stat_clock, loud = loud(st), tone = st.preTone)
+                notify(ctx, e.prayer, reminderChannel(ctx, st), L.t("In ${st.pre(e.prayer)} min: ", "بعد ${PrayerUi.ar(st.pre(e.prayer).toString())} دقيقة: ") + (if (e.prayer == Prayer.MAGHRIB && st.ramadanActive(java.time.LocalDate.now(st.setup().zone))) L.t("Iftar", "الإفطار") else st.name(e.prayer, java.time.LocalDate.now(st.setup().zone))), PrayerUi.ar(st.today().clock(e.prayer)), icon = R.drawable.ic_stat_clock, loud = loud(st), tone = st.preTone)
             }
             PrayerEvent.SUHOOR -> {
                 val t = st.today()
@@ -226,7 +236,10 @@ object PrayerScheduler {
                         PendingIntent.getActivity(ctx, code, Intent(ctx, com.pdfreader.app.azkar.SunnahActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE), icon = R.drawable.ic_stat_rawatib, tone = st.preTone)
                 }
             }
-            PrayerEvent.IQAMA -> PrayerCountdown.iqamaCame(ctx, e.prayer)
+            PrayerEvent.IQAMA -> PrayerCountdown.iqamaCame(ctx, e.prayer, e.at)
+            PrayerEvent.KAHF -> notify(ctx, e.prayer, preChannel(ctx, st), L.t("Surat Al-Kahf", "سورة الكهف"), L.t("It is Friday: tap to read Surat Al-Kahf", "اليوم الجمعة، اضغط لقراءة سورة الكهف"), 7216,
+                PendingIntent.getActivity(ctx, 7216, Intent(ctx, com.pdfreader.app.quran.QuranReaderActivity::class.java).putExtra(com.pdfreader.app.quran.QuranReaderActivity.EXTRA_G, KAHF_G), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
+                icon = R.drawable.ic_stat_azkar, tone = st.preTone)
             PrayerEvent.SILENT_START -> silence(ctx, true)
             PrayerEvent.SILENT_END -> silence(ctx, false)
         }
@@ -236,7 +249,7 @@ object PrayerScheduler {
     fun timeTitle(ctx: Context, p: Prayer): String {
         val st = PrayerStore(ctx)
         val iftar = p == Prayer.MAGHRIB && st.ramadanActive(java.time.LocalDate.now(st.setup().zone))
-        return if (iftar) L.t("It is time for iftar", "حان وقت الإفطار") else L.t("It is time for ${p.label}", "حان الآن وقت ${p.label}")
+        return if (iftar) L.t("It is time for iftar", "حان وقت الإفطار") else st.name(p, java.time.LocalDate.now(st.setup().zone)).let { L.t("It is time for $it", if (it != p.label) "حان الآن وقت صلاة $it" else "حان الآن وقت $it") }
     }
 
     private fun azkarIntent(ctx: Context, section: String): PendingIntent =
@@ -277,12 +290,24 @@ object PrayerScheduler {
         try { NotificationManagerCompat.from(ctx).notify(id, n) } catch (_: SecurityException) {}
     }
 
-    fun startAdhan(ctx: Context, p: Prayer) {
-        val i = Intent(ctx, PrayerAdhanService::class.java).putExtra(EXTRA_PRAYER, p.ordinal)
+    /** The countdown to the iqama as the prayer alert: the chosen tone, one notification. */
+    private fun countdownAlert(ctx: Context, st: PrayerStore, q: PrayerCountdown.Iqama) {
+        val channel = alertChannel(ctx, st)
+        val onAlarm = loud(st) || channel == PrayerTones.ALARM_CH
+        if (onAlarm) PrayerTones.playAlarm(ctx, st.alertTone)
+        PrayerCountdown.iqama(ctx, q, channel)
+    }
+
+    /** Id of the notification of a prayer (its reminder and its time). */
+    fun alertId(p: Prayer) = 7200 + p.ordinal
+
+    /** [q]: the iqama countdown that the adhan notification should carry; null for a test, or when there is none. */
+    fun startAdhan(ctx: Context, p: Prayer, q: PrayerCountdown.Iqama? = null) {
+        val i = Intent(ctx, PrayerAdhanService::class.java).putExtra(EXTRA_PRAYER, p.ordinal).putExtra(PrayerAdhanService.EXTRA_ADHAN_AT, q?.adhanAt ?: 0L)
         try { ContextCompat.startForegroundService(ctx, i) } catch (e: Exception) {
             // The system refused a background start: fall back to the notification with the chime
             val st = PrayerStore(ctx)
-            notify(ctx, p, alertChannel(ctx, st), timeTitle(ctx, p), PrayerUi.ar(st.today().clock(p)), azkarButton = p.isPrayer, loud = loud(st))
+            if (q != null) countdownAlert(ctx, st, q) else notify(ctx, p, alertChannel(ctx, st), timeTitle(ctx, p), PrayerUi.ar(st.today().clock(p)), azkarButton = p.isPrayer, loud = loud(st))
         }
     }
 

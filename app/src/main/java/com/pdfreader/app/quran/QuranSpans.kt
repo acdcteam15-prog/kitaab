@@ -36,6 +36,6 @@ internal object QuranSpans {
             if (boost != 1f) out.setSpan(RelativeSizeSpan(boost), i, j + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
             i = fixed.indexOf(OPEN, j)
         }
-        return out
+        return QuranFonts.marks(ctx, out)
     }
 }

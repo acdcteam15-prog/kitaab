@@ -22,6 +22,7 @@ class KitaabApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         com.pdfreader.app.ui.base.L.init(this)   // app language (follows the phone unless changed in Settings)
+        com.pdfreader.app.utils.ReaderPrefs(this).moveToCalmLook()
         // App-wide connectivity: every offline→online transition pushes local work FIRST
         NetworkMonitor.start(this) { requestSync("back-online") }
         startFirebaseListener()

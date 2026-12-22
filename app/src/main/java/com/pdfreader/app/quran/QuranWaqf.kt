@@ -114,7 +114,7 @@ internal object QuranWaqf {
             })
         box.addView(android.widget.TextView(activity).apply {
             text = L.t("What the signs mean", "معاني العلامات"); setTextColor(th.accent); setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13f)
-            typeface = android.graphics.Typeface.DEFAULT_BOLD; setPadding(0, dp(14), 0, dp(6))
+            typeface = com.pdfreader.app.ui.base.TextStyle.face(context, true); setPadding(0, dp(14), 0, dp(6))
         })
         val face = QuranFonts.load(activity)
         for (s in legend) {
@@ -129,7 +129,7 @@ internal object QuranWaqf {
             })
             row.addView(android.widget.TextView(activity).apply {
                 text = s.name; setTextColor(th.ink); setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16f)
-                typeface = android.graphics.Typeface.DEFAULT_BOLD; minWidth = dp(40); setPadding(dp(6), 0, dp(6), 0)
+                typeface = com.pdfreader.app.ui.base.TextStyle.face(context, true); minWidth = dp(40); setPadding(dp(6), 0, dp(6), 0)
             })
             row.addView(android.widget.TextView(activity).apply {
                 text = L.t(s.en, s.ar); setTextColor(th.inkSoft); setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13.5f)

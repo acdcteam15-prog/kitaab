@@ -9,6 +9,7 @@
         android:contentDescription="@null" android:scaleType="fitXY"/>
 
     <LinearLayout
+        android:id="@+id/wsmPills"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layoutDirection="rtl"
@@ -66,6 +67,38 @@
             <TextView android:id="@+id/wsm5m" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:gravity="center" android:maxLines="1"
                 android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="16sp" android:textStyle="bold"
                 android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="18sp" android:autoSizeStepGranularity="0.5sp"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- All twelve done: the reward, the streak and the last seven days -->
+    <LinearLayout
+        android:id="@+id/wsmDone"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:layoutDirection="rtl"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        android:visibility="gone">
+        <TextView android:id="@+id/wsmReward" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.4" android:gravity="center_vertical"
+            android:maxLines="1" android:includeFontPadding="false" android:textColor="#FFFFFF" android:textSize="19sp" android:textStyle="bold"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp" android:autoSizeMaxTextSize="20sp" android:autoSizeStepGranularity="0.5sp"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical"
+            android:layoutDirection="rtl" android:orientation="horizontal">
+            <TextView android:id="@+id/wsmStreak" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:ellipsize="end" android:maxLines="1" android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="13sp"/>
+                <ImageView android:id="@+id/wsmd0" android:layout_width="9dp" android:layout_height="9dp" android:layout_marginStart="4dp" android:contentDescription="@null" android:src="@drawable/widget_dot"/>
+                <ImageView android:id="@+id/wsmd1" android:layout_width="9dp" android:layout_height="9dp" android:layout_marginStart="4dp" android:contentDescription="@null" android:src="@drawable/widget_dot"/>
+                <ImageView android:id="@+id/wsmd2" android:layout_width="9dp" android:layout_height="9dp" android:layout_marginStart="4dp" android:contentDescription="@null" android:src="@drawable/widget_dot"/>
+                <ImageView android:id="@+id/wsmd3" android:layout_width="9dp" android:layout_height="9dp" android:layout_marginStart="4dp" android:contentDescription="@null" android:src="@drawable/widget_dot"/>
+                <ImageView android:id="@+id/wsmd4" android:layout_width="9dp" android:layout_height="9dp" android:layout_marginStart="4dp" android:contentDescription="@null" android:src="@drawable/widget_dot"/>
+                <ImageView android:id="@+id/wsmd5" android:layout_width="9dp" android:layout_height="9dp" android:layout_marginStart="4dp" android:contentDescription="@null" android:src="@drawable/widget_dot"/>
+                <ImageView android:id="@+id/wsmd6" android:layout_width="9dp" android:layout_height="9dp" android:layout_marginStart="4dp" android:contentDescription="@null" android:src="@drawable/widget_dot"/>
+            <TextView android:id="@+id/wsmEdit" android:layout_width="wrap_content" android:layout_height="match_parent" android:gravity="center_vertical"
+                android:paddingStart="14dp" android:paddingEnd="4dp" android:maxLines="1" android:includeFontPadding="false" android:textColor="#D8B24A" android:textSize="13sp" android:textStyle="bold"/>
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

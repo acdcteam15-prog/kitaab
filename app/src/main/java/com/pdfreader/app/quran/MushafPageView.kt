@@ -49,6 +49,14 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
 
     private val d = ctx.resources.displayMetrics.density
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = src.typeface ?: QuranFonts.load(ctx) }
+    /** The ayah signs, when the chosen font cannot put the number in the ring (see QuranFonts.markFace). */
+    private val markFace = if (src.typeface == null) QuranFonts.markFace(ctx) else null
+    private val textFace = paint.typeface
+    private fun cellWidth(c: Cell): Float {
+        if (c.kind != 1 || markFace == null) return paint.measureText(c.text)
+        paint.typeface = markFace
+        return paint.measureText(c.text).also { paint.typeface = textFace }
+    }
     private val small = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -118,7 +126,7 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
         paint.textSize = ref
         val all = rows.map { if (it is MushafLayout.Row.Text) cellsOf(it) else null }
         val sums = ArrayList<Float>(); val counts = ArrayList<Int>()
-        for (c in all) if (c != null) { sums += c.sumOf { paint.measureText(it.text).toDouble() }.toFloat(); counts += c.size }
+        for (c in all) if (c != null) { sums += c.sumOf { cellWidth(it).toDouble() }.toFloat(); counts += c.size }
         textSize = MushafJustify.fitSize(sums.toFloatArray(), counts.toIntArray(), ref, colW, 0.10f, minOf(rowH * 0.74f, 34 * d))
         paint.textSize = textSize
 
@@ -130,7 +138,7 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
                 is MushafLayout.Row.Basmala -> out += Line(2, top, 0, emptyList(), 1f)
                 is MushafLayout.Row.Text -> {
                     val cells = all[i]!!
-                    for (c in cells) c.w = paint.measureText(c.text)
+                    for (c in cells) c.w = cellWidth(c)
                     val plan = MushafJustify.plan(FloatArray(cells.size) { cells[it].w }, colW, 0.10f * textSize, 0.32f * textSize, 1.0f * textSize)
                     var x = colLeft + colW - plan.offset
                     for (c in cells) {
@@ -232,7 +240,9 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
                         } else paint.color = th.accent
                         val m = if (cell.kind == 1) src.marks(cell.g) else 0
                         if (m and 1 != 0) paint.color = QuranMarks.argb(m shr 2)
+                        if (cell.kind == 1 && markFace != null) paint.typeface = markFace
                         c.drawText(cell.text, cell.x, base, paint)
+                        paint.typeface = textFace
                         if (m != 0) {
                             val mx = cell.x + cell.w / 2f
                             if (m and 1 != 0) {

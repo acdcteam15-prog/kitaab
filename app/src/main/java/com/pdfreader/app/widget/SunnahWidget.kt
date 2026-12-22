@@ -2,7 +2,6 @@ package com.pdfreader.app.widget
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
-import android.appwidget.AppWidgetProvider
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -20,12 +19,33 @@ import java.time.LocalDate
 /**
  * Wide widget (4x2) for the twelve Rawatib rak'ahs: the five groups are tick pills (a tap ticks or unticks the group right on the
  * home screen, no app opened), with today's rak'ahs of twelve and a bar, the day streak, and seven dots for the last seven days.
+ * When all twelve are done the pills give way to the reward, the streak and the week; "Edit" brings the pills back to undo a tick.
  * The header opens the Sunnah page. Ticks live in [SunnahStore], so the page and the widget always agree.
  */
-class SunnahWidget : AppWidgetProvider() {
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = render(context.applicationContext, manager, ids)
+class SunnahWidget : com.pdfreader.app.widget.BookyWidget() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) { editing = false; render(context.applicationContext, manager, ids) }
 
     companion object {
+        /** "Edit" was tapped on a finished day: the pills are shown again until a tick changes or the next hourly redraw. */
+        @Volatile internal var editing = false
+
+        internal const val REWARD_EN = "“Allah builds for him a house in Paradise”"
+        internal const val REWARD_AR = "«بنى الله له بيتًا في الجنة»"
+
+        internal fun streakText(n: Int): String {
+            val a = PrayerUi.ar(n.toString())
+            return when {
+                n <= 1 -> L.t("All 12 rak'ahs done today", "أتممت ١٢ ركعة اليوم")
+                n == 2 -> L.t("🔥 2 days in a row", "🔥 يومان متتاليان")
+                n in 3..10 -> L.t("🔥 $n days in a row", "🔥 $a أيام متتالية")
+                else -> L.t("🔥 $n days in a row", "🔥 $a يومًا متتاليًا")
+            }
+        }
+
+        internal fun editIntent(ctx: Context): PendingIntent =
+            PendingIntent.getBroadcast(ctx, 7510, Intent(ctx, SunnahTickReceiver::class.java).setAction(SunnahTickReceiver.EDIT),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
         /** Redraws the wide widget and the slim one. */
         fun refresh(context: Context) {
             val app = context.applicationContext
@@ -71,6 +91,14 @@ class SunnahWidget : AppWidgetProvider() {
                 v.setInt(id, "setColorFilter", when { r >= 12 -> look.accent; r > 0 -> ColorUtils.setAlphaComponent(look.accent, 0x80); else -> look.divider })
             }
 
+            val finished = n >= 12 && !editing
+            v.setViewVisibility(R.id.wsuPills, if (finished) android.view.View.GONE else android.view.View.VISIBLE)
+            v.setViewVisibility(R.id.wsuDone, if (finished) android.view.View.VISIBLE else android.view.View.GONE)
+            v.setTextViewText(R.id.wsuReward, L.t(REWARD_EN, REWARD_AR))
+            v.setTextViewText(R.id.wsuSource, L.t("Narrated by Muslim", "رواه مسلم"))
+            v.setTextViewText(R.id.wsuEdit, L.t("Edit", "تعديل"))
+            v.setOnClickPendingIntent(R.id.wsuEdit, editIntent(ctx))
+
             val cells = intArrayOf(R.id.wsuc1, R.id.wsuc2, R.id.wsuc3, R.id.wsuc4, R.id.wsuc5)
             val names = intArrayOf(R.id.wsu1, R.id.wsu2, R.id.wsu3, R.id.wsu4, R.id.wsu5)
             val marks = intArrayOf(R.id.wsu1m, R.id.wsu2m, R.id.wsu3m, R.id.wsu4m, R.id.wsu5m)
@@ -97,14 +125,14 @@ class SunnahWidget : AppWidgetProvider() {
                 v.setOnClickPendingIntent(cells[i], tickIntent(ctx, i, u.id))
             }
             v.setOnClickPendingIntent(R.id.wsuRoot, WidgetKit.open(ctx, 13, Intent(ctx, SunnahActivity::class.java)))
-            WidgetTheme.finish(ctx, manager, ids, v, look, secondary = intArrayOf(R.id.wsuCount), accent = intArrayOf(R.id.wsuTitle, R.id.wsuStreak), progress = intArrayOf(R.id.wsuBar))
+            WidgetTheme.finish(ctx, manager, ids, v, look, primary = intArrayOf(R.id.wsuReward), secondary = intArrayOf(R.id.wsuCount, R.id.wsuSource), accent = intArrayOf(R.id.wsuTitle, R.id.wsuStreak, R.id.wsuEdit), progress = intArrayOf(R.id.wsuBar))
         }
     }
 }
 
 /** Slim widget (4x1): only the five tick pills of [SunnahWidget], for a home screen with little room. */
-class SunnahMiniWidget : AppWidgetProvider() {
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = render(context.applicationContext, manager, ids)
+class SunnahMiniWidget : com.pdfreader.app.widget.BookyWidget() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) { SunnahWidget.editing = false; render(context.applicationContext, manager, ids) }
 
     companion object {
         fun refresh(context: Context) {
@@ -118,6 +146,19 @@ class SunnahMiniWidget : AppWidgetProvider() {
             val today = LocalDate.now()
             val look = WidgetTheme.look(ctx)
             val v = RemoteViews(ctx.packageName, R.layout.widget_sunnah_mini)
+            val finished = st.full(today) && !SunnahWidget.editing
+            v.setViewVisibility(R.id.wsmPills, if (finished) android.view.View.GONE else android.view.View.VISIBLE)
+            v.setViewVisibility(R.id.wsmDone, if (finished) android.view.View.VISIBLE else android.view.View.GONE)
+            v.setTextViewText(R.id.wsmReward, L.t(SunnahWidget.REWARD_EN, SunnahWidget.REWARD_AR))
+            v.setTextViewText(R.id.wsmStreak, SunnahWidget.streakText(st.streak()))
+            v.setTextViewText(R.id.wsmEdit, L.t("Edit", "تعديل"))
+            v.setOnClickPendingIntent(R.id.wsmEdit, SunnahWidget.editIntent(ctx))
+            val dots = intArrayOf(R.id.wsmd0, R.id.wsmd1, R.id.wsmd2, R.id.wsmd3, R.id.wsmd4, R.id.wsmd5, R.id.wsmd6)
+            for ((k, id) in dots.withIndex()) {
+                val r = st.rakaat(today.minusDays((6 - k).toLong()))
+                v.setInt(id, "setColorFilter", when { r >= 12 -> look.accent; r > 0 -> ColorUtils.setAlphaComponent(look.accent, 0x80); else -> look.divider })
+            }
+
             val cells = intArrayOf(R.id.wsmc1, R.id.wsmc2, R.id.wsmc3, R.id.wsmc4, R.id.wsmc5)
             val names = intArrayOf(R.id.wsm1, R.id.wsm2, R.id.wsm3, R.id.wsm4, R.id.wsm5)
             val marks = intArrayOf(R.id.wsm1m, R.id.wsm2m, R.id.wsm3m, R.id.wsm4m, R.id.wsm5m)
@@ -143,7 +184,7 @@ class SunnahMiniWidget : AppWidgetProvider() {
                 v.setOnClickPendingIntent(cells[i], SunnahWidget.tickIntent(ctx, i, u.id))
             }
             v.setOnClickPendingIntent(R.id.wsmRoot, WidgetKit.open(ctx, 14, Intent(ctx, SunnahActivity::class.java)))
-            WidgetTheme.finish(ctx, manager, ids, v, look)
+            WidgetTheme.finish(ctx, manager, ids, v, look, primary = intArrayOf(R.id.wsmReward), secondary = intArrayOf(R.id.wsmStreak), accent = intArrayOf(R.id.wsmEdit))
         }
     }
 }
@@ -152,16 +193,19 @@ class SunnahMiniWidget : AppWidgetProvider() {
 class SunnahTickReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         val app = ctx.applicationContext
+        if (intent.action == EDIT) { SunnahWidget.editing = true; SunnahWidget.refresh(app); return }
         val id = intent.getStringExtra(EXTRA_ID) ?: return
         if (SunnahStore.RAWATIB.none { it.id == id }) return
         val st = SunnahStore(app)
         val today = LocalDate.now()
+        SunnahWidget.editing = false
         st.setTicked(today, id, !st.ticked(today, id))
         SunnahWidget.refresh(app)
     }
 
     companion object {
         const val ACTION = "com.pdfreader.app.widget.SUNNAH_TICK"
+        const val EDIT = "com.pdfreader.app.widget.SUNNAH_EDIT"
         const val EXTRA_ID = "unit"
     }
 }

@@ -326,7 +326,7 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
             for ((k, tv) in labels) {
                 val on = k == key
                 tv.setTextColor(if (on) th.onAccent else th.ink)
-                tv.setTypeface(null, if (on) Typeface.BOLD else Typeface.NORMAL)
+                tv.typeface = com.pdfreader.app.ui.base.TextStyle.face(this@SettingsActivity, on)
                 tv.background = if (on) accentFill(th.accent, 11f, this@SettingsActivity) else null
             }
         }

@@ -1,7 +1,6 @@
 package com.pdfreader.app.prayer
 
 import android.appwidget.AppWidgetManager
-import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.os.SystemClock
@@ -10,7 +9,7 @@ import com.pdfreader.app.R
 import java.time.LocalDate
 
 /** Home-screen widget: the next prayer with a live countdown, and the day's five times. Redrawn at every prayer time. */
-class PrayerWidget : AppWidgetProvider() {
+class PrayerWidget : com.pdfreader.app.widget.BookyWidget() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         render(context.applicationContext, manager, ids)
         PrayerScheduler.schedule(context.applicationContext)
@@ -41,12 +40,14 @@ class PrayerWidget : AppWidgetProvider() {
             val today = PrayerCalc.day(date, s)
             val now = System.currentTimeMillis()
             val (p, at) = next(ctx, now)
-            val shown = if (at > today.millis(Prayer.ISHA) && today.millis(Prayer.ISHA) <= now) PrayerCalc.day(date.plusDays(1), s) else today
+            val shown = if (PrayerCountdown.waiting(st, now) == null && at > today.millis(Prayer.ISHA) && today.millis(Prayer.ISHA) <= now) PrayerCalc.day(date.plusDays(1), s) else today
             val look = com.pdfreader.app.widget.WidgetTheme.look(ctx)
             val v = RemoteViews(ctx.packageName, R.layout.widget_prayer)
-            v.setTextViewText(R.id.wpName, p.label)
+            // between an adhan and its iqama (or the Friday khutbah) the countdown is to the iqama, and the running prayer is the filled one
+            val iq = PrayerCountdown.waiting(st, now)
+            v.setTextViewText(R.id.wpName, iq?.title ?: st.name(p, java.time.Instant.ofEpochMilli(at).atZone(s.zone).toLocalDate()))
             v.setChronometerCountDown(R.id.wpChrono, true)
-            v.setChronometer(R.id.wpChrono, SystemClock.elapsedRealtime() + (at - now), null, true)
+            v.setChronometer(R.id.wpChrono, SystemClock.elapsedRealtime() + ((iq?.iqamaAt ?: at) - now), null, true)
             val cells = intArrayOf(R.id.wpc1, R.id.wpc2, R.id.wpc3, R.id.wpc4, R.id.wpc5)
             val names = intArrayOf(R.id.wp1, R.id.wp2, R.id.wp3, R.id.wp4, R.id.wp5)
             val times = intArrayOf(R.id.wp1t, R.id.wp2t, R.id.wp3t, R.id.wp4t, R.id.wp5t)
@@ -55,9 +56,9 @@ class PrayerWidget : AppWidgetProvider() {
             val onAccent = if (androidx.core.graphics.ColorUtils.calculateLuminance(look.accent) > 0.5) 0xFF1B1B1F.toInt() else 0xFFFFFFFF.toInt()
             val rest = ArrayList<Int>(); val restTimes = ArrayList<Int>()
             for ((i, q) in order.withIndex()) {
-                v.setTextViewText(names[i], q.label)
+                v.setTextViewText(names[i], st.name(q, shown.date))
                 v.setTextViewText(times[i], shown.clock(q))
-                val isNext = q == p
+                val isNext = q == (iq?.prayer ?: p)
                 if (isNext && android.os.Build.VERSION.SDK_INT >= 31) {
                     // the next prayer is a filled pill in the theme's accent
                     v.setInt(cells[i], "setBackgroundResource", R.drawable.bg_widget_cell)

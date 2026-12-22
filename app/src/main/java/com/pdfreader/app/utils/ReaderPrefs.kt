@@ -12,6 +12,12 @@ class ReaderPrefs(context: Context) {
         get() = prefs.getInt("daily_minute_goal", 0)
         set(v) = prefs.edit().putInt("daily_minute_goal", v).apply()
 
+    /** Once, with version 1.51.0: the calm look (plain background, Cairo). Both can be changed again afterwards. */
+    fun moveToCalmLook() {
+        if (prefs.getBoolean("calm_look", false)) return
+        prefs.edit().putBoolean("calm_look", true).putBoolean("gradients", false).putString("font_family", "CAIRO").apply()
+    }
+
     /** Milliseconds read today (resets at midnight). */
     val msToday: Long
         get() = if (prefs.getLong("ms_today_day", -1) == java.time.LocalDate.now().toEpochDay())
@@ -30,7 +36,7 @@ class ReaderPrefs(context: Context) {
         set(v) = prefs.edit().putInt("reader_info_mode", v).apply()
 
     var fontFamily: String
-        get() = prefs.getString("font_family", "DEFAULT") ?: "DEFAULT"
+        get() = prefs.getString("font_family", "CAIRO") ?: "CAIRO"
         set(v) = prefs.edit().putString("font_family", v).apply()
 
     var lineSpacing: Float
@@ -44,6 +50,6 @@ class ReaderPrefs(context: Context) {
 
     /** Soft gradient colours on backgrounds, cards and accent items. Off = plain flat colours. */
     var gradients: Boolean
-        get() = prefs.getBoolean("gradients", true)
+        get() = prefs.getBoolean("gradients", false)
         set(v) = prefs.edit().putBoolean("gradients", v).apply()
 }

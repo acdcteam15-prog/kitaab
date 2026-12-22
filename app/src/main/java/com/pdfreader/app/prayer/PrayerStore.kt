@@ -75,6 +75,10 @@ class PrayerStore(ctx: Context) {
     var iqamaAlert: Boolean
         get() = sp.getBoolean("iqama_alert", true)
         set(v) = sp.edit().putBoolean("iqama_alert", v).apply()
+    /** "moment|channel": the countdown card of that iqama was itself the prayer alert, on that channel (see PrayerCountdown.iqama). */
+    var iqamaAlertChannel: String
+        get() = sp.getString("iqama_alert_ch", "") ?: ""
+        set(v) = sp.edit().putString("iqama_alert_ch", v).apply()
     /** The iqama (its moment) whose countdown the person hid; the next one shows again. */
     var iqamaHidden: Long
         get() = sp.getLong("iqama_hidden", 0L)
@@ -84,6 +88,40 @@ class PrayerStore(ctx: Context) {
     fun setIqama(p: Prayer, v: Int) = sp.edit().putInt("iqama${p.ordinal}", v.coerceIn(0, 90)).apply()
     fun resetIqama() { val e = sp.edit(); for (i in 0 until 6) e.remove("iqama$i"); e.apply() }
     fun iqamaIsDefault(): Boolean = Prayer.values().all { iqama(it) == DEFAULT_IQAMA[it.ordinal] }
+
+    // ── Friday
+    /** Friday mode: Dhuhr is called Jumu'ah, and the wait after its adhan is to the khutbah instead of the Dhuhr iqama (on by default). */
+    var fridayMode: Boolean
+        get() = sp.getBoolean("friday_mode", true)
+        set(v) = sp.edit().putBoolean("friday_mode", v).apply()
+    /** The khutbah, minutes after midnight; -1 = automatic: 12:45 in the UAE (all mosques since 2 January 2026), elsewhere the Dhuhr iqama. */
+    var jumuahMinute: Int
+        get() = sp.getInt("jumuah_min", -1)
+        set(v) = sp.edit().putInt("jumuah_min", v.coerceIn(-1, 1439)).apply()
+    /** Friday reminder to read Surat Al-Kahf, minutes after midnight; -1 = none. */
+    var kahfMinute: Int
+        get() = sp.getInt("kahf_min", 9 * 60)
+        set(v) = sp.edit().putInt("kahf_min", v.coerceIn(-1, 1439)).apply()
+
+    fun isFriday(date: LocalDate) = fridayMode && date.dayOfWeek == java.time.DayOfWeek.FRIDAY
+
+    /** The khutbah time on a Friday, or null when it simply follows the Dhuhr iqama. */
+    fun khutbah(): Int? = when {
+        jumuahMinute >= 0 -> jumuahMinute
+        tzId == "Asia/Dubai" -> UAE_KHUTBAH
+        else -> null
+    }
+
+    /** Minutes from the adhan of [p] on [day] to the iqama, or on Friday to the khutbah; 0 = none. */
+    fun wait(day: DayTimes, p: Prayer): Int {
+        if (!p.isPrayer) return 0
+        if (p == Prayer.DHUHR && isFriday(day.date)) khutbah()?.let { val g = it - day.minute(p); if (g in 1..180) return g }
+        return iqama(p)
+    }
+
+    /** The name of [p] on [date]: Jumu'ah instead of Dhuhr on a Friday. */
+    fun name(p: Prayer, date: LocalDate): String =
+        if (p == Prayer.DHUHR && isFriday(date)) com.pdfreader.app.ui.base.L.t("Jumu'ah", "الجمعة") else p.label
 
     fun adjust(): IntArray = IntArray(6) { sp.getInt("adj$it", 0) }
     fun setAdjust(i: Int, v: Int) = sp.edit().putInt("adj$i", v.coerceIn(-60, 60)).apply()
@@ -193,5 +231,5 @@ class PrayerStore(ctx: Context) {
 
     fun place(c: PrayerCity) { lat = c.lat; lng = c.lng; tzId = c.tz; placeName = c.ar }
 
-    companion object { val DEFAULT_IQAMA = intArrayOf(25, 0, 20, 20, 8, 20); const val LOUD_OFF = 0; const val LOUD_PRAYER = 1; const val LOUD_ALL = 2; const val IQAMA_CARD = 0; const val IQAMA_LIVE = 1 }
+    companion object { val DEFAULT_IQAMA = intArrayOf(25, 0, 20, 20, 8, 20); const val LOUD_OFF = 0; const val LOUD_PRAYER = 1; const val LOUD_ALL = 2; const val UAE_KHUTBAH = 12 * 60 + 45; const val IQAMA_CARD = 0; const val IQAMA_LIVE = 1 }
 }

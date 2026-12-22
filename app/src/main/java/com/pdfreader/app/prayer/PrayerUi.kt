@@ -50,20 +50,21 @@ internal object PrayerUi {
         orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; background = com.pdfreader.app.quran.pageFill(th, ctx)
     }
 
-    fun topBar(ctx: Context, th: QTheme, title: String, onBack: () -> Unit, vararg actions: View): LinearLayout {
+    fun topBar(ctx: Context, th: QTheme, title: String, onBack: (() -> Unit)?, vararg actions: View): LinearLayout {
         val bar = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(ctx, 6), dp(ctx, 6), dp(ctx, 6), dp(ctx, 6))
         }
-        bar.addView(iconRes(ctx, com.pdfreader.app.R.drawable.ic_q_back, L.t("Back", "رجوع"), th.ink) { onBack() })
-        bar.addView(text(ctx, title, 19f, th.ink, true).apply { setPadding(dp(ctx, 6), 0, dp(ctx, 6), 0) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        // the main pages have the bar at the foot instead of a back arrow
+        if (onBack != null) bar.addView(iconRes(ctx, com.pdfreader.app.R.drawable.ic_q_back, L.t("Back", "رجوع"), th.ink) { onBack() })
+        bar.addView(text(ctx, title, if (onBack == null) 22f else 19f, th.ink, true).apply { setPaddingRelative(dp(ctx, if (onBack == null) 14 else 6), 0, dp(ctx, 6), 0) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         actions.forEach { bar.addView(it) }
         return bar
     }
 
     fun card(ctx: Context, th: QTheme, padDp: Int = 16, radius: Float = 20f): LinearLayout = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
-        background = com.pdfreader.app.quran.surfaceFill(th, radius, ctx, (th.inkSoft and 0x00FFFFFF) or 0x22000000, 1f)
+        background = com.pdfreader.app.quran.surfaceFill(th, radius, ctx, if (com.pdfreader.app.ui.base.Gradients.on(ctx)) (th.inkSoft and 0x00FFFFFF) or 0x22000000 else null, 1f)
         setPadding(dp(ctx, padDp), dp(ctx, padDp), dp(ctx, padDp), dp(ctx, padDp))
     }
 

@@ -20,7 +20,7 @@
         android:id="@+id/wCover"
         android:layout_width="64dp"
         android:layout_height="90dp"
-        android:scaleType="centerCrop"
+        android:scaleType="fitCenter"
         android:src="@drawable/ic_pdf_placeholder"
         android:contentDescription="@string/ui_018"/>
 

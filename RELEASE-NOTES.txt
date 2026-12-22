@@ -1,15 +1,17 @@
-• عدّاد الإقامة صار أوضح: بطاقة بأرقام كبيرة وشريط يمتلئ من الأذان إلى الإقامة، مع زر «أذكار الأذان» وزر «إخفاء»، ويتغير لونه في آخر ٣ دقائق
-• شكل ثانٍ للعدّاد من الإعدادات: «تحديث مباشر» من النظام يظهر أيضًا في شريط الحالة (أندرويد ١٦)
-• عند وقت الإقامة: اهتزاز خفيف وإشعار «الإقامة الآن» لمدة ٥ دقائق (يمكن إيقافه)
-• صفحة مواقيت الصلاة بتصميم جديد: دائرة عدّ تنازلي تتحول إلى الإقامة بعد الأذان، ووقت الإقامة تحت كل صلاة
-• الصفحة الرئيسية أبسط: بطاقات أقصر، والتاريخ الهجري، وعدّاد كبير للصلاة وللإقامة في بطاقة اليوم
-• علامة «لا» (الوقف الممنوع) في المصحف كما في الطبعة الأولى لمصحف المدينة، ولها مفتاح مستقل في «علامات الوقف»
-• أرقام الحواشي في الأذكار والأدعية والرقية صارت نجومًا صغيرة: * للأولى و** للثانية
+• مظهر جديد هادئ: خلفية سادة، وبطاقات بسيطة، وخط كايرو في القوائم والعناوين
+• شريط سفلي للتنقل بين الرئيسية والقرآن والصلاة والمكتبة
+• الرئيسية: بطاقة كبيرة للصلاة القادمة، ثم الأذكار المناسبة للوقت، ثم متابعة القرآن والكتاب
+• الاستماع إلى التفسير يستمر والشاشة مقفلة، مع أزرار التحكم على شاشة القفل
+• أداة السنن: عند إتمام الاثنتي عشرة ركعة تظهر الفضيلة وعدد الأيام المتتالية وآخر سبعة أيام
+• أداة آية اليوم وأداة الختمة: الآية بخط المصحف الذي اخترته، ورقمها داخل الدائرة
+• أداة الكتب: أغلفة متساوية، وتحت كل كتاب مقدار ما قرأت
+• إصلاح دائرة رقم الآية الفارغة مع الخط الهندي في كل التطبيق
 
-• A clearer iqama countdown: a card with big digits and a bar that fills from the adhan to the iqama, with "Adhan azkar" and "Hide" buttons; it changes colour in the last 3 minutes
-• A second look in the settings: the system's live update, also shown in the status bar (Android 16)
-• When the iqama comes: a soft vibration and "Iqama now" for 5 minutes (can be turned off)
-• New prayer times page: a countdown circle that switches to the iqama after the adhan, and the iqama time under each prayer
-• A simpler Home: shorter tiles, the Hijri date, and a big countdown to the prayer or the iqama on the Today card
-• The «لا» (do not stop) mark in the Quran, as in the first Madinah edition, with its own switch in Stop marks
-• Footnote numbers in the azkar, duaa and ruqya cards are now small stars: * for the first, ** for the second
+• A new calm look: plain background, simple cards, and the Cairo font in menus and titles
+• A bar at the bottom to move between Home, Quran, Prayer and Library
+• Home: one large card for the next prayer, then the azkar of this time of day, then the Quran and your book
+• Listening to the tafsir goes on with the screen locked, with controls on the lock screen
+• Sunnah widget: when all twelve rak'ahs are done it shows the reward, your days in a row and the last seven days
+• Ayah and Khatma widgets: the ayah in the Quran font you chose, with its number inside the ring
+• Books widget: covers of one size, with your progress under each book
+• Fixed the empty ayah ring with the Indo-Pak font, everywhere in the app

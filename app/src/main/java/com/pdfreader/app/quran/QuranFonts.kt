@@ -47,7 +47,10 @@ internal object QuranFonts {
         return all.firstOrNull { it.id == id } ?: all[0]
     }
 
-    fun set(ctx: Context, id: String) { chosen = id; prefs(ctx).edit().putString(KEY, id).apply() }
+    fun set(ctx: Context, id: String) {
+        chosen = id; prefs(ctx).edit().putString(KEY, id).apply()
+        com.pdfreader.app.widget.AyahWidget.refresh(ctx); QuranMarkWidget.refreshNow(ctx)      // the widgets write in this font too
+    }
 
     fun load(ctx: Context, o: Opt = current(ctx)): Typeface = synchronized(cache) {
         cache.getOrPut(o.id) {
@@ -55,6 +58,19 @@ internal object QuranFonts {
             (if (a != null) runCatching { Typeface.createFromAsset(ctx.assets, a) }.getOrNull()
             else runCatching { ResourcesCompat.getFont(ctx, R.font.amiri_quran) }.getOrNull()) ?: Typeface.SERIF
         }
+    }
+
+    /** The Indo-Pak font has no Arabic digits, so its ring stayed empty: there the ayah signs are drawn with Amiri Quran, number inside. Null: no need. */
+    fun markFace(ctx: Context): Typeface? = if (current(ctx).id == "indopak") load(ctx, all[0]) else null
+
+    private val MARK = Regex("\u06DD[\u0660-\u0669]+")
+
+    /** [s] with every end-of-ayah sign in a font that holds the number inside the ring. */
+    fun marks(ctx: Context, s: CharSequence): CharSequence {
+        val face = markFace(ctx) ?: return s
+        val out = android.text.SpannableStringBuilder(s)
+        for (m in MARK.findAll(s)) out.setSpan(QuranTypefaceSpan(face), m.range.first, m.range.last + 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        return out
     }
 
     /**

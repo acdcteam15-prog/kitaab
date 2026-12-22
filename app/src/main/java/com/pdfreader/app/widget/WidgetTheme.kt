@@ -73,15 +73,13 @@ internal object WidgetTheme {
 
     /** The widget's rounded background at the widget's own shape (scaled down so it stays light for the launcher). */
     private fun bitmap(ctx: Context, look: WidgetLook, manager: AppWidgetManager, id: Int): Bitmap {
-        val o = manager.getAppWidgetOptions(id)
         val d = ctx.resources.displayMetrics.density
-        var w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0).takeIf { it > 0 } ?: 180
-        var h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0).takeIf { it > 0 } ?: 110
+        val (w, h) = WidgetPictures.size(ctx, manager, id)
         var pw = w * d; var ph = h * d
         val k = minOf(1f, 420f / maxOf(pw, ph))
         pw *= k; ph *= k
         val bmp = Bitmap.createBitmap(pw.toInt().coerceAtLeast(64), ph.toInt().coerceAtLeast(64), Bitmap.Config.ARGB_8888)
-        val dr = look.drawable(24f * d * k)
+        val dr = look.drawable(26f * d * k)
         dr.setBounds(0, 0, bmp.width, bmp.height)
         dr.draw(Canvas(bmp))
         return bmp
@@ -89,12 +87,14 @@ internal object WidgetTheme {
 
     /**
      * Colours the texts by role, draws the background for each widget on the screen and sends the update.
+     * [each] adds what depends on the size of one widget (pictures); every widget gets its own copy, so pictures never pile up.
      * [progress] bars follow the accent on Android 12 and later (older versions keep the colour from the layout).
      */
     fun finish(
         ctx: Context, manager: AppWidgetManager, ids: IntArray, v: RemoteViews, look: WidgetLook,
         primary: IntArray = IntArray(0), secondary: IntArray = IntArray(0), accent: IntArray = IntArray(0),
-        dividers: IntArray = IntArray(0), progress: IntArray = IntArray(0)
+        dividers: IntArray = IntArray(0), progress: IntArray = IntArray(0),
+        each: ((RemoteViews, Int) -> Unit)? = null
     ) {
         for (i in primary) v.setTextColor(i, look.primary)
         for (i in secondary) v.setTextColor(i, look.secondary)
@@ -105,8 +105,10 @@ internal object WidgetTheme {
             v.setColorStateList(i, "setProgressBackgroundTintList", ColorStateList.valueOf(look.divider))
         }
         for (id in ids) {
-            v.setImageViewBitmap(R.id.wBg, bitmap(ctx, look, manager, id))
-            manager.updateAppWidget(id, v)
+            val one = if (Build.VERSION.SDK_INT >= 28 && ids.size > 1) RemoteViews(v) else v
+            one.setImageViewBitmap(R.id.wBg, bitmap(ctx, look, manager, id))
+            each?.invoke(one, id)
+            manager.updateAppWidget(id, one)
         }
     }
 

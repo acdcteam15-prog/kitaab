@@ -133,7 +133,7 @@ internal object QuranBackground {
         // the first swatch is the app theme: a small label under the row says so
 
         fun label(t: String) = TextView(activity).apply {
-            text = t; setTextColor(th.accent); setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f); typeface = Typeface.DEFAULT_BOLD; setPadding(0, dp(12), 0, dp(4))
+            text = t; setTextColor(th.accent); setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f); typeface = com.pdfreader.app.ui.base.TextStyle.face(context, true); setPadding(0, dp(12), 0, dp(4))
         }
         box.addView(preview)
         box.addView(label(L.t("Colour", "اللون")))

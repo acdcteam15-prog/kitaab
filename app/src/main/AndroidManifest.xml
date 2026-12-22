@@ -129,6 +129,12 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <!-- Listening to the tafsir with the screen locked -->
+        <service
+            android:name=".tafsir.TafsirListenService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
         <!-- Downloads the tafsir database once (progress and Pause in the notification). -->
         <service
             android:name=".tafsir.TafsirDownloadService"
@@ -145,6 +151,7 @@
             android:name=".tafsir.TafsirActivity"
             android:exported="false"
             android:label="@string/label_tafsir" />
+        <activity android:name=".tafsir.TafsirSearchActivity" android:exported="false" android:label="@string/label_tafsir" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

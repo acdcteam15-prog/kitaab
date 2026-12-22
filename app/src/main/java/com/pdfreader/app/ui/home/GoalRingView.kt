@@ -24,7 +24,7 @@ class GoalRingView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
         style = Paint.Style.STROKE; strokeWidth = 6 * d; strokeCap = Paint.Cap.ROUND; color = Color.parseColor("#F5A623")
     }
     private val big = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = onHeader; textAlign = Paint.Align.CENTER; textSize = 17 * d; typeface = Typeface.DEFAULT_BOLD
+        color = onHeader; textAlign = Paint.Align.CENTER; textSize = 17 * d; typeface = com.pdfreader.app.ui.base.TextStyle.face(context, true)
     }
     private val small = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ThemeColors.get(ctx, R.attr.kOnPrimarySoft); textAlign = Paint.Align.CENTER; textSize = 9 * d

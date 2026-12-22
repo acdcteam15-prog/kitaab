@@ -9,11 +9,11 @@ import android.speech.tts.UtteranceProgressListener
 import java.util.Locale
 
 /**
- * Reads pages aloud with the phone's own text-to-speech (Arabic). It speaks one sentence at a time, so pause,
+ * Reads pages aloud with the phone's own text-to-speech (Arabic, or another [language]). It speaks one sentence at a time, so pause,
  * previous/next sentence and speed changes take effect at once, and it tells the reader when a page is finished.
  * All callbacks arrive on the main thread.
  */
-class VoiceReader(context: Context, private val listener: Listener) {
+class VoiceReader(context: Context, private val listener: Listener, private val language: String = "ar") {
 
     interface Listener {
         fun onPlaying(playing: Boolean)
@@ -63,10 +63,10 @@ class VoiceReader(context: Context, private val listener: Listener) {
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                 .build()
         )
-        val result = engine.setLanguage(Locale.forLanguageTag("ar"))
+        val result = engine.setLanguage(Locale.forLanguageTag(language))
         if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
             failed = true
-            listener.onUnavailable("No Arabic voice is installed on this phone.", true)
+            listener.onUnavailable(if (language == "ar") "No Arabic voice is installed on this phone." else "No voice for this language is installed on this phone.", true)
             return
         }
         engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {

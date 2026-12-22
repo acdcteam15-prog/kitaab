@@ -10,8 +10,8 @@
     <dimen name="space_l">24dp</dimen>
 
     <!-- Shape -->
-    <dimen name="radius_card">16dp</dimen>
-    <dimen name="radius_hero">24dp</dimen>
+    <dimen name="radius_card">20dp</dimen>
+    <dimen name="radius_hero">28dp</dimen>
     <dimen name="radius_cover">10dp</dimen>
 
     <!-- Covers -->
