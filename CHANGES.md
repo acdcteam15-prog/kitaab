@@ -1,3 +1,14 @@
+# Booky 1.53.0 — Arabic digits, one font, verse tap, error log, new icon
+
+- **Digits.** `L.t` turns digits in Arabic strings into ٠-٩ (format specifiers kept); `L.n` for text built elsewhere (widgets, notifications, clocks). In the app, `res/font/booky_ui_ar` (Cairo with 0-9 and % mapped to the Arabic glyphs) covers everything else. Countdowns drawn by Android (`Chronometer`) follow the phone's language.
+- **One font.** The font choices in the reader and azkar menus are removed; line spacing stays. Ayat keep the mushaf font. Widgets and notifications use the phone's font (Android does not load app fonts there).
+- **Quran page.** The card folds with the finger (`ui/base/FoldColumn`) in place of the hide/show on scroll that made it flicker.
+- **Tafsir.** `withoutOpeningAyah` also drops an opening quotation of a group of ayat that holds the current one. Tested on all ayat with built-up group quotations, not on the downloaded database.
+- **Verse tap.** `quran/VerseTap`: ﴿…﴾ in azkar notes, hadith and footnotes opens the mushaf; a card whose big text is a verse has an "open in the Quran" line.
+- **Error log.** `utils/ErrorLog` keeps crashes in the app's files; Settings shares or clears them.
+- **Icon.** Mihrab with an open book, with a monochrome layer for themed icons.
+- Not built or run here.
+
 # Booky 1.52.0 — Quran page, one ayah frame, ayah not repeated in the tafsir
 
 - **Quran page.** Search is an icon that opens into a field (results while typing); one khatma card with today's wird bar and "continue reading"; the list sits in one rounded, shadowed frame (flat `QRowAdapter`, number badge); the card hides while the list is scrolled down.

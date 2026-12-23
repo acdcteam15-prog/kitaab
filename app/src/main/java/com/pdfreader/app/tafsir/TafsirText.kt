@@ -76,7 +76,11 @@ internal object TafsirText {
     }
 
     // ── the ayah a commentary opens with: it is already on the card above, so it is not shown again
-    private val OPENING = Regex("^[\\s*.:،؛\\-()\\d]*(?:(?:القول في تأويل )?(?:وقوله|قوله)(?: عز ذكره| تعالى| جل ثناؤه| عز وجل)*\\s*:?\\s*)?[{﴿]([^{}﴿﴾]{2,})[}﴾]")
+    private val OPENING = Regex(
+        "^[\\s*.:،؛\\-()\\d]*(?:\\{[\\d٠-٩ \\-–،]+\\}\\s*)?" +
+            "(?:(?:(?:القول في تأويل|يقول|قال)\\s*)?(?:وقوله|قوله|الله)?(?:\\s*(?:عز ذكره|تعالى|جل ثناؤه|عز وجل))*\\s*:?\\s*)?" +
+            "[{﴿]([^{}﴿﴾]{2,})[}﴾]"
+    )
     private val AFTER_AYAH = Regex("^(?:\\s|[.:،؛*]|\\([\\d٠-٩]+\\))+")
 
     /** The letters that mushaf spelling and ordinary spelling share: no vowels, and none of ا و ي ء which the two write differently. */
@@ -103,17 +107,40 @@ internal object TafsirText {
         return prev[b.length] <= limit
     }
 
+    /** True when [want] stands somewhere inside [hay], with a few letters of difference allowed. */
+    private fun within(hay: String, want: String): Boolean {
+        if (want.length > hay.length + want.length / 8) return false
+        val limit = want.length / 8
+        var prev = IntArray(want.length + 1) { it }
+        var cur = IntArray(want.length + 1)
+        for (c in hay) {
+            cur[0] = 0       // a match may begin at any letter of the quotation
+            for (j in 1..want.length) cur[j] = minOf(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + if (c == want[j - 1]) 0 else 1)
+            if (cur[want.length] <= limit) return true
+            val t = prev; prev = cur; cur = t
+        }
+        return false
+    }
+
     /**
-     * [text] without the whole-ayah quotations it starts with (once, twice or more). A quotation of a part of the ayah, or of a group
-     * of ayat, is the author's commentary and stays.
+     * [text] without the quotations it starts with that only repeat what the card above already shows: the whole ayah (once or more),
+     * or a group of ayat that has this ayah in it. A quotation of a part of the ayah is the author's commentary and stays.
+     * [number] is the ayah's number in its surah, as groups are written "… (31) … (32)".
      */
-    fun withoutOpeningAyah(text: String, ayah: String): String {
+    fun withoutOpeningAyah(text: String, ayah: String, number: Int): String {
         val want = bones(ayah)
         if (want.isEmpty()) return text
+        val numbered = Regex("\\(\\s*(?:$number|${com.pdfreader.app.quran.QuranIndex.toArabicDigits(number)})\\s*\\)")
         var t = text
         while (true) {
             val m = OPENING.find(t) ?: break
-            if (!near(bones(m.groupValues[1]), want)) break
+            val quote = m.groupValues[1]
+            val q = bones(quote)
+            val whole = near(q, want)
+            // a very short ayah can be found by chance inside a longer one, so it has to open the quotation or carry its number
+            val group = !whole && q.length > want.length && (numbered.containsMatchIn(quote) ||
+                if (want.length >= 10) within(q, want) else q.startsWith(want) && quote.contains('('))
+            if (!whole && !group) break
             t = t.substring(m.range.last + 1).replace(AFTER_AYAH, "")
         }
         return t

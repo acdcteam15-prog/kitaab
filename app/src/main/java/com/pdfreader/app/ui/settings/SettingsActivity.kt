@@ -149,6 +149,7 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
             card.switchRow(R.drawable.ic_q_wifi, L.t("Download books on Wi-Fi only", "تنزيل الكتب على الواي فاي فقط"), null, prefs.downloadWifiOnly) { prefs.downloadWifiOnly = it }
             card.valueRow(R.drawable.ic_q_cloud, L.t("Backup and restore", "النسخ الاحتياطي والاستعادة"), L.t("Google Drive", "Google Drive")) { BackupUi.show(this, prefs) }
             storageRow = card.valueRow(R.drawable.ic_q_download, L.t("Storage", "التخزين"), "…") { StorageUi.show(this) { refreshStorage() } }
+            card.valueRow(R.drawable.ic_q_note, L.t("Error log", "سجل الأخطاء"), L.t("Share it if the app closed", "شاركه إذا توقف التطبيق")) { showErrorLog() }
             refreshStorage()
             card.valueRow(R.drawable.ic_q_note, L.t("Notes and highlights", "الملاحظات والتظليلات"), null) {
                 startActivity(Intent(this, com.pdfreader.app.ui.notes.NotesActivity::class.java))
@@ -207,6 +208,20 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
         }
 
         com.pdfreader.app.ui.base.TextStyle.apply(root, this)
+    }
+
+    /** The last crashes, to share or to clear. */
+    private fun showErrorLog() {
+        val log = com.pdfreader.app.utils.ErrorLog.read(this)
+        val d = com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Error log", "سجل الأخطاء"))
+        if (log.isBlank()) { d.setMessage(L.t("No errors recorded.", "لا توجد أخطاء مسجلة.")).setPositiveButton(L.t("Close", "إغلاق"), null).show(); return }
+        d.setMessage(log.take(3_000))
+            .setPositiveButton(L.t("Share", "مشاركة")) { _, _ ->
+                startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(android.content.Intent.EXTRA_TEXT, log), L.t("Share", "مشاركة")))
+            }
+            .setNegativeButton(L.t("Clear", "مسح")) { _, _ -> com.pdfreader.app.utils.ErrorLog.clear(this) }
+            .show()
     }
 
     private var storageRow: View? = null

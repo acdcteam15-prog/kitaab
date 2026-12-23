@@ -57,7 +57,7 @@ class PrayerWidget : com.pdfreader.app.widget.BookyWidget() {
             val rest = ArrayList<Int>(); val restTimes = ArrayList<Int>()
             for ((i, q) in order.withIndex()) {
                 v.setTextViewText(names[i], st.name(q, shown.date))
-                v.setTextViewText(times[i], shown.clock(q))
+                v.setTextViewText(times[i], com.pdfreader.app.ui.base.L.n(shown.clock(q)))
                 val isNext = q == (iq?.prayer ?: p)
                 if (isNext && android.os.Build.VERSION.SDK_INT >= 31) {
                     // the next prayer is a filled pill in the theme's accent

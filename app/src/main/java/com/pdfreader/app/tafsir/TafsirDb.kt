@@ -70,7 +70,7 @@ object TafsirDb {
             d.rawQuery(sql, arrayOf(sn.toString(), an.toString())).use { c ->
                 val sb = StringBuilder()
                 while (c.moveToNext()) { val t = TafsirText.clean(c.getString(0) ?: "", src.key); if (t.isNotEmpty()) { if (sb.isNotEmpty()) sb.append("\n\n"); sb.append(t) } }
-                TafsirText.withoutOpeningAyah(sb.toString(), QuranData.ayah(ctx, g))
+                TafsirText.withoutOpeningAyah(sb.toString(), QuranData.ayah(ctx, g), an)
             }
         }.getOrDefault("")
     }

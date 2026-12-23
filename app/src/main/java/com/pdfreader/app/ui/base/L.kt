@@ -36,6 +36,17 @@ object L {
 
     fun isAr(): Boolean = when (key) { AR -> true; EN -> false; else -> Locale.getDefault().language == "ar" }
 
-    /** The English or the Arabic text, by the app language. */
-    fun t(en: String, ar: String): String = if (isAr()) ar else en
+    /** The English or the Arabic text, by the app language. In Arabic every number in it is written in Arabic digits. */
+    fun t(en: String, ar: String): String = if (isAr()) digits(ar) else en
+
+    /** For a text that is not made with [t] (a clock, a book title, a string resource): Arabic digits when the app is in Arabic. */
+    fun n(s: CharSequence): String = if (isAr()) digits(s.toString()) else s.toString()
+
+    // the digits inside a format specifier (%02d, %.1f, %1$s) must stay as they are, or String.format breaks
+    private val PART = Regex("%[-+ #,(0-9.$]*[a-zA-Z%]|[0-9]+")
+
+    private fun digits(s: String): String {
+        if (s.none { it in '0'..'9' }) return s
+        return PART.replace(s) { m -> if (m.value[0] == '%') m.value else m.value.map { '٠' + (it - '0') }.joinToString("") }
+    }
 }

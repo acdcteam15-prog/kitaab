@@ -79,7 +79,7 @@ class QuranHomeActivity : BaseActivity() {
         // Top: the title and a magnifier; the magnifier opens the search field in the title's place
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(px(6), px(6), px(6), px(6)); minimumHeight = px(66) }
         titleBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        titleBar.addView(QuranUi.quranText(this, 27f).apply { text = L.t("The Holy Quran", "القرآن الكريم"); setTextColor(th.ink); setLineSpacing(0f, 1f); setPaddingRelative(px(12), 0, 0, 0) },
+        titleBar.addView(P.text(this, L.t("The Holy Quran", "القرآن الكريم"), 22f, th.ink, true).apply { setPaddingRelative(px(12), 0, 0, 0) },
             QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         titleBar.addView(iconRes(this, R.drawable.ic_q_search, L.t("Search", "بحث"), th.accent) { openSearch() })
         titleBar.addView(iconRes(this, R.drawable.ic_q_repeat_one, L.t("Memorisation", "الحفظ"), th.accent) { MemorizeActivity.open(this) })
@@ -139,7 +139,12 @@ class QuranHomeActivity : BaseActivity() {
         cSub = P.text(this, "", 12.5f, th.inkSoft)
         cont.addView(cMain); cont.addView(cSub)
         header.addView(cont)
-        root.addView(header, QuranUi.lp().apply { setMargins(px(14), px(4), px(14), px(8)) })
+        // the card slides away with the finger while the list is scrolled, and comes back when the list is pulled down
+        header.layoutParams = android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            .apply { setMargins(px(14), px(4), px(14), px(8)) }
+        fold = com.pdfreader.app.ui.base.FoldHeader(this, header)
+        val column = com.pdfreader.app.ui.base.FoldColumn(this, fold).apply { layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        root.addView(column, QuranUi.lp(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
         // Tabs as chips
         val tabBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(P.dp(context, 10), P.dp(context, 4), P.dp(context, 10), P.dp(context, 8)) }
@@ -147,12 +152,12 @@ class QuranHomeActivity : BaseActivity() {
             val t = TextView(this).apply {
                 text = label; gravity = Gravity.CENTER; setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14f)
                 setPadding(0, P.dp(context, 9), 0, P.dp(context, 9))
-                setOnClickListener { tab = i; closeSearch(); header.visibility = View.VISIBLE }
+                setOnClickListener { tab = i; closeSearch(); header.visibility = View.VISIBLE; fold.reset() }
             }
             tabs += t
             tabBar.addView(t, QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(P.dp(this@QuranHomeActivity, 4), 0, P.dp(this@QuranHomeActivity, 4), 0) })
         }
-        root.addView(tabBar)
+        column.addView(tabBar)
 
         val list = RecyclerView(this)
         list.layoutManager = LinearLayoutManager(this)
@@ -160,21 +165,13 @@ class QuranHomeActivity : BaseActivity() {
         list.addItemDecoration(androidx.recyclerview.widget.DividerItemDecoration(this, LinearLayoutManager.VERTICAL).apply {
             setDrawable(android.graphics.drawable.GradientDrawable().apply { setColor((th.inkSoft and 0x00FFFFFF) or 0x26000000); setSize(0, px(1).coerceAtLeast(1)) })
         })
-        // while the list is scrolled down, the khatma card makes room for it
-        list.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
-                if (searching) return
-                if (dy > 0 && adapter.itemCount > 14 && rv.computeVerticalScrollOffset() > px(48)) header.visibility = View.GONE
-                else if (dy < 0 && !rv.canScrollVertically(-1)) header.visibility = View.VISIBLE
-            }
-        })
         val box = android.widget.FrameLayout(this).apply {
             background = rounded(th.surface, 22f, context, (th.inkSoft and 0x00FFFFFF) or 0x33000000, 1f)
             elevation = px(4).toFloat()
             clipToOutline = true
             addView(list, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         }
-        root.addView(box, QuranUi.lp(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply { setMargins(px(14), 0, px(14), px(8)) })
+        column.addView(box, QuranUi.lp(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply { setMargins(px(14), 0, px(14), px(8)) })
         root.addView(com.pdfreader.app.ui.base.MainBar.bar(this, com.pdfreader.app.ui.base.MainBar.Tab.QURAN), com.pdfreader.app.ui.base.MainBar.params(this))
         setContentView(root)
     }
@@ -182,6 +179,7 @@ class QuranHomeActivity : BaseActivity() {
     private lateinit var titleBar: LinearLayout
     private lateinit var sbox: LinearLayout
     private lateinit var header: LinearLayout
+    private lateinit var fold: com.pdfreader.app.ui.base.FoldHeader
     private lateinit var wirdBar: android.widget.ProgressBar
     private var searchJob: kotlinx.coroutines.Job? = null
 

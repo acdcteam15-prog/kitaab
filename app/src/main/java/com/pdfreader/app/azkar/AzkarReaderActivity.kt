@@ -247,7 +247,6 @@ class AzkarReaderActivity : BaseActivity() {
                 store.keepAwake = !store.keepAwake
                 if (store.keepAwake) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             },
-            SheetItem(R.drawable.ic_q_font, L.t("Text font", "خط النصوص"), AzkarFonts.current(this).name) { fontPage() }.keep(),
             SheetItem(R.drawable.ic_q_range, L.t("Text size", "حجم النص"), AzkarFonts.sizes[AzkarFonts.sizeIndex(this)].name) { sizePage() }.keep(),
             SheetItem(R.drawable.ic_q_bell, L.t("Reminders", "التذكيرات")) { AzkarReminders.show(this, th) },
             SheetItem(R.drawable.ic_q_repeat, L.t("Start today's count again", "إعادة عدّ اليوم من البداية")) {
@@ -257,18 +256,8 @@ class AzkarReaderActivity : BaseActivity() {
         ), grid = false)
     }
 
-    /** The cards are drawn again with the new font or size, on the same card. */
+    /** The cards are drawn again with the new size, on the same card. */
     private fun restyle() { rv.adapter?.notifyDataSetChanged(); rv.post { refreshAll() } }
-
-    /** Each font is shown in itself; tapping one applies it at once and the sheet stays open. */
-    private fun fontPage() {
-        val cur = AzkarFonts.current(this).id
-        val items = ArrayList<SheetItem>()
-        for (o in AzkarFonts.all) items += SheetItem(0, o.name, o.desc) { AzkarFonts.set(this, o.id); restyle(); fontPage() }
-            .sel(o.id == cur).font(AzkarFonts.typeface(this, o, true)).keep()
-        items += SheetItem(R.drawable.ic_q_back, L.t("Back", "رجوع"), null) { menu() }.keep()
-        showQuranSheet(this, th, L.t("Text font", "خط النصوص"), L.t("For the azkar and duaa cards. Verses keep the Quran font.", "لبطاقات الأذكار والأدعية. تبقى الآيات بخط المصحف."), items, grid = false)
-    }
 
     private fun sizePage() {
         showQuranChoices(this, th, L.t("Text size", "حجم النص"), null, AzkarFonts.sizes.map { it.name }, AzkarFonts.sizeIndex(this),

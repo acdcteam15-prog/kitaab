@@ -55,7 +55,7 @@ object Themes {
     fun apply(activity: Activity): String {
         val e = entry(PreferenceManager(activity).colorTheme)
         if (e.overlay != 0) activity.theme.applyStyle(e.overlay, true)
-        if (com.pdfreader.app.utils.ReaderPrefs(activity).fontFamily == TextStyle.CAIRO) activity.theme.applyStyle(R.style.ThemeOverlay_Booky_Font, true)
+        activity.theme.applyStyle(if (L.isAr()) R.style.ThemeOverlay_Booky_Font_Ar else R.style.ThemeOverlay_Booky_Font, true)
         return e.key
     }
 }

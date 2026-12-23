@@ -57,7 +57,7 @@ class ReadingWidget : com.pdfreader.app.widget.BookyWidget() {
             val look = WidgetTheme.look(context)
             val views = RemoteViews(context.packageName, R.layout.widget_reading)
             if (progress != null && !progress.isFinished) {
-                views.setTextViewText(R.id.wTitle, prettyTitle(progress.bookName.ifEmpty { L.t("Your book", "كتابك") }))
+                views.setTextViewText(R.id.wTitle, L.n(prettyTitle(progress.bookName.ifEmpty { L.t("Your book", "كتابك") })))
                 views.setProgressBar(R.id.wProgress, 100, progress.percent, false)
                 views.setTextViewText(R.id.wPage, L.t("Page ${progress.currentPage + 1} / ${progress.totalPages}  •  ${progress.percent}%", com.pdfreader.app.prayer.PrayerUi.ar("صفحة ${progress.currentPage + 1} من ${progress.totalPages}  •  ${progress.percent}٪")))
                 views.setViewVisibility(R.id.wProgress, View.VISIBLE)

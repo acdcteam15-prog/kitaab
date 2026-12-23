@@ -95,14 +95,14 @@ class NextPrayerWidget : com.pdfreader.app.widget.BookyWidget() {
                 at = iq.iqamaAt
                 v.setTextViewText(R.id.wnTag, L.t("${iq.word} in", "${iq.word} بعد"))
                 v.setTextViewText(R.id.wnName, iq.name)
-                v.setTextViewText(R.id.wnTime, java.time.Instant.ofEpochMilli(at).atZone(s.zone).let { PrayerCalc.clock(it.hour * 60 + it.minute) })
+                v.setTextViewText(R.id.wnTime, java.time.Instant.ofEpochMilli(at).atZone(s.zone).let { com.pdfreader.app.ui.base.L.n(PrayerCalc.clock(it.hour * 60 + it.minute)) })
             } else if (st.ramadanActive(date)) {
                 val ph = Ramadan.phase(s, st.imsakMinutes, now)
                 at = ph.target
                 v.setTextViewText(R.id.wnTag, L.t("Ramadan", "رمضان"))
                 v.setTextViewText(R.id.wnName, if (ph.fasting) L.t("Iftar", "الإفطار") else L.t("Imsak", "الإمساك"))
                 val mins = ((at - date.atStartOfDay(s.zone).toInstant().toEpochMilli()) / 60_000L).toInt()
-                v.setTextViewText(R.id.wnTime, PrayerCalc.clock(mins))
+                v.setTextViewText(R.id.wnTime, com.pdfreader.app.ui.base.L.n(PrayerCalc.clock(mins)))
             } else {
                 val (p, t) = PrayerWidget.next(ctx, now)
                 at = t
@@ -110,7 +110,7 @@ class NextPrayerWidget : com.pdfreader.app.widget.BookyWidget() {
                 val shown = if (today.millis(Prayer.ISHA) <= now) PrayerCalc.day(date.plusDays(1), s) else today
                 v.setTextViewText(R.id.wnTag, L.t("Next prayer", "الصلاة القادمة"))
                 v.setTextViewText(R.id.wnName, st.name(p, shown.date))
-                v.setTextViewText(R.id.wnTime, shown.clock(p))
+                v.setTextViewText(R.id.wnTime, com.pdfreader.app.ui.base.L.n(shown.clock(p)))
             }
             v.setChronometerCountDown(R.id.wnChrono, true)
             v.setChronometer(R.id.wnChrono, SystemClock.elapsedRealtime() + (at - now), null, true)
@@ -156,7 +156,7 @@ class PrayerListWidget : com.pdfreader.app.widget.BookyWidget() {
             for ((i, p) in order.withIndex()) {
                 val isNext = p == next
                 v.setTextViewText(names[i], if (ramadan && p == Prayer.MAGHRIB) L.t("Maghrib · Iftar", "المغرب · الإفطار") else st.name(p, shownDay.date) + if (iq?.prayer == p) " · " + iq.word else "")
-                v.setTextViewText(times[i], shownDay.clock(p))
+                v.setTextViewText(times[i], com.pdfreader.app.ui.base.L.n(shownDay.clock(p)))
                 v.setTextColor(names[i], if (isNext) look.accent else look.secondary)
                 v.setTextColor(times[i], if (isNext) look.accent else look.secondary)
                 v.setInt(rows[i], "setBackgroundColor", if (isNext) look.soft else 0)
@@ -304,7 +304,7 @@ class ShelfWidget : com.pdfreader.app.widget.BookyWidget() {
                 val b = recent.getOrNull(i)
                 if (b == null) { v.setViewVisibility(imgs[i], View.INVISIBLE); v.setTextViewText(titles[i], ""); v.setViewVisibility(bars[i], View.INVISIBLE); continue }
                 v.setViewVisibility(imgs[i], View.VISIBLE)
-                v.setTextViewText(titles[i], prettyTitle(b.bookName.ifEmpty { L.t("Book", "كتاب") }))
+                v.setTextViewText(titles[i], L.n(prettyTitle(b.bookName.ifEmpty { L.t("Book", "كتاب") })))
                 v.setViewVisibility(bars[i], View.VISIBLE)
                 v.setProgressBar(bars[i], 100, b.percent.coerceIn(0, 100), false)
                 val thumb = File(File(ctx.getExternalFilesDir(null), "thumbs"), "${b.bookId}.png")

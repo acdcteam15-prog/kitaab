@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cairo (SIL Open Font License) with the digits 0-9 and % drawn as ٠-٩ and ٪, used when the app is in Arabic -->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android">
+    <font android:font="@font/booky_ui_ar_regular" android:fontStyle="normal" android:fontWeight="400"/>
+    <font android:font="@font/booky_ui_ar_bold" android:fontStyle="normal" android:fontWeight="700"/>
+</font-family>

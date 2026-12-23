@@ -113,8 +113,8 @@ class UpdateDownloadService : Service() {
             }
             val b = NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_update)
-                .setContentTitle(context.getString(R.string.upd_dl_title))
-                .setContentText(text)
+                .setContentTitle(com.pdfreader.app.ui.base.L.n(context.getString(R.string.upd_dl_title)))
+                .setContentText(com.pdfreader.app.ui.base.L.n(text))
                 .setContentIntent(open)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)

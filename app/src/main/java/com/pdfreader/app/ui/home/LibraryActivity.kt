@@ -579,7 +579,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val labels = goals.map { L.t("$it pages a day", "$it صفحة يوميًا") }.toTypedArray()
         val current = goals.indexOf(prefs.dailyPageGoal).coerceAtLeast(-1)
         val remindLabel = if (prefs.goalReminderEnabled)
-            L.t("🔔 Reminder at %02d:%02d (tap to change)", "🔔 التذكير عند %02d:%02d (اضغط للتغيير)").format(prefs.goalReminderMinutes / 60, prefs.goalReminderMinutes % 60)
+            L.n(L.t("🔔 Reminder at %02d:%02d (tap to change)", "🔔 التذكير عند %02d:%02d (اضغط للتغيير)").format(prefs.goalReminderMinutes / 60, prefs.goalReminderMinutes % 60))
         else L.t("🔕 Daily reminder: off", "🔕 التذكير اليومي: متوقف")
         com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("🎯 Daily goal — ${prefs.pagesToday} / ${prefs.dailyPageGoal} today", "🎯 هدف اليوم — ${prefs.pagesToday} / ${prefs.dailyPageGoal}"))
@@ -613,7 +613,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
                             android.content.pm.PackageManager.PERMISSION_GRANTED) {
                             notifPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                         }
-                        Toast.makeText(this, L.t("🔔 I'll remind you at %02d:%02d if the goal isn't met", "🔔 سأذكّرك عند %02d:%02d إن لم يتحقق الهدف").format(h, min),
+                        Toast.makeText(this, L.n(L.t("🔔 I'll remind you at %02d:%02d if the goal isn't met", "🔔 سأذكّرك عند %02d:%02d إن لم يتحقق الهدف").format(h, min)),
                             Toast.LENGTH_LONG).show()
                     }, m / 60, m % 60, true).show()
                 }

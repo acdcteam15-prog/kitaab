@@ -26,6 +26,8 @@ internal class MaxHeightScroll(ctx: Context, var maxPx: Int) : ScrollView(ctx) {
     }
 }
 
+private fun View.holds(v: View): Boolean = generateSequence(v as View?) { it.parent as? View }.any { it === this }
+
 /** What the reader needs to refresh a page when its count changes. */
 internal class PageHandle(val root: View, val refresh: (count: Int) -> Unit)
 
@@ -34,7 +36,7 @@ internal class PageHandle(val root: View, val refresh: (count: Int) -> Unit)
  * the chosen theme. Built in code, like the other Quran screens.
  */
 internal object AzkarPage {
-    /** The fonts of the card come from the choice in the reader menu (Cairo by default), see [AzkarFonts]. */
+    /** The card uses the app's one font; the size comes from the reader menu, see [AzkarFonts]. */
     fun bold(ctx: Context) = AzkarFonts.typeface(ctx, heavy = true)
     fun semi(ctx: Context) = AzkarFonts.typeface(ctx, heavy = false)
 
@@ -116,6 +118,17 @@ internal object AzkarPage {
         }
         col.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
 
+        // a tap on the big text counts, so its verse has its own line that opens the mushaf
+        val mainVerse = if (parts != null || c.items != null) null
+            else if (c.q != null) main else Regex("﴿[^﴾]+﴾").find(main)?.value
+        val openLink = mainVerse?.let { verse ->
+            tv(ctx, com.pdfreader.app.ui.base.L.t("Open in the Quran ‹", "افتح في المصحف ‹"), 13f, th.accent, bold, true).apply {
+                setPadding(dp(8), dp(6), dp(8), dp(6))
+                setOnClickListener { com.pdfreader.app.quran.VerseTap.open(ctx, verse) }
+                col.addView(this, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL })
+            }
+        }
+
         source?.let { col.addView(tv(ctx, it, 14f, th.inkSoft, semi), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) }) }
         c.t2?.let { col.addView(tv(ctx, it, 16f, th.ink, bold).apply { setLineSpacing(0f, 1.3f) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) }) }
         AzkarCards.countLine(c)?.let {
@@ -148,7 +161,7 @@ internal object AzkarPage {
         if (onTap != null) {
             root.setOnClickListener { onTap() }
             fun spread(v: View) {
-                if (v is TextView) {
+                if (v is TextView && v !== openLink) {
                     v.setOnClickListener { onTap() }
                     // hold any text of the card to copy it
                     if (onLongPress != null) v.setOnLongClickListener { onLongPress(); true }
@@ -158,6 +171,12 @@ internal object AzkarPage {
             if (onLongPress != null) root.setOnLongClickListener { onLongPress(); true }
             spread(col)
         }
+        // verses quoted in the notes, the hadith and the footnotes open with a tap
+        fun verses(v: View) {
+            if (v is TextView && v !== openLink && !body.holds(v)) com.pdfreader.app.quran.VerseTap.attach(v)
+            if (v is ViewGroup) for (i in 0 until v.childCount) verses(v.getChildAt(i))
+        }
+        verses(col)
         return PageHandle(root, refresh)
     }
 }

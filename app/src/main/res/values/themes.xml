@@ -64,10 +64,16 @@
         <item name="materialAlertDialogTheme">@style/Booky.AlertTheme</item>
     </style>
 
-    <!-- The app's own font on every screen and pop-up (off when the phone's font is chosen, see Themes.apply) -->
+    <!-- The app's own font on every screen and pop-up (see Themes.apply) -->
     <style name="ThemeOverlay.Booky.Font" parent="">
         <item name="android:fontFamily">@font/booky_ui</item>
         <item name="fontFamily">@font/booky_ui</item>
+    </style>
+
+    <!-- The same font with the digits drawn as ٠-٩, for the Arabic app -->
+    <style name="ThemeOverlay.Booky.Font.Ar" parent="">
+        <item name="android:fontFamily">@font/booky_ui_ar</item>
+        <item name="fontFamily">@font/booky_ui_ar</item>
     </style>
 
     <!-- Pop-up dialogs: a rounded bottom sheet in the palette, choices as cards (see SheetDialog.kt for the placement) -->

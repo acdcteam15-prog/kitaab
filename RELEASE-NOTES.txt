@@ -1,13 +1,15 @@
-• صفحة القرآن بمظهر جديد: بطاقة واسعة للختمة، وقائمة السور داخل إطار واحد
-• البحث أيقونة تتسع عند الضغط، والنتائج تظهر أثناء الكتابة
-• شريط لورد اليوم، والبطاقة تختفي أثناء تصفح القائمة
-• «أكمل القرآن» في الرئيسية يفتح على علامة الختمة
-• الآية تظهر مرة واحدة في التفسير، وبإطار واحد في كل التطبيق
-• إصلاح النصوص المقطوعة في البطاقات
+• الأرقام عربية في كل التطبيق والإشعارات والأدوات عند اختيار العربية
+• لا تقفز البطاقة في صفحة القرآن عند السحب
+• لا تتكرر الآيات أعلى التفسير عند تفسير عدة آيات معًا
+• خط واحد للتطبيق كله، وخط المصحف للآيات
+• اضغط الآية في الأذكار والأدعية لتفتح في المصحف
+• سجل أخطاء في الإعدادات يمكنك مشاركته
+• أيقونة جديدة
 
-• A new look for the Quran page: one wide khatma card, and the surah list inside one frame
-• Search is an icon that opens into a field, with results while you type
-• A bar for today's wird; the card moves out of the way while you scroll the list
-• "Continue the Quran" on Home opens at your khatma mark
-• The ayah shows once in the tafsir, in the same frame everywhere
-• Fixed text that was cut off on the cards
+• Arabic numbers in the app, notifications and widgets when the app is in Arabic
+• The card on the Quran page no longer jumps when you slide
+• Ayat are no longer repeated above a tafsir that covers several of them
+• One font across the app, and the mushaf font for ayat
+• Tap a verse in azkar or duaa to open it in the Quran
+• An error log in Settings that you can share
+• A new icon

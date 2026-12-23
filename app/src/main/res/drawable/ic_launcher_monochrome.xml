@@ -1,17 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Mihrab: an arch with an open book inside it. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <group
-        android:translateX="27"
-        android:translateY="27">
-        <path
-            android:fillColor="#000000"
-            android:pathData="M31.5,4.5H13.5A4.5,4.5 0 0,0 9,9V45A4.5,4.5 0 0,0 13.5,49.5H40.5A4.5,4.5 0 0,0 45,45V18L31.5,4.5M40.5,45H13.5V9H29.25V20.25H40.5V45Z"/>
-        <path
-            android:fillColor="#000000"
-            android:pathData="M20.25,29.25H33.75V33.75H20.25V29.25M20.25,20.25H33.75V24.75H20.25V20.25M20.25,38.25H27V42.75H20.25V38.25Z"/>
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.168" android:scaleY="0.168" android:translateX="10.992" android:translateY="12.336">
+        <path android:pathData="M148 388V236C148 170 204 140 256 108C308 140 364 170 364 236V388" android:strokeColor="#FFFFFF" android:strokeWidth="20"
+            android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"/>
+        <path android:pathData="M256 290C232 268 206 264 188 270V366C206 360 232 364 256 386C280 364 306 360 324 366V270C306 264 280 268 256 290Z" android:fillColor="#FFFFFF"/>
     </group>
 </vector>

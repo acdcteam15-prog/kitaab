@@ -1,4 +1,4 @@
-# Booky — system and handover (version 1.52.0)
+# Booky — system and handover (version 1.53.0)
 
 Read this first when you start a new session on Booky. It says what the app is, how it is built and shipped, how the code is laid out,
 what Bader wants, the traps already hit, and what is open.
@@ -131,6 +131,8 @@ Delivered and **never built or run** since 1.15 (no build report received): 1.18
 1.23.0 (all pop-up dialogs restyled as sheets: theme `Booky.AlertTheme`, `SheetDialog.Builder`; use `SheetDialog.Builder(ctx)` for every new dialog, never `AlertDialog.Builder`).
 Already in the app (do not rebuild): reader page scrubber with preview, dark pages, themes, four highlight colours.
 Expect compile errors on the first build; ask Bader for `build-error.txt` and fix them all in one pass.
+
+1.53.0 (one font: `TextStyle.fontRes`, no font choices anywhere except the Quran tab; Arabic digits through `L.t`, `L.n` and `res/font/booky_ui_ar`, so use these for any new number; `ui/base/FoldColumn` for headers that leave on scroll, never toggle visibility from a scroll listener; `quran/VerseTap`; `utils/ErrorLog`).
 
 ## 8b. Daily Sunnah and Share (1.25 to 1.27)
 

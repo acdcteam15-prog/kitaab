@@ -1395,21 +1395,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
             .show()
     }
 
-    // ── Text style (font + line spacing, whole app) ───────────────────────────
-
-    private fun showTextStyleDialog() {
-        val fonts = com.pdfreader.app.ui.base.TextStyle.fonts
-        val cur = fonts.indexOfFirst { it.key == extras.fontFamily }.coerceAtLeast(0)
-        com.pdfreader.app.ui.base.SheetDialog.Builder(this)
-            .setTitle(L.t("🔤 Font", "🔤 الخط"))
-            .setSingleChoiceItems(fonts.map { it.label }.toTypedArray(), cur) { d, i ->
-                extras.fontFamily = fonts[i].key
-                d.dismiss()
-                showSpacingDialog()
-            }
-            .setNegativeButton(L.t("Cancel", "إلغاء"), null)
-            .show()
-    }
+    // ── Line spacing (whole app) ──────────────────────────────────────────────
 
     private fun showSpacingDialog() {
         val sp = com.pdfreader.app.ui.base.TextStyle.spacings
@@ -1782,7 +1768,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         row("📑", L.t("Bookmarks", "الإشارات المرجعية")) { toggleBookmarkPanel(true) }
         row("🎯", L.t("Reading goal & timer", "هدف القراءة والمؤقت"),
             if (extras.dailyMinuteGoal > 0) L.t("${todayMs() / 60_000} / ${extras.dailyMinuteGoal} min", "${todayMs() / 60_000} / ${extras.dailyMinuteGoal} د") else L.t("Off", "متوقف")) { showTimeGoalDialog() }
-        row("🔤", L.t("Text style", "نمط النص"), com.pdfreader.app.ui.base.TextStyle.fontLabel(extras.fontFamily)) { showTextStyleDialog() }
+        row("↕", L.t("Line spacing", "تباعد الأسطر"), com.pdfreader.app.ui.base.TextStyle.spacingLabel(extras.lineSpacing)) { showSpacingDialog() }
         row("⏱", L.t("Sleep timer", "مؤقت النوم"), if (sleepTimerMinutes > 0) L.t("$sleepTimerMinutes min", "$sleepTimerMinutes د") else L.t("Off", "متوقف")) { showSleepTimerDialog() }
         if (prefs.screenBrightness >= 0f || prefs.readerDim > 0f)
             row("☀️", L.t("Brightness: follow phone", "السطوع: حسب الهاتف")) {
