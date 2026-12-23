@@ -25,32 +25,22 @@
         android:contentDescription="@string/ui_018"/>
 
     <LinearLayout
+        android:id="@+id/wColumn"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:layout_marginStart="12dp"
         android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/wLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/ui_019"
-            android:textColor="#B3FFFFFF"
-            android:textSize="14sp"
-            android:textStyle="bold"/>
+        <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <ImageView android:id="@+id/wLabel" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:contentDescription="@null" android:scaleType="fitCenter"/>
+        </FrameLayout>
 
-        <TextView
-            android:id="@+id/wTitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:text="@string/ui_066"
-            android:textColor="#FFFFFF"
-            android:textSize="19sp"
-            android:textStyle="bold"/>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp">
+            <ImageView android:id="@+id/wTitle" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:contentDescription="@null" android:scaleType="fitCenter"/>
+        </FrameLayout>
 
         <ProgressBar
             android:id="@+id/wProgress"
@@ -62,22 +52,15 @@
             android:progressTint="#F5A623"
             android:progressBackgroundTint="#44FFFFFF"/>
 
-        <TextView
-            android:id="@+id/wPage"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="#D9FFFFFF"
-            android:textSize="16sp"/>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp">
+            <ImageView android:id="@+id/wPage" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:contentDescription="@null" android:scaleType="fitCenter"/>
+        </FrameLayout>
 
-        <TextView
-            android:id="@+id/wToday"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textColor="#F5A623"
-            android:textSize="16sp"
-            android:textStyle="bold"/>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp">
+            <ImageView android:id="@+id/wToday" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:contentDescription="@null" android:scaleType="fitCenter"/>
+        </FrameLayout>
     </LinearLayout>
 </LinearLayout>
 </FrameLayout>

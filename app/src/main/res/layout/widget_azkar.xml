@@ -16,14 +16,11 @@
     android:orientation="vertical"
     android:padding="12dp">
 
-    <TextView android:id="@+id/waTitle" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:textColor="#B3FFFFFF" android:textSize="15sp"/>
-    <TextView android:id="@+id/waPercent" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:textColor="#D8B24A" android:textSize="34sp" android:textStyle="bold"/>
+    <ImageView android:id="@+id/waTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true"/>
+    <ImageView android:id="@+id/waPercent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true"/>
     <ProgressBar android:id="@+id/waBar" style="@android:style/Widget.ProgressBar.Horizontal"
         android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="8dp"
         android:max="100" android:progressTint="#D8B24A" android:progressBackgroundTint="#33FFFFFF"/>
-    <TextView android:id="@+id/waDetail" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_marginTop="6dp" android:textColor="#FFFFFF" android:textSize="16sp" android:gravity="center"/>
+    <ImageView android:id="@+id/waDetail" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true"/>
 </LinearLayout>
 </FrameLayout>

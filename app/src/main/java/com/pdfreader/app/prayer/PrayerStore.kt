@@ -103,6 +103,24 @@ class PrayerStore(ctx: Context) {
         get() = sp.getInt("kahf_min", 9 * 60)
         set(v) = sp.edit().putInt("kahf_min", v.coerceIn(-1, 1439)).apply()
 
+    // ── Duha
+    /** Duha starts this many minutes after sunrise. */
+    var duhaStart: Int
+        get() = sp.getInt("duha_start", 15)
+        set(v) = sp.edit().putInt("duha_start", v.coerceIn(5, 45)).apply()
+    /** Duha ends this many minutes before Dhuhr. */
+    var duhaEnd: Int
+        get() = sp.getInt("duha_end", 10)
+        set(v) = sp.edit().putInt("duha_end", v.coerceIn(5, 45)).apply()
+    /** A notification when Duha starts (on by default). */
+    var duhaNotify: Boolean
+        get() = sp.getBoolean("duha_notify", true)
+        set(v) = sp.edit().putBoolean("duha_notify", v).apply()
+    /** A second one this many minutes before Duha ends; 0 = none. */
+    var duhaBefore: Int
+        get() = sp.getInt("duha_before", 0)
+        set(v) = sp.edit().putInt("duha_before", v.coerceIn(0, 90)).apply()
+
     fun isFriday(date: LocalDate) = fridayMode && date.dayOfWeek == java.time.DayOfWeek.FRIDAY
 
     /** The khutbah time on a Friday, or null when it simply follows the Dhuhr iqama. */

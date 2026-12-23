@@ -185,6 +185,15 @@ class PrayerSettingsActivity : BaseActivity() {
             }
         ))
 
+        // ── Duha
+        content.addView(PrayerUi.section(this, th, L.t("Duha", "الضحى")))
+        content.addView(group(
+            row(L.t("Starts after sunrise", "يبدأ بعد الشروق"), mins(store.duhaStart)) { chooseDuha(L.t("Starts after sunrise", "يبدأ بعد الشروق"), intArrayOf(10, 15, 20, 25, 30)) { store.duhaStart = it } },
+            row(L.t("Ends before Dhuhr", "ينتهي قبل الظهر"), mins(store.duhaEnd)) { chooseDuha(L.t("Ends before Dhuhr", "ينتهي قبل الظهر"), intArrayOf(5, 10, 15, 20, 30)) { store.duhaEnd = it } },
+            row(L.t("Notify when it starts", "تنبيه عند دخول وقته"), if (store.duhaNotify) L.t("On", "مفعّل") else L.t("Off", "متوقف")) { store.duhaNotify = !store.duhaNotify; changed() },
+            row(L.t("Notify before it ends", "تنبيه قبل خروج وقته"), if (store.duhaBefore == 0) L.t("Off", "متوقف") else mins(store.duhaBefore)) { chooseDuha(L.t("Notify before it ends", "تنبيه قبل خروج وقته"), intArrayOf(0, 15, 30, 45)) { store.duhaBefore = it } }
+        ))
+
         // ── Friday
         content.addView(PrayerUi.section(this, th, L.t("Friday", "الجمعة")))
         content.addView(group(
@@ -334,6 +343,11 @@ class PrayerSettingsActivity : BaseActivity() {
         com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Khutbah time", "وقت الخطبة")).setItems(arrayOf(L.t("Automatic", "تلقائي"), L.t("Choose a time", "اختيار وقت"))) { _, i ->
             if (i == 0) { store.jumuahMinute = -1; changed() } else pickMinute(store.khutbah() ?: PrayerStore.UAE_KHUTBAH) { store.jumuahMinute = it }
         }.show()
+    }
+
+    private fun chooseDuha(title: String, values: IntArray, onPick: (Int) -> Unit) {
+        val labels = values.map { if (it == 0) L.t("Off", "متوقف") else mins(it) }.toTypedArray()
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(title).setItems(labels) { _, i -> onPick(values[i]); changed() }.show()
     }
 
     private fun chooseKahf() {

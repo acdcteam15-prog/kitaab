@@ -1,3 +1,11 @@
+# Booky 1.54.0 — 4×1 Sunnah widget, Duha, Friday widget, widget font
+
+- **Sunnah widgets.** Both are 4×1 now. A widget already on the home screen keeps its old size until it is resized or added again.
+- **Duha.** `prayer/Duha` (sunrise + 15 min to Dhuhr − 10 min, both adjustable). Card on Home between sunrise and the end, card on the prayer page, countdown in the next-prayer widgets, events DUHA_START/SOON/END. Start notification on by default, "before it ends" off.
+- **Friday widget.** `widget/FridayWidget` + `quran/KahfProgress`: ayat of Al-Kahf shown in the mushaf from Thursday 18:00 to the end of Friday, a "Mark read" tick, khutbah time.
+- **Widget text.** `widget/WidgetText` draws every text in Cairo as a picture, numbers always 0-9. Live countdowns stay Android's own (phone font, phone digits). Ayah end rings keep the mushaf's digits.
+- Kotlin syntax and XML parsing checked only. No Android build here.
+
 # Booky 1.53.0 — Arabic digits, one font, verse tap, error log, new icon
 
 - **Digits.** `L.t` turns digits in Arabic strings into ٠-٩ (format specifiers kept); `L.n` for text built elsewhere (widgets, notifications, clocks). In the app, `res/font/booky_ui_ar` (Cairo with 0-9 and % mapped to the Arabic glyphs) covers everything else. Countdowns drawn by Android (`Chronometer`) follow the phone's language.

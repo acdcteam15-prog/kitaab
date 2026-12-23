@@ -19,7 +19,7 @@
             android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:gravity="center" android:orientation="vertical" android:background="@drawable/bg_widget_cell_soft"
             android:paddingStart="1dp" android:paddingEnd="1dp">
             <TextView android:id="@+id/wsm1" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="2"
-                android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="11sp" android:text="قبل الفجر ٢"
+                android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="11sp" android:text="قبل الفجر 2"
                 android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="0.5sp"/>
             <TextView android:id="@+id/wsm1m" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:gravity="center" android:maxLines="1"
                 android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="16sp" android:textStyle="bold" android:text="✓"
@@ -29,7 +29,7 @@
             android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:gravity="center" android:orientation="vertical" android:background="@drawable/bg_widget_cell_soft"
             android:paddingStart="1dp" android:paddingEnd="1dp">
             <TextView android:id="@+id/wsm2" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="2"
-                android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="11sp" android:text="قبل الظهر ٤"
+                android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="11sp" android:text="قبل الظهر 4"
                 android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="0.5sp"/>
             <TextView android:id="@+id/wsm2m" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:gravity="center" android:maxLines="1"
                 android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="16sp" android:textStyle="bold" android:text="✓"
@@ -39,7 +39,7 @@
             android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:gravity="center" android:orientation="vertical" android:background="@drawable/bg_widget_cell_soft"
             android:paddingStart="1dp" android:paddingEnd="1dp">
             <TextView android:id="@+id/wsm3" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="2"
-                android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="11sp" android:text="بعد الظهر ٢"
+                android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="11sp" android:text="بعد الظهر 2"
                 android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="0.5sp"/>
             <TextView android:id="@+id/wsm3m" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:gravity="center" android:maxLines="1"
                 android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="16sp" android:textStyle="bold" android:text="○"
@@ -49,7 +49,7 @@
             android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:gravity="center" android:orientation="vertical" android:background="@drawable/bg_widget_cell_soft"
             android:paddingStart="1dp" android:paddingEnd="1dp">
             <TextView android:id="@+id/wsm4" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="2"
-                android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="11sp" android:text="بعد المغرب ٢"
+                android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="11sp" android:text="بعد المغرب 2"
                 android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="0.5sp"/>
             <TextView android:id="@+id/wsm4m" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:gravity="center" android:maxLines="1"
                 android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="16sp" android:textStyle="bold" android:text="○"
@@ -59,7 +59,7 @@
             android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:gravity="center" android:orientation="vertical" android:background="@drawable/bg_widget_cell_soft"
             android:paddingStart="1dp" android:paddingEnd="1dp">
             <TextView android:id="@+id/wsm5" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="2"
-                android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="11sp" android:text="بعد العشاء ٢"
+                android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="11sp" android:text="بعد العشاء 2"
                 android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="0.5sp"/>
             <TextView android:id="@+id/wsm5m" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:gravity="center" android:maxLines="1"
                 android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="16sp" android:textStyle="bold" android:text="○"

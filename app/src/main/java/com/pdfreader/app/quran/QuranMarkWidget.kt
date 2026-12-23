@@ -65,10 +65,10 @@ class QuranMarkWidget : com.pdfreader.app.widget.BookyWidget() {
                 val pct = st.khatma?.percent() ?: 0
 
                 val views = RemoteViews(context.packageName, R.layout.widget_quran_mark)
-                views.setTextViewText(R.id.wqLabel, if (mark != null)
+                com.pdfreader.app.widget.WidgetText.set(context, views, R.id.wqLabel, if (mark != null)
                     com.pdfreader.app.ui.base.L.t("$pct% · ${st.khatma?.pagesLeft() ?: 0} pages left", "${ar(pct)}٪ · بقي ${ar(st.khatma?.pagesLeft() ?: 0)} صفحة")
                 else com.pdfreader.app.ui.base.L.t("Continue reading", "متابعة القراءة"))
-                views.setTextViewText(R.id.wqTitle, "${idx.surahOf(g).name} · ${com.pdfreader.app.ui.base.L.t("p.", "ص")} ${ar(idx.pageOf(g))}")
+                com.pdfreader.app.widget.WidgetText.set(context, views, R.id.wqTitle, "${idx.surahOf(g).name} · ${com.pdfreader.app.ui.base.L.t("p.", "ص")} ${ar(idx.pageOf(g))}")
                 val ayah = ayat.getOrNull(g) ?: ""
                 views.setContentDescription(R.id.wqPic, "$ayah ${idx.label(g)}")
                 views.setViewVisibility(R.id.wqBar, if (mark != null) android.view.View.VISIBLE else android.view.View.GONE)
@@ -86,7 +86,7 @@ class QuranMarkWidget : com.pdfreader.app.widget.BookyWidget() {
             } catch (t: Throwable) {
                 // Never leave the widget blank or broken: show a plain button that opens the Quran
                 val views = RemoteViews(context.packageName, R.layout.widget_quran_mark)
-                views.setTextViewText(R.id.wqTitle, com.pdfreader.app.ui.base.L.t("Open the Quran", "افتح المصحف"))
+                com.pdfreader.app.widget.WidgetText.set(context, views, R.id.wqTitle, com.pdfreader.app.ui.base.L.t("Open the Quran", "افتح المصحف"))
                 views.setViewVisibility(R.id.wqBar, android.view.View.GONE)
                 views.setOnClickPendingIntent(R.id.wqRoot, open(context, 8, Intent(context, QuranHomeActivity::class.java)))
                 runCatching {

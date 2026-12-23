@@ -27,9 +27,7 @@
         android:gravity="center"
         android:orientation="vertical">
 
-        <TextView android:id="@+id/wpName" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:maxLines="1"
-            android:includeFontPadding="false" android:textColor="#D8B24A" android:textSize="18sp" android:textStyle="bold"
-            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="18sp" android:autoSizeStepGranularity="0.5sp"/>
+        <ImageView android:id="@+id/wpName" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:contentDescription="@null" android:scaleType="centerInside"/>
 
         <Chronometer android:id="@+id/wpChrono" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.5" android:gravity="center" android:maxLines="1"
             android:includeFontPadding="false" android:textColor="#FFFFFF" android:textSize="28sp" android:textStyle="bold"
@@ -42,52 +40,32 @@
     <LinearLayout android:id="@+id/wpc1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
         android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:gravity="center" android:orientation="vertical"
         android:paddingTop="7dp" android:paddingBottom="7dp" android:paddingStart="1dp" android:paddingEnd="1dp">
-        <TextView android:id="@+id/wp1" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1"
-            android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="13sp"
-            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="0.5sp"/>
-        <TextView android:id="@+id/wp1t" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="center" android:maxLines="1"
-            android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="17sp" android:textStyle="bold"
-            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="17sp" android:autoSizeStepGranularity="0.5sp"/>
+        <ImageView android:id="@+id/wp1" android:layout_width="match_parent" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true"/>
+        <ImageView android:id="@+id/wp1t" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true"/>
     </LinearLayout>
     <LinearLayout android:id="@+id/wpc2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
         android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:gravity="center" android:orientation="vertical"
         android:paddingTop="7dp" android:paddingBottom="7dp" android:paddingStart="1dp" android:paddingEnd="1dp">
-        <TextView android:id="@+id/wp2" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1"
-            android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="13sp"
-            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="0.5sp"/>
-        <TextView android:id="@+id/wp2t" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="center" android:maxLines="1"
-            android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="17sp" android:textStyle="bold"
-            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="17sp" android:autoSizeStepGranularity="0.5sp"/>
+        <ImageView android:id="@+id/wp2" android:layout_width="match_parent" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true"/>
+        <ImageView android:id="@+id/wp2t" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true"/>
     </LinearLayout>
     <LinearLayout android:id="@+id/wpc3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
         android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:gravity="center" android:orientation="vertical"
         android:paddingTop="7dp" android:paddingBottom="7dp" android:paddingStart="1dp" android:paddingEnd="1dp">
-        <TextView android:id="@+id/wp3" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1"
-            android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="13sp"
-            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="0.5sp"/>
-        <TextView android:id="@+id/wp3t" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="center" android:maxLines="1"
-            android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="17sp" android:textStyle="bold"
-            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="17sp" android:autoSizeStepGranularity="0.5sp"/>
+        <ImageView android:id="@+id/wp3" android:layout_width="match_parent" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true"/>
+        <ImageView android:id="@+id/wp3t" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true"/>
     </LinearLayout>
     <LinearLayout android:id="@+id/wpc4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
         android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:gravity="center" android:orientation="vertical"
         android:paddingTop="7dp" android:paddingBottom="7dp" android:paddingStart="1dp" android:paddingEnd="1dp">
-        <TextView android:id="@+id/wp4" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1"
-            android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="13sp"
-            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="0.5sp"/>
-        <TextView android:id="@+id/wp4t" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="center" android:maxLines="1"
-            android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="17sp" android:textStyle="bold"
-            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="17sp" android:autoSizeStepGranularity="0.5sp"/>
+        <ImageView android:id="@+id/wp4" android:layout_width="match_parent" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true"/>
+        <ImageView android:id="@+id/wp4t" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true"/>
     </LinearLayout>
     <LinearLayout android:id="@+id/wpc5" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
         android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:gravity="center" android:orientation="vertical"
         android:paddingTop="7dp" android:paddingBottom="7dp" android:paddingStart="1dp" android:paddingEnd="1dp">
-        <TextView android:id="@+id/wp5" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1"
-            android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="13sp"
-            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="0.5sp"/>
-        <TextView android:id="@+id/wp5t" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="center" android:maxLines="1"
-            android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="17sp" android:textStyle="bold"
-            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="17sp" android:autoSizeStepGranularity="0.5sp"/>
+        <ImageView android:id="@+id/wp5" android:layout_width="match_parent" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true"/>
+        <ImageView android:id="@+id/wp5t" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true"/>
     </LinearLayout>
 </LinearLayout>
 </FrameLayout>

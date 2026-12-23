@@ -41,6 +41,9 @@ class PrayerActivity : BaseActivity() {
     private val handler = Handler(Looper.getMainLooper())
 
     private lateinit var placeTv: TextView
+    private lateinit var duhaTitle: TextView
+    private lateinit var duhaLeft: TextView
+    private lateinit var duhaTimes: TextView
     private lateinit var ring: PrayerRing
     /** Which wait the ring and the rows show ("" = the next prayer), to redraw the rows when it changes. */
     private var shownWait: String? = null
@@ -120,6 +123,14 @@ class PrayerActivity : BaseActivity() {
         ring = PrayerRing(ctx, th.ink, th.inkSoft, th.accent)
         hero.addView(ring, LinearLayout.LayoutParams(PrayerUi.dp(ctx, 248), ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = PrayerUi.dp(ctx, 14) })
         body.addView(hero)
+
+        // Duha: its window and the time left to its start or end; a tap opens its settings
+        val duhaCard = PrayerUi.card(ctx, th, 14, 20f).apply { setOnClickListener { startActivity(Intent(ctx, PrayerSettingsActivity::class.java)) } }
+        duhaTitle = PrayerUi.text(ctx, "", 14f, th.inkSoft)
+        duhaLeft = PrayerUi.text(ctx, "", 24f, th.accent, true)
+        duhaTimes = PrayerUi.text(ctx, "", 13f, th.inkSoft)
+        duhaCard.addView(duhaTitle); duhaCard.addView(duhaLeft); duhaCard.addView(duhaTimes)
+        body.addView(duhaCard, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = PrayerUi.dp(ctx, 10) })
 
         // Date with day navigation: right = earlier day, left = later day
         fun arrow(label: String, desc: String, onClick: () -> Unit) = PrayerUi.text(ctx, label, 30f, th.ink).apply {
@@ -206,6 +217,10 @@ class PrayerActivity : BaseActivity() {
         val today = PrayerCalc.day(LocalDate.now(s.zone), s)
         val (p, at) = PrayerWidget.next(this, now)
         updateRamadan(s, now)
+        val duha = Duha.next(store, now)
+        duhaTitle.text = if (duha.running) L.t("Duha time now · ends in", "وقت الضحى الآن · ينتهي بعد") else L.t("Duha starts in", "يبدأ وقت الضحى بعد")
+        duhaLeft.text = PrayerCountdown.digits(duha.target - now)
+        duhaTimes.text = PrayerUi.ar(L.t("From ${duha.window.startClock} to ${duha.window.endClock}", "من ${duha.window.startClock} إلى ${duha.window.endClock}"))
         val iq = PrayerCountdown.iqamaNow(store, now)
         // a prayer or an iqama has just come: the marked row moves on too
         val wait = (iq?.prayer?.name ?: "") + p.name

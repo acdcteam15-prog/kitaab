@@ -16,53 +16,59 @@
     android:orientation="vertical"
     android:padding="10dp">
 
-    <TextView android:id="@+id/wlHead" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:maxLines="1" android:paddingHorizontal="8dp" android:paddingBottom="4dp"
-        android:textColor="#B3FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="8dp" android:paddingBottom="4dp">
+        <ImageView android:id="@+id/wlHead" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:contentDescription="@null" android:scaleType="fitCenter"/>
+    </FrameLayout>
     <LinearLayout android:id="@+id/wl0Row" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="8dp">
-        <TextView android:id="@+id/wl0Name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:textColor="#CCFFFFFF" android:textSize="18sp"/>
+        <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
+            <ImageView android:id="@+id/wl0Name" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:contentDescription="@null" android:scaleType="fitCenter"/>
+        </FrameLayout>
         <Chronometer android:id="@+id/wl0Chrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginEnd="10dp" android:textColor="#D8B24A" android:textSize="16sp" android:textStyle="bold"/>
-        <TextView android:id="@+id/wl0Time" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="#CCFFFFFF" android:textSize="18sp"/>
+        <ImageView android:id="@+id/wl0Time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true"/>
     </LinearLayout>
     <LinearLayout android:id="@+id/wl1Row" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="8dp">
-        <TextView android:id="@+id/wl1Name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:textColor="#CCFFFFFF" android:textSize="18sp"/>
+        <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
+            <ImageView android:id="@+id/wl1Name" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:contentDescription="@null" android:scaleType="fitCenter"/>
+        </FrameLayout>
         <Chronometer android:id="@+id/wl1Chrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginEnd="10dp" android:textColor="#D8B24A" android:textSize="16sp" android:textStyle="bold"/>
-        <TextView android:id="@+id/wl1Time" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="#CCFFFFFF" android:textSize="18sp"/>
+        <ImageView android:id="@+id/wl1Time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true"/>
     </LinearLayout>
     <LinearLayout android:id="@+id/wl2Row" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="8dp">
-        <TextView android:id="@+id/wl2Name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:textColor="#CCFFFFFF" android:textSize="18sp"/>
+        <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
+            <ImageView android:id="@+id/wl2Name" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:contentDescription="@null" android:scaleType="fitCenter"/>
+        </FrameLayout>
         <Chronometer android:id="@+id/wl2Chrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginEnd="10dp" android:textColor="#D8B24A" android:textSize="16sp" android:textStyle="bold"/>
-        <TextView android:id="@+id/wl2Time" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="#CCFFFFFF" android:textSize="18sp"/>
+        <ImageView android:id="@+id/wl2Time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true"/>
     </LinearLayout>
     <LinearLayout android:id="@+id/wl3Row" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="8dp">
-        <TextView android:id="@+id/wl3Name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:textColor="#CCFFFFFF" android:textSize="18sp"/>
+        <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
+            <ImageView android:id="@+id/wl3Name" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:contentDescription="@null" android:scaleType="fitCenter"/>
+        </FrameLayout>
         <Chronometer android:id="@+id/wl3Chrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginEnd="10dp" android:textColor="#D8B24A" android:textSize="16sp" android:textStyle="bold"/>
-        <TextView android:id="@+id/wl3Time" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="#CCFFFFFF" android:textSize="18sp"/>
+        <ImageView android:id="@+id/wl3Time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true"/>
     </LinearLayout>
     <LinearLayout android:id="@+id/wl4Row" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="8dp">
-        <TextView android:id="@+id/wl4Name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:textColor="#CCFFFFFF" android:textSize="18sp"/>
+        <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
+            <ImageView android:id="@+id/wl4Name" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:contentDescription="@null" android:scaleType="fitCenter"/>
+        </FrameLayout>
         <Chronometer android:id="@+id/wl4Chrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginEnd="10dp" android:textColor="#D8B24A" android:textSize="16sp" android:textStyle="bold"/>
-        <TextView android:id="@+id/wl4Time" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="#CCFFFFFF" android:textSize="18sp"/>
+        <ImageView android:id="@+id/wl4Time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true"/>
     </LinearLayout>
 </LinearLayout>
 </FrameLayout>

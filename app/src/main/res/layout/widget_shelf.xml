@@ -18,8 +18,7 @@
             android:layout_marginStart="4dp" android:layout_marginEnd="4dp" android:gravity="center_horizontal" android:orientation="vertical">
             <ImageView android:id="@+id/wb1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
                 android:contentDescription="@string/ui_018" android:scaleType="fitCenter" android:src="@drawable/ic_pdf_placeholder"/>
-            <TextView android:id="@+id/wt1" android:layout_width="match_parent" android:layout_height="20dp" android:ellipsize="end" android:gravity="center"
-                android:maxLines="1" android:includeFontPadding="false" android:textColor="#FFFFFF" android:textSize="12sp"/>
+            <ImageView android:id="@+id/wt1" android:layout_width="match_parent" android:layout_height="20dp" android:contentDescription="@null" android:scaleType="centerInside"/>
             <ProgressBar android:id="@+id/wp1b" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="56dp" android:layout_height="4dp"
                 android:layout_marginTop="3dp" android:layout_marginBottom="3dp" android:max="100" android:progress="0" android:progressTint="#D8B24A" android:progressBackgroundTint="#33FFFFFF"/>
         </LinearLayout>
@@ -27,8 +26,7 @@
             android:layout_marginStart="4dp" android:layout_marginEnd="4dp" android:gravity="center_horizontal" android:orientation="vertical">
             <ImageView android:id="@+id/wb2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
                 android:contentDescription="@string/ui_018" android:scaleType="fitCenter" android:src="@drawable/ic_pdf_placeholder"/>
-            <TextView android:id="@+id/wt2" android:layout_width="match_parent" android:layout_height="20dp" android:ellipsize="end" android:gravity="center"
-                android:maxLines="1" android:includeFontPadding="false" android:textColor="#FFFFFF" android:textSize="12sp"/>
+            <ImageView android:id="@+id/wt2" android:layout_width="match_parent" android:layout_height="20dp" android:contentDescription="@null" android:scaleType="centerInside"/>
             <ProgressBar android:id="@+id/wp2b" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="56dp" android:layout_height="4dp"
                 android:layout_marginTop="3dp" android:layout_marginBottom="3dp" android:max="100" android:progress="0" android:progressTint="#D8B24A" android:progressBackgroundTint="#33FFFFFF"/>
         </LinearLayout>
@@ -36,8 +34,7 @@
             android:layout_marginStart="4dp" android:layout_marginEnd="4dp" android:gravity="center_horizontal" android:orientation="vertical">
             <ImageView android:id="@+id/wb3" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
                 android:contentDescription="@string/ui_018" android:scaleType="fitCenter" android:src="@drawable/ic_pdf_placeholder"/>
-            <TextView android:id="@+id/wt3" android:layout_width="match_parent" android:layout_height="20dp" android:ellipsize="end" android:gravity="center"
-                android:maxLines="1" android:includeFontPadding="false" android:textColor="#FFFFFF" android:textSize="12sp"/>
+            <ImageView android:id="@+id/wt3" android:layout_width="match_parent" android:layout_height="20dp" android:contentDescription="@null" android:scaleType="centerInside"/>
             <ProgressBar android:id="@+id/wp3b" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="56dp" android:layout_height="4dp"
                 android:layout_marginTop="3dp" android:layout_marginBottom="3dp" android:max="100" android:progress="0" android:progressTint="#D8B24A" android:progressBackgroundTint="#33FFFFFF"/>
         </LinearLayout>

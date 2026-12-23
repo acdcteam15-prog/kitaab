@@ -96,9 +96,12 @@ internal object WidgetTheme {
         dividers: IntArray = IntArray(0), progress: IntArray = IntArray(0),
         each: ((RemoteViews, Int) -> Unit)? = null
     ) {
-        for (i in primary) v.setTextColor(i, look.primary)
-        for (i in secondary) v.setTextColor(i, look.secondary)
-        for (i in accent) v.setTextColor(i, look.accent)
+        // the live countdowns are real text views; every other text is a picture, coloured with a filter
+        val clocks = intArrayOf(R.id.wpChrono, R.id.wnChrono, R.id.wl0Chrono, R.id.wl1Chrono, R.id.wl2Chrono, R.id.wl3Chrono, R.id.wl4Chrono)
+        fun tint(i: Int, c: Int) = if (i in clocks) v.setTextColor(i, c) else WidgetText.ink(v, i, c)
+        for (i in primary) tint(i, look.primary)
+        for (i in secondary) tint(i, look.secondary)
+        for (i in accent) tint(i, look.accent)
         for (i in dividers) v.setInt(i, "setBackgroundColor", look.divider)
         if (Build.VERSION.SDK_INT >= 31) for (i in progress) {
             v.setColorStateList(i, "setProgressTintList", ColorStateList.valueOf(look.accent))
@@ -118,5 +121,6 @@ internal object WidgetTheme {
         runCatching { com.pdfreader.app.prayer.PrayerWidget.refresh(app) }   // also redraws the other prayer widgets
         runCatching { com.pdfreader.app.widget.ReadingWidget.refresh(app) }   // and the streak and shelf widgets
         runCatching { com.pdfreader.app.quran.QuranMarkWidget.refreshNow(app) }
+        runCatching { com.pdfreader.app.widget.FridayWidget.refresh(app) }
     }
 }

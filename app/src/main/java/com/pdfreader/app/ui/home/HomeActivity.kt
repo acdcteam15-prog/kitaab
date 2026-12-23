@@ -211,10 +211,21 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 ?: com.pdfreader.app.prayer.PrayerCalc.day(date.minusDays(1), s).millis(com.pdfreader.app.prayer.Prayer.ISHA)
             binding.pbToday.setProgressCompat(((now - prev) * 100 / (at - prev).coerceAtLeast(1L)).toInt().coerceIn(0, 100), true)
         }
+        updateDuhaCard(st, now)
         updateNowCard(if (iq != null) "s_adhan" else {
             val h = java.time.LocalTime.now().hour
             when { h in 3..10 -> "morning"; h in 15..20 -> "evening"; h >= 21 || h < 3 -> "sleep"; else -> "" }
         }, false)
+    }
+
+    /** Between sunrise and the end of Duha: the time left to its start or end. */
+    private fun updateDuhaCard(st: com.pdfreader.app.prayer.PrayerStore, now: Long) {
+        val d = com.pdfreader.app.prayer.Duha.inWidgets(st, now)
+        binding.cardDuha.visibility = if (d == null) View.GONE else View.VISIBLE
+        if (d == null) return
+        binding.tvDuhaTitle.text = if (d.running) L.t("Duha time now", "وقت الضحى الآن") else L.t("Duha starts soon", "يقترب وقت الضحى")
+        binding.tvDuhaSub.text = com.pdfreader.app.prayer.PrayerUi.ar("${d.window.startClock} – ${d.window.endClock}")
+        binding.tvDuhaLeft.text = com.pdfreader.app.prayer.PrayerCountdown.digits(d.target - now)
     }
 
     /** Sunnah tile: how many of the twelve Rawatib rak'ahs were prayed today. */
@@ -258,6 +269,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         binding.tvQuranTitle.text = L.t("Continue the Quran", "أكمل القرآن")
         binding.cardQuran.setOnClickListener { com.pdfreader.app.quran.QuranReaderActivity.openMark(ctx) }
         binding.cardToday.setOnClickListener { startActivity(Intent(ctx, com.pdfreader.app.prayer.PrayerActivity::class.java)) }
+        binding.cardDuha.setOnClickListener { startActivity(Intent(ctx, com.pdfreader.app.prayer.PrayerActivity::class.java)) }
         binding.tvSunnahTitle.text = L.t("Daily Sunnah", "السنن اليومية")
         binding.tileSunnah.setOnClickListener { com.pdfreader.app.azkar.SunnahActivity.open(ctx) }
         binding.tvDuaaTitle.text = L.t("Duaa", "الدعاء")

@@ -57,22 +57,24 @@ class ReadingWidget : com.pdfreader.app.widget.BookyWidget() {
             val look = WidgetTheme.look(context)
             val views = RemoteViews(context.packageName, R.layout.widget_reading)
             if (progress != null && !progress.isFinished) {
-                views.setTextViewText(R.id.wTitle, L.n(prettyTitle(progress.bookName.ifEmpty { L.t("Your book", "كتابك") })))
+                com.pdfreader.app.widget.WidgetText.set(context, views, R.id.wTitle, L.n(prettyTitle(progress.bookName.ifEmpty { L.t("Your book", "كتابك") })), 200, 2)
                 views.setProgressBar(R.id.wProgress, 100, progress.percent, false)
-                views.setTextViewText(R.id.wPage, L.t("Page ${progress.currentPage + 1} / ${progress.totalPages}  •  ${progress.percent}%", com.pdfreader.app.prayer.PrayerUi.ar("صفحة ${progress.currentPage + 1} من ${progress.totalPages}  •  ${progress.percent}٪")))
+                com.pdfreader.app.widget.WidgetText.set(context, views, R.id.wPage, L.t("Page ${progress.currentPage + 1} / ${progress.totalPages}  •  ${progress.percent}%", com.pdfreader.app.prayer.PrayerUi.ar("صفحة ${progress.currentPage + 1} من ${progress.totalPages}  •  ${progress.percent}٪")))
                 views.setViewVisibility(R.id.wProgress, View.VISIBLE)
                 val thumb = File(File(context.getExternalFilesDir(null), "thumbs"), "$bookId.png")
                 if (thumb.exists()) {
                     WidgetKit.cover(thumb, 300)?.let { c -> val d = context.resources.displayMetrics.density; views.setImageViewBitmap(R.id.wCover, WidgetPictures.cover(c, (64 * d).toInt(), (90 * d).toInt(), 10 * d)) }
                 }
             } else {
-                views.setTextViewText(R.id.wTitle, L.t("Pick your next book", "اختر كتابك التالي"))
-                views.setTextViewText(R.id.wPage, "")
+                com.pdfreader.app.widget.WidgetText.set(context, views, R.id.wTitle, L.t("Pick your next book", "اختر كتابك التالي"), 200, 2)
+                com.pdfreader.app.widget.WidgetText.set(context, views, R.id.wPage, "")
                 views.setViewVisibility(R.id.wProgress, View.GONE)
             }
+            com.pdfreader.app.widget.WidgetText.set(context, views, R.id.wLabel, L.t("Continue reading", "متابعة القراءة"))
+            views.setInt(R.id.wColumn, "setLayoutDirection", if (L.isAr()) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR)
             val today = prefs.pagesToday; val goal = prefs.dailyPageGoal
             val streak = prefs.readingStreakDays
-            views.setTextViewText(R.id.wToday, buildString {
+            com.pdfreader.app.widget.WidgetText.set(context, views, R.id.wToday, buildString {
                 append(if (today >= goal) L.t("✓ Goal done ($today pages)", com.pdfreader.app.prayer.PrayerUi.ar("✓ تحقق الهدف ($today صفحة)")) else L.t("Today: $today / $goal pages", com.pdfreader.app.prayer.PrayerUi.ar("اليوم: $today من $goal صفحة")))
                 if (streak >= 2) append(com.pdfreader.app.prayer.PrayerUi.ar("   🔥 $streak"))
             })

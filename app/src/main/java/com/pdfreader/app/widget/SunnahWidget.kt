@@ -17,7 +17,7 @@ import com.pdfreader.app.ui.base.L
 import java.time.LocalDate
 
 /**
- * Wide widget (4x2) for the twelve Rawatib rak'ahs: the five groups are tick pills (a tap ticks or unticks the group right on the
+ * Wide widget (4x1) for the twelve Rawatib rak'ahs: the five groups are tick pills (a tap ticks or unticks the group right on the
  * home screen, no app opened), with today's rak'ahs of twelve and a bar, the day streak, and seven dots for the last seven days.
  * When all twelve are done the pills give way to the reward, the streak and the week; "Edit" brings the pills back to undo a tick.
  * The header opens the Sunnah page. Ticks live in [SunnahStore], so the page and the widget always agree.
@@ -77,11 +77,11 @@ class SunnahWidget : com.pdfreader.app.widget.BookyWidget() {
             val look = WidgetTheme.look(ctx)
             val v = RemoteViews(ctx.packageName, R.layout.widget_sunnah)
             val n = st.rakaat(today)
-            v.setTextViewText(R.id.wsuTitle, L.t("Rawatib sunnah", "السنن الرواتب"))
-            v.setTextViewText(R.id.wsuCount, if (n >= 12) L.t("All twelve done ✓", "أتممت الاثنتي عشرة ✓") else L.t("$n of 12 rak'ahs", "${PrayerUi.ar(n.toString())} من ١٢ ركعة"))
+            com.pdfreader.app.widget.WidgetText.set(ctx, v, R.id.wsuTitle, L.t("Rawatib sunnah", "السنن الرواتب"))
+            com.pdfreader.app.widget.WidgetText.set(ctx, v, R.id.wsuCount, if (n >= 12) L.t("All twelve done ✓", "أتممت الاثنتي عشرة ✓") else L.t("$n of 12 rak'ahs", "${PrayerUi.ar(n.toString())} من ١٢ ركعة"))
             v.setProgressBar(R.id.wsuBar, 12, n, false)
             val streak = st.streak()
-            if (streak > 0) { v.setViewVisibility(R.id.wsuStreak, android.view.View.VISIBLE); v.setTextViewText(R.id.wsuStreak, "🔥 " + PrayerUi.ar(streak.toString())) }
+            if (streak > 0) { v.setViewVisibility(R.id.wsuStreak, android.view.View.VISIBLE); com.pdfreader.app.widget.WidgetText.set(ctx, v, R.id.wsuStreak, "🔥 " + PrayerUi.ar(streak.toString())) }
             else v.setViewVisibility(R.id.wsuStreak, android.view.View.GONE)
 
             // seven days, the oldest on the right in Arabic (like the page): all twelve = full, some = half, none = faint
@@ -94,9 +94,9 @@ class SunnahWidget : com.pdfreader.app.widget.BookyWidget() {
             val finished = n >= 12 && !editing
             v.setViewVisibility(R.id.wsuPills, if (finished) android.view.View.GONE else android.view.View.VISIBLE)
             v.setViewVisibility(R.id.wsuDone, if (finished) android.view.View.VISIBLE else android.view.View.GONE)
-            v.setTextViewText(R.id.wsuReward, L.t(REWARD_EN, REWARD_AR))
-            v.setTextViewText(R.id.wsuSource, L.t("Narrated by Muslim", "رواه مسلم"))
-            v.setTextViewText(R.id.wsuEdit, L.t("Edit", "تعديل"))
+            com.pdfreader.app.widget.WidgetText.set(ctx, v, R.id.wsuReward, L.t(REWARD_EN, REWARD_AR))
+            com.pdfreader.app.widget.WidgetText.set(ctx, v, R.id.wsuSource, L.t("Narrated by Muslim", "رواه مسلم"))
+            com.pdfreader.app.widget.WidgetText.set(ctx, v, R.id.wsuEdit, L.t("Edit", "تعديل"))
             v.setOnClickPendingIntent(R.id.wsuEdit, editIntent(ctx))
 
             val cells = intArrayOf(R.id.wsuc1, R.id.wsuc2, R.id.wsuc3, R.id.wsuc4, R.id.wsuc5)
@@ -106,21 +106,21 @@ class SunnahWidget : com.pdfreader.app.widget.BookyWidget() {
             val onAccent = if (ColorUtils.calculateLuminance(look.accent) > 0.5) 0xFF1B1B1F.toInt() else 0xFFFFFFFF.toInt()
             for ((i, u) in SunnahStore.RAWATIB.withIndex()) {
                 val on = st.ticked(today, u.id)
-                v.setTextViewText(names[i], shortName(u.id, u.rakaat))
-                v.setTextViewText(marks[i], if (on) "✓" else "○")
+                com.pdfreader.app.widget.WidgetText.set(ctx, v, names[i], shortName(u.id, u.rakaat))
+                com.pdfreader.app.widget.WidgetText.set(ctx, v, marks[i], if (on) "✓" else "○")
                 if (on && Build.VERSION.SDK_INT >= 31) {
                     v.setInt(cells[i], "setBackgroundResource", R.drawable.bg_widget_cell)
                     v.setColorStateList(cells[i], "setBackgroundTintList", ColorStateList.valueOf(look.accent))
-                    v.setTextColor(names[i], onAccent); v.setTextColor(marks[i], onAccent)
+                    com.pdfreader.app.widget.WidgetText.ink(v, names[i], onAccent); com.pdfreader.app.widget.WidgetText.ink(v, marks[i], onAccent)
                 } else if (on) {
                     v.setInt(cells[i], "setBackgroundResource", R.drawable.bg_widget_chip)
-                    v.setTextColor(names[i], look.accent); v.setTextColor(marks[i], look.accent)
+                    com.pdfreader.app.widget.WidgetText.ink(v, names[i], look.accent); com.pdfreader.app.widget.WidgetText.ink(v, marks[i], look.accent)
                 } else {
                     if (Build.VERSION.SDK_INT >= 31) {
                         v.setInt(cells[i], "setBackgroundResource", R.drawable.bg_widget_cell)
                         v.setColorStateList(cells[i], "setBackgroundTintList", ColorStateList.valueOf(look.divider))
                     } else v.setInt(cells[i], "setBackgroundResource", 0)
-                    v.setTextColor(names[i], look.secondary); v.setTextColor(marks[i], look.primary)
+                    com.pdfreader.app.widget.WidgetText.ink(v, names[i], look.secondary); com.pdfreader.app.widget.WidgetText.ink(v, marks[i], look.primary)
                 }
                 v.setOnClickPendingIntent(cells[i], tickIntent(ctx, i, u.id))
             }
@@ -149,9 +149,9 @@ class SunnahMiniWidget : com.pdfreader.app.widget.BookyWidget() {
             val finished = st.full(today) && !SunnahWidget.editing
             v.setViewVisibility(R.id.wsmPills, if (finished) android.view.View.GONE else android.view.View.VISIBLE)
             v.setViewVisibility(R.id.wsmDone, if (finished) android.view.View.VISIBLE else android.view.View.GONE)
-            v.setTextViewText(R.id.wsmReward, L.t(SunnahWidget.REWARD_EN, SunnahWidget.REWARD_AR))
-            v.setTextViewText(R.id.wsmStreak, SunnahWidget.streakText(st.streak()))
-            v.setTextViewText(R.id.wsmEdit, L.t("Edit", "تعديل"))
+            com.pdfreader.app.widget.WidgetText.set(ctx, v, R.id.wsmReward, L.t(SunnahWidget.REWARD_EN, SunnahWidget.REWARD_AR))
+            com.pdfreader.app.widget.WidgetText.set(ctx, v, R.id.wsmStreak, SunnahWidget.streakText(st.streak()))
+            com.pdfreader.app.widget.WidgetText.set(ctx, v, R.id.wsmEdit, L.t("Edit", "تعديل"))
             v.setOnClickPendingIntent(R.id.wsmEdit, SunnahWidget.editIntent(ctx))
             val dots = intArrayOf(R.id.wsmd0, R.id.wsmd1, R.id.wsmd2, R.id.wsmd3, R.id.wsmd4, R.id.wsmd5, R.id.wsmd6)
             for ((k, id) in dots.withIndex()) {
@@ -165,21 +165,21 @@ class SunnahMiniWidget : com.pdfreader.app.widget.BookyWidget() {
             val onAccent = if (ColorUtils.calculateLuminance(look.accent) > 0.5) 0xFF1B1B1F.toInt() else 0xFFFFFFFF.toInt()
             for ((i, u) in SunnahStore.RAWATIB.withIndex()) {
                 val on = st.ticked(today, u.id)
-                v.setTextViewText(names[i], SunnahWidget.shortName(u.id, u.rakaat))
-                v.setTextViewText(marks[i], if (on) "✓" else "○")
+                com.pdfreader.app.widget.WidgetText.set(ctx, v, names[i], SunnahWidget.shortName(u.id, u.rakaat))
+                com.pdfreader.app.widget.WidgetText.set(ctx, v, marks[i], if (on) "✓" else "○")
                 if (on && Build.VERSION.SDK_INT >= 31) {
                     v.setInt(cells[i], "setBackgroundResource", R.drawable.bg_widget_cell)
                     v.setColorStateList(cells[i], "setBackgroundTintList", ColorStateList.valueOf(look.accent))
-                    v.setTextColor(names[i], onAccent); v.setTextColor(marks[i], onAccent)
+                    com.pdfreader.app.widget.WidgetText.ink(v, names[i], onAccent); com.pdfreader.app.widget.WidgetText.ink(v, marks[i], onAccent)
                 } else if (on) {
                     v.setInt(cells[i], "setBackgroundResource", R.drawable.bg_widget_chip)
-                    v.setTextColor(names[i], look.accent); v.setTextColor(marks[i], look.accent)
+                    com.pdfreader.app.widget.WidgetText.ink(v, names[i], look.accent); com.pdfreader.app.widget.WidgetText.ink(v, marks[i], look.accent)
                 } else {
                     if (Build.VERSION.SDK_INT >= 31) {
                         v.setInt(cells[i], "setBackgroundResource", R.drawable.bg_widget_cell)
                         v.setColorStateList(cells[i], "setBackgroundTintList", ColorStateList.valueOf(look.divider))
                     } else v.setInt(cells[i], "setBackgroundResource", 0)
-                    v.setTextColor(names[i], look.secondary); v.setTextColor(marks[i], look.primary)
+                    com.pdfreader.app.widget.WidgetText.ink(v, names[i], look.secondary); com.pdfreader.app.widget.WidgetText.ink(v, marks[i], look.primary)
                 }
                 v.setOnClickPendingIntent(cells[i], SunnahWidget.tickIntent(ctx, i, u.id))
             }

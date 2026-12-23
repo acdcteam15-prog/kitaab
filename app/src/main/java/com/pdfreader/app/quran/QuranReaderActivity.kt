@@ -381,9 +381,15 @@ class QuranReaderActivity : BaseActivity() {
 
     private fun saveProgress(first: Int, last: Int) {
         val now = System.currentTimeMillis()
+        noteKahf(first, last)
         store.edit { st ->
             st.setLast(first, now)   // the khitma progress mark moves only when you set it (ayah actions → تقدم الختمة)
         }
+    }
+
+    /** Al-Kahf read on the night or day of Friday counts for the Friday widget. */
+    private fun noteKahf(first: Int, last: Int) {
+        if (KahfProgress.shown(this, first, last)) com.pdfreader.app.widget.FridayWidget.refresh(this)
     }
 
     private fun jumpTo(g: Int, flash: Boolean = false) {
@@ -1240,6 +1246,10 @@ class QuranReaderActivity : BaseActivity() {
         super.onPause()
         tickHandler.removeCallbacks(ticker)
         flushReadTime()
+        if (::lm.isInitialized) {
+            if (pageMode) noteKahf(hafsOf(layoutNow.startAyah[pageIndexNow()]), hafsOf(layoutNow.lastAyah[pageIndexNow()]))
+            else noteKahf(currentTopG(), lastVisibleG())
+        }
         if (::lm.isInitialized) store.edit { it.setLast(currentTopG(), System.currentTimeMillis()) }
         QuranSync.stopListening()
         QuranSync.pushNow(this)

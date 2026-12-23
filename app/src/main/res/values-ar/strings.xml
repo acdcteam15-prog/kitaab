@@ -119,4 +119,6 @@
     <string name="label_duaa">الدعاء</string>
     <string name="label_memorize">الحفظ</string>
     <string name="label_tafsir">التفسير</string>
+    <string name="widget_friday_label">الجمعة · الكهف</string>
+    <string name="widget_friday_description">تقدم قراءة سورة الكهف ووقت الخطبة والتذكير بالصلاة على النبي ﷺ</string>
 </resources>

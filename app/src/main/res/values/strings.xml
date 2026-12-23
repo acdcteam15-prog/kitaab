@@ -123,4 +123,6 @@
     <string name="label_duaa">Duaa</string>
     <string name="label_memorize">Memorise</string>
     <string name="label_tafsir">Tafsir</string>
+    <string name="widget_friday_label">Friday · Al-Kahf</string>
+    <string name="widget_friday_description">Surat Al-Kahf progress, the khutbah time and the salawat reminder</string>
 </resources>

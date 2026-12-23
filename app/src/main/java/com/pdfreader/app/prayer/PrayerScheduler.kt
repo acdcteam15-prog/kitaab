@@ -22,7 +22,7 @@ import java.time.LocalDate
 
 /** One moment the alarm machinery must act on. */
 class PrayerEvent(val kind: Int, val prayer: Prayer, val at: Long, val tag: String = "") {
-    companion object { const val TIME = 0; const val PRE = 1; const val SILENT_START = 2; const val SILENT_END = 3; const val SUHOOR = 4; const val IMSAK = 5; const val AZKAR_AM = 6; const val AZKAR_PM = 7; const val AZKAR_SLEEP = 8; const val SUNNAH_DAY = 9; const val SUNNAH_CH = 10; const val RAWATIB = 11; const val AZKAR_ALERT = 12; const val IQAMA = 13; const val KAHF = 14 }
+    companion object { const val TIME = 0; const val PRE = 1; const val SILENT_START = 2; const val SILENT_END = 3; const val SUHOOR = 4; const val IMSAK = 5; const val AZKAR_AM = 6; const val AZKAR_PM = 7; const val AZKAR_SLEEP = 8; const val SUNNAH_DAY = 9; const val SUNNAH_CH = 10; const val RAWATIB = 11; const val AZKAR_ALERT = 12; const val IQAMA = 13; const val KAHF = 14; const val DUHA_START = 15; const val DUHA_SOON = 16; const val DUHA_END = 17 }
 }
 
 /**
@@ -60,6 +60,11 @@ object PrayerScheduler {
             com.pdfreader.app.azkar.SunnahStore(ctx).addEvents(date, day, s.zone, out)
             if (st.isFriday(date) && st.kahfMinute >= 0)
                 out += PrayerEvent(PrayerEvent.KAHF, Prayer.DHUHR, date.atStartOfDay(s.zone).plusMinutes(st.kahfMinute.toLong()).toInstant().toEpochMilli())
+            // Duha: always scheduled, so the widgets change at its start and end; the notifications are a choice
+            val duha = Duha.window(st, day)
+            out += PrayerEvent(PrayerEvent.DUHA_START, Prayer.SUNRISE, duha.start)
+            out += PrayerEvent(PrayerEvent.DUHA_END, Prayer.SUNRISE, duha.end)
+            if (st.duhaBefore > 0) out += PrayerEvent(PrayerEvent.DUHA_SOON, Prayer.SUNRISE, duha.end - st.duhaBefore * MINUTE)
             for (p in Prayer.values()) {
                 val t = day.millis(p)
                 out += PrayerEvent(PrayerEvent.TIME, p, t)                       // always: the widget and the screen follow it
@@ -240,6 +245,11 @@ object PrayerScheduler {
             PrayerEvent.KAHF -> notify(ctx, e.prayer, preChannel(ctx, st), L.t("Surat Al-Kahf", "سورة الكهف"), L.t("It is Friday: tap to read Surat Al-Kahf", "اليوم الجمعة، اضغط لقراءة سورة الكهف"), 7216,
                 PendingIntent.getActivity(ctx, 7216, Intent(ctx, com.pdfreader.app.quran.QuranReaderActivity::class.java).putExtra(com.pdfreader.app.quran.QuranReaderActivity.EXTRA_G, KAHF_G), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
                 icon = R.drawable.ic_stat_azkar, tone = st.preTone)
+            PrayerEvent.DUHA_START -> if (st.duhaNotify) notify(ctx, e.prayer, preChannel(ctx, st), L.t("Duha time", "وقت صلاة الضحى"),
+                L.t("Until ${Duha.window(st, st.today()).endClock}", "حتى ${PrayerUi.ar(Duha.window(st, st.today()).endClock)}"), 7230, tone = st.preTone)
+            PrayerEvent.DUHA_SOON -> notify(ctx, e.prayer, preChannel(ctx, st), L.t("Duha ends soon", "قرب انتهاء وقت الضحى"),
+                L.t("${st.duhaBefore} minutes left", "بقي ${PrayerUi.ar(st.duhaBefore.toString())} دقيقة"), 7230, icon = R.drawable.ic_stat_clock, tone = st.preTone)
+            PrayerEvent.DUHA_END -> NotificationManagerCompat.from(ctx).cancel(7230)
             PrayerEvent.SILENT_START -> silence(ctx, true)
             PrayerEvent.SILENT_END -> silence(ctx, false)
         }

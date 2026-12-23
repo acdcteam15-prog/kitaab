@@ -45,9 +45,12 @@ class PrayerWidget : com.pdfreader.app.widget.BookyWidget() {
             val v = RemoteViews(ctx.packageName, R.layout.widget_prayer)
             // between an adhan and its iqama (or the Friday khutbah) the countdown is to the iqama, and the running prayer is the filled one
             val iq = PrayerCountdown.waiting(st, now)
-            v.setTextViewText(R.id.wpName, iq?.title ?: st.name(p, java.time.Instant.ofEpochMilli(at).atZone(s.zone).toLocalDate()))
+            val duha = if (iq == null) Duha.inWidgets(st, now) else null
+            val name = st.name(p, java.time.Instant.ofEpochMilli(at).atZone(s.zone).toLocalDate())
+            val title = iq?.title ?: if (duha == null) name else if (duha.running) com.pdfreader.app.ui.base.L.t("Duha ends", "نهاية الضحى") else com.pdfreader.app.ui.base.L.t("Duha in", "الضحى بعد")
+            com.pdfreader.app.widget.WidgetText.set(ctx, v, R.id.wpName, title, 110)
             v.setChronometerCountDown(R.id.wpChrono, true)
-            v.setChronometer(R.id.wpChrono, SystemClock.elapsedRealtime() + ((iq?.iqamaAt ?: at) - now), null, true)
+            v.setChronometer(R.id.wpChrono, SystemClock.elapsedRealtime() + ((iq?.iqamaAt ?: duha?.target ?: at) - now), null, true)
             val cells = intArrayOf(R.id.wpc1, R.id.wpc2, R.id.wpc3, R.id.wpc4, R.id.wpc5)
             val names = intArrayOf(R.id.wp1, R.id.wp2, R.id.wp3, R.id.wp4, R.id.wp5)
             val times = intArrayOf(R.id.wp1t, R.id.wp2t, R.id.wp3t, R.id.wp4t, R.id.wp5t)
@@ -56,17 +59,17 @@ class PrayerWidget : com.pdfreader.app.widget.BookyWidget() {
             val onAccent = if (androidx.core.graphics.ColorUtils.calculateLuminance(look.accent) > 0.5) 0xFF1B1B1F.toInt() else 0xFFFFFFFF.toInt()
             val rest = ArrayList<Int>(); val restTimes = ArrayList<Int>()
             for ((i, q) in order.withIndex()) {
-                v.setTextViewText(names[i], st.name(q, shown.date))
-                v.setTextViewText(times[i], com.pdfreader.app.ui.base.L.n(shown.clock(q)))
+                com.pdfreader.app.widget.WidgetText.set(ctx, v, names[i], st.name(q, shown.date))
+                com.pdfreader.app.widget.WidgetText.set(ctx, v, times[i], com.pdfreader.app.ui.base.L.n(shown.clock(q)))
                 val isNext = q == (iq?.prayer ?: p)
                 if (isNext && android.os.Build.VERSION.SDK_INT >= 31) {
                     // the next prayer is a filled pill in the theme's accent
                     v.setInt(cells[i], "setBackgroundResource", R.drawable.bg_widget_cell)
                     v.setColorStateList(cells[i], "setBackgroundTintList", android.content.res.ColorStateList.valueOf(look.accent))
-                    v.setTextColor(names[i], onAccent); v.setTextColor(times[i], onAccent)
+                    com.pdfreader.app.widget.WidgetText.ink(v, names[i], onAccent); com.pdfreader.app.widget.WidgetText.ink(v, times[i], onAccent)
                 } else if (isNext) {
                     v.setInt(cells[i], "setBackgroundResource", R.drawable.bg_widget_chip)
-                    v.setTextColor(names[i], look.accent); v.setTextColor(times[i], look.accent)
+                    com.pdfreader.app.widget.WidgetText.ink(v, names[i], look.accent); com.pdfreader.app.widget.WidgetText.ink(v, times[i], look.accent)
                 } else {
                     if (android.os.Build.VERSION.SDK_INT >= 31) {
                         v.setInt(cells[i], "setBackgroundResource", R.drawable.bg_widget_cell)

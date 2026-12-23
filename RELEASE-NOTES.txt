@@ -1,15 +1,9 @@
-• الأرقام عربية في كل التطبيق والإشعارات والأدوات عند اختيار العربية
-• لا تقفز البطاقة في صفحة القرآن عند السحب
-• لا تتكرر الآيات أعلى التفسير عند تفسير عدة آيات معًا
-• خط واحد للتطبيق كله، وخط المصحف للآيات
-• اضغط الآية في الأذكار والأدعية لتفتح في المصحف
-• سجل أخطاء في الإعدادات يمكنك مشاركته
-• أيقونة جديدة
+• ودجت السنن الرواتب بصف واحد ٤×١
+• وقت الضحى: عداد في الرئيسية وصفحة الصلاة وأدوات الشاشة، مع تنبيه
+• ودجت جديد للجمعة: تقدم سورة الكهف ووقت الخطبة
+• أدوات الشاشة بخط التطبيق وبالأرقام الإنجليزية
 
-• Arabic numbers in the app, notifications and widgets when the app is in Arabic
-• The card on the Quran page no longer jumps when you slide
-• Ayat are no longer repeated above a tafsir that covers several of them
-• One font across the app, and the mushaf font for ayat
-• Tap a verse in azkar or duaa to open it in the Quran
-• An error log in Settings that you can share
-• A new icon
+• Rawatib sunnah widgets are one row, 4×1
+• Duha time: countdown on Home, the prayer page and the prayer widgets, with a notification
+• New Friday widget: Al-Kahf progress and khutbah time
+• Widgets use the app's font and English numbers
