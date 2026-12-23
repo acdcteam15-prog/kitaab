@@ -75,6 +75,50 @@ internal object TafsirText {
         return if (key == "tabary") t.replace(CLOSE_NO, "") else t.substring(i + 1).replace(AFTER_CLOSE, "")
     }
 
+    // ── the ayah a commentary opens with: it is already on the card above, so it is not shown again
+    private val OPENING = Regex("^[\\s*.:،؛\\-()\\d]*(?:(?:القول في تأويل )?(?:وقوله|قوله)(?: عز ذكره| تعالى| جل ثناؤه| عز وجل)*\\s*:?\\s*)?[{﴿]([^{}﴿﴾]{2,})[}﴾]")
+    private val AFTER_AYAH = Regex("^(?:\\s|[.:،؛*]|\\([\\d٠-٩]+\\))+")
+
+    /** The letters that mushaf spelling and ordinary spelling share: no vowels, and none of ا و ي ء which the two write differently. */
+    private fun bones(s: String): String {
+        val b = StringBuilder(s.length)
+        for (c in s) when (c) {
+            'ا', 'أ', 'إ', 'آ', 'ٱ', 'و', 'ؤ', 'ي', 'ى', 'ئ', 'ء', 'ـ' -> {}
+            'ة' -> b.append('ه')
+            in 'ب'..'غ', in 'ف'..'ه' -> b.append(c)
+        }
+        return b.toString()
+    }
+
+    private fun near(a: String, b: String): Boolean {
+        val limit = maxOf(1, b.length / 8)
+        if (a.isEmpty() || kotlin.math.abs(a.length - b.length) > limit) return false
+        var prev = IntArray(b.length + 1) { it }
+        var cur = IntArray(b.length + 1)
+        for (i in 1..a.length) {
+            cur[0] = i
+            for (j in 1..b.length) cur[j] = minOf(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1)
+            val t = prev; prev = cur; cur = t
+        }
+        return prev[b.length] <= limit
+    }
+
+    /**
+     * [text] without the whole-ayah quotations it starts with (once, twice or more). A quotation of a part of the ayah, or of a group
+     * of ayat, is the author's commentary and stays.
+     */
+    fun withoutOpeningAyah(text: String, ayah: String): String {
+        val want = bones(ayah)
+        if (want.isEmpty()) return text
+        var t = text
+        while (true) {
+            val m = OPENING.find(t) ?: break
+            if (!near(bones(m.groupValues[1]), want)) break
+            t = t.substring(m.range.last + 1).replace(AFTER_AYAH, "")
+        }
+        return t
+    }
+
     /** A run of the shown text that is drawn in its own way. */
     class Mark(val start: Int, val end: Int, val ayah: Boolean)
 

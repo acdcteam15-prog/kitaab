@@ -107,21 +107,30 @@ internal data class QRow(
     val trailing: CharSequence? = null,
     val quranSubtitle: Boolean = false,
     val onLongClick: (() -> Unit)? = null,
+    /** A number shown in a ring before the title. */
+    val badge: String? = null,
+    /** An ayah shown in its card under the text. */
+    val ayah: CharSequence? = null,
     val onClick: () -> Unit
 )
 
-internal class QRowAdapter(private val th: QTheme? = null) : RecyclerView.Adapter<QRowAdapter.VH>() {
+/** [flat]: rows without a box of their own, for a list that sits inside one card. */
+internal class QRowAdapter(private val th: QTheme? = null, private val flat: Boolean = false) : RecyclerView.Adapter<QRowAdapter.VH>() {
     var rows: List<QRow> = emptyList()
         set(v) { field = v; notifyDataSetChanged() }
 
-    class VH(val root: LinearLayout, val title: TextView, val sub: TextView, val qsub: TextView, val trail: TextView) : RecyclerView.ViewHolder(root)
+    class VH(val root: LinearLayout, val title: TextView, val sub: TextView, val qsub: TextView, val trail: TextView, val badge: TextView) : RecyclerView.ViewHolder(root)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val ctx = parent.context
         val root = QuranUi.horizontal(ctx).apply {
             val p = QuranUi.dp(ctx, 14); setPadding(p, QuranUi.dp(ctx, 12), p, QuranUi.dp(ctx, 12))
             layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            if (th != null) {
+            if (th != null && flat) {
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                val tv = TypedValue()
+                if (ctx.theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true)) setBackgroundResource(tv.resourceId)
+            } else if (th != null) {
                 // card rows in the reader's theme
                 background = rounded(th.surface, 16f, ctx, (th.inkSoft and 0x00FFFFFF) or 0x22000000, 1f)
                 (layoutParams as RecyclerView.LayoutParams).setMargins(QuranUi.dp(ctx, 14), QuranUi.dp(ctx, 4), QuranUi.dp(ctx, 14), QuranUi.dp(ctx, 4))
@@ -134,7 +143,16 @@ internal class QRowAdapter(private val th: QTheme? = null) : RecyclerView.Adapte
         val title = QuranUi.text(ctx, sizeSp = 16f, bold = true)
         val sub = QuranUi.text(ctx, sizeSp = 13f, secondary = true)
         val qsub = QuranUi.quranText(ctx, 18f).apply { maxLines = 3; ellipsize = android.text.TextUtils.TruncateAt.END }
-        col.addView(title); col.addView(sub); col.addView(qsub)
+        col.addView(title); col.addView(sub); col.addView(qsub, QuranUi.lp().apply { topMargin = QuranUi.dp(ctx, 6) })
+        if (th != null) AyahCard.style(qsub, th)
+        val badge = QuranUi.text(ctx, sizeSp = 13f, bold = true).apply {
+            gravity = Gravity.CENTER
+            if (th != null) {
+                setTextColor(th.accent)
+                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor((th.accent and 0x00FFFFFF) or 0x1F000000) }
+            }
+        }
+        root.addView(badge, QuranUi.lp(QuranUi.dp(ctx, 38), QuranUi.dp(ctx, 38)).apply { marginEnd = QuranUi.dp(ctx, 12) })
         val trail = QuranUi.text(ctx, sizeSp = 13f, secondary = true).apply { setPadding(QuranUi.dp(ctx, 8), 0, 0, 0) }
         if (th != null) {
             title.setTextColor(th.ink); sub.setTextColor(th.inkSoft); qsub.setTextColor(th.ink); trail.setTextColor(th.accent)
@@ -142,16 +160,20 @@ internal class QRowAdapter(private val th: QTheme? = null) : RecyclerView.Adapte
         }
         root.addView(col, QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(trail)
-        return VH(root, title, sub, qsub, trail)
+        return VH(root, title, sub, qsub, trail, badge)
     }
 
     override fun onBindViewHolder(h: VH, position: Int) {
         val r = rows[position]
         h.title.text = r.title
         val s = r.subtitle
+        val q = r.ayah ?: s.takeIf { r.quranSubtitle }
         h.sub.visibility = if (s != null && !r.quranSubtitle) View.VISIBLE else View.GONE
-        h.qsub.visibility = if (s != null && r.quranSubtitle) View.VISIBLE else View.GONE
-        if (r.quranSubtitle) h.qsub.text = s else h.sub.text = s
+        h.qsub.visibility = if (q != null) View.VISIBLE else View.GONE
+        h.qsub.text = q ?: ""
+        h.sub.text = if (r.quranSubtitle) "" else s ?: ""
+        h.badge.visibility = if (r.badge == null) View.GONE else View.VISIBLE
+        h.badge.text = r.badge ?: ""
         h.trail.text = r.trailing ?: ""
         h.trail.visibility = if (r.trailing == null) View.GONE else View.VISIBLE
         h.root.setOnClickListener { r.onClick() }

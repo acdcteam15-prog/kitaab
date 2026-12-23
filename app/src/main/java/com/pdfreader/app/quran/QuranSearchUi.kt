@@ -152,7 +152,8 @@ internal object QuranSearchUi {
                     }
                     head.addView(chipTv); head.addView(meta)
                     val body = QuranUi.quranText(ctx, 22f).apply { tag = "body"; setTextColor(th.ink); setPadding(0, (12 * d).toInt(), 0, 0); setLineSpacing(0f, 1.3f); textAlignment = View.TEXT_ALIGNMENT_VIEW_START }
-                    card.addView(head); card.addView(body)
+                    AyahCard.style(body, th)
+                    card.addView(head); card.addView(body, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = (10 * d).toInt() })
                     return object : RecyclerView.ViewHolder(card) {}
                 }
                 override fun onBindViewHolder(h: RecyclerView.ViewHolder, position: Int) {

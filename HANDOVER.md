@@ -1,4 +1,4 @@
-# Booky — system and handover (version 1.51.0)
+# Booky — system and handover (version 1.52.0)
 
 Read this first when you start a new session on Booky. It says what the app is, how it is built and shipped, how the code is laid out,
 what Bader wants, the traps already hit, and what is open.
@@ -98,6 +98,7 @@ Delivered and **never built or run** since 1.15 (no build report received): 1.18
 1.45.0 (iqama minutes are a setting `PrayerStore.iqama`; lock-screen countdown = `PrayerCountdown` chronometer notification refreshed from `PrayerScheduler`; "match official" resets extra minutes).
 1.46.0 (stop marks: `assets/quran/waqf.txt` + `QuranWaqf`, `QuranData.ayat` returns the marked text, signs are appended to words without a space so word indexes never change; Quran-only background `QuranBackground`/`QuranThemes.reader`; iqama notification = `PrayerCountdown.iqama`, only from the adhan to the iqama).
 1.51.0 (`MainBar`, `res/font/booky_ui`, `TextStyle.face`, `TafsirListen` + `TafsirListenService`, `WidgetPictures`, `QuranFonts.marks`).
+1.52.0 (`quran/AyahCard` is the only frame for a single ayah; `TafsirText.withoutOpeningAyah`).
 1.50.0 (tafsir: `SwipeScrollView`, `TafsirSearchActivity`/`TafsirFold`, `TafsirVoice`; Friday: `PrayerStore.wait/name/khutbah`; widgets: `PrayerCountdown.waiting`).
 1.49.0 (one notification after the adhan: see `PrayerCountdown.iqama/withAdhan`; tafsir editors' notes `¬…¥` removed by `TafsirText.clean`; keep its regexes ICU-safe: escape braces and brackets inside sets).
 1.48.0 (iqama: `PrayerCountdown.iqamaNow` feeds the notification, Home and `PrayerRing`; styles `iqamaStyle`; `IqamaReceiver` tick/hide; event IQAMA=13; notification layouts have no plain View; «لا» marks `waqf_la.txt` + `QuranWaqf.la`; footnote marks are drawn as stars by `AzkarNotes`, keep typing "(1)" in the JSON).

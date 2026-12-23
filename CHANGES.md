@@ -1,3 +1,10 @@
+# Booky 1.52.0 — Quran page, one ayah frame, ayah not repeated in the tafsir
+
+- **Quran page.** Search is an icon that opens into a field (results while typing); one khatma card with today's wird bar and "continue reading"; the list sits in one rounded, shadowed frame (flat `QRowAdapter`, number badge); the card hides while the list is scrolled down.
+- **Home.** The Quran card opens the khatma mark (`openMark`) and names it. Card titles may take two lines, the book title three.
+- **Ayah frame.** `quran/AyahCard` is used in the tafsir page, the reader's tafsir sheet, search results, notes and the Quran cards of azkar and duaa.
+- **Tafsir.** `TafsirText.withoutOpeningAyah` (applied in `TafsirDb.text`, so the page, listening, copy and share agree) drops whole-ayah quotations a commentary starts with. Quotations of a part or of a group of ayat stay. Checked against all 6236 ayat in plain spelling.
+
 # Booky 1.51.0 — calm look, bottom bar, tafsir with the screen locked, widgets
 
 - **Look.** Font `res/font/booky_ui` (Cairo, OFL; tighter lines, equal-width Arabic digits through `tnum`) put on by `ThemeOverlay.Booky.Font` in `Themes.apply`, so pop-ups have it too; `TextStyle.face(ctx, bold)` for text drawn or set in code. Only the phone's own font is ever replaced: Quran and azkar fonts keep theirs. `ReaderPrefs.moveToCalmLook()` runs once: gradients off, Cairo on; both can be changed again.

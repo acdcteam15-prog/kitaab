@@ -1,17 +1,13 @@
-• مظهر جديد هادئ: خلفية سادة، وبطاقات بسيطة، وخط كايرو في القوائم والعناوين
-• شريط سفلي للتنقل بين الرئيسية والقرآن والصلاة والمكتبة
-• الرئيسية: بطاقة كبيرة للصلاة القادمة، ثم الأذكار المناسبة للوقت، ثم متابعة القرآن والكتاب
-• الاستماع إلى التفسير يستمر والشاشة مقفلة، مع أزرار التحكم على شاشة القفل
-• أداة السنن: عند إتمام الاثنتي عشرة ركعة تظهر الفضيلة وعدد الأيام المتتالية وآخر سبعة أيام
-• أداة آية اليوم وأداة الختمة: الآية بخط المصحف الذي اخترته، ورقمها داخل الدائرة
-• أداة الكتب: أغلفة متساوية، وتحت كل كتاب مقدار ما قرأت
-• إصلاح دائرة رقم الآية الفارغة مع الخط الهندي في كل التطبيق
+• صفحة القرآن بمظهر جديد: بطاقة واسعة للختمة، وقائمة السور داخل إطار واحد
+• البحث أيقونة تتسع عند الضغط، والنتائج تظهر أثناء الكتابة
+• شريط لورد اليوم، والبطاقة تختفي أثناء تصفح القائمة
+• «أكمل القرآن» في الرئيسية يفتح على علامة الختمة
+• الآية تظهر مرة واحدة في التفسير، وبإطار واحد في كل التطبيق
+• إصلاح النصوص المقطوعة في البطاقات
 
-• A new calm look: plain background, simple cards, and the Cairo font in menus and titles
-• A bar at the bottom to move between Home, Quran, Prayer and Library
-• Home: one large card for the next prayer, then the azkar of this time of day, then the Quran and your book
-• Listening to the tafsir goes on with the screen locked, with controls on the lock screen
-• Sunnah widget: when all twelve rak'ahs are done it shows the reward, your days in a row and the last seven days
-• Ayah and Khatma widgets: the ayah in the Quran font you chose, with its number inside the ring
-• Books widget: covers of one size, with your progress under each book
-• Fixed the empty ayah ring with the Indo-Pak font, everywhere in the app
+• A new look for the Quran page: one wide khatma card, and the surah list inside one frame
+• Search is an icon that opens into a field, with results while you type
+• A bar for today's wird; the card moves out of the way while you scroll the list
+• "Continue the Quran" on Home opens at your khatma mark
+• The ayah shows once in the tafsir, in the same frame everywhere
+• Fixed text that was cut off on the cards

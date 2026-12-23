@@ -104,12 +104,15 @@ internal object AzkarPage {
             body.addView(sv, FrameLayout.LayoutParams(-1, -1))
         } else {
             val isQuran = c.q != null
-            val big = tv(ctx, main, 30f, th.ink, if (isQuran) com.pdfreader.app.quran.QuranFonts.load(ctx) else bold, raw = isQuran).apply {
+            val big = tv(ctx, if (isQuran) main.removePrefix("﴿").removeSuffix("﴾").trim() else main, 30f, th.ink, if (isQuran) com.pdfreader.app.quran.QuranFonts.load(ctx) else bold, raw = isQuran).apply {
                 setLineSpacing(0f, if (isQuran) 1.45f else 1.35f)
             }
             val sc = AzkarFonts.scale(ctx)
             TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(big, (14 * sc).toInt(), ((if (isQuran) 30 else 36) * sc).toInt(), 1, TypedValue.COMPLEX_UNIT_SP)
-            body.addView(big, FrameLayout.LayoutParams(-1, -1).apply { gravity = Gravity.CENTER_VERTICAL })
+            if (isQuran) {
+                big.gravity = Gravity.CENTER
+                body.addView(com.pdfreader.app.quran.AyahCard.wrap(big, th, -1), FrameLayout.LayoutParams(-1, -1).apply { setMargins(dp(2), dp(2), dp(2), dp(6)) })
+            } else body.addView(big, FrameLayout.LayoutParams(-1, -1).apply { gravity = Gravity.CENTER_VERTICAL })
         }
         col.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
 

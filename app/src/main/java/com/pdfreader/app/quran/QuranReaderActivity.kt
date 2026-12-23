@@ -704,9 +704,10 @@ class QuranReaderActivity : BaseActivity() {
         var g = start
         val ayahTv = QuranUi.quranText(this, 22f)
         val tafTv = QuranUi.text(this, "", 16f).apply { setLineSpacing(0f, 1.35f); setTextIsSelectable(true) }
+        AyahCard.style(ayahTv, th)
         val box = QuranUi.vertical(this, 18).apply {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            addView(ayahTv); addView(View(context), QuranUi.lp(ViewGroup.LayoutParams.MATCH_PARENT, QuranUi.dp(context, 12))); addView(tafTv)
+            addView(ayahTv, QuranUi.lp()); addView(View(context), QuranUi.lp(ViewGroup.LayoutParams.MATCH_PARENT, QuranUi.dp(context, 12))); addView(tafTv)
         }
         val dlg = com.pdfreader.app.ui.base.SheetDialog.Builder(this).setView(ScrollView(this).apply { addView(box) })
             .setPositiveButton(L.t("Close", "إغلاق"), null)

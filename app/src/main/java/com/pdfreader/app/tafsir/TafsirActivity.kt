@@ -131,10 +131,11 @@ class TafsirActivity : BaseActivity() {
 
         // the ayah
         title = PrayerUi.text(ctx, "", 15f, th.accent, true).apply { setPadding(PrayerUi.dp(ctx, 18), PrayerUi.dp(ctx, 6), PrayerUi.dp(ctx, 18), 0); setOnClickListener { jumpDialog() } }
-        ayahTv = com.pdfreader.app.quran.QuranUi.quranText(ctx, 22f).apply { setTextColor(th.ink); setPadding(PrayerUi.dp(ctx, 18), PrayerUi.dp(ctx, 8), PrayerUi.dp(ctx, 18), PrayerUi.dp(ctx, 8)) }
+        ayahTv = com.pdfreader.app.quran.QuranUi.quranText(ctx, 22f).apply { setTextColor(th.ink) }
+        com.pdfreader.app.quran.AyahCard.style(ayahTv, th)
         tafTv = PrayerUi.text(ctx, "", textSp(), th.ink).apply { setLineSpacing(0f, 1.4f); setTextIsSelectable(true); setPadding(PrayerUi.dp(ctx, 18), PrayerUi.dp(ctx, 8), PrayerUi.dp(ctx, 18), PrayerUi.dp(ctx, 8)) }
         val attr = View(ctx).apply { minimumHeight = PrayerUi.dp(ctx, 24) }
-        val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; addView(title); addView(ayahTv); addView(tafTv); addView(attr) }
+        val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; addView(title); addView(ayahTv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(PrayerUi.dp(ctx, 14), PrayerUi.dp(ctx, 8), PrayerUi.dp(ctx, 14), PrayerUi.dp(ctx, 6)) }); addView(tafTv); addView(attr) }
         scroll = SwipeScrollView(ctx).apply {
             addView(body)
             // the tabs run from right to left, so a finger moving to the right brings in the next one
