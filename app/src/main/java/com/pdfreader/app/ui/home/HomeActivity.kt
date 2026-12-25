@@ -42,7 +42,7 @@ import com.pdfreader.app.databinding.ActivityHomeBinding
 import com.pdfreader.app.databinding.BottomSheetBookDetailsBinding
 import com.pdfreader.app.databinding.DialogAddPdfBinding
 import com.pdfreader.app.sync.NetworkMonitor
-import com.pdfreader.app.ui.auth.LoginActivity
+import com.pdfreader.app.ui.auth.SignInActivity
 import com.pdfreader.app.ui.finished.FinishedShelfActivity
 import com.pdfreader.app.ui.reader.ReaderActivity
 import com.pdfreader.app.ui.settings.SettingsActivity

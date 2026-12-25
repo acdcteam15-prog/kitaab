@@ -20,6 +20,10 @@ interface ProgressDao {
     @Query("DELETE FROM reading_progress WHERE bookId = :bookId AND ownerName = :owner")
     suspend fun deleteProgress(bookId: String, owner: String)
 
+    /** Settings > Clear data: every page, reading time and "finished" mark of this person on this phone (the PDF guides too). */
+    @Query("DELETE FROM reading_progress WHERE ownerName = :owner")
+    suspend fun deleteAllFor(owner: String): Int
+
     /**
      * Mark synced ONLY if the row was not modified while the upload was in flight.
      * Returns the number of rows updated (0 = a newer local edit exists → stays pending).

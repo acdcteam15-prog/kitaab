@@ -1,60 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tall widget: the five prayer times; the next one is highlighted and shows the time left -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/wlRoot"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/bg_widget_quran"
-    android:layoutDirection="rtl"
-    android:orientation="vertical"
-    android:padding="10dp">
-
-    <TextView android:id="@+id/wlHead" android:text="أبوظبي" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:maxLines="1" android:paddingHorizontal="8dp" android:paddingBottom="4dp"
-        android:textColor="#B3FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
-    <LinearLayout android:id="@+id/wl0Row" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="8dp">
-        <TextView android:id="@+id/wl0Name" android:text="الفجر" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:textColor="#CCFFFFFF" android:textSize="18sp"/>
-        <Chronometer android:id="@+id/wl0Chrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginEnd="10dp" android:textColor="#D8B24A" android:textSize="16sp" android:textStyle="bold" android:format="١:٤٢:١٠"/>
-        <TextView android:id="@+id/wl0Time" android:text="٤:٥٢" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="#CCFFFFFF" android:textSize="18sp"/>
+<!-- The picture of the widget in the list of widgets on Android 12 to 14 and until the app has drawn the real one (see WidgetFace.publishPreview) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_widget_preview" android:padding="10dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="@string/wpv_place" android:textColor="@color/wpv_soft" android:textSize="13sp" android:paddingStart="10dp" android:paddingBottom="4dp"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:orientation="horizontal" android:gravity="center_vertical" android:layout_weight="1" android:paddingStart="10dp" android:paddingEnd="10dp">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="@string/wpv_fajr" android:textColor="@color/wpv_soft" android:textSize="16sp" android:layout_weight="1"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="05:46" android:textColor="@color/wpv_ink" android:textSize="16sp"/>
     </LinearLayout>
-    <LinearLayout android:id="@+id/wl1Row" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="8dp">
-        <TextView android:id="@+id/wl1Name" android:text="الظهر" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:textColor="#CCFFFFFF" android:textSize="18sp"/>
-        <Chronometer android:id="@+id/wl1Chrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginEnd="10dp" android:textColor="#D8B24A" android:textSize="16sp" android:textStyle="bold" android:format="١:٤٢:١٠"/>
-        <TextView android:id="@+id/wl1Time" android:text="١٢:٠٨" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="#CCFFFFFF" android:textSize="18sp"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:orientation="horizontal" android:gravity="center_vertical" android:layout_weight="1" android:paddingStart="10dp" android:paddingEnd="10dp">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="@string/wpv_dhuhr" android:textColor="@color/wpv_soft" android:textSize="16sp" android:layout_weight="1"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="12:22" android:textColor="@color/wpv_ink" android:textSize="16sp"/>
     </LinearLayout>
-    <LinearLayout android:id="@+id/wl2Row" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="8dp">
-        <TextView android:id="@+id/wl2Name" android:text="العصر" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:textColor="#CCFFFFFF" android:textSize="18sp"/>
-        <Chronometer android:id="@+id/wl2Chrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginEnd="10dp" android:textColor="#D8B24A" android:textSize="16sp" android:textStyle="bold" android:format="١:٤٢:١٠"/>
-        <TextView android:id="@+id/wl2Time" android:text="٣:٢٤" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="#CCFFFFFF" android:textSize="18sp"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/bg_widget_preview_off" android:layout_weight="1" android:paddingStart="10dp" android:paddingEnd="10dp">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="@string/wpv_asr" android:textColor="@color/wpv_accent" android:textSize="16sp" android:textStyle="bold" android:layout_weight="1"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="1:42:10" android:textColor="@color/wpv_accent" android:textSize="15sp" android:textStyle="bold" android:layout_marginEnd="10dp"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="15:24" android:textColor="@color/wpv_accent" android:textSize="16sp" android:textStyle="bold"/>
     </LinearLayout>
-    <LinearLayout android:id="@+id/wl3Row" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="8dp">
-        <TextView android:id="@+id/wl3Name" android:text="المغرب" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:textColor="#CCFFFFFF" android:textSize="18sp"/>
-        <Chronometer android:id="@+id/wl3Chrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginEnd="10dp" android:textColor="#D8B24A" android:textSize="16sp" android:textStyle="bold" android:format="١:٤٢:١٠"/>
-        <TextView android:id="@+id/wl3Time" android:text="٥:٤٦" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="#CCFFFFFF" android:textSize="18sp"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:orientation="horizontal" android:gravity="center_vertical" android:layout_weight="1" android:paddingStart="10dp" android:paddingEnd="10dp">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="@string/wpv_maghrib" android:textColor="@color/wpv_soft" android:textSize="16sp" android:layout_weight="1"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="17:43" android:textColor="@color/wpv_ink" android:textSize="16sp"/>
     </LinearLayout>
-    <LinearLayout android:id="@+id/wl4Row" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="8dp">
-        <TextView android:id="@+id/wl4Name" android:text="العشاء" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:textColor="#CCFFFFFF" android:textSize="18sp"/>
-        <Chronometer android:id="@+id/wl4Chrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginEnd="10dp" android:textColor="#D8B24A" android:textSize="16sp" android:textStyle="bold" android:format="١:٤٢:١٠"/>
-        <TextView android:id="@+id/wl4Time" android:text="٧:١٦" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="#CCFFFFFF" android:textSize="18sp"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:orientation="horizontal" android:gravity="center_vertical" android:layout_weight="1" android:paddingStart="10dp" android:paddingEnd="10dp">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="@string/wpv_isha" android:textColor="@color/wpv_soft" android:textSize="16sp" android:layout_weight="1"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="19:01" android:textColor="@color/wpv_ink" android:textSize="16sp"/>
     </LinearLayout>
 </LinearLayout>

@@ -30,7 +30,7 @@ class GoalReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWork
         val prefs = PreferenceManager(applicationContext)
         if (!prefs.goalReminderEnabled) return Result.success()
         val left = prefs.dailyPageGoal - prefs.pagesToday
-        if (left > 0) notify(left, prefs.readingStreakDays)
+        if (left > 0) notify(left, prefs.streakNow)
         return Result.success()
     }
 

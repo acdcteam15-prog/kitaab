@@ -22,11 +22,20 @@ internal object QuranChoices {
     /** The reciters that exist for the chosen reading, other than Hafs. */
     private fun forReading(ctx: Context) = ReadingReciters.forReading(readingId(ctx))
 
+    private fun chosen(ctx: Context): ReadingReciter? {
+        val list = forReading(ctx)
+        return list.firstOrNull { it.id == ui(ctx).getString("rr_${readingId(ctx)}", null) } ?: list.firstOrNull()
+    }
+
+    /** What the player needs to play the chosen reading, or null when it cannot start by itself (no recording, or its timings are not on the phone). */
+    fun audioReciter(ctx: Context): String? {
+        if (Readings.isHafs(readingId(ctx))) return QuranStore.get(ctx).state.reciter
+        return chosen(ctx)?.takeIf { ReadingAudio.hasTimings(ctx, it) }?.planId
+    }
+
     fun reciterName(ctx: Context): String {
         if (Readings.isHafs(readingId(ctx))) return Reciters.byId(QuranStore.get(ctx).state.reciter).name
-        val list = forReading(ctx)
-        val r = list.firstOrNull { it.id == ui(ctx).getString("rr_${readingId(ctx)}", null) } ?: list.firstOrNull()
-        return r?.name ?: L.t("No audio for this reading", "لا صوت لهذه القراءة")
+        return chosen(ctx)?.name ?: L.t("No audio for this reading", "لا صوت لهذه القراءة")
     }
 
     fun pickReading(a: Activity, done: () -> Unit) {

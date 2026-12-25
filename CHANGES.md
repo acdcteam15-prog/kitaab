@@ -1,3 +1,15 @@
+# Booky 1.59.0 — widgets, icon that follows the theme
+
+- **Widget base.** `widget/WidgetFace.kt`: every widget is a `BookyWidget` whose companion is a `WidgetFace(class, design width, design height)` with `draw(ctx, box)`. One is drawn at a time (`WidgetKit.lock`), away from the main thread, each for its own size (`WidgetBox.zoom`); repeated requests are drawn once; a resize is drawn when it stops. An error leaves the last good picture. Receivers wait with `WidgetKit.whenDrawn`.
+- **Sizes.** Lines that do not fit are hidden by height, never cut. `widget_prayer_tall` from 128 dp, shelf with 2 to 5 columns.
+- **New.** `TasbihWidget` (prefs `tasbih`, in the backup), `HijriWidget`, `DailyWidget`, `QuranPlayerWidget` (drives `QuranPlaybackService` through a MediaController; `QuranAudio.skip`, `QuranChoices.audioReciter`).
+- **Look.** `WidgetPrefs` (prefs `widgets`): `opacity`, and `ink` for the text when the background is more than 40% see-through. Settings > Widgets.
+- **List of widgets.** Android 15+: the real picture (`setWidgetPreview`, when the app is left). Older: new preview layouts in the Booky colours (`wpv_*`), day and night, Arabic and English. All have labels.
+- **Icon.** `ui/base/AppIcon.kt`: one `activity-alias` for each theme. The start screen's class is now `SignInActivity` (still in LoginActivity.kt); its old name is the alias of the Booky icon, so an icon on the home screen keeps working. It changes 1.5 seconds after the app is left.
+- **Clear local progress** only showed a message before. It deletes the person's `reading_progress` rows, today's pages, streak and week, and forgets the time stamp of progress.json so the next sync reads it again.
+- **Fixed.** The streak counted days in UTC (from 4:00 in the UAE) and never ended (`streakNow`); reading widgets kept yesterday's pages after midnight; sunrise was called the next prayer; an older streak of another phone could replace the one here.
+- Checked: Kotlin type check with stand-ins for AndroidX and Google, the new unit tests, XML, line heights of every widget at seven sizes, previews and icons drawn in a browser. No Android build here.
+
 # Booky 1.58.0 — Al-Kahf button, one Settings page, Quran page
 
 - **Al-Kahf.** `KahfProgress` keeps marked Fridays (`fridays` in prefs `kahf`), not ayat; the mushaf no longer counts. Old data is converted by `tidy()`. Buttons: `btnFriday` on Home, an action in the Friday notification (`KahfTickReceiver.readIntent`), and the button the widget already had. The reminder is skipped once it is marked. `PrayerStore.kahfAgain`: second reminder 30 minutes after Asr (off by default).

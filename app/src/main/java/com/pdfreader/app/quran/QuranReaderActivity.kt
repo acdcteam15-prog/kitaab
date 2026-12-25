@@ -1132,15 +1132,7 @@ class QuranReaderActivity : BaseActivity() {
         if (c == null || c.mediaItemCount == 0) {
             val g = (currentTopG() + dir).coerceIn(0, QuranIndex.TOTAL - 1); jumpTo(g); return
         }
-        val cur = c.currentMediaItem?.mediaId
-        var i = c.currentMediaItemIndex
-        if (dir > 0) { while (i < c.mediaItemCount - 1 && c.getMediaItemAt(i).mediaId == cur) i++ }
-        else {
-            while (i > 0 && c.getMediaItemAt(i).mediaId == cur) i--
-            val prev = c.getMediaItemAt(i).mediaId
-            while (i > 0 && c.getMediaItemAt(i - 1).mediaId == prev) i--
-        }
-        c.seekTo(i, 0); c.play()
+        QuranAudio.skip(c, dir)
     }
 
     private fun askNotificationPermission() {

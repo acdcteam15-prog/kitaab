@@ -109,7 +109,7 @@ class StatsActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val finished = list.count { it.isFinished }
 
         root.addView(row(
-            tile(R.drawable.ic_q_flame, "${prefs.readingStreakDays}", L.t("Day streak", "أيام متتالية"), L.t("Best ${maxOf(prefs.bestStreak, prefs.readingStreakDays)}", "الأفضل ${maxOf(prefs.bestStreak, prefs.readingStreakDays)}")),
+            tile(R.drawable.ic_q_flame, "${prefs.streakNow}", L.t("Day streak", "أيام متتالية"), L.t("Best ${maxOf(prefs.bestStreak, prefs.readingStreakDays)}", "الأفضل ${maxOf(prefs.bestStreak, prefs.readingStreakDays)}")),
             tile(R.drawable.ic_q_stats, "${week.pagesThisWeek}", L.t("Pages this week", "صفحات هذا الأسبوع"), L.t("${duration(week.minutesThisWeek)} · ${week.daysActive} days", "${duration(week.minutesThisWeek)} · ${week.daysActive} أيام"))
         ))
         root.addView(row(

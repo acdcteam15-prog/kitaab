@@ -22,6 +22,9 @@ import com.pdfreader.app.ui.base.L
  */
 internal object WidgetText {
 
+    /** How much larger or smaller than usual the texts of the widget being drawn are (see WidgetBox). Set only while WidgetKit.lock is held. */
+    @Volatile var zoom = 1f
+
     private class Style(val sp: Float, val bold: Boolean)
 
     private val styles: Map<Int, Style> by lazy {
@@ -46,12 +49,18 @@ internal object WidgetText {
         put(32f, true, R.id.wsStreak); put(14f, false, R.id.wsLabel); put(15f, false, R.id.wsToday)
         put(14f, false, R.id.waTitle); put(32f, true, R.id.waPercent); put(14f, false, R.id.waDetail)
         put(14f, true, R.id.wyLabel); put(13f, false, R.id.wyRef)
-        put(12f, false, R.id.wt1, R.id.wt2, R.id.wt3)
+        put(12f, false, R.id.wt1, R.id.wt2, R.id.wt3, R.id.wt4, R.id.wt5)
         put(13f, true, R.id.wLabel); put(17f, true, R.id.wTitle); put(14f, false, R.id.wPage); put(14f, true, R.id.wToday)
         put(15f, true, R.id.wqTitle); put(13f, true, R.id.wqLabel)
         // Friday
         put(16f, true, R.id.wfTitle); put(12f, false, R.id.wfWhen); put(13f, false, R.id.wfPages)
         put(12f, false, R.id.wfLine); put(13f, true, R.id.wfDone)
+        put(14f, false, R.id.wbEmpty)
+        // tasbih, Hijri date, text of the day, player
+        put(15f, true, R.id.wtName); put(62f, true, R.id.wtCount); put(11.5f, false, R.id.wtTotal); put(12f, true, R.id.wtReset)
+        put(12.5f, false, R.id.whGreg); put(62f, true, R.id.whDay); put(16f, true, R.id.whMonth); put(12f, true, R.id.whNext)
+        put(13f, true, R.id.wdLabel); put(12f, true, R.id.wdMode); put(12f, false, R.id.wdRef)
+        put(15f, true, R.id.wmTitle); put(12f, false, R.id.wmSub)
         m
     }
 
@@ -59,20 +68,20 @@ internal object WidgetText {
         for (c in s) append(when (c) { in '٠'..'٩' -> '0' + (c - '٠'); in '۰'..'۹' -> '0' + (c - '۰'); '٪' -> '%'; else -> c })
     }
 
-    private fun face(ctx: Context, bold: Boolean): Typeface {
+    fun face(ctx: Context, bold: Boolean): Typeface {
         val base = runCatching { ResourcesCompat.getFont(ctx, R.font.booky_ui) }.getOrNull() ?: Typeface.DEFAULT
         return Typeface.create(base, if (bold) Typeface.BOLD else Typeface.NORMAL)
     }
 
-    /** Puts [text] into the image view [id]. [maxWidthDp] and [lines] cut a long text with "…". */
-    fun set(ctx: Context, v: RemoteViews, id: Int, text: CharSequence, maxWidthDp: Int = 480, lines: Int = 1) {
+    /** Puts [text] into the image view [id]. [maxWidthDp] and [lines] cut a long text with "…". [size]: times the usual size. */
+    fun set(ctx: Context, v: RemoteViews, id: Int, text: CharSequence, maxWidthDp: Int = 480, lines: Int = 1, size: Float = zoom) {
         val s = latin(text)
         v.setContentDescription(id, s)
         val style = styles[id] ?: Style(13f, false)
         val dm = ctx.resources.displayMetrics
         val scale = ctx.resources.configuration.fontScale.coerceIn(0.85f, 1.2f)
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
-            typeface = face(ctx, style.bold); textSize = style.sp * dm.density * scale; color = -1
+            typeface = face(ctx, style.bold); textSize = style.sp * dm.density * scale * size; color = -1
         }
         val max = (maxWidthDp * dm.density).toInt().coerceIn(1, 1400)
         val width = (kotlin.math.ceil(Layout.getDesiredWidth(s, paint)).toInt() + 2).coerceIn(1, max)
@@ -83,6 +92,29 @@ internal object WidgetText {
         val bmp = Bitmap.createBitmap(width, layout.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         bmp.density = dm.densityDpi
         layout.draw(Canvas(bmp))
+        v.setImageViewBitmap(id, bmp)
+    }
+
+    /** The height in dp of one line of [id], to work out the room that is left for a picture. */
+    fun height(ctx: Context, id: Int, size: Float = zoom): Int {
+        val style = styles[id] ?: return 0
+        val fm = Paint().apply { typeface = face(ctx, style.bold); textSize = 100f }.fontMetrics
+        return kotlin.math.ceil((fm.descent - fm.ascent) / 100f * style.sp * size * ctx.resources.configuration.fontScale.coerceIn(0.85f, 1.2f)).toInt()
+    }
+
+    /** A large number without the empty room above and below the digits, so it can be as big as its place. */
+    fun number(ctx: Context, v: RemoteViews, id: Int, text: String) {
+        val s = latin(text)
+        val style = styles[id] ?: Style(40f, true)
+        val dm = ctx.resources.displayMetrics
+        val paint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = face(ctx, style.bold); textSize = style.sp * dm.density * zoom; color = -1 }
+        val b = android.graphics.Rect()
+        paint.getTextBounds(s, 0, s.length, b)
+        val pad = (2 * dm.density).toInt()
+        val bmp = Bitmap.createBitmap((b.width() + 2 * pad).coerceAtLeast(1), (b.height() + 2 * pad).coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        bmp.density = dm.densityDpi
+        Canvas(bmp).drawText(s, pad - b.left.toFloat(), pad - b.top.toFloat(), paint)
+        v.setContentDescription(id, s)
         v.setImageViewBitmap(id, bmp)
     }
 

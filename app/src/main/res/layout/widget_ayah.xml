@@ -18,7 +18,7 @@
         android:paddingEnd="16dp"
         android:paddingTop="8dp"
         android:paddingBottom="8dp">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="22dp" android:gravity="center_vertical" android:layoutDirection="rtl" android:orientation="horizontal">
+        <LinearLayout android:id="@+id/wyHead" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layoutDirection="rtl" android:orientation="horizontal">
             <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
                 <ImageView android:id="@+id/wyLabel" android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:contentDescription="@null" android:scaleType="fitCenter"/>

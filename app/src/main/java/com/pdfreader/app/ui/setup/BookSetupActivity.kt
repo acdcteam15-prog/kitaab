@@ -26,7 +26,7 @@ import com.pdfreader.app.quran.QTheme
 import com.pdfreader.app.quran.QuranThemes
 import com.pdfreader.app.quran.accentFill
 import com.pdfreader.app.quran.rounded
-import com.pdfreader.app.ui.auth.LoginActivity
+import com.pdfreader.app.ui.auth.SignInActivity
 import com.pdfreader.app.ui.base.BaseActivity
 import com.pdfreader.app.ui.base.L
 import com.pdfreader.app.ui.base.SheetDialog
@@ -110,7 +110,7 @@ class BookSetupActivity : BaseActivity() {
                 "الآن: على هذا الهاتف فقط. يمكنك القراءة فورًا بلا حساب. إذا حذفت Booky أو غيّرت هاتفك فستفقد هذه الكتب وتقدّمك."))
             card(root, R.drawable.ic_q_cloud, L.t("Connect my Google Drive", "ربط Google Drive الخاص بي"),
                 L.t("Your books are saved in your own Drive, and you can continue on another phone from the same page.", "تُحفظ كتبك في Drive الخاص بك، وتتابع على هاتف آخر من الصفحة نفسها.")) {
-                startActivity(LoginActivity.connect(this, thenSetup = true))
+                startActivity(SignInActivity.connect(this, thenSetup = true))
             }
             next(root, L.t("Keep them on this phone", "إبقاؤها على هذا الهاتف"))
         } else {

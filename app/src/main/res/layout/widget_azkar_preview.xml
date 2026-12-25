@@ -1,21 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Small widget: today's azkar progress (morning, evening, sleep) -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/waRoot"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/bg_widget_quran"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="12dp">
-
-    <TextView android:id="@+id/waTitle" android:text="أذكار اليوم" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:textColor="#B3FFFFFF" android:textSize="15sp"/>
-    <TextView android:id="@+id/waPercent" android:text="٦٠٪" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:textColor="#D8B24A" android:textSize="34sp" android:textStyle="bold"/>
-    <ProgressBar android:id="@+id/waBar" android:progress="60" style="@android:style/Widget.ProgressBar.Horizontal"
-        android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="8dp"
-        android:max="100" android:progressTint="#D8B24A" android:progressBackgroundTint="#33FFFFFF"/>
-    <TextView android:id="@+id/waDetail" android:text="الصباح ✓ · المساء ٣ من ٥" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_marginTop="6dp" android:textColor="#FFFFFF" android:textSize="16sp" android:gravity="center"/>
+<!-- The picture of the widget in the list of widgets on Android 12 to 14 and until the app has drawn the real one (see WidgetFace.publishPreview) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_widget_preview" android:padding="12dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="@string/wpv_azkar" android:textColor="@color/wpv_soft" android:textSize="14sp"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="60%" android:textColor="@color/wpv_accent" android:textSize="34sp" android:textStyle="bold"/>
+    <ProgressBar style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="6dp" android:max="100" android:progress="60" android:progressTint="@color/wpv_accent" android:progressBackgroundTint="@color/wpv_line"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="@string/wpv_azkarline" android:textColor="@color/wpv_ink" android:textSize="12sp" android:layout_marginTop="6dp"/>
 </LinearLayout>

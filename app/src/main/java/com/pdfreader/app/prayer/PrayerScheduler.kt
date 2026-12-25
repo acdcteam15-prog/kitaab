@@ -113,7 +113,7 @@ object PrayerScheduler {
         } catch (e: SecurityException) {
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.at, pi)
         }
-        PrayerWidget.refresh(app)
+        com.pdfreader.app.widget.WidgetKit.refreshTimed(app)
         PrayerCountdown.update(app)
         PrayerCountdown.refreshIqama(app)   // still there after a restart, and follows changed settings
     }
@@ -352,7 +352,7 @@ class PrayerReceiver : BroadcastReceiver() {
         val app = ctx.applicationContext
         val pending = goAsync()
         val finished = java.util.concurrent.atomic.AtomicBoolean(false)
-        val finish = { if (finished.compareAndSet(false, true)) pending.finish() }
+        val finish = { if (finished.compareAndSet(false, true)) com.pdfreader.app.widget.WidgetKit.whenDrawn { pending.finish() } }
         var waiting = false
         try {
             if (intent.action == PrayerScheduler.ACTION_FIRE) {

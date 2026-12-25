@@ -30,7 +30,7 @@ import kotlinx.coroutines.withContext
  * My Drive / books / <name> in that account if it is missing. Then the Home screen opens.
  * A guest can come back here later ([connect]); everything read so far then moves to the account.
  */
-class LoginActivity : com.pdfreader.app.ui.base.BaseActivity() {
+class SignInActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private lateinit var binding: ActivityLoginBinding
     private lateinit var signInClient: GoogleSignInClient
@@ -225,6 +225,6 @@ class LoginActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
         /** For a guest: sign in with Google and move everything there. */
         fun connect(ctx: android.content.Context, thenSetup: Boolean = false): Intent =
-            Intent(ctx, LoginActivity::class.java).putExtra(EXTRA_CONNECT, true).putExtra(EXTRA_THEN_SETUP, thenSetup)
+            Intent(ctx, SignInActivity::class.java).putExtra(EXTRA_CONNECT, true).putExtra(EXTRA_THEN_SETUP, thenSetup)
     }
 }

@@ -147,7 +147,9 @@ Expect compile errors on the first build; ask Bader for `build-error.txt` and fi
 
 1.57.0 was built by GitHub on 25 December 2026, so everything up to it compiles.
 
-1.58.0 (all settings live in `SettingsActivity`: add a `SetRow` to a section, never a new settings screen; prayer rows come from `prayer/PrayerSettings`; link to a section with `SettingsActivity.open`; Al-Kahf is marked by button only, Bader reads it from a printed mushaf, so never count its ayat again; surah rows carry the Meccan / Medinan label through `QRow.meccan`).
+1.58.0 (all settings live in `SettingsActivity`: add a `SetRow` to a section, never a new settings screen; prayer rows come from `prayer/PrayerSettings`; link to a section with `SettingsActivity.open`; Al-Kahf is marked by button only, Bader reads it from a printed mushaf, so never count its ayat again; surah rows carry the Meccan / Medinan label through `QRow.meccan`). Built by GitHub on 25 December 2026.
+
+1.59.0 (a new widget = a `BookyWidget` with a `WidgetFace` companion, in `WidgetKit.faces`, with a layout that has `wBg`, an info file, a preview layout with real TextViews and `wpv_*` colours and strings, a label and a description in `widget_strings.xml`, and its receiver in the manifest. In `draw`, set visibility both ways with `show`, take sizes from `box`, and add new text ids to `WidgetText.styles`. A new theme also needs `ic_app_<key>`, `ic_app_bg_/fg_<key>` and an alias `.icon.<key>`, see `AppIcon`. Never rename or remove the alias `.ui.auth.LoginActivity`: it is the icon on people's home screens. Request codes 7530-7533, 7540-7542 and activities 16, 17, 20-24 are taken).
 
 ## 8b. Daily Sunnah and Share (1.25 to 1.27)
 
@@ -174,7 +176,6 @@ Quran and azkar
 - Tap a verse inside an azkar note to open it in the Quran tab (the ﴿…﴾ runs are now easy to detect, `QuranSpans` can add a click span).
 - Audio of each azkar card (reciter files from Qurany once ready).
 - Hifz review schedule (spaced repetition) in Memorisation, with a daily review reminder.
-- Home screen widget: random ayah with the chosen Quran font.
 
 Polish
 - Shared-element animation from the book cover to the reader; haptic tick on page change option.

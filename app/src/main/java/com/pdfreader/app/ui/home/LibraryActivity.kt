@@ -43,7 +43,7 @@ import com.pdfreader.app.databinding.ActivityLibraryBinding
 import com.pdfreader.app.databinding.BottomSheetBookDetailsBinding
 import com.pdfreader.app.databinding.DialogAddPdfBinding
 import com.pdfreader.app.sync.NetworkMonitor
-import com.pdfreader.app.ui.auth.LoginActivity
+import com.pdfreader.app.ui.auth.SignInActivity
 import com.pdfreader.app.ui.finished.FinishedShelfActivity
 import com.pdfreader.app.ui.reader.ReaderActivity
 import com.pdfreader.app.ui.settings.SettingsActivity
@@ -637,7 +637,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val reading = allBooks.count { (_, p) -> p != null && p.currentPage > 0 && !p.isFinished }
         if (reading > 0) parts += L.t("$reading in progress", "$reading قيد القراءة")
         if (finishedCount > 0) parts += L.t("$finishedCount finished", "$finishedCount منتهية")
-        val streak = prefs.readingStreakDays
+        val streak = prefs.streakNow
         if (streak >= 2) parts += L.t("🔥 $streak-day streak", "🔥 $streak يومًا متتاليًا")
         binding.tvHeaderSubtitle.text = if (parts.isEmpty()) L.t("What are we reading today?", "ماذا نقرأ اليوم؟") else parts.joinToString("  •  ")
     }

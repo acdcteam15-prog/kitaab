@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wide widget: the recitation, with play, pause and one ayah back or forward -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wmRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Theme background, drawn by WidgetTheme -->
+    <ImageView android:id="@+id/wBg" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:contentDescription="@null" android:scaleType="fitXY"/>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:layoutDirection="rtl" android:orientation="horizontal"
+        android:paddingStart="16dp" android:paddingEnd="8dp" android:paddingTop="6dp" android:paddingBottom="6dp">
+        <LinearLayout android:id="@+id/wmWords" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layoutDirection="rtl" android:orientation="vertical">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layoutDirection="rtl">
+            <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
+            <ImageView android:id="@+id/wmTitle" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:contentDescription="@null" android:scaleType="fitCenter"/>
+        </FrameLayout>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layoutDirection="rtl">
+            <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
+            <ImageView android:id="@+id/wmSub" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:contentDescription="@null" android:scaleType="fitCenter"/>
+        </FrameLayout>
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:gravity="center" android:layoutDirection="ltr" android:orientation="horizontal">
+            <LinearLayout android:id="@+id/wmPrevBox" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:gravity="center" android:padding="11dp">
+                <ImageView android:id="@+id/wmPrev" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/ic_q_prev"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/wmPlayBox" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:gravity="center" android:padding="11dp">
+                <ImageView android:id="@+id/wmPlay" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/ic_q_play"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/wmNextBox" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:gravity="center" android:padding="11dp">
+                <ImageView android:id="@+id/wmNext" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/ic_q_next"/>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

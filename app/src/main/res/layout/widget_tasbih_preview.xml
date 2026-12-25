@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The picture of the widget in the list of widgets on Android 12 to 14 and until the app has drawn the real one (see WidgetFace.publishPreview) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_widget_preview" android:padding="12dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="سبحان الله" android:textColor="@color/wpv_accent" android:textSize="16sp" android:textStyle="bold"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="21" android:textColor="@color/wpv_ink" android:textSize="52sp" android:textStyle="bold"/>
+    <ProgressBar style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="4dp" android:max="100" android:progress="64" android:progressTint="@color/wpv_accent" android:progressBackgroundTint="@color/wpv_line"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="6dp">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="@string/wpv_of33" android:textColor="@color/wpv_soft" android:textSize="12sp" android:layout_weight="1"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="@string/wpv_reset" android:textColor="@color/wpv_soft" android:textSize="12sp" android:textStyle="bold"/>
+    </LinearLayout>
+</LinearLayout>

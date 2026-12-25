@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The colours of the widget pictures in the list of widgets: the Booky theme -->
+<resources>
+    <color name="wpv_card">#FFFBEF</color>
+    <color name="wpv_ink">#2A2118</color>
+    <color name="wpv_soft">#7A6A52</color>
+    <color name="wpv_accent">#8F6414</color>
+    <color name="wpv_on">#FFFFFF</color>
+    <color name="wpv_line">#332A2118</color>
+</resources>

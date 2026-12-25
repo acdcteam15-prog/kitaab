@@ -115,6 +115,20 @@ class ProgressRepository(private val context: Context) {
         }
     }
 
+    /**
+     * Settings > Clear data: deletes the reading progress of [ownerName] from this phone only. progress.json in Drive is not touched, and
+     * the next sync reads all of it again (otherwise it would be skipped as "not changed"). Bookmarks and highlights stay.
+     */
+    suspend fun clearLocalProgress(ownerName: String): Int = withContext(Dispatchers.IO) {
+        syncMutex.withLock {                          // not in the middle of a sync
+            store.forgetMtime(store.docMtimeKey(ownerName))
+            progressDao.deleteAllFor(ownerName)
+        }
+    }
+
+    /** How many books have progress that is not in Drive yet. */
+    suspend fun unsyncedCount(ownerName: String): Int = withContext(Dispatchers.IO) { progressDao.getUnsynced(ownerName).size }
+
     /** Connection trouble rather than a bug: unreachable host / DNS, timeout, reset, TLS drop. */
     private fun isTransientNetwork(e: Throwable): Boolean {
         var t: Throwable? = e

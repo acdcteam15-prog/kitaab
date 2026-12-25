@@ -18,10 +18,9 @@
 
     <ImageView
         android:id="@+id/wCover"
-        android:layout_width="64dp"
-        android:layout_height="90dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:scaleType="fitCenter"
-        android:src="@drawable/ic_pdf_placeholder"
         android:contentDescription="@string/ui_018"/>
 
     <LinearLayout
@@ -32,7 +31,7 @@
         android:layout_marginStart="12dp"
         android:orientation="vertical">
 
-        <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
             <ImageView android:id="@+id/wLabel" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:contentDescription="@null" android:scaleType="fitCenter"/>
         </FrameLayout>

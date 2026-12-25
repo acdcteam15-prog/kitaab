@@ -57,6 +57,9 @@ import com.pdfreader.app.utils.PreferenceManager
 import com.pdfreader.app.utils.ReaderPrefs
 import com.pdfreader.app.utils.WakeLockManager
 import com.pdfreader.app.worker.GoalReminderWorker
+import com.pdfreader.app.widget.WidgetKit
+import com.pdfreader.app.widget.WidgetPrefs
+import com.pdfreader.app.widget.WidgetTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -70,7 +73,7 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     companion object {
         const val LOOK = "look"; const val READER = "reader"; const val LIBRARY = "library"; const val QURAN = "quran"
-        const val TIMES = "times"; const val ALERTS = "alerts"; const val OCCASIONS = "occasions"; const val AZKAR = "azkar"
+        const val WIDGETS = "widgets"; const val TIMES = "times"; const val ALERTS = "alerts"; const val OCCASIONS = "occasions"; const val AZKAR = "azkar"
         const val PHONE = "phone"; const val BACKUP = "backup"; const val ACCOUNT = "account"
         private const val EXTRA_SECTION = "section"
         private const val WARN = 0xFFD98324.toInt()
@@ -415,6 +418,7 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun sections(): List<SetSection> = listOf(
         SetSection(LOOK, R.drawable.ic_palette, L.t("Appearance and language", "المظهر واللغة"),
             { themeName() + " · " + languageName() }) { lookRows() },
+        SetSection(WIDGETS, R.drawable.ic_s_rows, L.t("Widgets", "الويدجت"), { widgetSummary() }) { widgetRows() },
         SetSection(READER, R.drawable.ic_q_screen, L.t("Book reader", "قارئ الكتب"),
             { L.t("Brightness, pages, daily goal", "السطوع والصفحات والهدف اليومي") }) { readerRows() },
         SetSection(LIBRARY, R.drawable.ic_q_library, L.t("Library and sync", "المكتبة والمزامنة"),
@@ -439,8 +443,68 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun lookRows(): List<SetItem> = listOf(
         SetRow(R.drawable.ic_palette, L.t("Theme, accent and style", "السمة واللون والشكل"), themeName()) { AppearanceSheet.show(this) },
+        SetRow(R.drawable.ic_q_star, L.t("App icon follows the theme", "أيقونة التطبيق حسب السمة"),
+            L.t("It changes when you leave the app. Some phones move the icon on the home screen.", "تتغيّر عند الخروج من التطبيق، وقد تنقل بعض الهواتف مكان الأيقونة."),
+            on = com.pdfreader.app.ui.base.AppIcon.follows(this)) { com.pdfreader.app.ui.base.AppIcon.setFollows(this, !com.pdfreader.app.ui.base.AppIcon.follows(this)) },
         SetRow(R.drawable.ic_q_language, L.t("Language", "اللغة"), languageName()) { chooseLanguage() }
     )
+
+    // ── Widgets
+    private fun glass() = 100 - WidgetPrefs.opacity(this)
+    private fun widgetSummary() = if (glass() == 0) L.t("App theme, full background", "سمة التطبيق بخلفية كاملة")
+        else L.t("App theme, ${glass()}% see-through", "سمة التطبيق بشفافية ${glass()}%")
+
+    private fun widgetRows(): List<SetItem> {
+        val inks = listOf(WidgetPrefs.THEME to L.t("From the theme", "من السمة"), WidgetPrefs.WHITE to L.t("White (dark wallpaper)", "أبيض (خلفية داكنة)"), WidgetPrefs.DARK to L.t("Black (light wallpaper)", "أسود (خلفية فاتحة)"))
+        val add = L.t("Add a widget", "أضف ويدجت")
+        val manager = android.appwidget.AppWidgetManager.getInstance(this)
+        val rows = ArrayList<SetItem>()
+        rows += SetNote(L.t("Widgets always take the theme of the app, by day and by night.", "يأخذ الويدجت سمة التطبيق دائمًا، نهارًا وليلًا."))
+        rows += SetView(L.t("Transparency", "الشفافية")) { transparency() }
+        // on a full background the theme's own colours are always readable
+        if (WidgetPrefs.opacity(this) < 60) rows += SetRow(R.drawable.ic_palette, L.t("Colour of the text", "لون النص"), inks.firstOrNull { it.first == WidgetPrefs.ink(this) }?.second) {
+            choose(L.t("Colour of the text", "لون النص"), inks.map { it.second }, inks.indexOfFirst { it.first == WidgetPrefs.ink(this) }) {
+                WidgetPrefs.setInk(this, inks[it].first); WidgetTheme.refreshAll(this)
+            }
+        }
+        if (manager.isRequestPinAppWidgetSupported) {
+            rows += SetHead(add)
+            val names = manager.getInstalledProvidersForPackage(packageName, null).associate { it.provider to it.loadLabel(packageManager) }
+            for (f in WidgetKit.faces) {
+                val at = android.content.ComponentName(this, f.cls)
+                val n = manager.getAppWidgetIds(at).size
+                val name = names[at] ?: continue
+                rows += SetRow(R.drawable.ic_s_rows, name, when (n) { 0 -> null; 1 -> L.t("On the home screen", "على الشاشة الرئيسية"); else -> L.t("$n on the home screen", "$n على الشاشة الرئيسية") }) {
+                    manager.requestPinAppWidget(at, null, null)
+                }
+            }
+        }
+        return rows
+    }
+
+    /** 0 = the full card of the theme, 100 = only the text over the wallpaper. */
+    private fun transparency(): View {
+        val box = column()
+        fun words(v: Int) = L.t("Transparency: $v%", "الشفافية: $v%")
+        val label = text(words(glass()), 15f, th.ink)
+        val seek = SeekBar(this).apply {
+            max = 20; progress = glass() / 5          // steps of 5%
+            contentDescription = L.t("Transparency of the widgets", "شفافية الويدجت")
+            progressTintList = android.content.res.ColorStateList.valueOf(th.accent); thumbTintList = android.content.res.ColorStateList.valueOf(th.accent)
+        }
+        seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar, progress: Int, fromUser: Boolean) {
+                label.text = words(progress * 5)
+                if (!fromUser) return
+                WidgetPrefs.setOpacity(this@SettingsActivity, 100 - progress * 5)
+                WidgetTheme.refreshAll(this@SettingsActivity)
+            }
+            override fun onStartTrackingTouch(sb: SeekBar) {}
+            override fun onStopTrackingTouch(sb: SeekBar) = refreshSoon()
+        })
+        box.addView(label); box.addView(seek)
+        return rowBox(R.drawable.ic_tune).apply { addView(box, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)) }
+    }
 
     private fun readerRows(): List<SetItem> {
         val papers = ReadingTheme.values()
@@ -618,7 +682,7 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val updates = UpdatePrefs(this)
         return listOf(
             if (prefs.isGuest) SetRow(R.drawable.ic_q_cloud, L.t("Connect Google Drive", "ربط Google Drive"), L.t("Keep your books safe and read on another phone", "احفظ كتبك واقرأ على هاتف آخر")) {
-                startActivity(com.pdfreader.app.ui.auth.LoginActivity.connect(this))
+                startActivity(com.pdfreader.app.ui.auth.SignInActivity.connect(this))
             } else SetRow(R.drawable.ic_q_user, L.t("Switch user", "تبديل المستخدم"), prefs.currentUser) { switchUser() },
             SetRow(R.drawable.ic_q_book, L.t("Set up my books", "إعداد كتبي"), L.t("Step by step", "خطوة بخطوة")) { startActivity(com.pdfreader.app.ui.setup.BookSetupActivity.intent(this)) },
             SetRow(R.drawable.ic_q_share, L.t("Invite a friend", "دعوة صديق"), L.t("QR code, link or the app file", "رمز QR أو رابط أو ملف التطبيق")) { go(com.pdfreader.app.share.InviteActivity::class.java) },
@@ -706,7 +770,7 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
                     com.pdfreader.app.quran.QuranStore.get(this).park(person)
                     prefs.currentUser = ""
                     startActivity(
-                        Intent(this, com.pdfreader.app.ui.auth.LoginActivity::class.java)
+                        Intent(this, com.pdfreader.app.ui.auth.SignInActivity::class.java)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                     )
                 }
@@ -716,11 +780,34 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
     // ── Confirmations ─────────────────────────────────────────────────────────
 
     private fun confirmClearProgress() {
-        SheetDialog.Builder(this).setTitle(L.t("Clear local progress?", "مسح التقدم المحلي؟"))
-            .setMessage(L.t("Deletes local data for ${prefs.displayName}. Cloud data stays.", "يحذف البيانات المحلية لـ ${prefs.displayName}. تبقى بيانات السحابة."))
-            .setPositiveButton(L.t("Clear", "مسح")) { _, _ ->
-                Toast.makeText(this, L.t("Local progress cleared", "تم مسح التقدم المحلي"), Toast.LENGTH_SHORT).show()
-            }.setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
+        lifecycleScope.launch {
+            val owner = prefs.currentUser
+            val waiting = if (prefs.isGuest) 0 else progressRepo.unsyncedCount(owner)
+            val what = L.t("Deletes from this phone the page you reached in every book, the reading time, the finished books, today's pages, the streak and the weekly summary. The books, bookmarks, highlights and the Quran stay.",
+                "يحذف من هذا الهاتف الصفحة التي وصلت إليها في كل كتاب، ووقت القراءة، والكتب المنتهية، وصفحات اليوم، والتتابع، وملخص الأسبوع. تبقى الكتب والعلامات والتظليل والقرآن.")
+            val after = when {
+                prefs.isGuest -> L.t("You are reading without an account, so there is no other copy. This cannot be undone.", "أنت تقرأ بلا حساب، فلا توجد نسخة أخرى، ولا يمكن التراجع.")
+                waiting > 0 -> L.t("The copy in your Google Drive stays and comes back with the next sync, but the progress of $waiting books is not in Drive yet and will be lost.",
+                    "تبقى النسخة في Google Drive وتعود مع المزامنة التالية، لكن تقدم $waiting من الكتب لم يصل إلى Drive بعد وسيضيع.")
+                else -> L.t("The copy in your Google Drive stays, and comes back with the next sync.", "تبقى النسخة في Google Drive، وتعود مع المزامنة التالية.")
+            }
+            if (isFinishing || isDestroyed) return@launch
+            SheetDialog.Builder(this@SettingsActivity).setTitle(L.t("Clear local progress?", "مسح التقدم المحلي؟")).setMessage("$what\n\n$after")
+                .setPositiveButton(L.t("Clear", "مسح")) { _, _ -> clearProgress(owner) }
+                .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
+        }
+    }
+
+    private fun clearProgress(owner: String) {
+        lifecycleScope.launch {
+            val n = runCatching { progressRepo.clearLocalProgress(owner) }.getOrElse {
+                Toast.makeText(this@SettingsActivity, L.t("Could not clear the progress", "تعذّر مسح التقدم"), Toast.LENGTH_LONG).show(); return@launch
+            }
+            prefs.clearReading()
+            com.pdfreader.app.widget.ReadingWidget.refresh(this@SettingsActivity)
+            Toast.makeText(this@SettingsActivity, L.t("Progress of $n books cleared", "تم مسح تقدم $n من الكتب"), Toast.LENGTH_SHORT).show()
+            refresh()
+        }
     }
 
     private fun confirmClearWeekly() {

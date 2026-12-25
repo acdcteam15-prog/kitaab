@@ -1,17 +1,15 @@
-• سورة الكهف يوم الجمعة: زر «قرأتها» في الرئيسية وفي الإشعار نفسه، بلا عدّ للآيات
-• عدد الجُمع المتتالية التي قرأت فيها الكهف، وتذكير ثانٍ اختياري بعد العصر إن لم تسجّلها
-• كل الإعدادات في صفحة واحدة بأقسام تُفتح وتُغلق: المظهر والقارئ والقرآن والصلاة والأذكار والنسخ والحساب
-• بحث في الإعدادات: اكتب كلمة وغيّر الإعداد من نتيجة البحث مباشرة
-• إعدادات القارئ والمصحف التي كانت في قوائمهما متاحة هنا أيضًا، وقسم لأذونات الهاتف ينبّهك إلى الناقص
-• صفحة القرآن بشكل جديد: حلقة للختمة، ومخطط لقراءتك في آخر سبعة أيام، والقراءة والقارئ بلمسة واحدة
-• كل سورة تُظهر هل هي مكية أم مدنية، في القائمة وفي رأس السورة داخل المصحف
-• السورة التي وقفت عندها مميّزة في القائمة
+• أربعة ويدجت جديدة: المسبحة، والتاريخ الهجري مع الأيام المتبقية لرمضان أو العيد، وسنة أو دعاء اليوم، ومشغّل القرآن
+• كل الويدجت تتغيّر مع حجمها: يكبر الخط أو يصغر، ومواقيت الصلاة تصبح في صفين، ورف الكتب يعرض حتى خمسة كتب
+• قسم «الويدجت» في الإعدادات: شفافية الخلفية، ولون النص، وإضافة أي ويدجت بلمسة
+• صور الويدجت في قائمة الإضافة بشكل جديد، ولكل ويدجت اسمه
+• أيقونة التطبيق تأخذ ألوان السمة التي تختارها
+• «مسح التقدم المحلي» يحذف فعلًا تقدم القراءة من هذا الهاتف
+• أيام التتابع تُحسب بيوم هاتفك، وتعود إلى الصفر إن انقطعت، وتتجدّد الويدجت عند منتصف الليل
 
-• Surat Al-Kahf on Friday: an "I read it" button on Home and in the notification itself, with no counting of ayat
-• How many Fridays in a row you read it, and an optional second reminder after Asr if it is not marked
-• All settings on one page, in sections that open and close: appearance, reader, Quran, prayer, azkar, backup, account
-• Search the settings: type a word and change the setting right in the results
-• The reader and mushaf options from their menus are here too, and a phone permissions section shows what is missing
-• New look for the Quran page: a khatma ring, a chart of your last seven days, the reading and the reciter one tap away
-• Every surah shows whether it is Meccan or Medinan, in the list and in its banner in the mushaf
-• The surah you stopped at stands out in the list
+• Four new widgets: tasbih, Hijri date with the days to Ramadan or Eid, sunnah or duaa of the day, and a Quran player
+• All widgets follow their size: larger or smaller text, prayer times in two rows, and up to five books on the shelf
+• A Widgets section in Settings: transparency, text colour, and adding any widget with a tap
+• New pictures in the list of widgets, and every widget has its own name
+• The app icon takes the colours of the theme you choose
+• "Clear local progress" now really deletes the reading progress on this phone
+• The reading streak follows the day of your phone and goes back to zero when it is broken, and all widgets are renewed at midnight

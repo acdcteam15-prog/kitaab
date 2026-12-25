@@ -21,7 +21,7 @@ class SyncPullWorker(context: Context, params: WorkerParameters) : CoroutineWork
 
             FirebaseSyncManager.fetchWeeklyData(ownerName) { weeklyJson, streakDays, lastReadDay ->
                 if (weeklyJson != null) prefs.mergeWeeklySnapshot(weeklyJson)
-                if (streakDays > prefs.readingStreakDays) {
+                if (streakDays > prefs.readingStreakDays && lastReadDay >= prefs.lastReadEpochDay) {
                     prefs.readingStreakDays = streakDays
                     prefs.lastReadEpochDay  = lastReadDay
                 }

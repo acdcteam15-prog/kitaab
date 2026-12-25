@@ -117,6 +117,11 @@ class PreferenceManager(context: Context) {
         get() = prefs.getString("pin_style", "RIBBON") ?: "RIBBON"
         set(v) = prefs.edit().putString("pin_style", v).apply()
 
+    /** The icon in the launcher takes the colours of the day theme (see AppIcon). */
+    var iconFollowsTheme: Boolean
+        get() = prefs.getBoolean("icon_follows_theme", true)
+        set(v) = prefs.edit().putBoolean("icon_follows_theme", v).apply()
+
     /** Longest reading streak ever seen on this device. */
     var bestStreak: Int
         get() = prefs.getInt("best_streak", 0)
@@ -205,8 +210,13 @@ class PreferenceManager(context: Context) {
         get() = prefs.getLong("last_read_day", -1L)
         set(v) = prefs.edit().putLong("last_read_day", v).apply()
 
+    /** The streak as it stands today: it is over when neither today nor yesterday had any reading. */
+    val streakNow: Int
+        get() = if (lastReadEpochDay >= java.time.LocalDate.now().toEpochDay() - 1) readingStreakDays else 0
+
+    /** Counts today as a day of reading. The day is the one of the phone, like [pagesToday]. */
     fun updateStreak(): Int {
-        val today  = System.currentTimeMillis() / 86_400_000L
+        val today  = java.time.LocalDate.now().toEpochDay()
         val last   = lastReadEpochDay
         val streak = when {
             last == today     -> readingStreakDays
@@ -215,7 +225,15 @@ class PreferenceManager(context: Context) {
         }
         readingStreakDays = streak
         lastReadEpochDay  = today
+        if (streak > bestStreak) bestStreak = streak
         return streak
+    }
+
+    /** Settings > Clear data: today's pages, the streak, this week and the book to continue. */
+    fun clearReading() {
+        prefs.edit().remove("pages_today").remove("pages_today_day").remove("streak_days").remove("last_read_day").remove("best_streak").apply()
+        clearWeeklySnapshot()
+        lastOpenedBookId = ""
     }
 
     // ── Weekly reading snapshot ───────────────────────────────────────────────

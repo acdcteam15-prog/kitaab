@@ -1,31 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Friday widget: Al-Kahf read or not, khutbah and salawat -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/wfRoot"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/bg_widget_quran">
-
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical"
-        android:layoutDirection="rtl" android:orientation="vertical" android:paddingStart="16dp" android:paddingEnd="16dp"
-        android:paddingTop="8dp" android:paddingBottom="8dp">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layoutDirection="rtl" android:orientation="horizontal" android:gravity="center_vertical">
-            <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
-            <TextView android:id="@+id/wfTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" 
-            android:maxLines="1" android:text="سورة الكهف" android:textColor="#D8B24A" android:textSize="16sp"/>
-            </FrameLayout>
-            <TextView android:id="@+id/wfWhen" android:layout_width="wrap_content" android:layout_height="wrap_content" 
-            android:maxLines="1" android:text="اليوم الجمعة" android:textColor="#CCFFFFFF" android:textSize="12sp"/>
-        </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layoutDirection="rtl" android:orientation="horizontal" android:layout_marginTop="8dp" android:gravity="center_vertical">
-            <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
-            <TextView android:id="@+id/wfPages" android:layout_width="wrap_content" android:layout_height="wrap_content" 
-            android:maxLines="1" android:text="تمت القراءة ✓ · 5 جمع متتالية" android:textColor="#FFFFFF" android:textSize="13sp"/>
-            </FrameLayout>
-            <TextView android:id="@+id/wfDone" android:layout_width="wrap_content" android:layout_height="wrap_content" 
-            android:maxLines="1" android:text="تراجع" android:textColor="#D8B24A" android:textSize="13sp"/>
-        </LinearLayout>
-        <TextView android:id="@+id/wfLine" android:layout_width="wrap_content" android:layout_height="wrap_content" 
-            android:maxLines="1" android:text="أكثر من الصلاة على النبي ﷺ" android:textColor="#CCFFFFFF" android:textSize="12sp"/>
+<!-- The picture of the widget in the list of widgets on Android 12 to 14 and until the app has drawn the real one (see WidgetFace.publishPreview) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_widget_preview" android:padding="14dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="@string/wpv_kahf" android:textColor="@color/wpv_accent" android:textSize="16sp" android:textStyle="bold" android:layout_weight="1"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="@string/wpv_friday" android:textColor="@color/wpv_soft" android:textSize="12sp"/>
     </LinearLayout>
-</FrameLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="8dp" android:paddingBottom="8dp">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="@string/wpv_kahfread" android:textColor="@color/wpv_ink" android:textSize="13sp" android:layout_weight="1"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="@string/wpv_undo" android:textColor="@color/wpv_accent" android:textSize="13sp" android:textStyle="bold"/>
+    </LinearLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="start|center_vertical" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="@string/wpv_salawat" android:textColor="@color/wpv_soft" android:textSize="12sp"/>
+</LinearLayout>

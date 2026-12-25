@@ -1,6 +1,5 @@
 package com.pdfreader.app.widget
 
-import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Bitmap
@@ -21,6 +20,9 @@ internal class WidgetLook(
     private val background: (Float) -> Drawable
 ) {
     fun drawable(radiusPx: Float): Drawable = background(radiusPx)
+
+    /** Text and icons on something filled with [accent]: dark on a light accent, white on a dark one. */
+    val onAccent: Int get() = if (ColorUtils.calculateLuminance(accent) > 0.5) 0xFF1B1B1F.toInt() else 0xFFFFFFFF.toInt()
 }
 
 /**
@@ -46,19 +48,29 @@ internal object WidgetTheme {
         val a2 = ThemeColors.get(tc, R.attr.kAccentDark)
         var accent = if (contrast(a1, card) >= contrast(a2, card)) a1 else a2
         if (contrast(accent, card) < 3.0) accent = primary
+        // a see-through background: what is behind the text is the wallpaper, so the person says whether it is light or dark
+        val glass = WidgetPrefs.opacity(ctx) / 100f
+        val ink = WidgetPrefs.ink(ctx)
+        if (glass < 0.6f && ink != WidgetPrefs.THEME) {
+            val white = ink == WidgetPrefs.WHITE
+            primary = if (white) 0xFFFFFFFF.toInt() else 0xFF16161A.toInt()
+            secondary = ColorUtils.setAlphaComponent(primary, 0xD9)
+            val behind = if (white) 0xFF2A2A2E.toInt() else 0xFFE4E4E8.toInt()
+            accent = if (contrast(a1, behind) >= contrast(a2, behind)) a1 else a2
+            if (contrast(accent, behind) < 4.0) accent = primary
+        }
         return WidgetLook(
             primary = primary, secondary = secondary, accent = accent,
             divider = ColorUtils.setAlphaComponent(primary, 0x33),
             soft = ColorUtils.setAlphaComponent(accent, 0x33),
-            background = { r -> Gradients.fillFor(tc, card, r) ?: GradientDrawable().apply { setColor(card); cornerRadius = r } }
+            background = { r -> (Gradients.fillFor(tc, card, r) ?: GradientDrawable().apply { setColor(card); cornerRadius = r }).apply { alpha = (glass * 255).toInt() } }
         )
     }
 
     /** The widget's rounded background at the widget's own shape (scaled down so it stays light for the launcher). */
-    private fun bitmap(ctx: Context, look: WidgetLook, manager: AppWidgetManager, id: Int): Bitmap {
+    private fun bitmap(ctx: Context, look: WidgetLook, box: WidgetBox): Bitmap {
         val d = ctx.resources.displayMetrics.density
-        val (w, h) = WidgetPictures.size(ctx, manager, id)
-        var pw = w * d; var ph = h * d
+        var pw = box.w * d; var ph = box.h * d
         val k = minOf(1f, 420f / maxOf(pw, ph))
         pw *= k; ph *= k
         val bmp = Bitmap.createBitmap(pw.toInt().coerceAtLeast(64), ph.toInt().coerceAtLeast(64), Bitmap.Config.ARGB_8888)
@@ -68,19 +80,18 @@ internal object WidgetTheme {
         return bmp
     }
 
+    // the live countdowns are real text views; every other text is a picture, coloured with a filter
+    private val clocks = setOf(R.id.wpChrono, R.id.wnChrono, R.id.wl0Chrono, R.id.wl1Chrono, R.id.wl2Chrono, R.id.wl3Chrono, R.id.wl4Chrono)
+
     /**
-     * Colours the texts by role, draws the background for each widget on the screen and sends the update.
-     * [each] adds what depends on the size of one widget (pictures); every widget gets its own copy, so pictures never pile up.
+     * The last step of every widget: colours the texts by role and draws the background.
      * [progress] bars follow the accent on Android 12 and later (older versions keep the colour from the layout).
      */
     fun finish(
-        ctx: Context, manager: AppWidgetManager, ids: IntArray, v: RemoteViews, look: WidgetLook,
+        ctx: Context, box: WidgetBox, v: RemoteViews, look: WidgetLook,
         primary: IntArray = IntArray(0), secondary: IntArray = IntArray(0), accent: IntArray = IntArray(0),
-        dividers: IntArray = IntArray(0), progress: IntArray = IntArray(0),
-        each: ((RemoteViews, Int) -> Unit)? = null
-    ) {
-        // the live countdowns are real text views; every other text is a picture, coloured with a filter
-        val clocks = intArrayOf(R.id.wpChrono, R.id.wnChrono, R.id.wl0Chrono, R.id.wl1Chrono, R.id.wl2Chrono, R.id.wl3Chrono, R.id.wl4Chrono)
+        dividers: IntArray = IntArray(0), progress: IntArray = IntArray(0)
+    ): RemoteViews {
         fun tint(i: Int, c: Int) = if (i in clocks) v.setTextColor(i, c) else WidgetText.ink(v, i, c)
         for (i in primary) tint(i, look.primary)
         for (i in secondary) tint(i, look.secondary)
@@ -90,20 +101,24 @@ internal object WidgetTheme {
             v.setColorStateList(i, "setProgressTintList", ColorStateList.valueOf(look.accent))
             v.setColorStateList(i, "setProgressBackgroundTintList", ColorStateList.valueOf(look.divider))
         }
-        for (id in ids) {
-            val one = if (Build.VERSION.SDK_INT >= 28 && ids.size > 1) RemoteViews(v) else v
-            one.setImageViewBitmap(R.id.wBg, bitmap(ctx, look, manager, id))
-            each?.invoke(one, id)
-            manager.updateAppWidget(id, one)
-        }
+        v.setImageViewBitmap(R.id.wBg, bitmap(ctx, look, box))
+        return v
     }
 
-    /** Redraws every widget (after the theme, light / dark or gradient changed). */
+    /** A pill behind [cell]: filled with the accent when [on], quiet otherwise. Returns the colour for what stands on it, or null for the usual ones. */
+    fun pill(v: RemoteViews, cell: Int, on: Boolean, look: WidgetLook): Int? {
+        if (Build.VERSION.SDK_INT >= 31) {
+            v.setInt(cell, "setBackgroundResource", R.drawable.bg_widget_cell)
+            v.setColorStateList(cell, "setBackgroundTintList", ColorStateList.valueOf(if (on) look.accent else look.divider))
+            return if (on) look.onAccent else null
+        }
+        v.setInt(cell, "setBackgroundResource", if (on) R.drawable.bg_widget_chip else 0)
+        return if (on) look.accent else null
+    }
+
+    /** Redraws every widget (after the theme, light / dark, the language or a widget setting changed). */
     fun refreshAll(ctx: Context) {
-        val app = ctx.applicationContext
-        runCatching { com.pdfreader.app.prayer.PrayerWidget.refresh(app) }   // also redraws the other prayer widgets
-        runCatching { com.pdfreader.app.widget.ReadingWidget.refresh(app) }   // and the streak and shelf widgets
-        runCatching { com.pdfreader.app.quran.QuranMarkWidget.refreshNow(app) }
-        runCatching { com.pdfreader.app.widget.FridayWidget.refresh(app) }
+        for (f in WidgetKit.faces) if (f !== com.pdfreader.app.quran.QuranMarkWidget) f.refresh(ctx)
+        com.pdfreader.app.quran.QuranMarkWidget.refreshNow(ctx)
     }
 }

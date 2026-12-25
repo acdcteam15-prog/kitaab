@@ -8,7 +8,7 @@ import android.os.Bundle
 import android.widget.Toast
 import android.app.Activity
 import com.pdfreader.app.data.sync.DriveAccess
-import com.pdfreader.app.ui.auth.LoginActivity
+import com.pdfreader.app.ui.auth.SignInActivity
 import com.pdfreader.app.ui.base.L
 import com.pdfreader.app.utils.PreferenceManager
 
@@ -28,7 +28,7 @@ class ShareReceiverActivity : Activity() {
             uri == null -> Toast.makeText(this, L.t("No PDF file was shared", "لم تتم مشاركة ملف PDF"), Toast.LENGTH_LONG).show()
             !signedIn -> {
                 Toast.makeText(this, L.t("Set up Booky first, then share the file again", "أكمل إعداد Booky أولًا ثم شارك الملف مرة أخرى"), Toast.LENGTH_LONG).show()
-                startActivity(Intent(this, LoginActivity::class.java))
+                startActivity(Intent(this, SignInActivity::class.java))
             }
             else -> {
                 if (intent.action == Intent.ACTION_SEND_MULTIPLE)

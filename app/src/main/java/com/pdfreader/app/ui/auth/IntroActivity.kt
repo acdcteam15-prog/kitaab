@@ -46,7 +46,7 @@ class IntroActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun finishIntro() {
         markSeen(this)
-        startActivity(Intent(this, LoginActivity::class.java))
+        startActivity(Intent(this, SignInActivity::class.java))
         finish()
     }
 

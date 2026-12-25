@@ -37,6 +37,7 @@ class KitaabApplication : Application() {
         maybeAutoBackup()
         com.pdfreader.app.update.UpdateWorker.schedule(this)
         maybeQuietUpdateCheck()
+        com.pdfreader.app.ui.base.AppIcon.watch(this)      // the launcher icon follows the theme
     }
 
     /** The phone switched between light and dark: the widgets follow the app's theme, so redraw them. */
@@ -114,7 +115,7 @@ class KitaabApplication : Application() {
         )
     }
 
-    /** Called from LoginActivity after sign-in to (re)start the listener with the new user. */
+    /** Called from SignInActivity after sign-in to (re)start the listener with the new user. */
     fun restartFirebaseListener() {
         FirebaseSyncManager.stopListening()
         startFirebaseListener()

@@ -211,6 +211,7 @@ class DriveStore(private val context: Context) {
     }
 
     fun knownMtime(name: String) = driveMeta.getLong(name, -1L)
+    fun forgetMtime(name: String) { driveMeta.edit().remove(name).apply() }
     fun rememberMtime(name: String, mtime: Long) {
         if (mtime > 0) driveMeta.edit().putLong(name, mtime).apply()
     }

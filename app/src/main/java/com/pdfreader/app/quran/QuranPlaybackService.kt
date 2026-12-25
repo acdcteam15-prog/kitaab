@@ -55,7 +55,10 @@ class QuranPlaybackService : MediaSessionService() {
                 if (state == Player.STATE_READY) errorsInRow = 0
             }
 
+            override fun onIsPlayingChanged(isPlaying: Boolean) = tellWidget()
+
             override fun onMediaItemTransition(item: MediaItem?, reason: Int) {
+                tellWidget()
                 val id = item?.mediaId ?: return
                 if (!id.startsWith("g:")) return
                 val g = QuranAudio.globalOf(id)
@@ -79,6 +82,10 @@ class QuranPlaybackService : MediaSessionService() {
             .setCallback(callback)
             .build()
     }
+
+    /** The player widget on the home screen shows what is heard now. */
+    private fun tellWidget() =
+        com.pdfreader.app.widget.QuranPlayerWidget.now(this, player.isPlaying, QuranAudio.globalOf(player.currentMediaItem?.mediaId))
 
     private val callback = object : MediaSession.Callback {
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
@@ -119,6 +126,7 @@ class QuranPlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         handler.removeCallbacks(sleepStop)
+        com.pdfreader.app.widget.QuranPlayerWidget.now(this, false, -1)
         session?.run { player.release(); release() }
         session = null
         super.onDestroy()

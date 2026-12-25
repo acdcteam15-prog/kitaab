@@ -71,6 +71,13 @@ abstract class BaseActivity : AppCompatActivity() {
         if (options == null) transition(R.anim.k_slide_in_right, R.anim.k_hold_fade)
     }
 
+    /** Another app (or screen) will answer: the launcher icon must not change meanwhile, see [AppIcon]. */
+    @Suppress("DEPRECATION")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        if (requestCode >= 0) AppIcon.waiting = true
+        super.startActivityForResult(intent, requestCode, options)
+    }
+
     override fun finish() {
         super.finish()
         transition(R.anim.k_hold_fade_in, R.anim.k_slide_out_right)

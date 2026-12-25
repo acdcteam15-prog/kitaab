@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wide widget: a sunnah or a duaa each day; the button changes between the two -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wdRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Theme background, drawn by WidgetTheme -->
+    <ImageView android:id="@+id/wBg" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:contentDescription="@null" android:scaleType="fitXY"/>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layoutDirection="rtl" android:orientation="vertical"
+        android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="9dp" android:paddingBottom="9dp">
+        <LinearLayout android:id="@+id/wdHead" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layoutDirection="rtl" android:orientation="horizontal">
+        <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
+            <ImageView android:id="@+id/wdLabel" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:contentDescription="@null" android:scaleType="fitCenter"/>
+        </FrameLayout>
+        <LinearLayout android:id="@+id/wdModeBox" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:orientation="horizontal"
+            android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="1dp" android:paddingBottom="1dp">
+            <ImageView android:id="@+id/wdMode" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true"/>
+        </LinearLayout>
+        </LinearLayout>
+        <ImageView android:id="@+id/wdPic" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="3dp" android:scaleType="fitCenter"/>
+        <ImageView android:id="@+id/wdRef" android:layout_width="match_parent" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true"/>
+    </LinearLayout>
+</FrameLayout>

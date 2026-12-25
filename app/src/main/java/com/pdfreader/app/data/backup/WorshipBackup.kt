@@ -11,7 +11,7 @@ import org.json.JSONObject
  * already chosen on this phone is never changed.
  */
 internal object WorshipBackup {
-    private val FILES = listOf("azkar2", "azkar_alerts", "sunnah", "kahf", "prayer")
+    private val FILES = listOf("azkar2", "azkar_alerts", "sunnah", "kahf", "prayer", "tasbih")
 
     /** Bookkeeping of one phone, and sound files that exist only on it. */
     private val SKIP = setOf("pruned", "last_handled", "saved_filter", "iqama_hidden", "iqama_alert_ch")
@@ -64,7 +64,7 @@ internal object WorshipBackup {
                         if (joined.size > now.size) { e.putStringSet(k, joined); n++ }
                     }
                     f == "sunnah" && k.startsWith("r_") -> if (v.optBoolean("b") && old != true) { e.putBoolean(k, true); n++ }
-                    f == "azkar2" && k.startsWith("c_") -> if (v.optInt("i") > ((old as? Int) ?: 0)) { e.putInt(k, v.getInt("i")); n++ }
+                    (f == "azkar2" && k.startsWith("c_")) || (f == "tasbih" && k != "index") -> if (v.optInt("i") > ((old as? Int) ?: 0)) { e.putInt(k, v.getInt("i")); n++ }
                     old != null || skip(k, v.optString("s")) -> {}
                     v.has("b") -> { e.putBoolean(k, v.getBoolean("b")); n++ }
                     v.has("i") -> { e.putInt(k, v.getInt("i")); n++ }

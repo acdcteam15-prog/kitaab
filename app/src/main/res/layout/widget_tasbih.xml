@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Small widget: a tasbih. A tap anywhere counts, a tap on the name goes to the next dhikr -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wtRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Theme background, drawn by WidgetTheme -->
+    <ImageView android:id="@+id/wBg" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:contentDescription="@null" android:scaleType="fitXY"/>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_horizontal" android:layoutDirection="rtl" android:orientation="vertical" android:padding="10dp">
+        <ImageView android:id="@+id/wtName" android:layout_width="match_parent" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true" android:paddingTop="2dp" android:paddingBottom="2dp"/>
+        <ImageView android:id="@+id/wtCount" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:contentDescription="@null" android:scaleType="centerInside"/>
+        <ProgressBar android:id="@+id/wtBar" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="5dp"
+            android:layout_marginTop="2dp" android:max="100" android:progressTint="#D8B24A" android:progressBackgroundTint="#33888888"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center_vertical" android:layoutDirection="rtl" android:orientation="horizontal">
+        <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
+            <ImageView android:id="@+id/wtTotal" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:contentDescription="@null" android:scaleType="fitCenter"/>
+        </FrameLayout>
+        <ImageView android:id="@+id/wtReset" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true" android:paddingStart="12dp" android:paddingTop="3dp" android:paddingBottom="3dp"/>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

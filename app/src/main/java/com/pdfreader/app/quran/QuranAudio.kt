@@ -125,4 +125,18 @@ object QuranAudio {
 
     /** Global ayah index from a mediaId ("g:12" or "b:12"), or -1. */
     fun globalOf(mediaId: String?): Int = mediaId?.substringAfter(':', "")?.toIntOrNull() ?: -1
+
+    /** Next (1) or previous (-1) ayah, jumping over repeats of the same ayah. */
+    fun skip(c: androidx.media3.common.Player, dir: Int) {
+        val cur = c.currentMediaItem?.mediaId
+        var i = c.currentMediaItemIndex
+        if (dir > 0) { while (i < c.mediaItemCount - 1 && c.getMediaItemAt(i).mediaId == cur) i++ }
+        else {
+            while (i > 0 && c.getMediaItemAt(i).mediaId == cur) i--
+            val prev = c.getMediaItemAt(i).mediaId
+            while (i > 0 && c.getMediaItemAt(i - 1).mediaId == prev) i--
+        }
+        if (c.playbackState == androidx.media3.common.Player.STATE_IDLE) c.prepare()
+        c.seekTo(i, 0); c.play()
+    }
 }

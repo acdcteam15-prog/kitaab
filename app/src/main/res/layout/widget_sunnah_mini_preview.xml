@@ -1,69 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Picker preview of the narrow Rawatib widget (same ids as widget_sunnah_mini.xml) -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/wsmRoot"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/bg_widget_quran">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layoutDirection="rtl"
-        android:orientation="horizontal"
-        android:paddingStart="6dp"
-        android:paddingEnd="6dp"
-        android:paddingTop="6dp"
-        android:paddingBottom="6dp">
-        <LinearLayout android:id="@+id/wsmc1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-            android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:gravity="center" android:orientation="vertical" android:background="@drawable/bg_widget_cell_soft"
-            android:paddingStart="1dp" android:paddingEnd="1dp">
-            <TextView android:id="@+id/wsm1" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="2"
-                android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="11sp" android:text="قبل الفجر 2"
-                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="0.5sp"/>
-            <TextView android:id="@+id/wsm1m" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:gravity="center" android:maxLines="1"
-                android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="16sp" android:textStyle="bold" android:text="✓"
-                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="18sp" android:autoSizeStepGranularity="0.5sp"/>
-        </LinearLayout>
-        <LinearLayout android:id="@+id/wsmc2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-            android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:gravity="center" android:orientation="vertical" android:background="@drawable/bg_widget_cell_soft"
-            android:paddingStart="1dp" android:paddingEnd="1dp">
-            <TextView android:id="@+id/wsm2" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="2"
-                android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="11sp" android:text="قبل الظهر 4"
-                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="0.5sp"/>
-            <TextView android:id="@+id/wsm2m" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:gravity="center" android:maxLines="1"
-                android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="16sp" android:textStyle="bold" android:text="✓"
-                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="18sp" android:autoSizeStepGranularity="0.5sp"/>
-        </LinearLayout>
-        <LinearLayout android:id="@+id/wsmc3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-            android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:gravity="center" android:orientation="vertical" android:background="@drawable/bg_widget_cell_soft"
-            android:paddingStart="1dp" android:paddingEnd="1dp">
-            <TextView android:id="@+id/wsm3" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="2"
-                android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="11sp" android:text="بعد الظهر 2"
-                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="0.5sp"/>
-            <TextView android:id="@+id/wsm3m" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:gravity="center" android:maxLines="1"
-                android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="16sp" android:textStyle="bold" android:text="○"
-                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="18sp" android:autoSizeStepGranularity="0.5sp"/>
-        </LinearLayout>
-        <LinearLayout android:id="@+id/wsmc4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-            android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:gravity="center" android:orientation="vertical" android:background="@drawable/bg_widget_cell_soft"
-            android:paddingStart="1dp" android:paddingEnd="1dp">
-            <TextView android:id="@+id/wsm4" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="2"
-                android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="11sp" android:text="بعد المغرب 2"
-                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="0.5sp"/>
-            <TextView android:id="@+id/wsm4m" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:gravity="center" android:maxLines="1"
-                android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="16sp" android:textStyle="bold" android:text="○"
-                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="18sp" android:autoSizeStepGranularity="0.5sp"/>
-        </LinearLayout>
-        <LinearLayout android:id="@+id/wsmc5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-            android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:gravity="center" android:orientation="vertical" android:background="@drawable/bg_widget_cell_soft"
-            android:paddingStart="1dp" android:paddingEnd="1dp">
-            <TextView android:id="@+id/wsm5" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="2"
-                android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="11sp" android:text="بعد العشاء 2"
-                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="0.5sp"/>
-            <TextView android:id="@+id/wsm5m" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:gravity="center" android:maxLines="1"
-                android:includeFontPadding="false" android:textColor="#CCFFFFFF" android:textSize="16sp" android:textStyle="bold" android:text="○"
-                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="18sp" android:autoSizeStepGranularity="0.5sp"/>
-        </LinearLayout>
+<!-- The picture of the widget in the list of widgets on Android 12 to 14 and until the app has drawn the real one (see WidgetFace.publishPreview) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center" android:background="@drawable/bg_widget_preview" android:padding="6dp">
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_widget_preview_on" android:layout_weight="1" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:paddingTop="9dp" android:paddingBottom="9dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="@string/wpv_r1" android:textColor="@color/wpv_on" android:textSize="10sp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="✓" android:textColor="@color/wpv_on" android:textSize="15sp" android:textStyle="bold" android:layout_marginTop="3dp"/>
     </LinearLayout>
-</FrameLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_widget_preview_on" android:layout_weight="1" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:paddingTop="9dp" android:paddingBottom="9dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="@string/wpv_r2" android:textColor="@color/wpv_on" android:textSize="10sp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="✓" android:textColor="@color/wpv_on" android:textSize="15sp" android:textStyle="bold" android:layout_marginTop="3dp"/>
+    </LinearLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_widget_preview_off" android:layout_weight="1" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:paddingTop="9dp" android:paddingBottom="9dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="@string/wpv_r3" android:textColor="@color/wpv_soft" android:textSize="10sp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="○" android:textColor="@color/wpv_ink" android:textSize="15sp" android:textStyle="bold" android:layout_marginTop="3dp"/>
+    </LinearLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_widget_preview_off" android:layout_weight="1" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:paddingTop="9dp" android:paddingBottom="9dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="@string/wpv_r4" android:textColor="@color/wpv_soft" android:textSize="10sp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="○" android:textColor="@color/wpv_ink" android:textSize="15sp" android:textStyle="bold" android:layout_marginTop="3dp"/>
+    </LinearLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg_widget_preview_off" android:layout_weight="1" android:layout_marginStart="2dp" android:layout_marginEnd="2dp" android:paddingTop="9dp" android:paddingBottom="9dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="@string/wpv_r5" android:textColor="@color/wpv_soft" android:textSize="10sp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="○" android:textColor="@color/wpv_ink" android:textSize="15sp" android:textStyle="bold" android:layout_marginTop="3dp"/>
+    </LinearLayout>
+</LinearLayout>
