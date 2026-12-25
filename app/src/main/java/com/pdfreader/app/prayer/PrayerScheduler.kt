@@ -22,7 +22,7 @@ import java.time.LocalDate
 
 /** One moment the alarm machinery must act on. */
 class PrayerEvent(val kind: Int, val prayer: Prayer, val at: Long, val tag: String = "") {
-    companion object { const val TIME = 0; const val PRE = 1; const val SILENT_START = 2; const val SILENT_END = 3; const val SUHOOR = 4; const val IMSAK = 5; const val AZKAR_AM = 6; const val AZKAR_PM = 7; const val AZKAR_SLEEP = 8; const val SUNNAH_DAY = 9; const val SUNNAH_CH = 10; const val RAWATIB = 11; const val AZKAR_ALERT = 12; const val IQAMA = 13; const val KAHF = 14; const val DUHA_START = 15; const val DUHA_SOON = 16; const val DUHA_END = 17 }
+    companion object { const val TIME = 0; const val PRE = 1; const val SILENT_START = 2; const val SILENT_END = 3; const val SUHOOR = 4; const val IMSAK = 5; const val AZKAR_AM = 6; const val AZKAR_PM = 7; const val AZKAR_SLEEP = 8; const val SUNNAH_DAY = 9; const val SUNNAH_CH = 10; const val RAWATIB = 11; const val AZKAR_ALERT = 12; const val IQAMA = 13; const val KAHF = 14; const val DUHA_START = 15; const val DUHA_SOON = 16; const val DUHA_END = 17; const val NEW_DAY = 18 }
 }
 
 /**
@@ -50,6 +50,8 @@ object PrayerScheduler {
         for (k in 0..3) {
             val date = first.plusDays(k.toLong())
             val day = PrayerCalc.day(date, s)
+            // a new day: the ticks and the dates on the widgets start again at midnight, not at Fajr
+            out += PrayerEvent(PrayerEvent.NEW_DAY, Prayer.FAJR, date.atStartOfDay(s.zone).toInstant().toEpochMilli() + 2_000L)
             if (st.ramadanActive(date)) {
                 // Ramadan: suhoor reminder, then imsak, whatever the Fajr alert is set to
                 val imsak = Ramadan.imsakMillis(day, st.imsakMinutes)
@@ -233,10 +235,10 @@ object PrayerScheduler {
             }
             PrayerEvent.RAWATIB -> {
                 val sn = com.pdfreader.app.azkar.SunnahStore(ctx)
-                val unit = com.pdfreader.app.azkar.SunnahStore.RAWATIB.firstOrNull { it.id == e.tag }
+                val unit = sn.units(java.time.LocalDate.now(st.setup().zone)).firstOrNull { it.id == e.tag }
                 // only when that group is not ticked yet
                 if (unit != null && !sn.ticked(java.time.LocalDate.now(st.setup().zone), unit.id)) {
-                    val code = 7390 + com.pdfreader.app.azkar.SunnahStore.RAWATIB.indexOf(unit)
+                    val code = 7390 + com.pdfreader.app.azkar.SunnahStore.RAWATIB.indexOfFirst { it.id == unit.id }
                     notify(ctx, e.prayer, preChannel(ctx, st), L.t("Rawatib sunnah", "السنن الرواتب"), unit.label, code,
                         PendingIntent.getActivity(ctx, code, Intent(ctx, com.pdfreader.app.azkar.SunnahActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE), icon = R.drawable.ic_stat_rawatib, tone = st.preTone)
                 }
@@ -250,6 +252,7 @@ object PrayerScheduler {
             PrayerEvent.DUHA_SOON -> notify(ctx, e.prayer, preChannel(ctx, st), L.t("Duha ends soon", "قرب انتهاء وقت الضحى"),
                 L.t("${st.duhaBefore} minutes left", "بقي ${PrayerUi.ar(st.duhaBefore.toString())} دقيقة"), 7230, icon = R.drawable.ic_stat_clock, tone = st.preTone)
             PrayerEvent.DUHA_END -> NotificationManagerCompat.from(ctx).cancel(7230)
+            PrayerEvent.NEW_DAY -> {}      // the redraw comes with the next schedule()
             PrayerEvent.SILENT_START -> silence(ctx, true)
             PrayerEvent.SILENT_END -> silence(ctx, false)
         }

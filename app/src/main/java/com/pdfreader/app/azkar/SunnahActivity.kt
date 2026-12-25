@@ -24,7 +24,7 @@ import com.pdfreader.app.ui.base.L
 import java.time.LocalDate
 
 /**
- * The Daily Sunnah page: the twelve Rawatib rak'ahs of today (tick each group when you pray it) with the last seven days,
+ * The Daily Sunnah page: the Rawatib rak'ahs of today (tick each group when you pray it) with the last seven days,
  * the sunnah of the day, and every chapter of the book "1000 Sunnah a day and night" as a tile.
  */
 class SunnahActivity : BaseActivity() {
@@ -71,7 +71,7 @@ class SunnahActivity : BaseActivity() {
         // ── Rawatib: ring, text, week
         val top = PrayerUi.card(this, th, 16, 22f)
         val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
-        val r = AzkarRing(this, th).also { it.done = store.rakaat(today); it.total = 12 }
+        val r = AzkarRing(this, th).also { it.done = store.rakaat(today); it.total = store.goal(today) }
         ring = r
         line.addView(r, LinearLayout.LayoutParams(64 * d, 64 * d))
         val txt = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(14 * d, 0, 0, 0) }
@@ -92,7 +92,7 @@ class SunnahActivity : BaseActivity() {
         // the five groups
         val times = PrayerStore(this).today()
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
-        SunnahStore.RAWATIB.forEachIndexed { i, u ->
+        store.units(today).forEachIndexed { i, u ->
             if (i > 0) list.addView(PrayerUi.divider(this, th), LinearLayout.LayoutParams(-1, 1))
             list.addView(rawatibRow(u, PrayerUi.ar(times.clock(u.prayer))))
         }
@@ -134,15 +134,25 @@ class SunnahActivity : BaseActivity() {
     }
 
     private fun summaryText(): String {
-        val n = store.rakaat(LocalDate.now())
-        return if (n >= 12) L.t("All twelve rak'ahs done. May Allah accept.", "أتممت الركعات الاثنتي عشرة. تقبّل الله.")
-        else L.t("${num(n)} of 12 rak'ahs", "${num(n)} من ١٢ ركعة")
+        val today = LocalDate.now()
+        val n = store.rakaat(today); val goal = store.goal(today)
+        return when {
+            n >= goal && goal < 12 -> L.t("All the Rawatib of Friday done. May Allah accept.", "أتممت رواتب يوم الجمعة. تقبّل الله.")
+            n >= goal -> L.t("All twelve rak'ahs done. May Allah accept.", "أتممت الركعات الاثنتي عشرة. تقبّل الله.")
+            goal < 12 -> L.t("${num(n)} of $goal rak'ahs · Friday", "${num(n)} من ${num(goal)} ركعات · يوم الجمعة")
+            else -> L.t("${num(n)} of 12 rak'ahs", "${num(n)} من ١٢ ركعة")
+        }
     }
 
     private fun streakText(): String {
         val s = store.streak()
-        return if (s > 0) L.t("${num(s)} days in a row with all twelve", "${num(s)} أيام متتالية بالركعات الاثنتي عشرة")
-        else L.t("Pray the twelve rak'ahs to start a streak", "صلِّ الركعات الاثنتي عشرة لتبدأ سلسلة أيام")
+        return if (s > 0) when {
+            s == 1 -> L.t("1 day with all the Rawatib", "يوم واحد بكل الرواتب")
+            s == 2 -> L.t("2 days in a row with all the Rawatib", "يومان متتاليان بكل الرواتب")
+            s <= 10 -> L.t("$s days in a row with all the Rawatib", "${num(s)} أيام متتالية بكل الرواتب")
+            else -> L.t("$s days in a row with all the Rawatib", "${num(s)} يومًا متتاليًا بكل الرواتب")
+        }
+        else L.t("Pray all the Rawatib of the day to start a streak", "صلِّ رواتب اليوم كلها لتبدأ سلسلة أيام")
     }
 
     /** One group of Rawatib: a round check, its name and the time of the prayer it belongs to. Tap to tick. */
@@ -188,7 +198,7 @@ class SunnahActivity : BaseActivity() {
         weekHolder?.let { it.removeAllViews(); it.addView(weekRow(false)) }
     }
 
-    /** The last seven days: filled when all twelve rak'ahs were prayed, half filled when some were. */
+    /** The last seven days: filled when all the Rawatib of that day were prayed, half filled when some were. */
     private fun weekRow(animate: Boolean): View {
         val d = PrayerUi.dp(this, 1)
         val dots = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, 8 * d, 0, 0) }
@@ -200,7 +210,7 @@ class SunnahActivity : BaseActivity() {
             val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             val dot = View(this).apply {
                 background = when {
-                    n >= 12 -> accentFill(th.accent, 12f, this@SunnahActivity)
+                    store.full(day) -> accentFill(th.accent, 12f, this@SunnahActivity)
                     n > 0 -> rounded((th.accent and 0x00FFFFFF) or 0x66000000, 12f, this@SunnahActivity, th.accent, 1.2f)
                     else -> rounded(th.surface, 12f, this@SunnahActivity, (th.inkSoft and 0x00FFFFFF) or (if (i == 0) 0xAA000000.toInt() else 0x55000000), if (i == 0) 2f else 1.2f)
                 }

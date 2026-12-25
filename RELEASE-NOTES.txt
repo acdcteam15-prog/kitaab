@@ -1,9 +1,15 @@
-• ودجت السنن الرواتب بصف واحد ٤×١
-• وقت الضحى: عداد في الرئيسية وصفحة الصلاة وأدوات الشاشة، مع تنبيه
-• ودجت جديد للجمعة: تقدم سورة الكهف ووقت الخطبة
-• أدوات الشاشة بخط التطبيق وبالأرقام الإنجليزية
+• رئيسية جديدة: مواقيت اليوم على مسار الشمس، وحلقات تقدّم للأذكار والسنن والورد، وآية اليوم
+• سجّل السنة الراتبة من الرئيسية بضغطة واحدة عند وقتها
+• يوم الجمعة: لا أربع قبلها، وركعتان بعدها، والمجموع ٨ في الصفحة وأدوات الشاشة والتذكيرات
+• متابعة الإقامة بعد الأذان متوقفة افتراضيًا (تُفعَّل من إعدادات الصلاة)
+• تذكير السنة البعدية يأتي بعد الصلاة لا أثناءها
+• النسخ الاحتياطي يحفظ الأذكار والرواتب وإعدادات الصلاة
+• إصلاحات: بداية اليوم الجديد عند منتصف الليل، وعدم إعادة فتح الكتاب عند تغيير المظهر
 
-• Rawatib sunnah widgets are one row, 4×1
-• Duha time: countdown on Home, the prayer page and the prayer widgets, with a notification
-• New Friday widget: Al-Kahf progress and khutbah time
-• Widgets use the app's font and English numbers
+• New Home: the day's prayers on the path of the sun, progress rings for azkar, sunnah and wird, and an ayah of the day
+• Tick a Rawatib sunnah from Home with one tap when its time comes
+• Fridays: no 4 before, 2 after Jumu'ah, 8 in total on the page, the widgets and the reminders
+• The iqama follow-up after the adhan is off by default (turn it on in the prayer settings)
+• The reminder for the sunnah after a prayer comes after the prayer, not during it
+• Backup now keeps azkar, Rawatib and prayer settings
+• Fixes: the new day starts at midnight, and a book no longer reopens when the theme changes

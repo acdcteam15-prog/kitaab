@@ -11,7 +11,7 @@ import com.pdfreader.app.quran.showQuranSheet
 import com.pdfreader.app.ui.base.L
 
 /**
- * Reminders of the Sunnah page: one sunnah a day, the twelve Rawatib rak'ahs, and a reminder for each chapter
+ * Reminders of the Sunnah page: one sunnah a day, the Rawatib rak'ahs, and a reminder for each chapter
  * (every day, Monday to Friday or Fridays) at the time of day the book links it to.
  */
 internal object SunnahReminders {
@@ -38,8 +38,8 @@ internal object SunnahReminders {
                     sn.dailyMinute = h * 60 + mi; sn.dailyOn = true; ensureNotify(ctx); changed(); show(ctx, th, onChanged)
                 }, sn.dailyMinute / 60, sn.dailyMinute % 60, false).show()
             },
-            SheetItem(R.drawable.ic_q_mosque, L.t("Rawatib prayers (12 rak'ahs)", "السنن الرواتب (١٢ ركعة)"),
-                on(sn.rawatibOn) + L.t(" · after each prayer, only if not ticked yet", " · بعد كل صلاة، إن لم تسجّلها بعد")) {
+            SheetItem(R.drawable.ic_q_mosque, L.t("Rawatib prayers", "السنن الرواتب"),
+                on(sn.rawatibOn) + L.t(" · at each prayer, only if not ticked yet", " · مع كل صلاة، إن لم تسجّلها بعد")) {
                 sn.rawatibOn = !sn.rawatibOn; if (sn.rawatibOn) ensureNotify(ctx); changed(); show(ctx, th, onChanged)
             },
             SheetItem(R.drawable.ic_q_bell, L.t("Reminders for each chapter", "تذكير لكل باب"),

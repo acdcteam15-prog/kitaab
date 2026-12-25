@@ -162,7 +162,7 @@ class PrayerSettingsActivity : BaseActivity() {
             row(L.t("Match an official timetable", "مطابقة جدول رسمي"), L.t("Enter today's times from your timetable", "أدخل أوقات اليوم من جدولك")) { calibrate() },
             row(L.t("Adjust minutes per prayer", "تعديل دقائق كل وقت"), adjustSummary()) { chooseAdjust() },
             row(L.t("Iqama minutes", "دقائق الإقامة"), iqamaSummary()) { chooseIqama() },
-            row(L.t("Iqama countdown after the adhan", "عدّاد الإقامة بعد الأذان"), if (store.iqamaCountdown) L.t("On: shown only until the iqama", "مفعّل: يظهر حتى الإقامة فقط") else L.t("Off", "متوقف")) {
+            row(L.t("Iqama countdown after the adhan", "عدّاد الإقامة بعد الأذان"), if (store.iqamaCountdown) L.t("On: notification, Home, prayer page and widgets", "مفعّل: في الإشعار والرئيسية وصفحة الصلاة وأدوات الشاشة") else L.t("Off", "متوقف")) {
                 store.iqamaCountdown = !store.iqamaCountdown
                 store.iqamaHidden = 0L
                 changed()
@@ -201,7 +201,7 @@ class PrayerSettingsActivity : BaseActivity() {
             row(L.t("Khutbah time", "وقت الخطبة"), khutbahSummary()) { chooseKhutbah() },
             row(L.t("Surat Al-Kahf reminder", "تذكير سورة الكهف"), if (store.kahfMinute < 0) L.t("Off", "متوقف") else L.t("Fridays at ", "كل جمعة الساعة ") + PrayerUi.ar(PrayerCalc.clock(store.kahfMinute))) { chooseKahf() }
         ))
-        content.addView(PrayerUi.text(this, L.t("On Fridays the countdown after the adhan runs to the khutbah, and a phone set to go silent after Dhuhr stays silent until 30 minutes after the khutbah begins.", "يوم الجمعة يعدّ العدّاد بعد الأذان إلى الخطبة، وإذا كان كتم الهاتف بعد الظهر مفعّلًا فيبقى صامتًا حتى ٣٠ دقيقة بعد بدء الخطبة."), 12f, th.inkSoft).apply { setPadding(PrayerUi.dp(context, 6), PrayerUi.dp(context, 6), PrayerUi.dp(context, 6), 0) })
+        content.addView(PrayerUi.text(this, L.t("On Fridays the iqama countdown (when it is on) runs to the khutbah, and a phone set to go silent after Dhuhr stays silent until 30 minutes after the khutbah begins.", "يوم الجمعة يعدّ عدّاد الإقامة (إن كان مفعّلًا) إلى الخطبة، وإذا كان كتم الهاتف بعد الظهر مفعّلًا فيبقى صامتًا حتى ٣٠ دقيقة بعد بدء الخطبة."), 12f, th.inkSoft).apply { setPadding(PrayerUi.dp(context, 6), PrayerUi.dp(context, 6), PrayerUi.dp(context, 6), 0) })
 
         // ── Ramadan
         content.addView(PrayerUi.section(this, th, L.t("Ramadan", "رمضان")))

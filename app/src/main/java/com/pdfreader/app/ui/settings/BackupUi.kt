@@ -24,7 +24,7 @@ object BackupUi {
                        else L.t("No backup yet", "لا توجد نسخة احتياطية بعد")
         com.pdfreader.app.ui.base.SheetDialog.Builder(activity)
             .setTitle(L.t("Backup & restore", "النسخ الاحتياطي والاستعادة"))
-            .setMessage(L.t("$lastText\n\nBacks up progress, markers, finished books, bookmarks, highlights & notes, shelves and the Quran position to your Google Drive. ", "$lastText\n\nيحفظ التقدم والعلامات والكتب المنتهية والإشارات والتظليلات والملاحظات في Google Drive. ") +
+            .setMessage(L.t("$lastText\n\nBacks up progress, markers, finished books, bookmarks, highlights & notes, shelves, the Quran position, azkar, Rawatib and prayer settings to your Google Drive. ", "$lastText\n\nيحفظ التقدم والعلامات والكتب المنتهية والإشارات والتظليلات والملاحظات وموضع القرآن والأذكار والرواتب وإعدادات الصلاة في Google Drive. ") +
                 L.t("A backup is also made automatically every week.\n\nRestoring merges - it never overwrites newer reading.", "تُؤخذ نسخة احتياطية تلقائيًا كل أسبوع.\n\nالاستعادة تدمج ولا تستبدل قراءة أحدث."))
             .setPositiveButton(L.t("Back up now", "نسخ احتياطي الآن")) { _, _ ->
                 Toast.makeText(activity, L.t("Backing up...", "جارٍ النسخ الاحتياطي..."), Toast.LENGTH_SHORT).show()
@@ -69,6 +69,7 @@ object BackupUi {
             L.t("• ${pv.books} books with reading progress\n• ${pv.bookmarks} bookmarks\n• ${pv.highlights} highlights and notes\n• ${pv.shelves} shelf entries\n",
                 "• ${pv.books} كتبًا مع تقدم القراءة\n• ${pv.bookmarks} إشارات\n• ${pv.highlights} تظليلات وملاحظات\n• ${pv.shelves} عناصر في الأرفف\n") +
             (if (pv.hasQuran) L.t("• Quran position, marks and notes\n", "• موضع القرآن وعلاماته وملاحظاته\n") else "") +
+            (if (pv.hasWorship) L.t("• Azkar, Rawatib and prayer settings\n", "• الأذكار والرواتب وإعدادات الصلاة\n") else "") +
             (if (pv.device.isNotBlank()) L.t("\nFrom: ${pv.device}\n", "\nمن: ${pv.device}\n") else "") + "\n" +
             L.t("Anything newer on this phone is kept. Restored items will sync to your other device.", "يبقى كل ما هو أحدث على هذا الهاتف. تُزامَن العناصر المستعادة مع جهازك الآخر.")
         com.pdfreader.app.ui.base.SheetDialog.Builder(activity)
@@ -83,6 +84,7 @@ object BackupUi {
                                 .setMessage(L.t("Books: ${r.progress}\nBookmarks: ${r.bookmarks}\n", "الكتب: ${r.progress}\nالإشارات: ${r.bookmarks}\n") +
                                     L.t("Highlights & notes: ${r.highlights}\nShelves: ${r.categories}\n", "التظليلات والملاحظات: ${r.highlights}\nالأرفف: ${r.categories}\n") +
                                     (if (r.quran) L.t("Quran: updated\n", "القرآن: تم التحديث\n") else "") +
+                                    (if (r.worship > 0) L.t("Azkar, Rawatib and prayer: updated\n", "الأذكار والرواتب والصلاة: تم التحديث\n") else "") +
                                     L.t("\n(Items already up to date were left as they are.)", "\n(العناصر المحدّثة أصلًا تُركت كما هي.)"))
                                 .setPositiveButton("OK", null).show()
                         },

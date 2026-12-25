@@ -4,13 +4,17 @@ import android.content.Context
 import com.pdfreader.app.prayer.DayTimes
 import com.pdfreader.app.prayer.Prayer
 import com.pdfreader.app.prayer.PrayerEvent
+import com.pdfreader.app.prayer.PrayerStore
 import com.pdfreader.app.ui.base.L
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** One group of the twelve Rawatib rak'ahs: [prayer] and [offset] (minutes after its time) say when the reminder comes. */
-internal class RawatibUnit(val id: String, val ar: String, val en: String, val rakaat: Int, val prayer: Prayer, val offset: Int) {
+/**
+ * One group of Rawatib rak'ahs. The reminder comes [offset] minutes after the adhan of [prayer]; for a group prayed after the
+ * prayer ([after]) it is counted from the iqama (on Friday the khutbah), so it never comes while the prayer is still going on.
+ */
+internal class RawatibUnit(val id: String, val ar: String, val en: String, val rakaat: Int, val prayer: Prayer, val offset: Int, val after: Boolean = false) {
     val label: String get() = L.t(en, ar)
 }
 
@@ -30,11 +34,38 @@ internal class SunnahStore(ctx: Context) {
 
     init { prune() }
 
-    // ── Rawatib tracker (the twelve rak'ahs)
+    // ── Rawatib tracker: twelve rak'ahs, and eight on a Friday (nothing before Jumu'ah, two after it)
+    private val prayers by lazy { PrayerStore(app) }
+
+    /** The groups of [day]. On a Friday the four before Dhuhr are not there. */
+    fun units(day: LocalDate): List<RawatibUnit> = if (prayers.isFriday(day)) FRIDAY else RAWATIB
+    /** How many rak'ahs [day] has: 12, or 8 on a Friday. */
+    fun goal(day: LocalDate): Int = units(day).sumOf { it.rakaat }
     fun ticked(day: LocalDate, id: String): Boolean = sp.getBoolean("r_${day}_$id", false)
     fun setTicked(day: LocalDate, id: String, on: Boolean) { sp.edit().putBoolean("r_${day}_$id", on).apply() }
-    fun rakaat(day: LocalDate): Int = RAWATIB.filter { ticked(day, it.id) }.sumOf { it.rakaat }
-    fun full(day: LocalDate): Boolean = rakaat(day) >= 12
+    fun rakaat(day: LocalDate): Int = units(day).filter { ticked(day, it.id) }.sumOf { it.rakaat }
+    fun full(day: LocalDate): Boolean = rakaat(day) >= goal(day)
+
+    private fun reminderAt(u: RawatibUnit, day: DayTimes): Long =
+        day.millis(u.prayer) + ((if (u.after) prayers.wait(day, u.prayer) else 0) + u.offset) * MIN
+
+    /** The group to pray around [now] that is not ticked yet: before the prayer from its adhan to its iqama, after it until the next prayer. */
+    fun due(now: Long = System.currentTimeMillis()): RawatibUnit? {
+        val date = LocalDate.now()
+        val day = prayers.today()
+        if (day.date != date) return null
+        return units(date).lastOrNull { u ->
+            val adhan = day.millis(u.prayer)
+            val from = if (u.after) reminderAt(u, day) else adhan
+            val to = when {
+                !u.after -> adhan + prayers.wait(day, u.prayer).coerceAtLeast(20) * MIN
+                u.prayer == Prayer.DHUHR -> day.millis(Prayer.ASR)
+                u.prayer == Prayer.MAGHRIB -> day.millis(Prayer.ISHA)
+                else -> Long.MAX_VALUE
+            }
+            now in from until to && !ticked(date, u.id)
+        }
+    }
 
     /** Ticks older than two months are dropped (checked once a day). */
     private fun prune() {
@@ -46,7 +77,7 @@ internal class SunnahStore(ctx: Context) {
         e.putString("pruned", stamp).apply()
     }
 
-    /** Days in a row with all twelve rak'ahs (up to today, or yesterday while today is not finished). */
+    /** Days in a row with all the Rawatib of the day (up to today, or yesterday while today is not finished). */
     fun streak(): Int {
         var d = LocalDate.now()
         if (!full(d)) d = d.minusDays(1)
@@ -93,7 +124,7 @@ internal class SunnahStore(ctx: Context) {
     fun addEvents(date: LocalDate, day: DayTimes, zone: ZoneId, out: MutableList<PrayerEvent>) {
         val start = date.atStartOfDay(zone).toInstant().toEpochMilli()
         if (dailyOn) out += PrayerEvent(PrayerEvent.SUNNAH_DAY, Prayer.DHUHR, start + dailyMinute * MIN)
-        if (rawatibOn) for (u in RAWATIB) out += PrayerEvent(PrayerEvent.RAWATIB, u.prayer, day.millis(u.prayer) + u.offset * MIN, u.id)
+        if (rawatibOn) for (u in units(date)) out += PrayerEvent(PrayerEvent.RAWATIB, u.prayer, reminderAt(u, day), u.id)
         for (s in remindable()) {
             val mode = chMode(s.id)
             if (mode == 0 || !matches(mode, date)) continue
@@ -141,10 +172,19 @@ internal class SunnahStore(ctx: Context) {
         val RAWATIB = listOf(
             RawatibUnit("fajr2", "ركعتان قبل الفجر", "2 rak'ahs before Fajr", 2, Prayer.FAJR, 5),
             RawatibUnit("dhuhr4", "٤ ركعات قبل الظهر", "4 rak'ahs before Dhuhr", 4, Prayer.DHUHR, 3),
-            RawatibUnit("dhuhr2", "ركعتان بعد الظهر", "2 rak'ahs after Dhuhr", 2, Prayer.DHUHR, 25),
-            RawatibUnit("maghrib2", "ركعتان بعد المغرب", "2 rak'ahs after Maghrib", 2, Prayer.MAGHRIB, 10),
-            RawatibUnit("isha2", "ركعتان بعد العشاء", "2 rak'ahs after Isha", 2, Prayer.ISHA, 10)
+            RawatibUnit("dhuhr2", "ركعتان بعد الظهر", "2 rak'ahs after Dhuhr", 2, Prayer.DHUHR, 12, after = true),
+            RawatibUnit("maghrib2", "ركعتان بعد المغرب", "2 rak'ahs after Maghrib", 2, Prayer.MAGHRIB, 12, after = true),
+            RawatibUnit("isha2", "ركعتان بعد العشاء", "2 rak'ahs after Isha", 2, Prayer.ISHA, 12, after = true)
         )
+
+        /** Friday: no Rawatib before Jumu'ah, two after it (the same tick as the two after Dhuhr). */
+        val FRIDAY = RAWATIB.mapNotNull { u ->
+            when (u.id) {
+                "dhuhr4" -> null
+                "dhuhr2" -> RawatibUnit("dhuhr2", "ركعتان بعد الجمعة", "2 rak'ahs after Jumu'ah", 2, Prayer.DHUHR, 32, after = true)
+                else -> u
+            }
+        }
 
         /** Chapters that have no reminder of their own (a closing page, reference lists, a prayer for when it is needed). */
         val NO_REMINDER = setOf("s_khatima", "s_ruqya", "s_istikhara")
@@ -160,7 +200,7 @@ internal class SunnahStore(ctx: Context) {
             "s_niyya" to at(8, 0), "s_time" to at(12, 0),
             "s_adhan" to p(Prayer.DHUHR, -3), "s_iqama" to p(Prayer.DHUHR, 0), "s_sutra" to p(Prayer.DHUHR, 2), "s_sutra2" to p(Prayer.DHUHR, 3),
             "s_salah_f" to p(Prayer.DHUHR, 4), "s_salah_q" to p(Prayer.DHUHR, 5), "s_ruku" to p(Prayer.DHUHR, 6), "s_sujud" to p(Prayer.DHUHR, 7),
-            "s_after_salah" to p(Prayer.DHUHR, 12), "s_nawafil" to p(Prayer.DHUHR, 30), "s_people" to p(Prayer.DHUHR, 45),
+            "s_after_salah" to p(Prayer.DHUHR, 28), "s_nawafil" to p(Prayer.DHUHR, 30), "s_people" to p(Prayer.DHUHR, 45),
             "s_food" to p(Prayer.DHUHR, 60), "s_drink" to p(Prayer.DHUHR, 62), "s_home_nawafil" to p(Prayer.DHUHR, 90),
             "s_majlis" to p(Prayer.ASR, 5), "s_dhikr" to p(Prayer.ASR, 15), "s_nima" to p(Prayer.MAGHRIB, -20), "s_khatm" to p(Prayer.MAGHRIB, 15),
             "s_witr" to p(Prayer.ISHA, 60), "s_sleep" to at(22, 15), "s_qiyam" to at(3, 30),

@@ -25,7 +25,8 @@ import java.util.Locale
 
 /**
  * Full backup of everything that isn't a PDF: reading progress, pins, finished records,
- * bookmarks, highlights & notes, shelves (categories), goal and streaks, and the Quran position, marks, notes and wird.
+ * bookmarks, highlights & notes, shelves (categories), goal and streaks, the Quran position, marks, notes and wird,
+ * and the azkar, Rawatib and prayer settings (see WorshipBackup).
  *
  * • Stored on Drive as kitaab_backup_<owner>_<date>.json; the newest [KEEP] are kept.
  * • Restore MERGES using the same rules as sync (SyncMerge): an old backup can never
@@ -38,8 +39,8 @@ class BackupManager(private val context: Context) {
     private val prefs = PreferenceManager(context)
 
     data class BackupInfo(val fileId: String, val name: String, val time: Long, val sizeBytes: Long)
-    data class RestoreResult(val progress: Int, val bookmarks: Int, val highlights: Int, val categories: Int, val quran: Boolean = false)
-    data class Preview(val createdAt: Long, val device: String, val books: Int, val bookmarks: Int, val highlights: Int, val shelves: Int, val hasQuran: Boolean)
+    data class RestoreResult(val progress: Int, val bookmarks: Int, val highlights: Int, val categories: Int, val quran: Boolean = false, val worship: Int = 0)
+    data class Preview(val createdAt: Long, val device: String, val books: Int, val bookmarks: Int, val highlights: Int, val shelves: Int, val hasQuran: Boolean, val hasWorship: Boolean = false)
 
     /** What a backup holds, shown before the person confirms a restore. */
     suspend fun preview(fileId: String): Result<Preview> = withContext(Dispatchers.IO) {
@@ -54,7 +55,7 @@ class BackupManager(private val context: Context) {
             }
             Preview(root.optLong("createdAt"), root.optString("device"), live(root.optJSONArray("progress")),
                 live(root.optJSONArray("bookmarks"), "isDeleted"), live(root.optJSONArray("highlights"), "isDeleted"),
-                live(root.optJSONArray("categories")), root.has("quranState"))
+                live(root.optJSONArray("categories")), root.has("quranState"), root.has("worship"))
         }
     }
 
@@ -109,6 +110,7 @@ class BackupManager(private val context: Context) {
                 put(JSONObject().put("bookId", c.bookId).put("category", c.category).put("lastRead", c.lastReadTimestamp))
             } })
             put("quranState", QuranStore.get(context).toJson())
+            put("worship", WorshipBackup.export(context))
             put("prefs", JSONObject()
                 .put("dailyPageGoal", prefs.dailyPageGoal)
                 .put("bestStreak", maxOf(prefs.bestStreak, prefs.readingStreakDays)))
@@ -185,7 +187,9 @@ class BackupManager(private val context: Context) {
             root.optString("quranState").takeIf { it.isNotEmpty() }?.let { js ->
                 QuranStore.get(context).parse(js)?.let { q = QuranStore.get(context).mergeRemote(it) }
             }
-            RestoreResult(p, b, h, c, q)
+            val w = root.optJSONObject("worship")?.let { WorshipBackup.restore(context, it) } ?: 0
+            if (w > 0) runCatching { com.pdfreader.app.prayer.PrayerScheduler.schedule(context) }      // restored reminders, and the widgets
+            RestoreResult(p, b, h, c, q, w)
         }
     }
 

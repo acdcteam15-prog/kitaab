@@ -53,7 +53,7 @@ object Motion {
         }
         activity.findViewById<RecyclerView>(R.id.rvBooks)?.let { pressChildren(it) }
         activity.findViewById<View>(R.id.cardContinueReading)?.let { press(it) }
-        for (id in intArrayOf(R.id.cardToday, R.id.cardNow, R.id.cardQuran)) activity.findViewById<View>(id)?.let { press(it) }
+        for (id in intArrayOf(R.id.cardToday, R.id.cardNow, R.id.cardDuha, R.id.cardFriday, R.id.cardAyah, R.id.cardQuran)) activity.findViewById<View>(id)?.let { press(it) }
         // Home tiles: pop in one after the other, and shrink a little while pressed
         var tileOrder = 0
         for (id in intArrayOf(R.id.tileAzkar, R.id.tileSunnah, R.id.tileDuaa)) {

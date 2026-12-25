@@ -1,4 +1,4 @@
-# Booky — system and handover (version 1.54.0)
+# Booky — system and handover (version 1.55.0)
 
 Read this first when you start a new session on Booky. It says what the app is, how it is built and shipped, how the code is laid out,
 what Bader wants, the traps already hit, and what is open.
@@ -30,7 +30,7 @@ tafsir, widgets and a read-aloud mode for scanned Arabic books. One user, Arabic
 
 | Package | What it holds |
 |---|---|
-| `ui/home` | `HomeActivity` (greeting + gear, Today card, Continue reading, four tiles), `LibraryActivity` (books grid, shelves, search, sort, reading summary) |
+| `ui/home` | `HomeActivity` (greeting + gear, prayer card with the sun path, Now cards, day tiles with rings, Continue, ayah of the day), `LibraryActivity` (books grid, shelves, search, sort, reading summary) |
 | `ui/reader` | PDF reader (`ReaderActivity`), highlights, bookmarks, crop, page turn, brightness |
 | `ui/settings` | `SettingsActivity` (built in code: groups, icons, search), `BackupUi`, `StorageUi` |
 | `ui/notes` | `NotesActivity`: all highlights, notes, bookmarks; open at page; share as text |
@@ -136,6 +136,8 @@ Expect compile errors on the first build; ask Bader for `build-error.txt` and fi
 
 1.54.0 (Duha in `prayer/Duha`; `FridayWidget` + `KahfProgress`; widget texts are ImageViews drawn by `widget/WidgetText`: add a size there for every new id, colour with `WidgetText.ink`, never setTextViewText; Bader wants English numbers in widgets, Arabic digits stay inside the app; both Rawatib widgets are 4x1).
 
+1.55.0 (Rawatib of a day = `SunnahStore.units(day)`/`goal(day)`, never the number 12: Friday has 8, nothing before Jumu'ah, two after; `SunnahStore.due` = the group to pray now; iqama follow-up off by default, screens ask `PrayerCountdown.waiting`, not `iqamaNow`; Home: `DayPathView`, `RingChip`, sections Now / Your day / Continue; `WorshipBackup` lists the preference files to back up, add new ones there; scheduler kind NEW_DAY=18 redraws the widgets at midnight).
+
 ## 8b. Daily Sunnah and Share (1.25 to 1.27)
 
 - Book "1000 Sunnah a day and night" = 44 chapters, 299 cards: `tools/sunnah_data1..6.py` (text, typed from the print) → `python3 tools/make_json.py` (run normally, not with `-I`) → `assets/azkar/s_<id>.json`. Verses are the app's mushaf text (checked, "bad verses []").
@@ -165,7 +167,6 @@ Quran and azkar
 
 Polish
 - Shared-element animation from the book cover to the reader; haptic tick on page change option.
-- Backup the azkar counters and favourites in the weekly backup.
 - Optional Arabic-Indic digits everywhere (one setting).
 
 ## 9. Open and planned

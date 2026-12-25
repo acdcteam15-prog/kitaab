@@ -63,17 +63,17 @@ class PrayerStore(ctx: Context) {
     var lockCountdown: Boolean
         get() = sp.getBoolean("lock_countdown", false)
         set(v) = sp.edit().putBoolean("lock_countdown", v).apply()
-    /** After the call to prayer, a silent countdown to the iqama that removes itself at the iqama (on by default). */
+    /** After the call to prayer, a silent countdown to the iqama that removes itself at the iqama (off by default). Home, the prayer page and the widgets follow it too. */
     var iqamaCountdown: Boolean
-        get() = sp.getBoolean("iqama_countdown", true)
+        get() = sp.getBoolean("iqama_countdown", false)
         set(v) = sp.edit().putBoolean("iqama_countdown", v).apply()
     /** Look of that countdown: [IQAMA_CARD] our own card with big digits (default), [IQAMA_LIVE] the system's live update. */
     var iqamaStyle: Int
         get() = sp.getInt("iqama_style", IQAMA_CARD)
         set(v) = sp.edit().putInt("iqama_style", v).apply()
-    /** At the iqama: a soft vibration and "Iqama now" for five minutes (on by default). */
+    /** At the iqama: a soft vibration and "Iqama now" for five minutes (off by default). */
     var iqamaAlert: Boolean
-        get() = sp.getBoolean("iqama_alert", true)
+        get() = sp.getBoolean("iqama_alert", false)
         set(v) = sp.edit().putBoolean("iqama_alert", v).apply()
     /** "moment|channel": the countdown card of that iqama was itself the prayer alert, on that channel (see PrayerCountdown.iqama). */
     var iqamaAlertChannel: String

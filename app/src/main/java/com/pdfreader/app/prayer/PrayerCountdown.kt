@@ -119,7 +119,7 @@ object PrayerCountdown {
         return null
     }
 
-    /** For the widgets: the running wait, or null when the iqama countdown is turned off. */
+    /** For the widgets, Home and the prayer page: the running wait, or null when the iqama countdown is turned off. */
     fun waiting(st: PrayerStore, now: Long): Iqama? = if (st.iqamaCountdown) iqamaNow(st, now) else null
 
     /** "17:22" (or "1:05:09"), in the digits of the app language. */

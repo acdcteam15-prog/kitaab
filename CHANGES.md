@@ -1,3 +1,12 @@
+# Booky 1.55.0 — new Home, Friday Rawatib, iqama follow-up off, worship backup
+
+- **Friday.** `SunnahStore.units(day)` / `goal(day)`: on a Friday (Friday mode on) the four before Dhuhr are gone and the two after are "after Jumu'ah"; the goal is 8. Page, Home, both widgets (four pills), reminders, streak and week dots all read it. The book's own card text is unchanged.
+- **Iqama follow-up.** `iqamaCountdown` and `iqamaAlert` are off by default. Home, the prayer page and its rows now follow the setting too (`PrayerCountdown.waiting`). A phone where the switch was changed by hand keeps its choice.
+- **Home.** `DayPathView` (five prayers on the sun's path, sun or moon where the day is), `RingChip` (progress ring round an icon), headings Now / Your day / Continue, cards `cardRawatib` (`SunnahStore.due`, tick from Home), `cardFriday` (Al-Kahf, Thursday 18:00 to the end of Friday), `cardAyah`.
+- **Backup.** `WorshipBackup`: azkar, azkar reminders, Rawatib, Al-Kahf and prayer preferences. Restore only adds.
+- **Fixed.** Reminders for the sunnah after a prayer came during it (Maghrib + 10 min) or before it (Isha + 10 min), and on Friday around the khutbah: now 12 min after the iqama, 32 after the khutbah. Widgets kept yesterday's ticks after midnight (event NEW_DAY). A book opened from a widget opened again after a theme change or rotation; a book not on the phone now says so. The prayer page stayed on yesterday after midnight. The English greeting had an Arabic comma.
+- Checked: type check against the Android 15 API for changes (AndroidX libraries not available), and the Friday, reminder and backup logic was run. No Android build here.
+
 # Booky 1.54.0 — 4×1 Sunnah widget, Duha, Friday widget, widget font
 
 - **Sunnah widgets.** Both are 4×1 now. A widget already on the home screen keeps its old size until it is resized or added again.

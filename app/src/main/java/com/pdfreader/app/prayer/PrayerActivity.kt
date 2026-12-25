@@ -38,6 +38,8 @@ class PrayerActivity : BaseActivity() {
     private lateinit var th: QTheme
     private lateinit var store: PrayerStore
     private var day: LocalDate = LocalDate.now()
+    /** The table shows today, and follows it past midnight; false after the arrows moved to another day. */
+    private var onToday = true
     private val handler = Handler(Looper.getMainLooper())
 
     private lateinit var placeTv: TextView
@@ -138,14 +140,14 @@ class PrayerActivity : BaseActivity() {
             minWidth = PrayerUi.dp(ctx, 48); minHeight = PrayerUi.dp(ctx, 48); setOnClickListener { onClick() }
         }
         val dateRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
-        dateRow.addView(arrow("›", L.t("Previous day", "اليوم السابق")) { day = day.minusDays(1); refresh() })
+        dateRow.addView(arrow("›", L.t("Previous day", "اليوم السابق")) { show(day.minusDays(1)) })
         val mid = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         hijriTv = PrayerUi.text(ctx, "", 16f, th.ink, true).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }
         gregTv = PrayerUi.text(ctx, "", 13f, th.inkSoft).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }
         mid.addView(hijriTv); mid.addView(gregTv)
-        mid.setOnClickListener { day = LocalDate.now(store.setup().zone); refresh() }
+        mid.setOnClickListener { show(LocalDate.now(store.setup().zone)) }
         dateRow.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        dateRow.addView(arrow("‹", L.t("Next day", "اليوم التالي")) { day = day.plusDays(1); refresh() })
+        dateRow.addView(arrow("‹", L.t("Next day", "اليوم التالي")) { show(day.plusDays(1)) })
         body.addView(dateRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = PrayerUi.dp(ctx, 8); bottomMargin = PrayerUi.dp(ctx, 4) })
 
         rows = PrayerUi.card(ctx, th, 6, 22f)
@@ -158,9 +160,12 @@ class PrayerActivity : BaseActivity() {
         setContentView(root)
     }
 
+    private fun show(d: LocalDate) { day = d; onToday = d == LocalDate.now(store.setup().zone); refresh() }
+
     private fun refresh() {
         val s = store.setup()
         val today = LocalDate.now(s.zone)
+        if (onToday) day = today
         val times = PrayerCalc.day(day, s)
         val tomorrow = PrayerCalc.day(day.plusDays(1), s)
         placeTv.text = "📍 ${store.placeLabel}"
@@ -186,7 +191,7 @@ class PrayerActivity : BaseActivity() {
             val gap = store.wait(times, p)
             if (gap > 0) {
                 val word = if (p == Prayer.DHUHR && store.isFriday(day)) L.t("Khutbah ", "الخطبة ") else L.t("Iqama ", "الإقامة ")
-                val waiting = day == today && now >= times.millis(p) && now < times.millis(p) + gap * 60_000L
+                val waiting = store.iqamaCountdown && day == today && now >= times.millis(p) && now < times.millis(p) + gap * 60_000L
                 names.addView(PrayerUi.text(this, word + PrayerUi.ar(PrayerCalc.clock((times.minute(p) + gap) % 1440)), 12f, if (waiting) th.accent else th.inkSoft, waiting))
                 if (waiting) r.alpha = 1f
             }
@@ -215,13 +220,14 @@ class PrayerActivity : BaseActivity() {
         val s = store.setup()
         val now = System.currentTimeMillis()
         val today = PrayerCalc.day(LocalDate.now(s.zone), s)
+        if (onToday && day != today.date) { refresh(); return }      // midnight passed with the page open
         val (p, at) = PrayerWidget.next(this, now)
         updateRamadan(s, now)
         val duha = Duha.next(store, now)
         duhaTitle.text = if (duha.running) L.t("Duha time now · ends in", "وقت الضحى الآن · ينتهي بعد") else L.t("Duha starts in", "يبدأ وقت الضحى بعد")
         duhaLeft.text = PrayerCountdown.digits(duha.target - now)
         duhaTimes.text = PrayerUi.ar(L.t("From ${duha.window.startClock} to ${duha.window.endClock}", "من ${duha.window.startClock} إلى ${duha.window.endClock}"))
-        val iq = PrayerCountdown.iqamaNow(store, now)
+        val iq = PrayerCountdown.waiting(store, now)
         // a prayer or an iqama has just come: the marked row moves on too
         val wait = (iq?.prayer?.name ?: "") + p.name
         if (shownWait != null && shownWait != wait) { shownWait = wait; refresh(); return }
@@ -283,7 +289,7 @@ class PrayerActivity : BaseActivity() {
         store.autoLocate = false
         store.place(c)
         store.methodId = c.method
-        day = LocalDate.now(store.setup().zone)
+        onToday = true
         changed()
     }
 
@@ -294,7 +300,7 @@ class PrayerActivity : BaseActivity() {
             if (loc == null) { if (!quiet) Toast.makeText(this, L.t("Could not find your location. Turn on GPS or choose a city", "تعذّر تحديد الموقع، فعّل GPS أو اختر مدينة"), Toast.LENGTH_LONG).show(); return@locate }
             PrayerLocation.apply(this, loc)
             store.autoLocate = true
-            day = LocalDate.now(store.setup().zone)
+            onToday = true
             changed()
         }
     }

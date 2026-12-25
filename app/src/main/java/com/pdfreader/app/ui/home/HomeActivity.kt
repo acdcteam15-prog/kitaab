@@ -115,8 +115,11 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         supportActionBar?.title = ""
         setupHeader()
         setupTiles()
-        pendingOpenLast = intent.getBooleanExtra(EXTRA_OPEN_LAST, false)
-        pendingOpenBookId = intent.getStringExtra(EXTRA_OPEN_BOOK_ID)
+        // only on a fresh open: when the screen is rebuilt (rotation, another theme) the same intent must not open the book again
+        if (savedInstanceState == null) {
+            pendingOpenLast = intent.getBooleanExtra(EXTRA_OPEN_LAST, false)
+            pendingOpenBookId = intent.getStringExtra(EXTRA_OPEN_BOOK_ID)
+        }
         setupSwipeRefresh()
         setupContinueReading()
         applyAutoNightMode()
@@ -159,8 +162,6 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         }
     }
 
-    // ── Streak banner ─────────────────────────────────────────────────────────
-    /** Quran card at the top of the library: where you stopped and today's khatma wird. */
     // ── Prayer card: next prayer with a live countdown ──────────────────────────
     private val prayerHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
@@ -182,12 +183,13 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         }
     }
 
-    /** The prayer card, every second: the next prayer, or the iqama (on Friday the khutbah) in the minutes after an adhan. */
+    /** The prayer card, every second: the next prayer, or (when the iqama countdown is on) the iqama, on Friday the khutbah, after an adhan. */
     private fun updatePrayerCard() {
         val ar = com.pdfreader.app.prayer.PrayerUi::ar
         val st = com.pdfreader.app.prayer.PrayerStore(this)
         val now = System.currentTimeMillis()
-        val iq = com.pdfreader.app.prayer.PrayerCountdown.iqamaNow(st, now)
+        val iq = com.pdfreader.app.prayer.PrayerCountdown.waiting(st, now)
+        binding.pbToday.visibility = if (iq == null) View.GONE else View.VISIBLE
         if (iq != null) {
             binding.tvTodayLabel.text = if (iq.soon(now)) L.t("Get ready for the prayer", "استعد للصلاة") else L.t("${iq.word} in", "${iq.word} بعد")
             binding.tvTodayTitle.text = iq.name
@@ -203,20 +205,107 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
             val shown = if (today.millis(com.pdfreader.app.prayer.Prayer.ISHA) <= now) com.pdfreader.app.prayer.PrayerCalc.day(date.plusDays(1), s) else today
             val iftar = p == com.pdfreader.app.prayer.Prayer.MAGHRIB && st.ramadanActive(date)
             binding.tvTodayLabel.text = L.t("Next", "القادمة")
+            val friday = p == com.pdfreader.app.prayer.Prayer.DHUHR && st.isFriday(shown.date)
             binding.tvTodayTitle.text = if (iftar) L.t("Iftar", "الإفطار") else st.name(p, shown.date)
             binding.tvTodayBig.text = com.pdfreader.app.prayer.PrayerCountdown.digits(at - now)
-            binding.tvTodaySub.text = ar(shown.clock(p)) + "  ·  " + st.placeLabel
-            // how far between the previous time and the next one
-            val prev = com.pdfreader.app.prayer.Prayer.values().map { today.millis(it) }.filter { it <= now }.maxOrNull()
-                ?: com.pdfreader.app.prayer.PrayerCalc.day(date.minusDays(1), s).millis(com.pdfreader.app.prayer.Prayer.ISHA)
-            binding.pbToday.setProgressCompat(((now - prev) * 100 / (at - prev).coerceAtLeast(1L)).toInt().coerceIn(0, 100), true)
+            binding.tvTodaySub.text = ar(shown.clock(p)) + "  ·  " +
+                (if (friday) st.khutbah()?.let { L.t("Khutbah ", "الخطبة ") + ar(com.pdfreader.app.prayer.PrayerCalc.clock(it)) + "  ·  " } ?: "" else "") + st.placeLabel
         }
+        updateDayPath(st, iq?.prayer, now)
         updateDuhaCard(st, now)
-        updateNowCard(if (iq != null) "s_adhan" else {
+        // the azkar of the adhan are offered in the first quarter of an hour after it
+        val called = com.pdfreader.app.prayer.PrayerCountdown.iqamaNow(st, now)
+        updateNowCard(if (called != null && now - called.adhanAt < 15 * 60_000L) "s_adhan" else {
             val h = java.time.LocalTime.now().hour
             when { h in 3..10 -> "morning"; h in 15..20 -> "evening"; h >= 21 || h < 3 -> "sleep"; else -> "" }
         }, false)
+        val some = listOf(binding.cardRawatib, binding.cardDuha, binding.cardNow, binding.cardFriday).any { it.visibility == View.VISIBLE }
+        binding.tvSecNow.visibility = if (some) View.VISIBLE else View.GONE
     }
+
+    private var pathMinute = -1L
+
+    /** Once a minute, or when the marked prayer changes: the five prayers on the path of the sun, and the Rawatib to pray now. */
+    private fun updateDayPath(st: com.pdfreader.app.prayer.PrayerStore, waitingFor: com.pdfreader.app.prayer.Prayer?, now: Long) {
+        val key = now / 60_000L * 10 + (waitingFor?.ordinal ?: 9)
+        if (key == pathMinute) return
+        pathMinute = key
+        updateRawatibCard(now)
+        val five = com.pdfreader.app.prayer.Prayer.values().filter { it.isPrayer }
+        val s = st.setup()
+        val date = java.time.LocalDate.now(s.zone)
+        val today = com.pdfreader.app.prayer.PrayerCalc.day(date, s)
+        // after Isha the card shows tomorrow, unless the iqama of Isha is still awaited
+        val over = waitingFor == null && today.millis(com.pdfreader.app.prayer.Prayer.ISHA) <= now
+        val day = if (over) com.pdfreader.app.prayer.PrayerCalc.day(date.plusDays(1), s) else today
+        val times = LongArray(five.size) { day.millis(five[it]) }
+        val marked = if (waitingFor != null) five.indexOf(waitingFor) else times.indexOfFirst { it > now }
+        val night = now < today.millis(com.pdfreader.app.prayer.Prayer.SUNRISE) || now >= today.millis(com.pdfreader.app.prayer.Prayer.MAGHRIB)
+        binding.dayPath.set(five.map { st.name(it, day.date) }, five.map { com.pdfreader.app.prayer.PrayerUi.ar(day.clock(it)) }, times, marked, night, now)
+    }
+
+    private var rawatibShown: String? = null
+
+    /** The Rawatib that fit this moment and are not ticked yet, with a button to tick them without leaving Home. */
+    private fun updateRawatibCard(now: Long) {
+        val sn = com.pdfreader.app.azkar.SunnahStore(this)
+        val unit = sn.due(now)
+        binding.cardRawatib.visibility = if (unit == null) View.GONE else View.VISIBLE
+        if (unit?.id == rawatibShown) return
+        rawatibShown = unit?.id
+        if (unit == null) return
+        val today = java.time.LocalDate.now()
+        binding.tvRawatibTitle.text = unit.label
+        binding.tvRawatibSub.text = L.t("${sn.rakaat(today)} of ${sn.goal(today)} rak'ahs today", "${sn.rakaat(today)} من ${sn.goal(today)} ${if (sn.goal(today) <= 10) "ركعات" else "ركعة"} اليوم")
+        binding.btnRawatib.setOnClickListener {
+            it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+            sn.setTicked(today, unit.id, true)
+            // its reminder, if it is still in the notification shade, has done its work
+            androidx.core.app.NotificationManagerCompat.from(this).cancel(7390 + com.pdfreader.app.azkar.SunnahStore.RAWATIB.indexOfFirst { u -> u.id == unit.id })
+            com.pdfreader.app.widget.SunnahWidget.refresh(this)
+            rawatibShown = null
+            updateRawatibCard(System.currentTimeMillis())
+            updateSunnahCard()
+        }
+    }
+
+    /** From Thursday evening to the end of Friday: Surat Al-Kahf, continued where the reading stopped. */
+    private fun updateFridayCard() {
+        val kahf = com.pdfreader.app.quran.KahfProgress
+        val show = kahf.counting()
+        binding.cardFriday.visibility = if (show) View.VISIBLE else View.GONE
+        if (!show) return
+        val read = kahf.ayatRead(this); val done = kahf.done(this)
+        binding.tvFridayTitle.text = L.t("Surat Al-Kahf", "سورة الكهف")
+        binding.tvFridaySub.text = if (done) L.t("Read ✓ · send salawat on the Prophet ﷺ", "تمت القراءة ✓ · أكثر من الصلاة على النبي ﷺ")
+            else if (read == 0) L.t("Sunnah of Friday: start reading", "من سنن الجمعة، ابدأ القراءة")
+            else L.t("$read of ${kahf.COUNT} ayat", "$read من ${kahf.COUNT} آية")
+        chip(binding.ivFriday, read.toFloat() / kahf.COUNT)
+        binding.cardFriday.setOnClickListener { com.pdfreader.app.quran.QuranReaderActivity.open(this, kahf.resumeAt(this)) }
+    }
+
+    /** One ayah a day in the Quran font (the same as the widget's); a tap opens its tafsir. */
+    private fun updateAyahCard() {
+        val ctx = this
+        lifecycleScope.launch {
+            val (g, ayah, ref) = withContext(Dispatchers.IO) {
+                val g = com.pdfreader.app.widget.AyahWidget.todayG(ctx)
+                val idx = com.pdfreader.app.quran.QuranData.index(ctx)
+                Triple(g, com.pdfreader.app.quran.QuranFonts.fix(ctx, com.pdfreader.app.quran.QuranData.ayah(ctx, g)) + " " + com.pdfreader.app.quran.QuranFonts.endMark(ctx, idx.ayahOf(g)),
+                    L.t("Surah ${idx.surahOf(g).name}", "سورة ${idx.surahOf(g).name}"))
+            }
+            binding.tvAyah.typeface = com.pdfreader.app.quran.QuranFonts.load(ctx)
+            binding.tvAyah.text = com.pdfreader.app.quran.QuranFonts.marks(ctx, ayah)
+            binding.tvAyahRef.text = ref
+            binding.cardAyah.setOnClickListener {
+                startActivity(Intent(ctx, com.pdfreader.app.tafsir.TafsirActivity::class.java).putExtra(com.pdfreader.app.tafsir.TafsirActivity.EXTRA_G, g))
+            }
+        }
+    }
+
+    /** The ring round an icon: how much of today's part is done. */
+    private fun chip(v: android.widget.ImageView, part: Float) =
+        RingChip.set(v, part, themeColor(R.attr.kSurfaceVariant), themeColor(R.attr.kProgressTrack), themeColor(R.attr.kAccent))
 
     /** Between sunrise and the end of Duha: the time left to its start or end. */
     private fun updateDuhaCard(st: com.pdfreader.app.prayer.PrayerStore, now: Long) {
@@ -228,11 +317,13 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         binding.tvDuhaLeft.text = com.pdfreader.app.prayer.PrayerCountdown.digits(d.target - now)
     }
 
-    /** Sunnah tile: how many of the twelve Rawatib rak'ahs were prayed today. */
+    /** Sunnah tile: how many of today's Rawatib rak'ahs were prayed (twelve, eight on Friday). */
     private fun updateSunnahCard() {
-        val n = com.pdfreader.app.azkar.SunnahStore(this).rakaat(java.time.LocalDate.now())
-        val ar = com.pdfreader.app.quran.QuranIndex::toArabicDigits
-        binding.tvSunnahSub.text = L.t("Rawatib: $n of 12", "الرواتب: ${ar(n)} من ١٢")
+        val sn = com.pdfreader.app.azkar.SunnahStore(this)
+        val today = java.time.LocalDate.now()
+        val n = sn.rakaat(today); val goal = sn.goal(today)
+        binding.tvSunnahSub.text = L.t("Rawatib: $n of $goal", "الرواتب: $n من $goal")
+        chip(binding.ivSunnah, n.toFloat() / goal)
     }
 
     /** Azkar card: today's progress over the three daily azkar and a button for the ones that fit the time of day. */
@@ -242,6 +333,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val ar = com.pdfreader.app.quran.QuranIndex::toArabicDigits
         binding.tvAzkarTitle.text = L.t("Azkar", "الأذكار")
         binding.tvAzkarCount.text = L.t("$done of $total today", "${ar(done)} من ${ar(total)} اليوم")
+        chip(binding.ivAzkar, if (total == 0) 0f else done.toFloat() / total)
         binding.tileAzkar.setOnClickListener { com.pdfreader.app.azkar.AzkarActivity.open(ctx) }
     }
 
@@ -266,6 +358,12 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun setupTiles() {
         val ctx = this
+        binding.tvSecNow.text = L.t("Now", "الآن")
+        binding.tvSecDay.text = L.t("Your day", "يومك")
+        binding.tvSecContinue.text = L.t("Continue", "أكمل")
+        binding.tvAyahLabel.text = L.t("Ayah of the day", "آية اليوم")
+        binding.btnRawatib.text = L.t("Prayed", "صلّيتها")
+        binding.cardRawatib.setOnClickListener { com.pdfreader.app.azkar.SunnahActivity.open(ctx) }
         binding.tvQuranTitle.text = L.t("Continue the Quran", "أكمل القرآن")
         binding.cardQuran.setOnClickListener { com.pdfreader.app.quran.QuranReaderActivity.openMark(ctx) }
         binding.cardToday.setOnClickListener { startActivity(Intent(ctx, com.pdfreader.app.prayer.PrayerActivity::class.java)) }
@@ -280,7 +378,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun updateQuranCard() {
         val ctx = this
         lifecycleScope.launch {
-            val line = withContext(Dispatchers.IO) {
+            val (line, part) = withContext(Dispatchers.IO) {
                 val idx = com.pdfreader.app.quran.QuranData.index(ctx)
                 val st = com.pdfreader.app.quran.QuranStore.get(ctx).state
                 val ar = com.pdfreader.app.quran.QuranIndex::toArabicDigits
@@ -291,9 +389,17 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 }
                 // the card opens the khatma mark, so it names that place
                 val at = st.progressG().takeIf { it >= 0 } ?: st.lastG
-                L.t("${idx.label(at)} · p. ${idx.pageOf(at)}$wird", "${idx.label(at)} · ص ${ar(idx.pageOf(at))}$wird")
+                // the ring: today's wird, or the whole khatma when it has no set duration
+                val day = com.pdfreader.app.quran.QuranStore.today()
+                val part = when {
+                    k == null || k.finished -> 0f
+                    k.days <= 0 -> k.percent() / 100f
+                    else -> { val w = k.wirdToday(day, st.readToday(day)); if (w <= 0) 1f else 1f - k.remainingToday(day, st.readToday(day)).toFloat() / w }
+                }
+                L.t("${idx.label(at)} · p. ${idx.pageOf(at)}$wird", "${idx.label(at)} · ص ${ar(idx.pageOf(at))}$wird") to part
             }
             binding.tvQuranLine.text = line
+            chip(binding.ivQuran, part)
         }
     }
 
@@ -348,7 +454,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun setupHeader() {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         val part = when (hour) { in 5..11 -> L.t("Good morning", "صباح الخير"); in 12..16 -> L.t("Good afternoon", "طاب يومك"); else -> L.t("Good evening", "مساء الخير") }
-        binding.tvGreeting.text = "$part، ${prefs.currentUser}"
+        binding.tvGreeting.text = L.t("$part, ${prefs.currentUser}", "$part، ${prefs.currentUser}")
         val today = java.time.LocalDate.now()
         val weekday = today.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, if (L.isAr()) Locale("ar") else Locale.ENGLISH)
         binding.tvDate.text = "$weekday · " + com.pdfreader.app.prayer.PrayerUi.ar(com.pdfreader.app.prayer.PrayerHijri.hijriText(today, com.pdfreader.app.prayer.PrayerStore(this).hijriShift))
@@ -433,6 +539,12 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
             allBooks = local
             binding.swipeRefresh.isRefreshing = false
             showBooksOnHome()
+            // a widget asked for a book that is not on this phone: say so once, and do not open it by surprise later
+            if (pendingOpenBookId != null) {
+                pendingOpenBookId = null; pendingOpenLast = false
+                Toast.makeText(this@HomeActivity, L.t("Download the book first", "نزّل الكتاب أولًا"), Toast.LENGTH_SHORT).show()
+            }
+            pendingOpenLast = false
         }
     }
 
@@ -480,11 +592,14 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         updateSunnahCard()
         setupHeader()                    // the day or the greeting may have changed meanwhile
         updateNowCard(nowMode ?: "", true)
+        updateFridayCard()
+        updateAyahCard()
+        pathMinute = -1L; rawatibShown = null      // times, language or ticks may have changed on another page
         prayerHandler.removeCallbacks(prayerTick); prayerHandler.post(prayerTick)
         refreshUpdateBanner()
         if (hasLoadedOnce) {
             loadBooks()
-            }
+        }
         hasLoadedOnce = true
         com.pdfreader.app.widget.ReadingWidget.refresh(this)
         // Push-then-pull (debounced). Replaces the old immediate pull that could race the reader's upload.
