@@ -33,4 +33,7 @@
     <attr name="kScrimHud" format="color|reference"/>
     <attr name="kScrimSheet" format="color|reference"/>
     <attr name="kScrimClear" format="color|reference"/>
+    <!-- Corners of the cards (Appearance > Style) -->
+    <attr name="kRadiusCard" format="dimension|reference"/>
+    <attr name="kRadiusHero" format="dimension|reference"/>
 </resources>

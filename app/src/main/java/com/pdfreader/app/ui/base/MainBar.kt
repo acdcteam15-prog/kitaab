@@ -54,12 +54,17 @@ internal object MainBar {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
                 minimumHeight = dp(52)
                 isClickable = true; isFocusable = true; isSelected = on; contentDescription = label
-                setOnClickListener { if (!on) go(act, tab, t) }
+                setOnClickListener { if (!on) { performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY); go(act, tab, t) } }
             }
             cell.addView(ImageView(act).apply {
                 setImageResource(icon); setColorFilter(tint)
                 setPadding(dp(14), dp(3), dp(14), dp(3))
-                if (on) background = rounded((th.accent and 0x00FFFFFF) or 0x2B000000, 15f, act)
+                if (on) {
+                    // the mark under the open page: a pill that springs in (a pill in every corner style)
+                    background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 15 * d; setColor((th.accent and 0x00FFFFFF) or 0x2B000000) }
+                    scaleX = 0.6f
+                    animate().scaleX(1f).setStartDelay(60).setDuration(360).setInterpolator(android.view.animation.OvershootInterpolator(1.8f)).start()
+                }
             }, LinearLayout.LayoutParams(dp(52), dp(30)))
             cell.addView(TextView(act).apply {
                 text = label; setTextColor(tint); setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)

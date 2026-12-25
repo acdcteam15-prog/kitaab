@@ -1,15 +1,25 @@
-• رئيسية جديدة: مواقيت اليوم على مسار الشمس، وحلقات تقدّم للأذكار والسنن والورد، وآية اليوم
-• سجّل السنة الراتبة من الرئيسية بضغطة واحدة عند وقتها
-• يوم الجمعة: لا أربع قبلها، وركعتان بعدها، والمجموع ٨ في الصفحة وأدوات الشاشة والتذكيرات
-• متابعة الإقامة بعد الأذان متوقفة افتراضيًا (تُفعَّل من إعدادات الصلاة)
-• تذكير السنة البعدية يأتي بعد الصلاة لا أثناءها
-• النسخ الاحتياطي يحفظ الأذكار والرواتب وإعدادات الصلاة
-• إصلاحات: بداية اليوم الجديد عند منتصف الليل، وعدم إعادة فتح الكتاب عند تغيير المظهر
+• عشر سمات جديدة (٢٠ في المجموع)، مع معاينة مصغّرة لكل سمة قبل اختيارها
+• سمة للنهار وأخرى لليل، ولون مميّز من اختيارك فوق أي سمة
+• زوايا البطاقات: حادة أو ناعمة أو مستديرة، وزخرفة خفيفة خلف الصفحات
+• تتبدّل السمة بنعومة وتبقى نافذة المظهر مفتوحة لتجرّب أكثر من سمة
+• ألوان ورق جديدة لكتب PDF تلوّن الصفحة نفسها، وحجم أغلفة المكتبة من اختيارك
+• Booky للجميع: كل شخص يربط Google Drive الخاص به، وكتبه وتقدّمه له وحده
+• القراءة بلا حساب: ابدأ فورًا، واربط Google Drive لاحقًا فينتقل إليه كل شيء
+• إعداد كتبك خطوة بخطوة: أين تُحفظ، وكيف تضيفها، وكيف تُفتح
+• شارك كتابًا: ملف PDF أو رابط Google Drive يمكنك إيقافه، وأضف كتابًا من رابط صديق
+• شارك تظليلًا أو تقدّمك كصورة
+• صفحة «دعوة صديق»: رمز QR أو رابط أو ملف التطبيق نفسه
+• إصلاحات: المزامنة الفورية بعنوان خاص لكل شخص، والمكتبة تعرض أكثر من ١٠٠ كتاب، و«تبديل المستخدم» يخرج من حساب Google
 
-• New Home: the day's prayers on the path of the sun, progress rings for azkar, sunnah and wird, and an ayah of the day
-• Tick a Rawatib sunnah from Home with one tap when its time comes
-• Fridays: no 4 before, 2 after Jumu'ah, 8 in total on the page, the widgets and the reminders
-• The iqama follow-up after the adhan is off by default (turn it on in the prayer settings)
-• The reminder for the sunnah after a prayer comes after the prayer, not during it
-• Backup now keeps azkar, Rawatib and prayer settings
-• Fixes: the new day starts at midnight, and a book no longer reopens when the theme changes
+• Ten new themes (20 in all), each with a small preview before you choose
+• One theme for the day and another for the night, and an accent colour of your choice over any theme
+• Sharp, soft or round cards, and a faint pattern behind the pages
+• Themes change with a smooth fade, and the Appearance sheet stays open so you can try several
+• New paper colours for PDF books that tint the page itself, and a choice of cover size in the library
+• Booky for everyone: each person connects their own Google Drive, and their books and progress are theirs alone
+• Read without an account: start straight away, connect Google Drive later and everything moves there
+• Set up your books step by step: where they are kept, how to add them, how they open
+• Share a book as a PDF or as a Google Drive link you can turn off, and add a book from a friend's link
+• Share a highlight or your progress as a picture
+• "Invite a friend" page: QR code, link, or the app file itself
+• Fixes: live sync uses a private address for each person, the library shows more than 100 books, and Switch user signs out of Google

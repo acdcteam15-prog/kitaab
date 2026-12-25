@@ -63,7 +63,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="@dimen/space_m"
                     android:layout_marginTop="@dimen/space_m"
-                    app:cardCornerRadius="@dimen/radius_hero"
+                    app:cardCornerRadius="?attr/kRadiusHero"
                     app:cardElevation="0dp">
                     <LinearLayout
                         android:layout_width="match_parent"

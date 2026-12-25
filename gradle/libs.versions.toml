@@ -31,6 +31,7 @@ work                 = "2.11.2"
 profileinstaller     = "1.4.1"
 junit                = "4.13.2"
 media3               = "1.11.1"
+zxing                = "3.5.4"
 
 [libraries]
 firebase-bom                     = { group = "com.google.firebase",              name = "firebase-bom",                    version.ref = "firebaseBom" }
@@ -69,6 +70,7 @@ androidx-recyclerview            = { group = "androidx.recyclerview",           
 androidx-swiperefreshlayout      = { group = "androidx.swiperefreshlayout",      name = "swiperefreshlayout",              version.ref = "swiperefresh" }
 androidx-profileinstaller        = { group = "androidx.profileinstaller",        name = "profileinstaller",                version.ref = "profileinstaller" }
 junit                            = { group = "junit",                            name = "junit",                           version.ref = "junit" }
+zxing-core                       = { group = "com.google.zxing",                 name = "core",                            version.ref = "zxing" }
 
 [plugins]
 android-application        = { id = "com.android.application",       version.ref = "agp" }

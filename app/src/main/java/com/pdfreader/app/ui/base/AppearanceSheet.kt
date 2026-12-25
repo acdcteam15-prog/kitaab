@@ -1,184 +1,254 @@
 package com.pdfreader.app.ui.base
 
 import android.app.Activity
-import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
-import android.view.ContextThemeWrapper
+import android.os.SystemClock
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
-import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.widget.NestedScrollView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.pdfreader.app.R
 import com.pdfreader.app.quran.QuranThemes
 import com.pdfreader.app.quran.accentFill
 import com.pdfreader.app.quran.rounded
 import com.pdfreader.app.utils.PreferenceManager
+import com.pdfreader.app.utils.ReaderPrefs
 
 /**
- * The one place where the look of the whole app is chosen: light / dark / follow the phone, and the colour
- * palette. Used by Settings, the Quran reader menu and the library menu, so every screen changes together.
+ * The one place where the look of the whole app is chosen, in three parts: Theme (light / dark, a theme for the day and
+ * one for the night), Accent (the colour of buttons and marks) and Style (corners, background). Used by Settings and the
+ * Quran reader menu. A choice is applied at once and the sheet comes back on the same part, so several can be tried in a row.
  */
 internal object AppearanceSheet {
 
+    private enum class Part { THEME, ACCENT, STYLE }
+
+    private var part = Part.THEME
+    private var forNight = false
+    private var scrollY = 0
+
+    // set while the screen behind the sheet is being rebuilt
+    private var backOn: Class<*>? = null
+    private var backAt = 0L
+
     fun show(act: Activity, @Suppress("UNUSED_PARAMETER") ignored: Boolean = false) {
-        val arabic = L.isAr()
-        val th = QuranThemes.current(act)
-        val d = act.resources.displayMetrics.density
-        val dlg = BottomSheetDialog(act)
-        val box = LinearLayout(act).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutDirection = if (arabic) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
-            setPadding((18 * d).toInt(), (10 * d).toInt(), (18 * d).toInt(), (24 * d).toInt())
-            background = GradientDrawable().apply {
-                setColor(th.surface)
-                val r = 26 * d; cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
-            }
-        }
-        box.addView(View(act).apply { background = rounded((th.inkSoft and 0x00FFFFFF) or 0x55000000, 3f, act) },
-            LinearLayout.LayoutParams((44 * d).toInt(), (5 * d).toInt()).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = (12 * d).toInt() })
-        box.addView(TextView(act).apply {
-            text = if (arabic) "المظهر" else "Appearance"
-            setTextColor(th.ink); textSize = 19f; setTypeface(typeface, Typeface.BOLD)
-        })
-        box.addView(content(act, arabic) { dlg.dismiss() })
-        dlg.setContentView(ScrollView(act).apply { addView(box) })
-        dlg.setOnShowListener {
-            dlg.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.setBackgroundColor(0)
-            dlg.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-            dlg.behavior.skipCollapsed = true
-        }
-        dlg.show()
+        part = Part.THEME; scrollY = 0
+        forNight = Themes.isNight(act) && PreferenceManager(act).nightTheme.isNotEmpty()
+        open(act)
     }
 
-    /** The mode chips and the colour swatches. [closeSheet] is called before the screen is rebuilt in the new colours. */
-    fun content(act: Activity, @Suppress("UNUSED_PARAMETER") ignored: Boolean, closeSheet: () -> Unit): LinearLayout {
-        val arabic = L.isAr()
-        val th = QuranThemes.current(act)
-        val d = act.resources.displayMetrics.density
-        val prefs = PreferenceManager(act)
-        fun dp(v: Int) = (v * d).toInt()
-        val strokeSoft = (th.inkSoft and 0x00FFFFFF) or 0x33000000
+    /** Called by every screen when it is ready: brings the sheet back after a choice rebuilt the screen. */
+    fun reopen(act: Activity) {
+        if (backOn != act.javaClass) return
+        backOn = null
+        if (SystemClock.uptimeMillis() - backAt < 3_000 && !act.isFinishing) act.window.decorView.post { if (!act.isFinishing && !act.isDestroyed) open(act) }
+    }
 
-        val root = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
-        fun label(t: String) = TextView(act).apply {
-            text = t; setTextColor(th.inkSoft); textSize = 12f; setTypeface(typeface, Typeface.BOLD)
-            letterSpacing = 0.06f; setPadding(0, dp(16), 0, dp(8))
-        }
+    private fun open(act: Activity) = Page(act).show()
 
-        // ── Mode: system / light / dark ──────────────────────────────────────────────
-        root.addView(label(if (arabic) "الوضع" else "MODE"))
-        val seg = LinearLayout(act).apply {
-            orientation = LinearLayout.HORIZONTAL
-            background = rounded(th.bg, 16f, act, strokeSoft, 1f)
-            setPadding(dp(4), dp(4), dp(4), dp(4))
-        }
-        val modes = listOf(
-            "system" to (if (arabic) "النظام" else "System"),
-            "light" to (if (arabic) "فاتح" else "Light"),
-            "dark" to (if (arabic) "داكن" else "Dark")
-        )
-        for ((key, name) in modes) {
-            val selected = prefs.appearance == key
-            seg.addView(TextView(act).apply {
-                text = name; gravity = Gravity.CENTER; textSize = 14f
-                setTypeface(typeface, if (selected) Typeface.BOLD else Typeface.NORMAL)
-                setTextColor(if (selected) th.onAccent else th.ink)
-                if (selected) background = accentFill(th.accent, 12f, act)
-                setPadding(0, dp(10), 0, dp(10))
-                setOnClickListener {
-                    if (prefs.appearance != key) {
-                        prefs.appearance = key
-                        com.pdfreader.app.widget.WidgetTheme.refreshAll(act)
-                        closeSheet()
-                        Themes.applyAppearance(act)      // rebuilds the open screens in the new mode
-                    }
-                }
-            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        }
-        root.addView(seg)
+    private class Page(private val act: Activity) {
+        private val th = QuranThemes.current(act)
+        private val d = act.resources.displayMetrics.density
+        private val prefs = PreferenceManager(act)
+        private val look = ReaderPrefs(act)
+        private val dlg = BottomSheetDialog(act)
+        private val line = (th.inkSoft and 0x00FFFFFF) or 0x33000000
+        private val body = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
+        private val scroller = NestedScrollView(act).apply { isVerticalScrollBarEnabled = false }
+        private fun dp(v: Int) = (v * d).toInt()
 
-        // ── Colour palette ───────────────────────────────────────────────────────────
-        root.addView(label(if (arabic) "اللون" else "COLOUR"))
-        val row = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
-        val selectedKey = Themes.currentKey(act)
-        for (e in Themes.all) {
-            val preview = ContextThemeWrapper(act, R.style.Theme_PDFReader)
-            if (e.overlay != 0) preview.theme.applyStyle(e.overlay, true)
-            fun c(attr: Int) = ThemeColors.get(preview, attr)
-            val chosen = e.key == selectedKey
-            val card = LinearLayout(act).apply {
+        fun show() {
+            val box = LinearLayout(act).apply {
                 orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER_HORIZONTAL
-                setPadding(dp(10), dp(10), dp(10), dp(8))
-                background = rounded(c(R.attr.kBackground), 14f, act, if (chosen) th.accent else strokeSoft, if (chosen) 2.5f else 1f)
-                isClickable = true; isFocusable = true
-                contentDescription = Themes.label(e)
-                setOnClickListener {
-                    if (!chosen) {
-                        prefs.colorTheme = e.key
-                        com.pdfreader.app.widget.WidgetTheme.refreshAll(act)
-                        closeSheet()
-                        act.recreate()
-                    }
-                }
+                layoutDirection = if (L.isAr()) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+                setPadding(dp(18), dp(10), dp(18), 0)
+                background = GradientDrawable().apply { setColor(th.surface); val r = 26 * d; cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) }
             }
-            val dots = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL }
-            for (attr in intArrayOf(R.attr.kSurface, R.attr.kBrand, R.attr.kAccent)) {
-                dots.addView(View(act).apply {
-                    background = GradientDrawable().apply {
-                        shape = GradientDrawable.OVAL
-                        setColor(c(attr)); setStroke(dp(1), c(R.attr.kDivider))
-                    }
-                }, LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginStart = dp(2); marginEnd = dp(2) })
+            box.addView(View(act).apply { background = rounded((th.inkSoft and 0x00FFFFFF) or 0x55000000, 3f, act) },
+                LinearLayout.LayoutParams(dp(44), dp(5)).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = dp(12) })
+            val head = LinearLayout(act).apply { gravity = Gravity.CENTER_VERTICAL }
+            head.addView(text(L.t("Appearance", "المظهر"), 19f, true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            head.addView(pill(L.t("Surprise me", "فاجئني")) { surprise() })
+            box.addView(head)
+            box.addView(segments(listOf(L.t("Theme", "السمة"), L.t("Accent", "اللون المميز"), L.t("Style", "الشكل")), part.ordinal) { i ->
+                part = Part.values()[i]; scrollY = 0; dlg.dismiss(); open(act)
+            }, top(12))
+            body.setPadding(0, 0, 0, dp(24))
+            when (part) { Part.THEME -> themePart(); Part.ACCENT -> accentPart(); Part.STYLE -> stylePart() }
+            scroller.addView(body)
+            box.addView(scroller, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            TextStyle.apply(box, act)
+            dlg.setContentView(box, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (act.resources.displayMetrics.heightPixels * 0.72f).toInt()))
+            dlg.setOnShowListener {
+                dlg.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.setBackgroundColor(0)
+                dlg.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+                dlg.behavior.skipCollapsed = true
+                scroller.scrollTo(0, scrollY)
             }
-            card.addView(dots)
-            card.addView(TextView(act).apply {
-                text = Themes.label(e); textSize = 12f; setTextColor(c(R.attr.kTextPrimary)); setPadding(0, dp(6), 0, 0)
+            dlg.show()
+        }
+
+        // ── Theme ────────────────────────────────────────────────────────────
+
+        private fun themePart() {
+            val modes = listOf("system" to L.t("System", "النظام"), "light" to L.t("Light", "فاتح"), "dark" to L.t("Dark", "داكن"))
+            body.addView(label(L.t("Mode", "الوضع")))
+            body.addView(segments(modes.map { it.second }, modes.indexOfFirst { it.first == prefs.appearance }.coerceAtLeast(0)) { i ->
+                val before = Themes.isNight(act)
+                prefs.appearance = modes[i].first
+                com.pdfreader.app.widget.WidgetTheme.refreshAll(act)
+                // Android rebuilds the screen itself when light and dark really change
+                if (Themes.isNight(act) != before) { remember(); dlg.dismiss(); Themes.applyAppearance(act) }
+                else { Themes.applyAppearance(act); dlg.dismiss(); open(act) }
             })
-            row.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                .apply { marginEnd = dp(10); marginStart = dp(2) })
-        }
-        root.addView(HorizontalScrollView(act).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(row)
-        })
-        // ── Gradient or flat colours ─────────────────────────────────────────────────
-        root.addView(label(if (arabic) "التدرّج" else "GRADIENT"))
-        val gseg = LinearLayout(act).apply {
-            orientation = LinearLayout.HORIZONTAL
-            background = rounded(th.bg, 16f, act, strokeSoft, 1f)
-            setPadding(dp(4), dp(4), dp(4), dp(4))
-        }
-        val gradOn = com.pdfreader.app.utils.ReaderPrefs(act).gradients
-        for ((value, name) in listOf(true to (if (arabic) "تدرّج واضح" else "Gradient"), false to (if (arabic) "لون ثابت" else "Flat colour"))) {
-            val selected = gradOn == value
-            gseg.addView(TextView(act).apply {
-                text = name; gravity = Gravity.CENTER; textSize = 14f
-                setTypeface(typeface, if (selected) Typeface.BOLD else Typeface.NORMAL)
-                setTextColor(if (selected) th.onAccent else th.ink)
-                if (selected) background = com.pdfreader.app.quran.accentFill(th.accent, 12f, act)
-                setPadding(0, dp(10), 0, dp(10))
-                setOnClickListener {
-                    if (gradOn != value) {
-                        com.pdfreader.app.utils.ReaderPrefs(act).gradients = value
-                        com.pdfreader.app.widget.WidgetTheme.refreshAll(act)
-                        closeSheet()
-                        act.recreate()
-                    }
+            body.addView(label(L.t("Choose for", "اختر لـ")))
+            body.addView(segments(listOf(L.t("Day", "النهار"), L.t("Night", "الليل")), if (forNight) 1 else 0) { i ->
+                forNight = i == 1; scrollY = scroller.scrollY; dlg.dismiss(); open(act)
+            })
+            val chosen = if (forNight) prefs.nightTheme else Themes.entry(prefs.colorTheme).key
+            if (forNight) body.addView(choice(L.t("Same theme as the day", "نفس سمة النهار"), chosen.isEmpty()) { set { prefs.nightTheme = "" } }, top(12))
+            grid(3, Themes.all) { e ->
+                val on = e.key == chosen
+                val cell = LinearLayout(act).apply {
+                    orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+                    isClickable = true; isFocusable = true; isSelected = on; contentDescription = Themes.label(e)
+                    setPadding(dp(4), dp(4), dp(4), dp(6))
+                    background = frame(on, 16f)
+                    setOnClickListener { if (!on) set { if (forNight) prefs.nightTheme = e.key else prefs.colorTheme = e.key } }
                 }
-            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                cell.addView(ThemePreview(act, Themes.themed(act, e, forNight), Corners.scale(act), look.pattern),
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(128)))
+                cell.addView(text(Themes.label(e), 12.5f, on).apply { gravity = Gravity.CENTER; maxLines = 1; if (on) setTextColor(th.accent) }, top(5))
+                Motion.press(cell)
+                cell
+            }
         }
-        root.addView(gseg)
-        root.addView(TextView(act).apply {
-            text = if (arabic) "اللون والوضع يطبَّقان على كل الشاشات: المكتبة وقارئ PDF والقرآن ومواقيت الصلاة."
-            else "The mode and colour apply to every screen: library, PDF reader, Quran and prayer times."
-            setTextColor(th.inkSoft); textSize = 12f; setPadding(0, dp(14), 0, 0)
-        })
-        return root
+
+        // ── Accent ───────────────────────────────────────────────────────────
+
+        private fun accentPart() {
+            body.addView(note(L.t("The colour of buttons, marks and progress. It works with every theme.", "لون الأزرار والعلامات والتقدّم، ويناسب كل السمات.")))
+            grid(4, listOf(Themes.Accent("", "From theme", "من السمة", 0)) + Themes.accents) { a ->
+                val on = prefs.accentColor == a.key
+                val cell = LinearLayout(act).apply {
+                    orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+                    isClickable = true; isFocusable = true; isSelected = on; contentDescription = a.label()
+                    setPadding(dp(4), dp(10), dp(4), dp(8)); background = frame(on, 16f)
+                    setOnClickListener { if (!on) set { prefs.accentColor = a.key } }
+                }
+                val c = Themes.themed(act, Themes.active(act), Themes.isNight(act), a.key)
+                cell.addView(View(act).apply {
+                    background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(
+                        ThemeColors.get(c, com.pdfreader.app.R.attr.kAccent), ThemeColors.get(c, com.pdfreader.app.R.attr.kAccentDark))).apply { shape = GradientDrawable.OVAL }
+                }, LinearLayout.LayoutParams(dp(42), dp(42)))
+                cell.addView(text(a.label(), 12f, on).apply { gravity = Gravity.CENTER; maxLines = 1; if (on) setTextColor(th.accent) }, top(6))
+                Motion.press(cell)
+                cell
+            }
+        }
+
+        // ── Style ────────────────────────────────────────────────────────────
+
+        private fun stylePart() {
+            val corners = listOf(Corners.SQUARE to L.t("Sharp", "حادة"), Corners.SOFT to L.t("Soft", "ناعمة"), Corners.ROUND to L.t("Round", "مستديرة"))
+            body.addView(label(L.t("Corners of the cards", "زوايا البطاقات")))
+            body.addView(segments(corners.map { it.second }, corners.indexOfFirst { it.first == look.corners }.coerceAtLeast(0)) { i -> set { look.corners = corners[i].first } })
+            body.addView(label(L.t("Colour of the pages", "لون الصفحات")))
+            body.addView(segments(listOf(L.t("Flat", "لون ثابت"), L.t("Gradient", "تدرّج")), if (look.gradients) 1 else 0) { i -> set { look.gradients = i == 1 } })
+            body.addView(label(L.t("Pattern behind the pages", "زخرفة خلف الصفحات")))
+            grid(4, Backdrop.all) { key ->
+                val on = look.pattern == key
+                val cell = LinearLayout(act).apply {
+                    orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+                    isClickable = true; isFocusable = true; isSelected = on; contentDescription = Backdrop.name(key)
+                    setPadding(dp(4), dp(4), dp(4), dp(6)); background = frame(on, 16f)
+                    setOnClickListener { if (!on) set { look.pattern = key } }
+                }
+                cell.addView(ThemePreview(act, Themes.themed(act, Themes.active(act), Themes.isNight(act)), Corners.scale(act), key),
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(104)))
+                cell.addView(text(Backdrop.name(key), 12f, on).apply { gravity = Gravity.CENTER; if (on) setTextColor(th.accent) }, top(5))
+                Motion.press(cell)
+                cell
+            }
+            body.addView(choice(L.t("Back to the original look", "العودة إلى المظهر الأصلي"), false) { set {
+                prefs.colorTheme = "booky"; prefs.nightTheme = ""; prefs.accentColor = ""
+                look.corners = Corners.SOFT; look.pattern = Backdrop.NONE; look.gradients = false
+            } }, top(18))
+            body.addView(note(L.t("The look applies to every screen. The Quran page can also have a background of its own, from its menu.",
+                "يُطبَّق المظهر على كل الشاشات، ويمكن لصفحة القرآن أن تكون لها خلفية خاصة من قائمتها.")))
+        }
+
+        /** Another theme, always different from the one on screen; the rest of the look stays. */
+        private fun surprise() {
+            val now = Themes.currentKey(act)
+            val e = Themes.all.filter { it.key != now }.random()
+            set { if (Themes.isNight(act) && prefs.nightTheme.isNotEmpty()) prefs.nightTheme = e.key else prefs.colorTheme = e.key }
+        }
+
+        // ── Applying ─────────────────────────────────────────────────────────
+
+        private fun remember() { backOn = act.javaClass; backAt = SystemClock.uptimeMillis(); scrollY = scroller.scrollY }
+
+        /** Saves a choice. The screen is rebuilt only when it changes what is on screen now. */
+        private fun set(change: () -> Unit) {
+            body.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            val before = Themes.signature(act)
+            change()
+            com.pdfreader.app.widget.WidgetTheme.refreshAll(act)
+            remember()
+            dlg.dismiss()
+            if (Themes.signature(act) != before) ThemeFade.recreate(act) else { backOn = null; open(act) }
+        }
+
+        // ── Building blocks ──────────────────────────────────────────────────
+
+        private fun top(v: Int) = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(v) }
+
+        private fun text(s: String, size: Float, bold: Boolean) = TextView(act).apply { text = s; textSize = size; setTextColor(th.ink); typeface = TextStyle.face(act, bold) }
+        private fun label(s: String) = text(s, 13f, true).apply { setTextColor(th.inkSoft); setPadding(0, dp(18), 0, dp(8)) }
+        private fun note(s: String) = text(s, 13f, false).apply { setTextColor(th.inkSoft); setPadding(0, dp(16), 0, dp(4)) }
+
+        private fun frame(on: Boolean, r: Float): Drawable = GradientDrawable().apply {
+            cornerRadius = r * d; setColor(if (on) (th.accent and 0x00FFFFFF) or 0x1F000000 else 0)
+            setStroke(if (on) dp(2) else dp(1), if (on) th.accent else line)
+        }
+
+        private fun pill(s: String, click: () -> Unit) = text(s, 13f, true).apply {
+            setTextColor(th.accent); gravity = Gravity.CENTER; minHeight = dp(40); setPadding(dp(14), 0, dp(14), 0)
+            background = GradientDrawable().apply { cornerRadius = 20 * d; setColor((th.accent and 0x00FFFFFF) or 0x1F000000) }
+            setOnClickListener { click() }
+            Motion.press(this)
+        }
+
+        private fun choice(s: String, on: Boolean, click: () -> Unit) = text(s, 14.5f, on).apply {
+            gravity = Gravity.CENTER; minHeight = dp(48); background = frame(on, 14f); if (on) setTextColor(th.accent)
+            setOnClickListener { if (!on) click() }
+        }
+
+        private fun segments(names: List<String>, selected: Int, pick: (Int) -> Unit) = LinearLayout(act).apply {
+            background = GradientDrawable().apply { cornerRadius = 16 * d; setColor(th.bg); setStroke(dp(1), line) }
+            setPadding(dp(4), dp(4), dp(4), dp(4))
+            names.forEachIndexed { i, n ->
+                val on = i == selected
+                addView(text(n, 14f, on).apply {
+                    gravity = Gravity.CENTER; minHeight = dp(40); isSelected = on
+                    setTextColor(if (on) th.onAccent else th.ink)
+                    if (on) background = accentFill(th.accent, 12f, act)
+                    setOnClickListener { if (!on) pick(i) }
+                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            }
+        }
+
+        private fun <T> grid(columns: Int, items: List<T>, cell: (T) -> View) = items.chunked(columns).forEach { group ->
+            val row = LinearLayout(act)
+            for (i in 0 until columns) row.addView(group.getOrNull(i)?.let(cell) ?: View(act),
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(4); marginEnd = dp(4) })
+            body.addView(row, top(10))
+        }
     }
 }

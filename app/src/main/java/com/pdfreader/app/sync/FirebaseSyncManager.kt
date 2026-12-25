@@ -7,20 +7,27 @@ import com.google.firebase.database.*
 object FirebaseSyncManager {
 
     private const val TAG  = "FirebaseSyncManager"
-    private const val ROOT = "kitaab"
 
     private val db by lazy { FirebaseDatabase.getInstance() }
 
     private var pushListener: ValueEventListener? = null
-    private var listenerOwner: String?             = null
+    private var listenerRef: DatabaseReference?    = null
 
     /** Unique per install — lets a device ignore the echo of its own push. */
     private var deviceId: String = ""
 
+    /** Set once by the application, so that every call finds the private address ([SyncKey]) of the person signed in. */
+    private var app: Context? = null
+    fun init(context: Context) { app = context.applicationContext }
+
+    /** booky/<random key>, or null while there is no key (guest, signed out, not fetched yet): then nothing is sent. */
+    private fun node(): DatabaseReference? =
+        app?.let { SyncKey.cached(it) }?.let { db.getReference("${SyncKey.ROOT}/$it") }
+
     // ── NOTIFY after Drive push ───────────────────────────────────────────────
 
     fun notifyPush(ownerName: String) {
-        db.getReference("$ROOT/$ownerName").updateChildren(mapOf(
+        (node() ?: return).updateChildren(mapOf(
             "lastPush"       to ServerValue.TIMESTAMP,
             "lastPushDevice" to deviceId
         ))
@@ -29,7 +36,7 @@ object FirebaseSyncManager {
     }
 
     fun pushWeeklyData(ownerName: String, weeklyJson: String, streakDays: Int, lastReadDay: Long) {
-        db.getReference("$ROOT/$ownerName").updateChildren(mapOf(
+        (node() ?: return).updateChildren(mapOf(
             "weeklySnapshot" to weeklyJson,
             "streakDays"     to streakDays,
             "lastReadDay"    to lastReadDay
@@ -40,7 +47,8 @@ object FirebaseSyncManager {
         ownerName: String,
         onResult: (weeklyJson: String?, streakDays: Int, lastReadDay: Long) -> Unit
     ) {
-        db.getReference("$ROOT/$ownerName").get()
+        val ref = node() ?: run { onResult(null, 0, -1L); return }
+        ref.get()
             .addOnSuccessListener { snap ->
                 onResult(
                     snap.child("weeklySnapshot").getValue(String::class.java),
@@ -60,14 +68,14 @@ object FirebaseSyncManager {
         onPullNeeded: (remotePush: Long) -> Unit
     ) {
         deviceId = getDeviceId(context)
-        if (listenerOwner == ownerName && pushListener != null) {
+        val ref = node() ?: run { Log.d(TAG, "No sync key yet: listener waits"); return }
+        if (listenerRef?.key == ref.key && pushListener != null) {
             Log.d(TAG, "Listener already active for $ownerName")
             return
         }
         stopListening()
 
         var knownPush = lastKnownPush
-        val ref = db.getReference("$ROOT/$ownerName")
         pushListener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 val remotePush = snapshot.child("lastPush").getValue(Long::class.java) ?: return
@@ -89,7 +97,7 @@ object FirebaseSyncManager {
         // Listen on the owner node: weekly-data writes also fire, but are ignored because
         // lastPush doesn't change.
         ref.addValueEventListener(pushListener!!)
-        listenerOwner = ownerName
+        listenerRef = ref
         Log.d(TAG, "Listener started for $ownerName (lastKnown=$lastKnownPush)")
     }
 
@@ -100,10 +108,10 @@ object FirebaseSyncManager {
 
     fun stopListening() {
         pushListener?.let { l ->
-            listenerOwner?.let { owner -> db.getReference("$ROOT/$owner").removeEventListener(l) }
+            listenerRef?.removeEventListener(l)
         }
         pushListener  = null
-        listenerOwner = null
+        listenerRef   = null
         Log.d(TAG, "Listener stopped")
     }
 

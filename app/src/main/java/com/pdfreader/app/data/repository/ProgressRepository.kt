@@ -75,7 +75,7 @@ class ProgressRepository(private val context: Context) {
 
     /** Push everything pending, then pull everything newer. Safe to call from anywhere, any time. */
     suspend fun syncNow(ownerName: String, reason: String = ""): Int = withContext(Dispatchers.IO) {
-        if (ownerName.isEmpty() || !isOnline()) {
+        if (!canSync(ownerName) || !isOnline()) {
             Log.d(TAG, "syncNow($reason): skipped (offline or no user)")
             return@withContext 0
         }
@@ -84,6 +84,11 @@ class ProgressRepository(private val context: Context) {
             Log.d(TAG, "syncNow($reason) ▶ push then pull")
             try {
                 cleanupLegacyQueue()
+                // the private address of the live sync; without it only Drive is used, so a failure here is not fatal
+                try {
+                    if (com.pdfreader.app.sync.SyncKey.ensure(context, drive, ownerName))
+                        (context.applicationContext as? com.pdfreader.app.KitaabApplication)?.onSyncKeyReady()
+                } catch (e: java.io.IOException) { Log.d(TAG, "sync key: ${e.javaClass.simpleName}") }
                 val pushed  = pushPendingLocked(drive, ownerName)
                 val updated = pullLocked(drive, ownerName)
                 if (pushed > 0) FirebaseSyncManager.notifyPush(ownerName)
@@ -124,7 +129,7 @@ class ProgressRepository(private val context: Context) {
 
     /** Push only (used right after a local change). Throws on failure so callers can reschedule. */
     suspend fun pushPending(ownerName: String): Int = withContext(Dispatchers.IO) {
-        if (ownerName.isEmpty() || !isOnline()) return@withContext 0
+        if (!canSync(ownerName) || !isOnline()) return@withContext 0
         val drive = getDriveService() ?: return@withContext 0
         val pushed = syncMutex.withLock { pushPendingLocked(drive, ownerName) }
         if (pushed > 0) FirebaseSyncManager.notifyPush(ownerName)
@@ -142,6 +147,7 @@ class ProgressRepository(private val context: Context) {
 
     /** Fire-and-forget push after a local write; falls back to WorkManager on failure. */
     private fun schedulePush(ownerName: String) {
+        if (!canSync(ownerName)) return
         bgScope.launch {
             try {
                 if (isOnline()) pushPending(ownerName) else SyncWorker.schedule(context)
@@ -164,7 +170,7 @@ class ProgressRepository(private val context: Context) {
      */
     suspend fun getProgress(bookId: String, ownerName: String): ReadingProgress? {
         val local = progressDao.getProgress(bookId, ownerName)
-        if (!isOnline()) return local
+        if (!isOnline() || !canSync(ownerName) || LocalBooks.isLocal(bookId)) return local
         val job = bgScope.async { syncBookLocked(bookId, ownerName) }
         return withTimeoutOrNull(3_500) { job.await() } ?: progressDao.getProgress(bookId, ownerName)
     }
@@ -282,6 +288,11 @@ class ProgressRepository(private val context: Context) {
      * next pull would restore it. Returns false if offline.
      */
     suspend fun deleteFinishedRecord(bookId: String, ownerName: String): Boolean = withContext(Dispatchers.IO) {
+        if (!canSync(ownerName) || LocalBooks.isLocal(bookId)) {   // the record is on this phone only
+            progressDao.deleteProgress(bookId, ownerName)
+            archivedCoverFile(bookId).delete()
+            return@withContext true
+        }
         if (!isOnline()) return@withContext false
         val drive = getDriveService() ?: return@withContext false
         syncMutex.withLock {
@@ -347,7 +358,7 @@ class ProgressRepository(private val context: Context) {
 
     /** Live count of items waiting for upload (progress rows + bookmarks). */
     fun pendingCountFlow(owner: String): Flow<Int> =
-        combine(progressDao.countUnsyncedFlow(owner), bookmarkDao.countUnsyncedFlow(owner),
+        if (!canSync(owner)) kotlinx.coroutines.flow.flowOf(0) else combine(progressDao.countUnsyncedFlow(owner), bookmarkDao.countUnsyncedFlow(owner),
             highlightDao.countUnsyncedFlow(owner)) { a, b, c -> a + b + c }
 
     private suspend fun hasPendingNow(owner: String): Boolean =
@@ -423,7 +434,7 @@ class ProgressRepository(private val context: Context) {
             val totalPages = all.sumOf { it.currentPage }
             val totalMs    = all.sumOf { it.totalReadingTimeMs }
             prefs.recordWeeklyActivity(totalPages, totalMs)
-            if (isOnline()) {
+            if (canSync(prefs.currentUser) && isOnline()) {
                 val raw = prefs.getRawWeeklySnapshot()
                 if (raw != null) {
                     pushWeeklySnapshotToDrive(prefs.currentUser, raw)
@@ -677,6 +688,9 @@ class ProgressRepository(private val context: Context) {
         val dir = File(context.filesDir, "sync_queue")
         if (dir.exists()) dir.deleteRecursively()
     }
+
+    /** A guest (and an azkar guide, which has no owner) has nothing to send. */
+    private fun canSync(owner: String) = owner.isNotEmpty() && owner != com.pdfreader.app.utils.PreferenceManager.GUEST
 
     fun getDriveService(): Drive? = store.driveService()
     fun isOnline(): Boolean = store.isOnline()

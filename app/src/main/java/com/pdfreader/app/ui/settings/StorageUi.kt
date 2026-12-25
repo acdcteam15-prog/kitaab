@@ -23,14 +23,20 @@ object StorageUi {
     private fun parts(ctx: Context): List<Part> {
         val ext = ctx.getExternalFilesDir(null)
         return listOf(
-            Part(L.t("Books", "الكتب"), File(ext, "books"), { File(ext, "books").deleteRecursively() },
-                L.t("Downloaded PDFs will be removed from this phone (they stay on Drive and your progress is kept).", "ستُحذف ملفات PDF المنزّلة من هذا الهاتف (تبقى في Drive ويبقى تقدمك).")),
+            Part(L.t("Books", "الكتب"), File(ext, "books"), { clearBooks(File(ext, "books")) },
+                L.t("Downloaded PDFs will be removed from this phone (they stay on Drive and your progress is kept).", "ستُحذف ملفات PDF المنزّلة من هذا الهاتف (تبقى في Drive ويبقى تقدمك).") +
+                    L.t(" Books that are only on this phone are kept.", " الكتب الموجودة على هذا الهاتف فقط لا تُحذف.")),
             Part(L.t("Covers", "الأغلفة"), File(ext, "thumbs"), { File(ext, "thumbs").deleteRecursively() }, null),
             Part(L.t("Guides", "الأدلة"), File(ctx.filesDir, "guides"), { File(ctx.filesDir, "guides").deleteRecursively() }, null),
             Part(L.t("Quran recitations", "التلاوات"), File(ctx.filesDir, "quran_audio"), { QuranAudio.clear(ctx) }, null),
             Part(L.t("Tafsir", "التفسير"), File(ctx.filesDir, "tafsir"), { File(ctx.filesDir, "tafsir").deleteRecursively() },
                 L.t("Tafsir will have to be downloaded again.", "سيلزم تنزيل التفسير من جديد."))
         )
+    }
+
+    /** Downloaded books only: a book added without an account has no other copy. */
+    private fun clearBooks(dir: File) {
+        dir.listFiles()?.forEach { if (!com.pdfreader.app.data.repository.LocalBooks.isLocal(it.name)) it.deleteRecursively() }
     }
 
     /** One-line summary for the Settings row. */

@@ -26,8 +26,10 @@ class KitaabApplication : Application() {
         com.pdfreader.app.utils.ReaderPrefs(this).moveToCalmLook()
         // App-wide connectivity: every offline→online transition pushes local work FIRST
         NetworkMonitor.start(this) { requestSync("back-online") }
+        FirebaseSyncManager.init(this)
         startFirebaseListener()
         requestSync("startup")
+        uploadLocalBooks()
         com.pdfreader.app.worker.GoalReminderWorker.schedule(this)
         // prayer alarms: re-armed at every app start (also after a restart or update, see PrayerReceiver)
         runCatching { com.pdfreader.app.prayer.PrayerScheduler.schedule(this) }
@@ -64,7 +66,7 @@ class KitaabApplication : Application() {
      */
     fun requestSync(reason: String) {
         val owner = PreferenceManager(this).currentUser
-        if (owner.isEmpty()) return
+        if (owner.isEmpty() || owner == PreferenceManager.GUEST) return
         pendingSync?.cancel()   // only cancels the waiting phase, never a running sync
         pendingSync = appScope.launch {
             delay(800)
@@ -85,7 +87,7 @@ class KitaabApplication : Application() {
     /** Weekly automatic backup to Drive (runs after the startup sync, only when online). */
     private fun maybeAutoBackup() {
         val prefs = PreferenceManager(this)
-        if (prefs.currentUser.isEmpty()) return
+        if (prefs.currentUser.isEmpty() || prefs.isGuest) return
         if (System.currentTimeMillis() - prefs.lastBackupAt < com.pdfreader.app.data.backup.BackupManager.AUTO_INTERVAL_MS) return
         appScope.launch {
             delay(20_000)   // let the startup sync finish first
@@ -100,7 +102,7 @@ class KitaabApplication : Application() {
      */
     private fun startFirebaseListener() {
         val ownerName = PreferenceManager(this).currentUser
-        if (ownerName.isEmpty()) {
+        if (ownerName.isEmpty() || ownerName == PreferenceManager.GUEST) {
             Log.d(TAG, "No user yet — Firebase listener skipped")
             return
         }
@@ -117,6 +119,24 @@ class KitaabApplication : Application() {
         FirebaseSyncManager.stopListening()
         startFirebaseListener()
         requestSync("login")
+        uploadLocalBooks()
+    }
+
+    /** The private sync address was just learned from Drive: listen there, and put this phone's Quran data in it. */
+    fun onSyncKeyReady() {
+        android.os.Handler(mainLooper).post {
+            startFirebaseListener()
+            com.pdfreader.app.quran.QuranSync.pull(this) { com.pdfreader.app.quran.QuranSync.schedulePush(this) }
+        }
+    }
+
+    /** Books that were added before signing in go to the person's own Drive. */
+    private fun uploadLocalBooks() {
+        appScope.launch {
+            runCatching {
+                com.pdfreader.app.data.repository.LocalBooks.uploadPending(this@KitaabApplication, PreferenceManager(this@KitaabApplication).currentUser)
+            }.onFailure { Log.e(TAG, "Local books: ${it.message}") }
+        }
     }
 
     companion object { private const val TAG = "KitaabApp" }

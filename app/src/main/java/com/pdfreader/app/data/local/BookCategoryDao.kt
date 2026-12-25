@@ -21,4 +21,10 @@ interface BookCategoryDao {
 
     @Query("UPDATE book_categories SET lastReadTimestamp = :ts WHERE bookId = :bookId AND ownerName = :owner")
     suspend fun updateLastRead(bookId: String, owner: String, ts: Long)
+
+    @Query("UPDATE book_categories SET ownerName = :to WHERE ownerName = :from")
+    suspend fun changeOwner(from: String, to: String)
+
+    @Query("UPDATE OR REPLACE book_categories SET bookId = :to WHERE bookId = :from")
+    suspend fun changeBook(from: String, to: String)
 }

@@ -22,12 +22,19 @@ interface HighlightDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(h: Highlight)
 
-    @Query("SELECT DISTINCT bookId FROM highlights WHERE ownerName = :owner AND bookId NOT LIKE 'azkar-guide-%' AND isSynced = 0")
+    @Query("SELECT DISTINCT bookId FROM highlights WHERE ownerName = :owner AND bookId NOT LIKE 'azkar-guide-%' AND bookId NOT LIKE 'local-%' AND isSynced = 0")
     suspend fun booksWithUnsynced(owner: String): List<String>
 
     @Query("UPDATE highlights SET isSynced = 1 WHERE uid = :uid AND updatedAt = :updatedAt")
     suspend fun markSyncedIfUnchanged(uid: String, updatedAt: Long)
 
-    @Query("SELECT COUNT(*) FROM highlights WHERE ownerName = :owner AND bookId NOT LIKE 'azkar-guide-%' AND isSynced = 0")
+    @Query("SELECT COUNT(*) FROM highlights WHERE ownerName = :owner AND bookId NOT LIKE 'azkar-guide-%' AND bookId NOT LIKE 'local-%' AND isSynced = 0")
     fun countUnsyncedFlow(owner: String): Flow<Int>
+
+    // Books of a guest (id local-*) wait for their upload before anything of them is synced.
+    @Query("UPDATE highlights SET ownerName = :to, isSynced = 0 WHERE ownerName = :from")
+    suspend fun changeOwner(from: String, to: String)
+
+    @Query("UPDATE OR REPLACE highlights SET bookId = :to, isSynced = 0 WHERE bookId = :from")
+    suspend fun changeBook(from: String, to: String)
 }

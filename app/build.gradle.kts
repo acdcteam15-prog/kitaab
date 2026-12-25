@@ -168,6 +168,9 @@ dependencies {
     implementation(libs.androidx.media3.datasource)
     implementation(libs.androidx.media3.database)
 
+    // QR code on the "Invite a friend" page (draws only, no camera)
+    implementation(libs.zxing.core)
+
     // Unit tests: ./gradlew testDebugUnitTest
     testImplementation(libs.junit)
 }

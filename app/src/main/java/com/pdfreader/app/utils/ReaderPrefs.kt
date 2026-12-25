@@ -52,4 +52,19 @@ class ReaderPrefs(context: Context) {
     var gradients: Boolean
         get() = prefs.getBoolean("gradients", false)
         set(v) = prefs.edit().putBoolean("gradients", v).apply()
+
+    /** Corners of the cards: square, soft or round (see Corners). */
+    var corners: String
+        get() = prefs.getString("corners", "soft") ?: "soft"
+        set(v) = prefs.edit().putString("corners", v).apply()
+
+    /** Pattern behind the pages (see Backdrop). */
+    var pattern: String
+        get() = prefs.getString("page_pattern", "none") ?: "none"
+        set(v) = prefs.edit().putString("page_pattern", v).apply()
+
+    /** Library: how many covers side by side (2, 3 or 4). */
+    var libraryColumns: Int
+        get() = prefs.getInt("library_columns", 3).coerceIn(2, 4)
+        set(v) = prefs.edit().putInt("library_columns", v).apply()
 }

@@ -4,12 +4,12 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.api.services.drive.model.Permission
 import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential
 import com.google.api.client.http.InputStreamContent
 import com.google.api.client.http.javanet.NetHttpTransport
 import com.google.api.client.json.gson.GsonFactory
 import com.google.api.services.drive.Drive
-import com.google.api.services.drive.DriveScopes
 import com.google.api.services.drive.model.File as DriveFile
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -82,19 +82,66 @@ class DriveStore(private val context: Context) {
      * folder name (an existing "Bader" folder is reused when the user types "bader").
      * The result is remembered in memory so the folders are not looked up again on every sync.
      */
-    fun resolveUserFolder(drive: Drive, userName: String): Pair<String, String> {
+    fun resolveUserFolder(drive: Drive, userName: String, allowNew: Boolean = false): Pair<String, String> =
+        userFolders(drive, userName, allowNew).first()
+
+    /**
+     * Every folder books/[userName] Booky can see, the one that holds the progress first. There is normally one; a second
+     * appears when somebody who already had the folder in Drive starts with the small permission and allows full access later.
+     */
+    fun userFolders(drive: Drive, userName: String, allowNew: Boolean = false): List<Pair<String, String>> = synchronized(folderCache) {
         val account = GoogleSignIn.getLastSignedInAccount(context)
-        val key = (account?.email ?: account?.id ?: "") + "|" + userName.lowercase()
+        val full = DriveAccess.hasFull(context)
+        val key = (account?.email ?: account?.id ?: "") + "|" + full + "|" + userName.lowercase()
         folderCache[key]?.let { return it }
-        val root = findOrCreateFolder(drive, ROOT_FOLDER, "root").first
-        val user = findOrCreateFolder(drive, userName, root)
-        folderCache[key] = user
-        return user
+
+        val roots = childFolders(drive, "root").filter { it.name.equals(ROOT_FOLDER, ignoreCase = true) }
+        val inside = roots.flatMap { childFolders(drive, it.id) }
+        val mine = inside.filter { it.name.equals(userName, ignoreCase = true) }.map { it.id to it.name }
+        val found = if (mine.size > 1) mine.sortedByDescending { hasProgress(drive, it.first) } else mine
+        val result = found.ifEmpty {
+            if (!full && !allowNew && hasHiddenLibrary(drive, inside.map { it.id }.toSet())) throw LibraryHiddenException()
+            listOf(findOrCreateFolder(drive, userName, findOrCreateFolder(drive, ROOT_FOLDER, "root").first))
+        }
+        folderCache[key] = result
+        result
+    }
+
+    private fun hasProgress(drive: Drive, folderId: String): Boolean = !drive.files().list()
+        .setQ("name = '${ProgressDoc.FILE_NAME}' and '$folderId' in parents and trashed = false")
+        .setFields("files(id)").setSpaces("drive").execute().files.isNullOrEmpty()
+
+    /** A progress.json made by Booky in a folder Booky cannot see (the folder was made by hand in Drive). */
+    private fun hasHiddenLibrary(drive: Drive, visible: Set<String>): Boolean = drive.files().list()
+        .setQ("name = '${ProgressDoc.FILE_NAME}' and trashed = false")
+        .setFields("files(id, parents)").setSpaces("drive").execute().files.orEmpty()
+        .any { f -> f.parents.orEmpty().none { it in visible } }
+
+    // ---- sending a book as a link --------------------------------------------------------------------------
+
+    private val links get() = context.getSharedPreferences("shared_links", Context.MODE_PRIVATE)
+
+    fun isLinkShared(fileId: String): Boolean = links.contains(fileId)
+
+    /** Lets anyone who has the link read this one file, and returns the link. */
+    fun shareLink(drive: Drive, fileId: String): String {
+        if (!isLinkShared(fileId)) {
+            val p = drive.permissions().create(fileId, Permission().setType("anyone").setRole("reader")).setFields("id").execute()
+            links.edit().putString(fileId, p.id ?: "anyoneWithLink").apply()
+        }
+        return "https://drive.google.com/file/d/$fileId/view"
+    }
+
+    fun stopLink(drive: Drive, fileId: String) {
+        val permission = links.getString(fileId, null) ?: return
+        try { drive.permissions().delete(fileId, permission).execute() }
+        catch (e: com.google.api.client.googleapis.json.GoogleJsonResponseException) { if (e.statusCode != 404) throw e }   // already removed in Drive
+        links.edit().remove(fileId).apply()
     }
 
     fun ensureUserFolder(drive: Drive, userName: String): String = resolveUserFolder(drive, userName).first
 
-    fun forgetFolders() = folderCache.clear()
+    fun forgetFolders() { folderCache.clear(); cachedDrive = null }
 
     /** What was read from the user's folder. [fileId] is null when progress.json does not exist yet. */
     class DocFile(
@@ -170,9 +217,10 @@ class DriveStore(private val context: Context) {
 
     fun driveService(): Drive? {
         val account = GoogleSignIn.getLastSignedInAccount(context) ?: return null
-        val key = account.email ?: account.id ?: return null
+        val scope = DriveAccess.scope(context)
+        val key = (account.email ?: account.id ?: return null) + "|" + scope
         cachedDrive?.let { (k, d) -> if (k == key) return d }
-        val cred = GoogleAccountCredential.usingOAuth2(context, listOf(DriveScopes.DRIVE))
+        val cred = GoogleAccountCredential.usingOAuth2(context, listOf(scope))
             .apply { selectedAccount = account.account }
         // patient timeouts: a slow mobile connection used to give "SocketTimeoutException: timeout" on a large pull
         val init = com.google.api.client.http.HttpRequestInitializer { req ->
@@ -195,7 +243,7 @@ class DriveStore(private val context: Context) {
 
     companion object {
         @Volatile private var cachedDrive: Pair<String, Drive>? = null
-        private val folderCache = java.util.concurrent.ConcurrentHashMap<String, Pair<String, String>>()
+        private val folderCache = java.util.concurrent.ConcurrentHashMap<String, List<Pair<String, String>>>()
         const val ROOT_FOLDER = "books"
         private const val FOLDER_MIME = "application/vnd.google-apps.folder"
     }

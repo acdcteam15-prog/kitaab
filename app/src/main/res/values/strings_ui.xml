@@ -79,4 +79,5 @@
     <string name="ui_076">Reading options</string>
     <string name="ui_lib_stats">Reading stats</string>
     <string name="ui_lib_shelves">Shelves</string>
+    <string name="ui_lib_covers">Cover size</string>
 </resources>

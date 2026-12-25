@@ -102,14 +102,14 @@
     <string name="intro_next">Next</string>
     <string name="intro_start">Get started</string>
     <string name="intro_1_title">Your books, everywhere</string>
-    <string name="intro_1_body">Booky keeps your PDF books and your reading progress in your own Google Drive.</string>
-    <string name="intro_2_title">Sign in with Google</string>
-    <string name="intro_2_body">Sign in once. Booky finds the folder \"books\" in your Drive, or creates it for you.</string>
+    <string name="intro_1_body">Booky reads your PDF books and remembers your page. They stay on your phone, or in your own Google Drive.</string>
+    <string name="intro_2_title">Your own Google account</string>
+    <string name="intro_2_body">Connect your own Google Drive to keep your books safe, or start without an account and connect it later.</string>
     <string name="intro_3_title">Your own folder</string>
     <string name="intro_3_body">Type your name. Your books are kept in books / your name, together with one file, progress.json, that holds your reading progress.</string>
     <string name="intro_4_title">Continue on any phone</string>
-    <string name="intro_4_body">Open a book on another phone and carry on from the same page. Add PDFs from the app, or copy them into your folder in Google Drive.</string>
-    <string name="login_hint">Sign in with your Google account. Your books stay in your own Google Drive.</string>
+    <string name="intro_4_body">Open a book on another phone and carry on from the same page. Next, a few short steps help you add your books.</string>
+    <string name="login_hint">Connect your own Google account. Your books stay in your own Google Drive.</string>
     <string name="login_name_title">What is your name?</string>
     <string name="login_name_body">Your books are kept in the Drive folder books / your name.</string>
     <string name="login_name_field">Your name</string>
@@ -125,4 +125,5 @@
     <string name="label_tafsir">Tafsir</string>
     <string name="widget_friday_label">Friday · Al-Kahf</string>
     <string name="widget_friday_description">Surat Al-Kahf progress, the khutbah time and the salawat reminder</string>
+    <string name="login_guest">Read without an account</string>
 </resources>

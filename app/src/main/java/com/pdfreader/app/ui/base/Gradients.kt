@@ -47,7 +47,17 @@ object Gradients {
         "forest" to Recipe(Orientation.TR_BL, Orientation.TL_BR, Hue.BRAND, Hue.ACCENT, 1.05f),
         "rose" to Recipe(Orientation.BR_TL, Orientation.TR_BL, Hue.BRAND, Hue.ACCENT, 1.05f),
         "graphite" to Recipe(Orientation.TOP_BOTTOM, Orientation.BL_TR, Hue.PRIMARY_LIGHT, Hue.BRAND, 1.00f),
-        "black" to Recipe(Orientation.BOTTOM_TOP, Orientation.TL_BR, Hue.BRAND, Hue.PRIMARY_LIGHT, 1.00f)
+        "black" to Recipe(Orientation.BOTTOM_TOP, Orientation.TL_BR, Hue.BRAND, Hue.PRIMARY_LIGHT, 1.00f),
+        "emerald" to Recipe(Orientation.TR_BL, Orientation.TL_BR, Hue.BRAND, Hue.ACCENT, 1.05f),
+        "midnight" to Recipe(Orientation.TOP_BOTTOM, Orientation.BL_TR, Hue.BRAND, Hue.PRIMARY_LIGHT, 1.05f),
+        "lavender" to Recipe(Orientation.BR_TL, Orientation.TL_BR, Hue.BRAND, Hue.ACCENT, 1.05f),
+        "sunset" to Recipe(Orientation.TOP_BOTTOM, Orientation.TR_BL, Hue.ACCENT, Hue.BRAND, 1.10f),
+        "coffee" to Recipe(Orientation.TL_BR, Orientation.BL_TR, Hue.BRAND, Hue.ACCENT, 0.95f),
+        "olive" to Recipe(Orientation.BL_TR, Orientation.TL_BR, Hue.BRAND, Hue.ACCENT, 1.00f),
+        "cherry" to Recipe(Orientation.TR_BL, Orientation.TR_BL, Hue.BRAND, Hue.ACCENT, 1.00f),
+        "arctic" to Recipe(Orientation.TOP_BOTTOM, Orientation.TL_BR, Hue.BRAND, Hue.ACCENT, 1.00f),
+        "turquoise" to Recipe(Orientation.TL_BR, Orientation.TR_BL, Hue.BRAND, Hue.PRIMARY_LIGHT, 1.10f),
+        "coral" to Recipe(Orientation.BL_TR, Orientation.BL_TR, Hue.BRAND, Hue.ACCENT, 1.00f)
     )
 
     private class Pal(
@@ -59,7 +69,8 @@ object Gradients {
     private var cur: Pal? = null
 
     private fun pal(ctx: Context): Pal {
-        val key = Themes.currentKey(ctx)
+        val theme = Themes.currentKey(ctx)
+        val key = theme + "|" + com.pdfreader.app.utils.PreferenceManager(ctx).accentColor
         val bg = ThemeColors.get(ctx, R.attr.kBackground)
         cur?.let { if (it.key == key && it.bg == bg) return it }
         fun c(a: Int) = ThemeColors.get(ctx, a)
@@ -67,7 +78,7 @@ object Gradients {
             Hue.BRAND -> c(R.attr.kBrand); Hue.PRIMARY -> c(R.attr.kPrimary)
             Hue.PRIMARY_LIGHT -> c(R.attr.kPrimaryLight); Hue.ACCENT -> c(R.attr.kAccent)
         }
-        val r = recipes[key] ?: recipes.getValue("booky")
+        val r = recipes[theme] ?: recipes.getValue("booky")
         val p = Pal(key, !ThemeColors.isLight(bg), r, bg, c(R.attr.kSurface), c(R.attr.kCardBg), c(R.attr.kSurfaceVariant),
             hue(r.c1), hue(r.c2), c(R.attr.kPrimary), c(R.attr.kPrimaryLight), c(R.attr.kAccentDark))
         cur = p
@@ -131,11 +142,19 @@ object Gradients {
 
     /** Called by every screen after it is built: swaps flat colours for gradients (nothing when gradients are off). */
     fun apply(act: Activity) {
-        if (!on(act)) return
+        val gradients = on(act)
+        if (!gradients && !Backdrop.on(act)) return
         val p = pal(act)
         val content = act.findViewById<ViewGroup>(android.R.id.content) ?: return
-        act.window.setBackgroundDrawable(page(p.bg, p.accent))
-        walk(content, p)
+        act.window.setBackgroundDrawable(Backdrop.over(act, if (gradients) page(p.bg, p.accent) else ColorDrawable(p.bg), p.bg, p.accent))
+        if (gradients) walk(content, p) else clear(content, p.bg)
+    }
+
+    /** Pattern without gradient: only the plain page colour is taken away, so that the pattern shows through. */
+    private fun clear(v: View, bg: Int) {
+        val d = v.background
+        if (d is ColorDrawable && d.color == bg && d.alpha == 255) v.background = null
+        if (v is ViewGroup && v !is RecyclerView && v !is MaterialCardView) for (i in 0 until v.childCount) clear(v.getChildAt(i), bg)
     }
 
     private fun walk(v: View, p: Pal) {

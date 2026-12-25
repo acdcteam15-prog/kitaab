@@ -30,12 +30,19 @@ interface ProgressDao {
     @Query("SELECT * FROM reading_progress WHERE ownerName = :owner AND bookId NOT LIKE 'azkar-guide-%'")
     suspend fun getAllProgressOnce(owner: String): List<ReadingProgress>
 
-    @Query("SELECT * FROM reading_progress WHERE ownerName = :owner AND bookId NOT LIKE 'azkar-guide-%' AND isSynced = 0")
+    @Query("SELECT * FROM reading_progress WHERE ownerName = :owner AND bookId NOT LIKE 'azkar-guide-%' AND bookId NOT LIKE 'local-%' AND isSynced = 0")
     suspend fun getUnsynced(owner: String): List<ReadingProgress>
 
-    @Query("SELECT COUNT(*) FROM reading_progress WHERE ownerName = :owner AND bookId NOT LIKE 'azkar-guide-%' AND isSynced = 0")
+    @Query("SELECT COUNT(*) FROM reading_progress WHERE ownerName = :owner AND bookId NOT LIKE 'azkar-guide-%' AND bookId NOT LIKE 'local-%' AND isSynced = 0")
     fun countUnsyncedFlow(owner: String): Flow<Int>
 
     @Query("SELECT * FROM reading_progress WHERE ownerName = :owner AND bookId NOT LIKE 'azkar-guide-%' AND finishedAt > 0 ORDER BY finishedAt DESC")
     fun getFinishedFlow(owner: String): Flow<List<ReadingProgress>>
+
+    // Books of a guest (id local-*) wait for their upload before anything of them is synced.
+    @Query("UPDATE reading_progress SET ownerName = :to, isSynced = 0, updatedAt = :now WHERE ownerName = :from")
+    suspend fun changeOwner(from: String, to: String, now: Long)
+
+    @Query("UPDATE OR REPLACE reading_progress SET bookId = :to, isSynced = 0, updatedAt = :now WHERE bookId = :from")
+    suspend fun changeBook(from: String, to: String, now: Long)
 }

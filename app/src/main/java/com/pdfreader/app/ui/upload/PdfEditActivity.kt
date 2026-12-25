@@ -33,7 +33,7 @@ import com.pdfreader.app.data.pdf.cleanBookName
 import com.pdfreader.app.databinding.ActivityPdfEditBinding
 import com.pdfreader.app.databinding.ItemEditPageBinding
 import com.pdfreader.app.utils.PreferenceManager
-import com.pdfreader.app.worker.UploadWorker
+import com.pdfreader.app.data.repository.LocalBooks
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -264,7 +264,7 @@ class PdfEditActivity : com.pdfreader.app.ui.base.BaseActivity() {
             result.fold(
                 onSuccess = { file ->
                     if (file != source) source.delete()
-                    UploadWorker.enqueue(applicationContext, file, name, prefs.currentUser)
+                    withContext(Dispatchers.IO) { LocalBooks.add(applicationContext, file, name, prefs.currentUser) }
                     setResult(RESULT_OK)
                     finish()
                 },
@@ -282,9 +282,11 @@ class PdfEditActivity : com.pdfreader.app.ui.base.BaseActivity() {
     }
 
     private fun uploadOriginalAndFinish() {
-        UploadWorker.enqueue(applicationContext, source, currentName(), prefs.currentUser)
-        setResult(RESULT_OK)
-        finish()
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) { LocalBooks.add(applicationContext, source, currentName(), prefs.currentUser) }
+            setResult(RESULT_OK)
+            finish()
+        }
     }
 
     private fun confirmDiscard() {

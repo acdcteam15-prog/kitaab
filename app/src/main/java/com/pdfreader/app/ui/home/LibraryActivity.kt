@@ -6,7 +6,6 @@ import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.content.Intent
 import android.net.Uri
-import android.provider.OpenableColumns
 import android.os.Bundle
 import android.util.Log
 import android.view.Menu
@@ -36,7 +35,9 @@ import com.pdfreader.app.data.model.Book
 import com.pdfreader.app.data.model.ReadingProgress
 import com.pdfreader.app.data.model.prettyTitle
 import com.pdfreader.app.data.pdf.cleanBookName
+import com.pdfreader.app.data.pdf.BookImport
 import com.pdfreader.app.data.repository.DriveRepository
+import com.pdfreader.app.data.repository.LocalBooks
 import com.pdfreader.app.data.repository.ProgressRepository
 import com.pdfreader.app.databinding.ActivityLibraryBinding
 import com.pdfreader.app.databinding.BottomSheetBookDetailsBinding
@@ -65,9 +66,6 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.io.File
-import java.io.FileOutputStream
-import java.io.IOException
-import java.util.UUID
 import kotlin.math.abs
 
 class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
@@ -275,14 +273,17 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun setupAddButton() {
         binding.fabAdd.setOnClickListener {
-            Log.d(TAG, "+ tapped → opening PDF picker")
-            try {
-                pickPdf.launch(arrayOf("application/pdf"))
-            } catch (e: Exception) {
-                Log.e(TAG, "Picker failed: ${e.message}")
-                Toast.makeText(this, L.t("Couldn't open the file picker: ${e.message}", "تعذّر فتح منتقي الملفات: ${e.message}"), Toast.LENGTH_LONG).show()
-            }
+            com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Add a book", "إضافة كتاب"))
+                .setItems(arrayOf(L.t("📄 From this phone", "📄 من هذا الهاتف"), L.t("🔗 From a Google Drive link", "🔗 من رابط Google Drive"), L.t("🧭 Show me step by step", "🧭 أرني خطوة بخطوة"))) { _, i ->
+                    when (i) {
+                        0 -> openPicker()
+                        1 -> com.pdfreader.app.ui.setup.AddFromLink.ask(this) { showAddChoiceDialog(it.file, it.name) }
+                        else -> startActivity(com.pdfreader.app.ui.setup.BookSetupActivity.intent(this))
+                    }
+                }.setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
         }
+        // The empty page explains itself: a tap opens the same steps
+        binding.layoutEmpty.setOnClickListener { startActivity(com.pdfreader.app.ui.setup.BookSetupActivity.intent(this)) }
 
         // Slide away while scrolling down the library, come back on scroll up
         binding.scrollContent.setOnScrollChangeListener(NestedScrollView.OnScrollChangeListener { _, _, y, _, oldY ->
@@ -298,40 +299,26 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
         }
     }
 
+    private fun openPicker() {
+        try {
+            pickPdf.launch(arrayOf("application/pdf"))
+        } catch (e: Exception) {
+            Log.e(TAG, "Picker failed: ${e.message}")
+            Toast.makeText(this, L.t("Couldn't open the file picker: ${e.message}", "تعذّر فتح منتقي الملفات: ${e.message}"), Toast.LENGTH_LONG).show()
+        }
+    }
+
     /** Copies the picked PDF into private storage (picker URIs can't be seeked or read later). */
     private fun stagePickedPdf(uri: Uri) {
         lifecycleScope.launch {
             val busy = showBusyDialog(L.t("Reading PDF…", "جارٍ قراءة PDF…"))
-            val staged = withContext(Dispatchers.IO) { runCatching { copyToStaging(uri) } }
+            val staged = withContext(Dispatchers.IO) { runCatching { BookImport.fromUri(applicationContext, uri) } }
             busy.dismiss()
             staged.fold(
-                onSuccess = { (file, name) -> showAddChoiceDialog(file, name) },
+                onSuccess = { showAddChoiceDialog(it.file, it.name) },
                 onFailure = { Toast.makeText(this@LibraryActivity, it.message ?: L.t("Couldn't read that file", "تعذّرت قراءة هذا الملف"), Toast.LENGTH_LONG).show() }
             )
         }
-    }
-
-    private fun copyToStaging(uri: Uri): Pair<File, String> {
-        val dir  = File(filesDir, "pending_uploads").apply { mkdirs() }
-        val file = File(dir, UUID.randomUUID().toString() + ".pdf")
-        try {
-            val input = contentResolver.openInputStream(uri) ?: throw IOException(L.t("Couldn't open that file", "تعذّر فتح هذا الملف"))
-            input.use { src -> FileOutputStream(file).use { out -> src.copyTo(out) } }
-            // Must really be a PDF — the header sits within the first KB
-            val head = ByteArray(1024)
-            val n = file.inputStream().use { it.read(head) }
-            if (n <= 0 || !String(head, 0, n, Charsets.ISO_8859_1).contains("%PDF-"))
-                throw IOException(L.t("That isn't a PDF file", "هذا ليس ملف PDF"))
-        } catch (e: Exception) {
-            file.delete()
-            throw e
-        }
-        val raw = runCatching {
-            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
-                if (c.moveToFirst()) c.getString(0) else null
-            }
-        }.getOrNull() ?: uri.lastPathSegment ?: "Untitled"
-        return file to cleanBookName(raw)
     }
 
     /** "Preview before uploading?" — with the book name editable right here. */
@@ -352,10 +339,13 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
                     .putExtra(PdfEditActivity.EXTRA_PATH, file.absolutePath)
                     .putExtra(PdfEditActivity.EXTRA_NAME, chosenName()))
             }
-            .setNegativeButton(L.t("Upload now", "رفع الآن")) { _, _ ->
+            .setNegativeButton(if (prefs.isGuest) L.t("Add now", "إضافة الآن") else L.t("Upload now", "رفع الآن")) { _, _ ->
                 handedOff = true
-                UploadWorker.enqueue(this, file, chosenName(), prefs.currentUser)
-                toastUploadQueued()
+                val name = chosenName()
+                lifecycleScope.launch {
+                    val ok = withContext(Dispatchers.IO) { runCatching { LocalBooks.add(applicationContext, file, name, prefs.currentUser) }.isSuccess }
+                    if (ok) toastUploadQueued() else Toast.makeText(this@LibraryActivity, L.t("Couldn't add this book", "تعذّرت إضافة هذا الكتاب"), Toast.LENGTH_LONG).show()
+                }
             }
             .setNeutralButton(L.t("Cancel", "إلغاء"), null)
             .setOnDismissListener { if (!handedOff) file.delete() }
@@ -363,6 +353,11 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
     }
 
     private fun toastUploadQueued() {
+        if (prefs.isGuest) {
+            Toast.makeText(this, L.t("✓ Added to your library", "✓ أُضيف إلى مكتبتك"), Toast.LENGTH_SHORT).show()
+            loadBooks()
+            return
+        }
         Toast.makeText(this,
             if (NetworkMonitor.online.value) L.t("⬆ Uploading to your Drive…", "⬆ جارٍ الرفع إلى Drive…") else L.t("Queued — will upload when online", "في الانتظار — سيُرفع عند توفر الإنترنت"),
             Toast.LENGTH_SHORT).show()
@@ -531,6 +526,18 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
         }
     }
 
+    /** Bigger covers or more of them: 2, 3 or 4 side by side. */
+    private fun showCoverSizeDialog() {
+        val look = com.pdfreader.app.utils.ReaderPrefs(this)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Cover size", "حجم الأغلفة"))
+            .setSingleChoiceItems(arrayOf(L.t("Large (2 in a row)", "كبير (٢ في الصف)"), L.t("Medium (3 in a row)", "متوسط (٣ في الصف)"), L.t("Small (4 in a row)", "صغير (٤ في الصف)")), look.libraryColumns - 2) { d, i ->
+                look.libraryColumns = i + 2
+                (binding.rvBooks.layoutManager as GridLayoutManager).spanCount = i + 2
+                binding.rvBooks.scheduleLayoutAnimation()
+                d.dismiss()
+            }.setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
+    }
+
     private fun showSortDialog() {
         val options = arrayOf(L.t("📝 By Name", "📝 حسب الاسم"), L.t("🕐 Last Read", "🕐 آخر قراءة"), L.t("📊 By Progress", "📊 حسب التقدم"))
         com.pdfreader.app.ui.base.SheetDialog.Builder(this)
@@ -655,7 +662,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
             onCategoryClick    = { book -> showBookOptions(book) }
         )
         binding.rvBooks.apply {
-            layoutManager = GridLayoutManager(this@LibraryActivity, 3)
+            layoutManager = GridLayoutManager(this@LibraryActivity, com.pdfreader.app.utils.ReaderPrefs(this@LibraryActivity).libraryColumns)
             adapter = bookAdapter
             setHasFixedSize(false)
             itemAnimator?.changeDuration = 150
@@ -666,7 +673,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun confirmDeleteLocal(book: Book) {
         com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("Delete local copy?", "حذف النسخة المحلية؟"))
-            .setMessage(L.t("\"${book.name}\" will be removed from this device. Your progress, pin and bookmarks are kept.", "ستُحذف «${book.name}» من هذا الجهاز. يبقى تقدمك وعلامتك وإشاراتك."))
+            .setMessage(L.t("\"${book.name}\" will be removed from this device. Your progress, pin and bookmarks are kept.", "ستُحذف «${book.name}» من هذا الجهاز. يبقى تقدمك وعلامتك وإشاراتك.") + LocalBooks.onlyCopyNote(book.id))
             .setPositiveButton(L.t("Delete", "حذف")) { _, _ ->
                 driveRepo.deleteLocalPdf(book.id)
                 Toast.makeText(this, L.t("Local copy deleted", "تم حذف النسخة المحلية"), Toast.LENGTH_SHORT).show()
@@ -680,6 +687,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val progress = allBooks.find { it.first.id == book.id }?.second
         val actions = mutableListOf<Pair<String, () -> Unit>>()
         actions += L.t("ℹ Details", "ℹ التفاصيل") to { showBookDetailsSheet(book, progress) }
+        actions += L.t("📤 Share", "📤 مشاركة") to { com.pdfreader.app.share.ShareBook.show(this, book.id, book.name, book.localPath, prefs.currentUser) }
         actions += L.t("🏷 Set category", "🏷 تحديد التصنيف") to { showSetCategoryDialog(book) }
         actions += L.t("✅ Move to Finished shelf", "✅ نقل إلى رف المنتهية") to {
             lifecycleScope.launch {
@@ -688,7 +696,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 if (book.localPath != null) {
                     com.pdfreader.app.ui.base.SheetDialog.Builder(this@LibraryActivity)
                         .setTitle(L.t("Delete the PDF too?", "حذف ملف PDF أيضًا؟"))
-                        .setMessage(L.t("The reading record stays on the Finished shelf.", "يبقى سجل القراءة في رف المنتهية."))
+                        .setMessage(L.t("The reading record stays on the Finished shelf.", "يبقى سجل القراءة في رف المنتهية.") + LocalBooks.onlyCopyNote(book.id))
                         .setPositiveButton(L.t("Delete PDF", "حذف PDF")) { _, _ -> driveRepo.deleteLocalPdf(book.id); loadBooks() }
                         .setNegativeButton(L.t("Keep", "إبقاء"), null).show()
                 }
@@ -838,6 +846,19 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 if (firstShow) binding.rvBooks.scheduleLayoutAnimation()
             }
 
+            // A guest has no Drive: the phone's own books are the whole library
+            if (prefs.isGuest) {
+                allBooks = localBooks
+                applyFilters()
+                binding.swipeRefresh.isRefreshing = false
+                stopSkeleton()
+                if (localBooks.isEmpty()) {
+                    binding.layoutEmpty.visibility = View.VISIBLE
+                    binding.tvEmptySubtitle.text = L.t("Tap here to add your first book, step by step.", "اضغط هنا لإضافة أول كتاب، خطوة بخطوة.")
+                }
+                return@launch
+            }
+
             // Step 2: offline path
             if (!NetworkMonitor.online.value) {
                 binding.swipeRefresh.isRefreshing = false
@@ -858,7 +879,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
                         if (localBooks.isEmpty()) {
                             binding.layoutEmpty.visibility = View.VISIBLE
                             binding.tvEmptySubtitle.text   =
-                                L.t("No books found in Drive.\nMake sure your Drive has:\nMy Drive › Books › $user › *.pdf", "لا توجد كتب في Drive.\nتأكد أن Drive يحتوي:\nMy Drive › Books › $user › *.pdf")
+                                L.t("Your library is empty.\nTap here to add your first book, step by step.", "مكتبتك فارغة.\nاضغط هنا لإضافة أول كتاب، خطوة بخطوة.")
                         }
                         return@fold
                     }
@@ -972,6 +993,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
         android.R.id.home    -> { finish(); true }
         R.id.action_refresh  -> { app.requestSync("menu-refresh"); loadBooks(); true }
         R.id.action_sort     -> { showSortDialog(); true }
+        R.id.action_covers   -> { showCoverSizeDialog(); true }
         R.id.action_stats    -> { startActivity(Intent(this, StatsActivity::class.java)); true }
         R.id.action_shelves  -> { startActivity(Intent(this, com.pdfreader.app.ui.shelves.ShelvesActivity::class.java)); true }
         R.id.action_finished -> { startActivity(Intent(this, FinishedShelfActivity::class.java)); true }

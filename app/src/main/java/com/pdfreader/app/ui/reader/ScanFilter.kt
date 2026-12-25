@@ -21,7 +21,9 @@ object ScanFilter {
 
     /** [level]: 0 off, 1 light, 2 strong. [invert]: dark pages. [paper]: reading-theme background. */
     class Spec(val invert: Boolean, val level: Int, val paper: Int) {
-        val active get() = invert || level > 0
+        /** Light coloured paper: white on the page becomes this colour, the print stays dark. */
+        val tint get() = !invert && paper != Color.WHITE && minOf(Color.red(paper), Color.green(paper), Color.blue(paper)) > 150
+        val active get() = invert || level > 0 || tint
     }
 
     private val INK_ON_DARK = Color.parseColor("#DADADA")
@@ -50,6 +52,11 @@ object ScanFilter {
             0f, s, 0f, 0f, o,
             0f, 0f, s, 0f, o,
             0f, 0f, 0f, 1f, 0f))
+        if (spec.tint) m.postConcat(ColorMatrix(floatArrayOf(
+            Color.red(spec.paper) / 255f, 0f, 0f, 0f, 0f,
+            0f, Color.green(spec.paper) / 255f, 0f, 0f, 0f,
+            0f, 0f, Color.blue(spec.paper) / 255f, 0f, 0f,
+            0f, 0f, 0f, 1f, 0f)))
         if (spec.invert) {
             m.postConcat(ColorMatrix(INVERT))
             m.postConcat(ColorMatrix(HUE180))
@@ -106,6 +113,9 @@ object ScanFilter {
                 HUE180[5] * v[0] + HUE180[6] * v[1] + HUE180[7] * v[2],
                 HUE180[10] * v[0] + HUE180[11] * v[1] + HUE180[12] * v[2])
             for (i in 0..2) v[i] = 255f - h[i]                   // undo the inversion
+        }
+        if (spec.tint) {                                         // undo the paper colour
+            v[0] = v[0] * 255f / Color.red(spec.paper); v[1] = v[1] * 255f / Color.green(spec.paper); v[2] = v[2] * 255f / Color.blue(spec.paper)
         }
         val lo = lo(spec.level); val hi = hi(spec.level)
         val s = 255f / (hi - lo)

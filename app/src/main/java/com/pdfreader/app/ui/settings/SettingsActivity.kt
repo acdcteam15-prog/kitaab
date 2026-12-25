@@ -69,7 +69,7 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
         group(root, L.t("Appearance and reader", "المظهر والقارئ")) { card ->
             card.valueRow(R.drawable.ic_q_language, L.t("Language", "اللغة"), languageName()) { chooseLanguage() }
             val mode = when (prefs.appearance) { "light" -> L.t("Light", "فاتح"); "dark" -> L.t("Dark", "داكن"); else -> L.t("System", "النظام") }
-            card.valueRow(R.drawable.ic_palette, L.t("Theme", "السمة"), "${Themes.label(Themes.entry(prefs.colorTheme))} · $mode") {
+            card.valueRow(R.drawable.ic_palette, L.t("Theme", "السمة"), "${Themes.label(Themes.active(this))} · $mode") {
                 AppearanceSheet.show(this)
             }
             val nightBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -188,12 +188,14 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
         // ── Account and updates ─────────────────────────────────────────────────
         group(root, L.t("Account and updates", "الحساب والتحديثات")) { card ->
-            card.valueRow(R.drawable.ic_q_user, L.t("Switch user", "تبديل المستخدم"), prefs.currentUser) {
-                prefs.currentUser = ""
-                startActivity(
-                    Intent(this, com.pdfreader.app.ui.auth.LoginActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                )
+            if (prefs.isGuest) card.valueRow(R.drawable.ic_q_cloud, L.t("Connect Google Drive", "ربط Google Drive"), L.t("Keep your books safe and read on another phone", "احفظ كتبك واقرأ على هاتف آخر")) {
+                startActivity(com.pdfreader.app.ui.auth.LoginActivity.connect(this))
+            } else card.valueRow(R.drawable.ic_q_user, L.t("Switch user", "تبديل المستخدم"), prefs.currentUser) { switchUser() }
+            card.valueRow(R.drawable.ic_q_book, L.t("Set up my books", "إعداد كتبي"), L.t("Step by step", "خطوة بخطوة")) {
+                startActivity(com.pdfreader.app.ui.setup.BookSetupActivity.intent(this))
+            }
+            card.valueRow(R.drawable.ic_q_share, L.t("Invite a friend", "دعوة صديق"), L.t("QR code, link or the app file", "رمز QR أو رابط أو ملف التطبيق")) {
+                startActivity(Intent(this, com.pdfreader.app.share.InviteActivity::class.java))
             }
             card.valueRow(R.drawable.ic_q_update, getString(R.string.upd_title),
                 getString(R.string.upd_menu_summary, com.pdfreader.app.update.UpdateRepository(this).installedName())) {
@@ -395,11 +397,30 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
         addRow(row)
     }
 
+    /** Signs out of Google as well, so the next person chooses their own account (it used to stay on the old one). */
+    private fun switchUser() {
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Switch user?", "تبديل المستخدم؟"))
+            .setMessage(L.t("Booky signs out of this Google account. Your books and progress stay in your Google Drive.", "سيخرج Booky من حساب Google هذا. تبقى كتبك وتقدّمك في Google Drive."))
+            .setPositiveButton(L.t("Switch", "تبديل")) { _, _ ->
+                val person = com.pdfreader.app.data.sync.DriveAccess.person(this, prefs.currentUser)
+                com.pdfreader.app.data.sync.DriveAccess.client(this).signOut().addOnCompleteListener {
+                    com.pdfreader.app.sync.FirebaseSyncManager.stopListening()
+                    com.pdfreader.app.data.sync.DriveStore(this).forgetFolders()
+                    com.pdfreader.app.quran.QuranStore.get(this).park(person)
+                    prefs.currentUser = ""
+                    startActivity(
+                        Intent(this, com.pdfreader.app.ui.auth.LoginActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    )
+                }
+            }.setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
+    }
+
     // ── Confirmations ─────────────────────────────────────────────────────────
 
     private fun confirmClearProgress() {
         com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Clear local progress?", "مسح التقدم المحلي؟"))
-            .setMessage(L.t("Deletes local data for ${prefs.currentUser}. Cloud data stays.", "يحذف البيانات المحلية لـ ${prefs.currentUser}. تبقى بيانات السحابة."))
+            .setMessage(L.t("Deletes local data for ${prefs.displayName}. Cloud data stays.", "يحذف البيانات المحلية لـ ${prefs.displayName}. تبقى بيانات السحابة."))
             .setPositiveButton(L.t("Clear", "مسح")) { _, _ ->
                 Toast.makeText(this, L.t("Local progress cleared", "تم مسح التقدم المحلي"), Toast.LENGTH_SHORT).show()
             }.setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
@@ -407,7 +428,7 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun confirmClearWeekly() {
         com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Clear weekly summary?", "مسح ملخص الأسبوع؟"))
-            .setMessage(L.t("Resets this week's reading stats for ${prefs.currentUser} on this device and Drive.", "يعيد ضبط إحصاءات هذا الأسبوع لـ ${prefs.currentUser} على هذا الجهاز وDrive."))
+            .setMessage(L.t("Resets this week's reading stats for ${prefs.displayName} on this device and Drive.", "يعيد ضبط إحصاءات هذا الأسبوع لـ ${prefs.displayName} على هذا الجهاز وDrive."))
             .setPositiveButton(L.t("Clear", "مسح")) { _, _ ->
                 prefs.clearWeeklySnapshot()
                 lifecycleScope.launch {

@@ -188,9 +188,20 @@ class FinishedShelfActivity : com.pdfreader.app.ui.base.BaseActivity() {
             Unit
         }
         if (hasPdf) actions += L.t("🗑 Delete PDF from this device (keep record)", "🗑 حذف PDF من هذا الجهاز (مع إبقاء السجل)") to {
-            driveRepo.deleteLocalPdf(p.bookId)
-            adapter.notifyDataSetChanged()
-            Toast.makeText(this, L.t("PDF deleted — record kept", "حُذف PDF — بقي السجل"), Toast.LENGTH_SHORT).show()
+            fun delete() {
+                driveRepo.deleteLocalPdf(p.bookId)
+                adapter.notifyDataSetChanged()
+                Toast.makeText(this, L.t("PDF deleted — record kept", "حُذف PDF — بقي السجل"), Toast.LENGTH_SHORT).show()
+            }
+            val warn = com.pdfreader.app.data.repository.LocalBooks.onlyCopyNote(p.bookId).trim()
+            if (warn.isEmpty()) delete()
+            else com.pdfreader.app.ui.base.SheetDialog.Builder(this).setMessage(warn)
+                .setPositiveButton(L.t("Delete PDF", "حذف PDF")) { _, _ -> delete() }
+                .setNegativeButton(L.t("Keep", "إبقاء"), null).show()
+            Unit
+        }
+        actions += L.t("🖼 Share", "🖼 مشاركة") to {
+            com.pdfreader.app.share.ShareBook.show(this, p.bookId, p.bookName, driveRepo.getLocalFile(p.bookId)?.absolutePath, p.ownerName)
         }
         actions += L.t("✖ Delete this record permanently", "✖ حذف هذا السجل نهائيًا") to { confirmDeleteRecord(p) }
 

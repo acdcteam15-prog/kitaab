@@ -7,8 +7,7 @@ import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import android.app.Activity
-import com.google.android.gms.auth.api.signin.GoogleSignIn
-import com.google.android.gms.common.api.Scope
+import com.pdfreader.app.data.sync.DriveAccess
 import com.pdfreader.app.ui.auth.LoginActivity
 import com.pdfreader.app.ui.base.L
 import com.pdfreader.app.utils.PreferenceManager
@@ -22,14 +21,13 @@ class ShareReceiverActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val uri = sharedUri(intent)
-        val account = GoogleSignIn.getLastSignedInAccount(this)
-        val signedIn = account != null && GoogleSignIn.hasPermissions(account, Scope("https://www.googleapis.com/auth/drive")) &&
-            PreferenceManager(this).currentUser.isNotEmpty()
+        val user = PreferenceManager(this)
+        val signedIn = user.isGuest || (user.currentUser.isNotEmpty() && DriveAccess.isConnected(this))
 
         when {
             uri == null -> Toast.makeText(this, L.t("No PDF file was shared", "لم تتم مشاركة ملف PDF"), Toast.LENGTH_LONG).show()
             !signedIn -> {
-                Toast.makeText(this, L.t("Sign in to Booky first, then share the file again", "سجّل الدخول إلى Booky أولاً ثم شارك الملف مرة أخرى"), Toast.LENGTH_LONG).show()
+                Toast.makeText(this, L.t("Set up Booky first, then share the file again", "أكمل إعداد Booky أولًا ثم شارك الملف مرة أخرى"), Toast.LENGTH_LONG).show()
                 startActivity(Intent(this, LoginActivity::class.java))
             }
             else -> {

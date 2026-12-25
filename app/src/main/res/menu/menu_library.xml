@@ -15,6 +15,9 @@
         android:icon="@drawable/ic_q_range"
         app:iconTint="?attr/kOnPrimary"
         app:showAsAction="ifRoom"/>
+    <item android:id="@+id/action_covers"
+        android:title="@string/ui_lib_covers"
+        app:showAsAction="never"/>
     <item android:id="@+id/action_stats"
         android:title="@string/ui_lib_stats"
         app:showAsAction="never"/>

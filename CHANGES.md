@@ -1,3 +1,26 @@
+# Booky 1.57.0 — themes and look
+
+- 1.56.0 was never built; this version contains it.
+- **Themes.** Ten new palettes with day and night versions (`themes_palettes.xml`, between the `1.57` marks). `Themes.active(ctx)` is the theme on screen: `nightTheme` when the app is dark and one is chosen. `Themes.signature(ctx)` is everything a screen was built with; `BaseActivity` rebuilds a screen when it differs.
+- **Accent colour.** `themes_accents.xml`, overlays `ThemeOverlay.Booky.Accent.*` over any theme (also in the widgets).
+- **Corners.** XML cards read `?attr/kRadiusCard` / `kRadiusHero`; code cards go through `Corners.of` in `rounded()`. Do not write a fixed card radius.
+- **Pattern.** `Backdrop` (stars, lattice, dots) behind the pages, through `pageFill` and `Gradients.apply`.
+- **Appearance sheet.** Three parts with drawn previews (`ThemePreview`). It reopens after a choice; `ThemeFade` fades the old screen out.
+- **PDF paper.** New `ReadingTheme` colours; a light paper now tints the page itself (`ScanFilter.Spec.tint`). Sepia used to colour only the area around the page.
+- **Library.** Cover size: 2, 3 or 4 in a row. **Bottom bar.** The mark springs in.
+- Checked: contrast of every palette and accent, XML, and a Kotlin type check with stand-ins for the AndroidX and Google classes. No Android build here.
+
+# Booky 1.56.0 — Booky for other people, book setup steps, sharing
+
+- **Drive permission.** New sign-ins ask only for `drive.file` (`DriveAccess.FILE`: files Booky made). Google has no user cap or warning for it. Full access is optional (Set up my books > My PDFs are already in Google Drive); phones that already have it keep it. `LibraryHiddenException`: a library exists but its folder was made by hand, so the login page offers full access.
+- **Live sync address.** Firebase moved from `kitaab/<typed name>` to `booky/<64 random hex digits>` (`SyncKey`, kept in the person's Drive folder as `sync.key`). Two people with the same name used to share one node, and their Quran data would have merged. Phones on 1.55 or older do not get live sync from 1.56 phones; Drive sync still works between them.
+- **Database rules.** `setup/firebase/*`, applied by the wizard: option 6, Lock the sync database.
+- **Guest.** Owner name `PreferenceManager.GUEST`; books get ids `local-*` (`LocalBooks`). Connecting Drive moves the rows to the person, uploads each PDF and then changes its id everywhere (`adopt`). Sync queries skip `local-%`.
+- **Set up my books.** `ui/setup/BookSetupActivity`: where, add, page direction, done. Shown once to a new person; also in Settings, in + and on the empty Library.
+- **Sharing.** `share/`: `ShareBook` (PDF, link, stop link, progress picture), `ShareCards` (pictures; a quote is cut out of the page), `InviteActivity` (QR through zxing core 3.5.4). `BookImport.fromDriveLink` gets a public file without an account.
+- **Fixed.** The Drive list stopped at 100 books. Switch user kept the old Google account. Two people taking turns on a phone would have mixed their Quran data (`QuranStore.park/unpark`).
+- Checked: Kotlin type check with stand-ins for the AndroidX, Google and Firebase classes; link, file name and database update logic was run. No Android build here, nothing seen on a phone.
+
 # Booky 1.55.0 — new Home, Friday Rawatib, iqama follow-up off, worship backup
 
 - **Friday.** `SunnahStore.units(day)` / `goal(day)`: on a Friday (Friday mode on) the four before Dhuhr are gone and the two after are "after Jumu'ah"; the goal is 8. Page, Home, both widgets (four pills), reminders, streak and week dots all read it. The book's own card text is unchanged.

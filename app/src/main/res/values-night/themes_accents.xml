@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "Accent colour" in Appearance: laid over any theme. Readable (4.5:1) on the backgrounds of every theme. -->
+    <style name="ThemeOverlay.Booky.Accent.Gold" parent="">
+        <item name="kAccent">#D9A63E</item>
+        <item name="kAccentDark">#D9A63E</item>
+        <item name="kTextOnAccent">#17130C</item>
+        <item name="kBrand">#D9A63E</item>
+        <item name="kOnBrand">#17130C</item>
+    </style>
+    <style name="ThemeOverlay.Booky.Accent.Amber" parent="">
+        <item name="kAccent">#F28C28</item>
+        <item name="kAccentDark">#F28C28</item>
+        <item name="kTextOnAccent">#17130C</item>
+        <item name="kBrand">#F28C28</item>
+        <item name="kOnBrand">#17130C</item>
+    </style>
+    <style name="ThemeOverlay.Booky.Accent.Red" parent="">
+        <item name="kAccent">#E05252</item>
+        <item name="kAccentDark">#E98282</item>
+        <item name="kTextOnAccent">#17130C</item>
+        <item name="kBrand">#E98282</item>
+        <item name="kOnBrand">#17130C</item>
+    </style>
+    <style name="ThemeOverlay.Booky.Accent.Pink" parent="">
+        <item name="kAccent">#E667A4</item>
+        <item name="kAccentDark">#EA7CB1</item>
+        <item name="kTextOnAccent">#17130C</item>
+        <item name="kBrand">#EA7CB1</item>
+        <item name="kOnBrand">#17130C</item>
+    </style>
+    <style name="ThemeOverlay.Booky.Accent.Purple" parent="">
+        <item name="kAccent">#9B72E8</item>
+        <item name="kAccentDark">#B090ED</item>
+        <item name="kTextOnAccent">#17130C</item>
+        <item name="kBrand">#B090ED</item>
+        <item name="kOnBrand">#17130C</item>
+    </style>
+    <style name="ThemeOverlay.Booky.Accent.Blue" parent="">
+        <item name="kAccent">#4C86EE</item>
+        <item name="kAccentDark">#729FF2</item>
+        <item name="kTextOnAccent">#17130C</item>
+        <item name="kBrand">#729FF2</item>
+        <item name="kOnBrand">#17130C</item>
+    </style>
+    <style name="ThemeOverlay.Booky.Accent.Cyan" parent="">
+        <item name="kAccent">#22A7C4</item>
+        <item name="kAccentDark">#34AEC9</item>
+        <item name="kTextOnAccent">#17130C</item>
+        <item name="kBrand">#34AEC9</item>
+        <item name="kOnBrand">#17130C</item>
+    </style>
+    <style name="ThemeOverlay.Booky.Accent.Teal" parent="">
+        <item name="kAccent">#1FA48A</item>
+        <item name="kAccentDark">#3EB19A</item>
+        <item name="kTextOnAccent">#17130C</item>
+        <item name="kBrand">#3EB19A</item>
+        <item name="kOnBrand">#17130C</item>
+    </style>
+    <style name="ThemeOverlay.Booky.Accent.Green" parent="">
+        <item name="kAccent">#4BA557</item>
+        <item name="kAccentDark">#62B16D</item>
+        <item name="kTextOnAccent">#17130C</item>
+        <item name="kBrand">#62B16D</item>
+        <item name="kOnBrand">#17130C</item>
+    </style>
+    <style name="ThemeOverlay.Booky.Accent.Grey" parent="">
+        <item name="kAccent">#8A93A0</item>
+        <item name="kAccentDark">#99A1AC</item>
+        <item name="kTextOnAccent">#17130C</item>
+        <item name="kBrand">#99A1AC</item>
+        <item name="kOnBrand">#17130C</item>
+    </style>
+</resources>

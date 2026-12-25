@@ -694,7 +694,7 @@ function Register-Fingerprint([string]$full) {
     Say ''
     Warn 'One thing only you can do (Google has no automatic way): switch on the Google Drive API for your project:'
     Say ('        https://console.cloud.google.com/apis/library/drive.googleapis.com?project=' + $project) 'White'
-    Warn 'and add your Google account under Test users:'
+    Warn 'and press Publish app here, so that everybody can sign in (see SETUP.md, Share Booky with other people):'
     Say ('        https://console.cloud.google.com/apis/credentials/consent?project=' + $project) 'White'
     if ($changed) { Upload-GoogleJson $full }
     return $changed
@@ -937,6 +937,25 @@ function Invoke-Status {
   if ($r.Out.Trim()) { Say $r.Out 'Gray' } else { Info 'No release has been published yet.' }
 }
 
+# Closes the sync database: only a phone that knows a person's 64-digit private address (Booky 1.56 and newer) can read or
+# write there, and nobody can list the addresses.
+function Invoke-LockDatabase {
+  Head 'Lock the sync database'
+  Say 'This replaces the security rules of your Firebase Realtime Database. After it:' 'White'
+  Info '- every person can reach only their own sync data;'
+  Info '- phones with Booky 1.55 or older stop live sync until they update (books and Drive progress are not affected);'
+  Info '- any other app that uses this same database stops working with it.'
+  if (-not (AskYes 'Are all your phones on Booky 1.56 or newer, and do you want to lock it now?')) { Info 'Nothing was changed.'; return }
+  Ensure-FirebaseCli
+  Select-FirebaseAccount $false
+  $project = Get-FirebaseProjectId
+  $cfg = Join-Path $ProjectDir 'setup\firebase\firebase.json'
+  if (-not (Test-Path $cfg)) { throw 'setup\firebase\firebase.json is missing. Paste the update over the project folder again.' }
+  $r = Invoke-Firebase @('deploy', '--only', 'database', '--project', $project, '--config', $cfg, '--non-interactive')
+  if ($r.Code -ne 0) { throw ('Firebase did not accept the rules: ' + $r.Out) }
+  Ok 'The sync database is locked.'
+}
+
 function Show-Menu {
   while ($true) {
     Say ''
@@ -948,15 +967,17 @@ function Show-Menu {
     Say '   3) Follow a build that is already running' 'White'
     Say '   4) Show my published releases' 'White'
     Say '   5) Show the signing SHA-1 (for Google sign-in)' 'White'
-    Say '   6) Exit' 'White'
-    $c = Ask 'Choose 1-6'
+    Say '   6) Lock the sync database (once, before you share Booky)' 'White'
+    Say '   7) Exit' 'White'
+    $c = Ask 'Choose 1-7'
     try {
       if ($c -eq '1') { Invoke-Setup $false }
       elseif ($c -eq '2') { Invoke-Rebuild }
       elseif ($c -eq '3') { Invoke-Follow }
       elseif ($c -eq '4') { Invoke-Status }
       elseif ($c -eq '5') { Show-Fingerprint }
-      elseif ($c -eq '6') { return }
+      elseif ($c -eq '6') { Invoke-LockDatabase }
+      elseif ($c -eq '7') { return }
     } catch {
       Bad $_.Exception.Message
       Info ('Details are in ' + $LogFile)

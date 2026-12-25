@@ -98,14 +98,14 @@
     <string name="intro_next">التالي</string>
     <string name="intro_start">ابدأ</string>
     <string name="intro_1_title">كتبك في كل مكان</string>
-    <string name="intro_1_body">يحفظ Booky كتب PDF وتقدّم قراءتك في Google Drive الخاص بك.</string>
-    <string name="intro_2_title">سجّل الدخول بحساب Google</string>
-    <string name="intro_2_body">سجّل الدخول مرة واحدة. يجد Booky المجلد «books» في Drive أو ينشئه لك.</string>
+    <string name="intro_1_body">يقرأ Booky كتب PDF ويتذكر صفحتك. تبقى كتبك على هاتفك أو في Google Drive الخاص بك.</string>
+    <string name="intro_2_title">حسابك أنت في Google</string>
+    <string name="intro_2_body">اربط Google Drive الخاص بك لحفظ كتبك، أو ابدأ بلا حساب واربطه لاحقًا.</string>
     <string name="intro_3_title">مجلدك الخاص</string>
     <string name="intro_3_body">اكتب اسمك. تُحفظ كتبك في books / اسمك، مع ملف واحد هو progress.json يحمل تقدّم قراءتك.</string>
     <string name="intro_4_title">تابع على أي هاتف</string>
-    <string name="intro_4_body">افتح كتابًا على هاتف آخر وتابع من الصفحة نفسها. أضف ملفات PDF من التطبيق أو انسخها إلى مجلدك في Google Drive.</string>
-    <string name="login_hint">سجّل الدخول بحساب Google. تبقى كتبك في Google Drive الخاص بك.</string>
+    <string name="intro_4_body">افتح كتابًا على هاتف آخر وتابع من الصفحة نفسها. بعد ذلك خطوات قصيرة تساعدك على إضافة كتبك.</string>
+    <string name="login_hint">اربط حسابك أنت في Google. تبقى كتبك في Google Drive الخاص بك.</string>
     <string name="login_name_title">ما اسمك؟</string>
     <string name="login_name_body">تُحفظ كتبك في مجلد Drive: books / اسمك.</string>
     <string name="login_name_field">اسمك</string>
@@ -121,4 +121,5 @@
     <string name="label_tafsir">التفسير</string>
     <string name="widget_friday_label">الجمعة · الكهف</string>
     <string name="widget_friday_description">تقدم قراءة سورة الكهف ووقت الخطبة والتذكير بالصلاة على النبي ﷺ</string>
+    <string name="login_guest">القراءة بلا حساب</string>
 </resources>

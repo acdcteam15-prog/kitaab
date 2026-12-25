@@ -52,6 +52,29 @@ class QuranStore private constructor(private val ctx: Context) {
         changed
     }
 
+    /** One file per person, so that two people who take turns on a phone never mix their Quran position and notes. */
+    private fun parked(person: String) = File(file.parentFile,
+        "state_" + java.security.MessageDigest.getInstance("SHA-256").digest(person.lowercase().toByteArray()).take(8).joinToString("") { "%02x".format(java.util.Locale.ROOT, it.toInt() and 0xFF) } + ".json")
+
+    /** [person] signs out: their Quran data is put aside and the next person starts empty. */
+    fun park(person: String) {
+        QuranSync.cancelPending()
+        synchronized(this) {
+            file.parentFile?.mkdirs()
+            parked(person).writeText(gson.toJson(state), Charsets.UTF_8)
+            state = QuranState(); write()
+        }
+        QuranMarkWidget.refresh(ctx)
+    }
+
+    /** [person] is back on this phone: take what was put aside. */
+    fun unpark(person: String) {
+        val f = parked(person)
+        if (!f.exists()) return
+        parse(f.readText(Charsets.UTF_8))?.let { mergeRemote(it) }
+        f.delete()
+    }
+
     private fun write() {
         file.parentFile?.mkdirs()
         val tmp = File(file.parentFile, "state.json.tmp")

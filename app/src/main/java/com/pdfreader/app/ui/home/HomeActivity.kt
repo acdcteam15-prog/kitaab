@@ -454,7 +454,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun setupHeader() {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         val part = when (hour) { in 5..11 -> L.t("Good morning", "صباح الخير"); in 12..16 -> L.t("Good afternoon", "طاب يومك"); else -> L.t("Good evening", "مساء الخير") }
-        binding.tvGreeting.text = L.t("$part, ${prefs.currentUser}", "$part، ${prefs.currentUser}")
+        binding.tvGreeting.text = if (prefs.isGuest) part else L.t("$part, ${prefs.currentUser}", "$part، ${prefs.currentUser}")
         val today = java.time.LocalDate.now()
         val weekday = today.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, if (L.isAr()) Locale("ar") else Locale.ENGLISH)
         binding.tvDate.text = "$weekday · " + com.pdfreader.app.prayer.PrayerUi.ar(com.pdfreader.app.prayer.PrayerHijri.hijriText(today, com.pdfreader.app.prayer.PrayerStore(this).hijriShift))

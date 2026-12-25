@@ -217,9 +217,10 @@ internal object QuranThemes {
 
 internal fun rounded(color: Int, radiusDp: Float, ctx: Context, strokeColor: Int? = null, strokeDp: Float = 1.2f): GradientDrawable {
     val density = ctx.resources.displayMetrics.density
+    val radius = com.pdfreader.app.ui.base.Corners.of(ctx, radiusDp)
     // The theme's own surface / background / card colour becomes the theme's gradient everywhere it is used
-    val g = com.pdfreader.app.ui.base.Gradients.fillFor(ctx, color, radiusDp * density) ?: GradientDrawable().apply {
-        cornerRadius = radiusDp * density
+    val g = com.pdfreader.app.ui.base.Gradients.fillFor(ctx, color, radius * density) ?: GradientDrawable().apply {
+        cornerRadius = radius * density
         setColor(color)
     }
     if (strokeColor != null) g.setStroke((strokeDp * density).toInt(), strokeColor)
@@ -228,21 +229,23 @@ internal fun rounded(color: Int, radiusDp: Float, ctx: Context, strokeColor: Int
 
 /** A filled accent shape: a soft gradient of the accent when gradients are on, a flat colour when off. */
 internal fun accentFill(color: Int, radiusDp: Float, ctx: Context): android.graphics.drawable.Drawable =
-    if (com.pdfreader.app.ui.base.Gradients.on(ctx)) com.pdfreader.app.ui.base.Gradients.accent(color, radiusDp * ctx.resources.displayMetrics.density)
+    if (com.pdfreader.app.ui.base.Gradients.on(ctx)) com.pdfreader.app.ui.base.Gradients.accent(color, com.pdfreader.app.ui.base.Corners.of(ctx, radiusDp) * ctx.resources.displayMetrics.density)
     else rounded(color, radiusDp, ctx)
 
 /** A card background: the surface with a light wash of the accent (gradients on) or the flat surface, with a soft outline. */
 internal fun surfaceFill(th: QTheme, radiusDp: Float, ctx: Context, strokeColor: Int?, strokeDp: Float = 1f): android.graphics.drawable.Drawable {
     if (!com.pdfreader.app.ui.base.Gradients.on(ctx)) return rounded(th.surface, radiusDp, ctx, strokeColor, strokeDp)
-    return com.pdfreader.app.ui.base.Gradients.surface(th.surface, th.accent, radiusDp * ctx.resources.displayMetrics.density).apply {
+    return com.pdfreader.app.ui.base.Gradients.surface(th.surface, th.accent, com.pdfreader.app.ui.base.Corners.of(ctx, radiusDp) * ctx.resources.displayMetrics.density).apply {
         if (strokeColor != null) setStroke((strokeDp * ctx.resources.displayMetrics.density).toInt(), strokeColor)
     }
 }
 
 /** The page behind a code-built screen. */
 internal fun pageFill(th: QTheme, ctx: Context): android.graphics.drawable.Drawable =
-    if (!th.custom && com.pdfreader.app.ui.base.Gradients.on(ctx)) com.pdfreader.app.ui.base.Gradients.page(th.bg, th.accent)
-    else android.graphics.drawable.ColorDrawable(th.bg)
+    if (th.custom) android.graphics.drawable.ColorDrawable(th.bg)
+    else com.pdfreader.app.ui.base.Backdrop.over(ctx,
+        if (com.pdfreader.app.ui.base.Gradients.on(ctx)) com.pdfreader.app.ui.base.Gradients.page(th.bg, th.accent)
+        else android.graphics.drawable.ColorDrawable(th.bg), th.bg, th.accent)
 
 /** A vector icon button (tinted), 44dp touch target. */
 internal fun iconRes(ctx: Context, res: Int, desc: String, tint: Int, sizeDp: Int = 44, onClick: () -> Unit) =

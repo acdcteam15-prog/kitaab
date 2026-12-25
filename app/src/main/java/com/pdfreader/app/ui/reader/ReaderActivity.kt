@@ -125,6 +125,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
         bookId      = intent.getStringExtra("BOOK_ID")    ?: ""
         bookName    = intent.getStringExtra("BOOK_NAME")  ?: ""
+        com.pdfreader.app.data.repository.LocalBooks.openBookId = bookId
         ownerName   = intent.getStringExtra("OWNER")      ?: ""
         localPath   = intent.getStringExtra("LOCAL_PATH") ?: ""
         currentPage = savedInstanceState?.getInt(STATE_PAGE) ?: intent.getIntExtra("START_PAGE", 0)
@@ -626,7 +627,9 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
                         .show()
                 }
             }
-            .setNegativeButton(L.t("Cancel", "إلغاء"), null)
+            .setNegativeButton(L.t("Share as picture", "مشاركة كصورة")) { _, _ ->
+                com.pdfreader.app.share.ShareBook.quote(this, bookName, localPath, h.copy(note = input.text.toString().trim(), color = color))
+            }
             .show()
     }
 
@@ -1475,7 +1478,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
             progressRepo.setFinished(bookId, ownerName, bookName, finished = true, totalPages = totalPages)
             com.pdfreader.app.ui.base.SheetDialog.Builder(this@ReaderActivity)
                 .setTitle(L.t("✅ Moved to Finished shelf", "✅ تم النقل إلى رف المنتهية"))
-                .setMessage(L.t("Your reading record is kept.\n\nDelete the PDF from this device to free space? (The Drive copy is not touched.)", "يبقى سجل قراءتك.\n\nحذف ملف PDF من هذا الجهاز لتوفير المساحة؟ (نسخة Drive لا تُمسّ.)"))
+                .setMessage(L.t("Your reading record is kept.\n\nDelete the PDF from this device to free space? (The Drive copy is not touched.)", "يبقى سجل قراءتك.\n\nحذف ملف PDF من هذا الجهاز لتوفير المساحة؟ (نسخة Drive لا تُمسّ.)") + com.pdfreader.app.data.repository.LocalBooks.onlyCopyNote(bookId))
                 .setPositiveButton(L.t("Delete PDF", "حذف PDF")) { _, _ ->
                     DriveRepository(this@ReaderActivity).deleteLocalPdf(bookId)
                     Toast.makeText(this@ReaderActivity, L.t("PDF deleted — record kept", "حُذف PDF — بقي السجل"), Toast.LENGTH_SHORT).show()
@@ -1776,6 +1779,9 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 Toast.makeText(this, L.t("Brightness follows the phone again", "السطوع يتبع الهاتف من جديد"), Toast.LENGTH_SHORT).show()
             }
         row(if (isFinished) "↩️" else "✅", if (isFinished) L.t("Read again", "قراءة من جديد") else L.t("Mark as finished", "تعليم كمنتهٍ")) { toggleFinished() }
+        if (ownerName.isNotEmpty()) row("📤", L.t("Share this book", "مشاركة هذا الكتاب")) {
+            com.pdfreader.app.share.ShareBook.show(this, bookId, bookName, localPath, ownerName)
+        }
         row("⚙️", L.t("Settings", "الإعدادات")) {
             startActivity(android.content.Intent(this, com.pdfreader.app.ui.settings.SettingsActivity::class.java))
         }
@@ -2025,6 +2031,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        com.pdfreader.app.data.repository.LocalBooks.let { if (it.openBookId == bookId && isFinishing) it.openBookId = null }
         voice?.shutdown(); voice = null
         voiceBar?.let { (it.parent as? android.view.ViewGroup)?.removeView(it) }
         sleepTimer?.cancel()

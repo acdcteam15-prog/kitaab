@@ -78,6 +78,8 @@
             android:windowSoftInputMode="adjustPan" />
 
         <activity android:name=".ui.settings.SettingsActivity" android:exported="false" />
+        <activity android:name=".ui.setup.BookSetupActivity" android:exported="false" />
+        <activity android:name=".share.InviteActivity" android:exported="false" />
 
         <!-- Quran -->
         <activity android:name=".quran.QuranHomeActivity" android:exported="false"

@@ -6,6 +6,7 @@ import android.content.Context
 import android.util.Log
 import androidx.work.*
 import com.pdfreader.app.data.repository.DriveRepository
+import com.pdfreader.app.data.repository.LocalBooks
 import java.io.File
 import java.util.concurrent.TimeUnit
 
@@ -21,6 +22,9 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         val name  = inputData.getString(K_NAME) ?: "Untitled"
         val owner = inputData.getString(K_OWNER) ?: return Result.failure()
         val file  = File(path)
+        val localId = inputData.getString(K_LOCAL)   // a book that was read without an account (see LocalBooks)
+        if (localId != null) LocalBooks.uploadedId(applicationContext, localId)?.let { return finishLocal(localId, it, name) }
+        if (localId != null && LocalBooks.openBookId == localId) return Result.retry()
         if (!file.exists() || file.length() == 0L) {
             return Result.failure(workDataOf(K_ERROR to L.t("The file to upload is missing", "ملف الرفع غير موجود")))
         }
@@ -35,6 +39,10 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         }
         return result.fold(
             onSuccess = {
+                if (localId != null) {
+                    LocalBooks.rememberUploaded(applicationContext, localId, it.id)
+                    return finishLocal(localId, it.id, it.name)
+                }
                 file.delete()
                 Result.success(workDataOf(K_ID to it.id, K_NAME to it.name))
             },
@@ -42,11 +50,19 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
                 Log.e(TAG, "Upload '$name' failed: ${e.javaClass.simpleName}: ${e.message}")
                 // "Not signed in" will not fix itself by retrying
                 if (e is IllegalStateException || runAttemptCount >= 4) {
-                    file.delete()
+                    if (localId == null) file.delete()   // a local book is the only copy: keep it, the next app start tries again
                     Result.failure(workDataOf(K_ERROR to (e.message ?: L.t("Upload failed", "فشل الرفع"))))
                 } else Result.retry()
             }
         )
+    }
+
+    /** The book is on Drive: move its reading data to the Drive id, unless it is open right now (then a bit later). */
+    private suspend fun finishLocal(localId: String, driveId: String, name: String): Result {
+        kotlinx.coroutines.delay(1_500)   // the reader writes its last page just after it closes
+        if (LocalBooks.openBookId == localId) return Result.retry()
+        LocalBooks.adopt(applicationContext, localId, driveId)
+        return Result.success(workDataOf(K_ID to driveId, K_NAME to name))
     }
 
     companion object {
@@ -55,12 +71,13 @@ class UploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         const val NAME_PREFIX = "ulname:"
         const val ID_PREFIX = "ul:"
         const val K_PATH = "path"; const val K_NAME = "name"; const val K_OWNER = "owner"
+        const val K_LOCAL = "local"
         const val K_ID = "id"; const val K_PROGRESS = "p"; const val K_ERROR = "err"
 
-        /** [file] must already be a private copy (the worker deletes it when done). */
-        fun enqueue(context: Context, file: File, name: String, owner: String) {
+        /** [file] must already be a private copy (the worker deletes it when done). [localId]: the guest book this file is. */
+        fun enqueue(context: Context, file: File, name: String, owner: String, localId: String? = null) {
             val req = OneTimeWorkRequestBuilder<UploadWorker>()
-                .setInputData(workDataOf(K_PATH to file.absolutePath, K_NAME to name, K_OWNER to owner))
+                .setInputData(workDataOf(K_PATH to file.absolutePath, K_NAME to name, K_OWNER to owner, K_LOCAL to localId))
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 20, TimeUnit.SECONDS)
                 .addTag(TAG_ALL)

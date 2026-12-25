@@ -5,14 +5,9 @@ import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import android.util.Log
-import com.google.android.gms.auth.api.signin.GoogleSignIn
-import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential
 import com.google.api.client.googleapis.media.MediaHttpUploader
 import com.google.api.client.http.FileContent
-import com.google.api.client.http.javanet.NetHttpTransport
-import com.google.api.client.json.gson.GsonFactory
 import com.google.api.services.drive.Drive
-import com.google.api.services.drive.DriveScopes
 import com.google.api.services.drive.model.File as DriveFile
 import com.pdfreader.app.data.pdf.cleanBookName
 import com.pdfreader.app.data.sync.DriveStore
@@ -32,17 +27,7 @@ class DriveRepository(private val context: Context) {
     private fun getThumbDir(): File =
         File(context.getExternalFilesDir(null), "thumbs").also { it.mkdirs() }
 
-    fun getDriveService(): Drive? {
-        val account = GoogleSignIn.getLastSignedInAccount(context) ?: return null
-        val credential = GoogleAccountCredential.usingOAuth2(
-            context, listOf(DriveScopes.DRIVE)
-        ).apply { selectedAccount = account.account }
-        return Drive.Builder(
-            NetHttpTransport(),
-            GsonFactory.getDefaultInstance(),
-            credential
-        ).setApplicationName("PDFReader").build()
-    }
+    fun getDriveService(): Drive? = DriveStore(context).driveService()
 
     // ── Cover thumbnail ───────────────────────────────────────────────────────
 
@@ -119,12 +104,18 @@ class DriveRepository(private val context: Context) {
                     ?: throw IllegalStateException("Not signed in to Google")
 
                 // My Drive / books / <name>  (both folders are created when missing)
-                val userFolderId = DriveStore(context).ensureUserFolder(drive, userName)
+                val inFolders = DriveStore(context).userFolders(drive, userName).joinToString(" or ", "(", ")") { "'${it.first}' in parents" }
 
-                val pdfFiles = drive.files().list()
-                    .setQ("mimeType = 'application/pdf' and '$userFolderId' in parents and trashed = false")
-                    .setFields("files(id, name, size, thumbnailLink)")
-                    .setOrderBy("name").setSpaces("drive").execute().files
+                val pdfFiles = mutableListOf<DriveFile>()
+                var token: String? = null
+                do {   // all pages: a library of more than 100 books used to be cut off
+                    val res = drive.files().list()
+                        .setQ("mimeType = 'application/pdf' and $inFolders and trashed = false")
+                        .setFields("nextPageToken, files(id, name, size, thumbnailLink)")
+                        .setOrderBy("name").setSpaces("drive").setPageSize(1000).setPageToken(token).execute()
+                    res.files?.let { pdfFiles.addAll(it) }
+                    token = res.nextPageToken
+                } while (token != null)
 
                 Log.d(TAG, "PDFs found: ${pdfFiles.size}")
 
@@ -274,6 +265,7 @@ class DriveRepository(private val context: Context) {
     }
 
     fun deleteLocalPdf(fileId: String): Boolean {
+        if (LocalBooks.isLocal(fileId)) LocalBooks.cancelUpload(context, fileId)
         val dir = getBooksDir()
         File(dir, "$fileId.json").delete()
         File(getThumbDir(), "$fileId.png").delete()

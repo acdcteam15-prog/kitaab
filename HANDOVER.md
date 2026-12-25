@@ -1,4 +1,4 @@
-# Booky — system and handover (version 1.55.0)
+# Booky — system and handover (version 1.57.0)
 
 Read this first when you start a new session on Booky. It says what the app is, how it is built and shipped, how the code is laid out,
 what Bader wants, the traps already hit, and what is open.
@@ -7,7 +7,8 @@ what Bader wants, the traps already hit, and what is open.
 
 A Kotlin Android app, package `com.pdfreader.app` (the GitHub repo is `acdcteam15-prog/kitaab`; never call the app "Kitaab", it is **Booky**).
 It is a personal PDF reader (Google Drive library, reading progress synced between two phones) plus a Quran section, prayer times, azkar,
-tafsir, widgets and a read-aloud mode for scanned Arabic books. One user, Arabic-first (RTL), English as the second language.
+tafsir, widgets and a read-aloud mode for scanned Arabic books. Since 1.56 it is meant to be given to other people too: everybody uses
+their own Google account and Drive, or none. Arabic-first (RTL), English as the second language.
 
 ## 2. How Bader works (follow this)
 
@@ -43,8 +44,11 @@ tafsir, widgets and a read-aloud mode for scanned Arabic books. One user, Arabic
 | `data` | Room `AppDatabase` v6 (ReadingProgress, Bookmark, BookCategory, SyncEvent, Highlight), repositories, Drive sync (`DriveStore`, `ProgressDoc`, `SyncMerge`), `backup/BackupManager` |
 | `sync`, `worker` | Firebase realtime notification + WorkManager jobs (sync, download, upload, goal reminder) |
 | `widget` | home-screen widgets (`BookyWidgets.kt`: next prayer, prayer list, streak, ayah, shelf, azkar progress; `ReadingWidget`) |
+| `ui/setup` | `BookSetupActivity` (steps for a new person), `AddFromLink` |
+| `share` | `ShareBook`, `ShareCards`, `ShareFiles`, `InviteActivity` |
 | `update` | self-update (see section 3) |
 
+A new theme needs: a day and a night style in `themes_palettes.xml`, an entry and an Arabic name in `Themes`, and a recipe in `Gradients`. Ask `Themes.active(ctx)`, never `prefs.colorTheme`. Card corners: `?attr/kRadiusCard` in XML, `rounded()` in code.
 Theme attributes (use these, not raw colours): `kBackground, kSurface, kBrand, kAccent, kAccentDark, kTextPrimary, kTextSecondary, kTextOnAccent, kOnPrimary, kOnPrimarySoft, kOnPrimaryFaint, kHeroStart, kHeroEnd, kDivider, kPrimary, kCardBg`.
 Quran, prayer, notes and settings screens read the same palette through `QuranThemes.current(ctx)` (`ink, inkSoft, accent, surface, onAccent, bg`).
 Palettes: `res/values/themes_palettes.xml` (day) and `values-night` (night). Every user-visible string goes through `L.t(en, ar)` or paired `strings.xml` / `values-ar`.
@@ -52,6 +56,9 @@ Palettes: `res/values/themes_palettes.xml` (day) and `values-night` (night). Eve
 ## 5. Data and sync
 
 - Drive layout: user's My Drive → `books` → folder named with the name typed at first start → PDFs. All progress lives in **one `progress.json`** (latest save wins per book).
+- Never write anything personal under a typed name in Firebase: use `SyncKey` (`booky/<key>`). A guest (`prefs.isGuest`) has no key and no Drive.
+- Drive access goes through `DriveAccess`; never ask for the full scope at sign-in. With `drive.file` Booky sees only files it made.
+- A book with an id `local-*` has no copy anywhere else: every delete must say so (`LocalBooks.onlyCopyNote`).
 - Pipeline: close book → Drive push → Firebase timestamp → other device's listener (`KitaabApplication`) → Drive pull → Room → Flow refresh. Startup pushes any `isSynced=false` rows.
 - Quran state (position, marks, notes, khatma, wird) is JSON synced like progress. Backup (Settings → Backup and restore) writes everything non-PDF, including the Quran state, with a preview before restore.
 - Quran audio: everyayah.com, one mp3 per ayah, cached in `filesDir/quran_audio`; Warsh, Qalun and Shu'ba recitations are sliced files downloaded on first use.
@@ -171,6 +178,8 @@ Polish
 
 ## 9. Open and planned
 
+- Before sharing: SETUP.md, "Share Booky with other people" (publish the Google app, lock the database).
+- Known limit: azkar ticks and prayer settings belong to the phone, not to the person signed in.
 - Last build report received: 1.27.0 (two compile errors, fixed in 1.27.1). Phone-test everything since 1.15; report back is awaited.
 - Upload `azkar-guide-sunnah.pdf` to the guides release.
 - **Qurany** (separate project, not started): local Windows web app that prepares reciter audio (per-ayah timing, per-word timing, per-ayah mp3, release zip) and converts one reading to another; Booky would consume its output.

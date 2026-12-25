@@ -13,6 +13,32 @@ class PreferenceManager(context: Context) {
         get() = prefs.getString("current_user", "") ?: ""
         set(v) = prefs.edit().putString("current_user", v).apply()
 
+    /** Reading without a Google account: books and progress stay on this phone (see LocalBooks). */
+    val isGuest: Boolean get() = currentUser == GUEST
+
+    /** The name to show on screen. */
+    val displayName: String get() = if (isGuest) com.pdfreader.app.ui.base.L.t("Guest", "ضيف") else currentUser
+
+    /** The guest signed in as [name]: this week's reading summary goes along. */
+    fun leaveGuest(name: String) {
+        val week = prefs.getString("weekly_snapshot_$GUEST", null)
+        prefs.edit().apply {
+            if (week != null && !prefs.contains("weekly_snapshot_$name")) putString("weekly_snapshot_$name", week)
+            remove("weekly_snapshot_$GUEST")
+            putString("current_user", name)
+        }.apply()
+    }
+
+    /** The "Set up my books" steps were shown once. */
+    var bookSetupSeen: Boolean
+        get() = prefs.getBoolean("book_setup_seen", false)
+        set(v) = prefs.edit().putBoolean("book_setup_seen", v).apply()
+
+    companion object {
+        /** Owner name of a guest's books. A typed name can never start with @. */
+        const val GUEST = "@guest"
+    }
+
     var keepScreenOn: Boolean
         get() = prefs.getBoolean("keep_screen_on", true)
         set(v) = prefs.edit().putBoolean("keep_screen_on", v).apply()
@@ -48,6 +74,16 @@ class PreferenceManager(context: Context) {
     var colorTheme: String
         get() = prefs.getString("color_theme", "booky") ?: "booky"
         set(v) = prefs.edit().putString("color_theme", v).apply()
+
+    /** The theme used while the app is dark; empty = the same one as by day. */
+    var nightTheme: String
+        get() = prefs.getString("night_theme", "") ?: ""
+        set(v) = prefs.edit().putString("night_theme", v).apply()
+
+    /** Key of an accent colour (see Themes.accents); empty = the theme's own. */
+    var accentColor: String
+        get() = prefs.getString("accent_color", "") ?: ""
+        set(v) = prefs.edit().putString("accent_color", v).apply()
 
     /** Light / dark choice made in Settings: "system" (follow the phone), "light" or "dark". */
     var appearance: String

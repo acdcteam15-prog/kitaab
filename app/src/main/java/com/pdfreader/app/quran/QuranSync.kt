@@ -9,35 +9,37 @@ import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ServerValue
 import com.google.firebase.database.ValueEventListener
-import com.pdfreader.app.utils.PreferenceManager
+import com.pdfreader.app.sync.SyncKey
 
 /**
  * Cross-device sync of the Quran progress through the app's Firebase Realtime Database, next to the books:
- *   kitaab/<user>/quran = { json, at, device }
+ *   booky/<private key>/quran = { json, at, device }      (the key: see SyncKey)
  * Push is debounced (a burst of scrolling makes one write). Pull merges with [QuranState.merge], so the
  * two phones can both be used offline and nothing is lost when they meet.
  */
 object QuranSync {
 
     private const val TAG = "QuranSync"
-    private const val ROOT = "kitaab"
     private val main = Handler(Looper.getMainLooper())
     private var pending: Runnable? = null
     private var listener: ValueEventListener? = null
     private var listenPath: String? = null
 
-    private fun user(ctx: Context) = PreferenceManager(ctx).currentUser.trim()
+    /** Empty for a guest and until the key is known: the Quran data then stays on this phone. */
+    private fun user(ctx: Context) = SyncKey.cached(ctx).orEmpty()
     private fun device(ctx: Context): String {
         val p = ctx.getSharedPreferences("quran_sync", Context.MODE_PRIVATE)
         return p.getString("device", null) ?: java.util.UUID.randomUUID().toString().also { p.edit().putString("device", it).apply() }
     }
-    private fun ref(user: String) = FirebaseDatabase.getInstance().getReference("$ROOT/$user/quran")
+    private fun ref(user: String) = FirebaseDatabase.getInstance().getReference("${SyncKey.ROOT}/$user/quran")
 
     fun schedulePush(ctx: Context) {
         val app = ctx.applicationContext
         pending?.let { main.removeCallbacks(it) }
         pending = Runnable { pushNow(app) }.also { main.postDelayed(it, 4000) }
     }
+
+    fun cancelPending() { pending?.let { main.removeCallbacks(it) }; pending = null }
 
     fun pushNow(ctx: Context) {
         val u = user(ctx); if (u.isEmpty()) return

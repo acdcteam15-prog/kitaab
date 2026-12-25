@@ -56,12 +56,24 @@
              status bar on screens that do not handle insets. Opt out so the system bars keep their own space. -->
         <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>
         <item name="android:navigationBarColor">?attr/kBackground</item>
+        <item name="kRadiusCard">@dimen/radius_card</item>
+        <item name="kRadiusHero">@dimen/radius_hero</item>
         <item name="materialCardViewStyle">@style/Kitaab.Card</item>
         <item name="shapeAppearanceCornerMedium">@style/Kitaab.Shape.Medium</item>
         <item name="android:windowActivityTransitions">true</item>
         <!-- Every pop-up dialog looks like the Appearance sheet -->
         <item name="alertDialogTheme">@style/Booky.AlertTheme</item>
         <item name="materialAlertDialogTheme">@style/Booky.AlertTheme</item>
+    </style>
+
+    <!-- Sharp and round cards (see Corners.kt) -->
+    <style name="ThemeOverlay.Booky.Corners.Square" parent="">
+        <item name="kRadiusCard">7dp</item>
+        <item name="kRadiusHero">9dp</item>
+    </style>
+    <style name="ThemeOverlay.Booky.Corners.Round" parent="">
+        <item name="kRadiusCard">29dp</item>
+        <item name="kRadiusHero">38dp</item>
     </style>
 
     <!-- The app's own font on every screen and pop-up (see Themes.apply) -->
@@ -109,7 +121,7 @@
     <!-- Cards: elevated, soft, no outline -->
     <style name="Kitaab.Card" parent="Widget.Material3.CardView.Elevated">
         <item name="cardBackgroundColor">?attr/kCardBg</item>
-        <item name="cardCornerRadius">@dimen/radius_card</item>
+        <item name="cardCornerRadius">?attr/kRadiusCard</item>
         <item name="cardElevation">0dp</item>
     </style>
 

@@ -7,4 +7,8 @@
     <cache-path name="azkar_share" path="azkar_share/"/>
     <!-- Notes pages shared as HTML -->
     <cache-path name="notes_share" path="notes_share/"/>
+    <!-- Pictures of quotes and progress, and the app file for a friend -->
+    <cache-path name="booky_share" path="booky_share/"/>
+    <!-- A book sent as a PDF (only the one file that was shared can be read) -->
+    <external-files-path name="books" path="books/"/>
 </paths>

@@ -20,17 +20,27 @@ You only use two files on Windows. Double-click them. Nothing is built on your P
    6. It uploads the project and asks for **release notes** (one short line). Add `[required]` to force an update on every phone.
    7. It starts the build and waits. The first build takes about 10-15 minutes.
 4. When it says **DONE**, the folder `APK` opens with the signed APK. The wizard then registers the APK's signing SHA-1 in Firebase (this creates the Google sign-in OAuth client), fetches the updated Firebase file and builds **once more** by itself. Install the APK from that second build on your phone.
-5. Two things only you can do: switch on the **Google Drive API** and add your Google account under **Test users**. The wizard prints both links.
+5. Two things only you can do: switch on the **Google Drive API** and press **Publish app** (see *Share Booky with other people* below). The wizard prints both links.
 
 ## What the app does on a phone
 
 1. **First open:** 4 short intro slides (Next / Skip), shown once.
-2. **Sign in with Google** (required). The app asks for Google Drive access.
+2. **Sign in with Google**, or choose **Read without an account** and connect Google Drive later. The app asks only for the files it makes itself.
 3. **Type your name.** The app creates `books` in your Google Drive if it is missing, then `books/<your name>`.
 4. Your books are the PDFs inside `books/<your name>`. Your reading progress, bookmarks and highlights for all books are kept in ONE file in the same folder: `progress.json`. If two phones changed the same book, the newest saved time wins.
-5. The old separate progress files are merged into `progress.json` automatically the first time, then moved to the Drive trash (you can restore them for 30 days).
+5. **Set up my books** opens once: where the books are kept, how to add them, how pages turn. It is also in Settings.
+6. The old separate progress files are merged into `progress.json` automatically the first time, then moved to the Drive trash (you can restore them for 30 days).
 
-Google Drive "full access" is a restricted permission. While the app is in testing, add each user's Google account under *Test users* in the Google Cloud console (OAuth consent screen). For other people Google requires an app verification.
+## Share Booky with other people (once)
+
+Everybody uses their own Google account; nobody sees your Drive. Two things only you can do:
+
+1. **Publish the Google app.** Open https://console.cloud.google.com/auth/audience , choose your project and press **Publish app**. While it says *Testing*, only the accounts listed under *Test users* can sign in.
+   Then open **Data access** and make sure `.../auth/drive.file` is in the list. It needs no Google review.
+   Full Drive access (`.../auth/drive`) stays optional in the app. Google shows a warning for it and allows it for 100 people at most, unless you pass Google's review.
+2. **Lock the sync database.** When all your own phones have Booky 1.56 or newer, run **START-HERE.bat** and choose **6) Lock the sync database**. It replaces the database rules, so that nobody can read another person's sync data.
+
+Then send people the link or the QR code from the app: Settings > Invite a friend.
 
 ## Every later update
 

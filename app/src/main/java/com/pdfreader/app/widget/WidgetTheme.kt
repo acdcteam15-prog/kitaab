@@ -3,20 +3,17 @@ package com.pdfreader.app.widget
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.res.ColorStateList
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
-import android.view.ContextThemeWrapper
 import android.widget.RemoteViews
 import androidx.core.graphics.ColorUtils
 import com.pdfreader.app.R
 import com.pdfreader.app.ui.base.Gradients
 import com.pdfreader.app.ui.base.ThemeColors
 import com.pdfreader.app.ui.base.Themes
-import com.pdfreader.app.utils.PreferenceManager
 
 /** The colours a widget uses right now: the app's chosen colour theme (light or dark) and its gradient. */
 internal class WidgetLook(
@@ -33,21 +30,7 @@ internal class WidgetLook(
 internal object WidgetTheme {
 
     /** A context carrying the app's colour theme and its light / dark choice (Settings > Appearance), not only the phone's. */
-    private fun themed(ctx: Context): Context {
-        val prefs = PreferenceManager(ctx)
-        val night = when (prefs.appearance) {
-            "dark" -> true
-            "light" -> false
-            else -> (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        }
-        val cfg = Configuration(ctx.resources.configuration)
-        cfg.uiMode = (cfg.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
-            (if (night) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO)
-        val tc = ContextThemeWrapper(ctx.createConfigurationContext(cfg), R.style.Theme_PDFReader)
-        val overlay = Themes.entry(prefs.colorTheme).overlay
-        if (overlay != 0) tc.theme.applyStyle(overlay, true)
-        return tc
-    }
+    private fun themed(ctx: Context): Context = Themes.themed(ctx, Themes.active(ctx), Themes.isNight(ctx))
 
     private fun contrast(fg: Int, bg: Int) = ColorUtils.calculateContrast(ColorUtils.setAlphaComponent(fg, 255), bg)
 
