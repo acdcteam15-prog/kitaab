@@ -219,7 +219,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
             val h = java.time.LocalTime.now().hour
             when { h in 3..10 -> "morning"; h in 15..20 -> "evening"; h >= 21 || h < 3 -> "sleep"; else -> "" }
         }, false)
-        val some = listOf(binding.cardRawatib, binding.cardDuha, binding.cardNow, binding.cardFriday).any { it.visibility == View.VISIBLE }
+        val some = listOf(binding.cardRawatib, binding.cardDuha, binding.cardNow, binding.cardFriday, binding.cardFast).any { it.visibility == View.VISIBLE }
         binding.tvSecNow.visibility = if (some) View.VISIBLE else View.GONE
     }
 
@@ -232,6 +232,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         pathMinute = key
         updateRawatibCard(now)
         updateFridayCard()           // it comes on Thursday evening, and may be marked from its notification meanwhile
+        updateFastCard(st, now)
         val five = com.pdfreader.app.prayer.Prayer.values().filter { it.isPrayer }
         val s = st.setup()
         val date = java.time.LocalDate.now(s.zone)
@@ -243,6 +244,23 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val marked = if (waitingFor != null) five.indexOf(waitingFor) else times.indexOfFirst { it > now }
         val night = now < today.millis(com.pdfreader.app.prayer.Prayer.SUNRISE) || now >= today.millis(com.pdfreader.app.prayer.Prayer.MAGHRIB)
         binding.dayPath.set(five.map { st.name(it, day.date) }, five.map { com.pdfreader.app.prayer.PrayerUi.ar(day.clock(it)) }, times, marked, night, now)
+    }
+
+    /** A sunnah fast: until Maghrib of its day, and from Asr of the day before. */
+    private fun updateFastCard(st: com.pdfreader.app.prayer.PrayerStore, now: Long) {
+        val s = st.setup()
+        val date = java.time.LocalDate.now(s.zone)
+        val today = com.pdfreader.app.prayer.PrayerCalc.day(date, s)
+        val maghrib = com.pdfreader.app.prayer.Prayer.MAGHRIB
+        val fasting = if (now < today.millis(maghrib)) com.pdfreader.app.prayer.SunnahFast.of(date, st.hijriShift) else null
+        val coming = if (fasting == null && now >= today.millis(com.pdfreader.app.prayer.Prayer.ASR)) com.pdfreader.app.prayer.SunnahFast.of(date.plusDays(1), st.hijriShift) else null
+        val kind = if (st.fastCard) fasting ?: coming else null
+        binding.cardFast.visibility = if (kind == null) View.GONE else View.VISIBLE
+        if (kind == null) return
+        binding.tvFastTitle.text = com.pdfreader.app.prayer.SunnahFast.title(kind)
+        binding.tvFastSub.text = if (fasting != null) L.t("Today · iftar ${today.clock(maghrib)}", "اليوم · الإفطار ${today.clock(maghrib)}")
+            else com.pdfreader.app.prayer.PrayerCalc.day(date.plusDays(1), s).clock(com.pdfreader.app.prayer.Prayer.FAJR).let { L.t("Tomorrow · Fajr $it", "غدًا · الفجر $it") }
+        binding.cardFast.setOnClickListener { startActivity(Intent(this, com.pdfreader.app.prayer.PrayerActivity::class.java)) }
     }
 
     private var rawatibShown: String? = null

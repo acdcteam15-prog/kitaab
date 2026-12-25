@@ -168,6 +168,9 @@ dependencies {
     implementation(libs.androidx.media3.datasource)
     implementation(libs.androidx.media3.database)
 
+    // The launcher icon of every theme, by day and night, with every accent (made by tools/make_icons.py)
+    implementation(files("libs/booky-icons.aar"))
+
     // QR code on the "Invite a friend" page (draws only, no camera)
     implementation(libs.zxing.core)
 

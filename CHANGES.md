@@ -1,3 +1,14 @@
+# Booky 1.60.0 — the icon matches the theme, small additions
+
+- 1.59.0 was built by GitHub (build 5083).
+- **Icon.** It followed only the day theme, ignored dark mode and the accent, waited 1.5 seconds (closing the app from the recent apps in that time lost the change) and used other colours than the prayer card. Now 20 themes x day and night x 11 accents = 440 icons, made by `tools/make_icons.py` into `app/libs/booky-icons.aar`; the script also writes the aliases of the manifest. `AppIcon.sync` runs when the app is left (`onUserLeaveHint`, not when the phone is locked), when the phone turns dark or light, and at every prayer event.
+- **Home.** `cardFast` with `prayer/SunnahFast` (from Asr of the day before until Maghrib; none in Ramadan, on the Eids and on 11 to 13 Dhu al-Hijjah). `PrayerStore.fastCard` switches it off.
+- **Reader.** `jump()` = `goTo()` with a "Back to page" button; use it for every jump the person asks for. The button of the page dialog and the hours are translated.
+- **Quran.** `QuranStats.finishDay` / `forecast`, on the Quran page and in the khatma sheet.
+- **Widgets.** "Another" in `DailyWidget` (counts for one day), the fast of the day in a tall `HijriWidget`.
+- The 60 files `ic_app_*` are no longer used, see REMOVED-FILES.txt.
+- Checked: type check with stand-ins, new unit tests, all icon references and aliases, icons drawn in a browser. No Android build here.
+
 # Booky 1.59.0 — widgets, icon that follows the theme
 
 - **Widget base.** `widget/WidgetFace.kt`: every widget is a `BookyWidget` whose companion is a `WidgetFace(class, design width, design height)` with `draw(ctx, box)`. One is drawn at a time (`WidgetKit.lock`), away from the main thread, each for its own size (`WidgetBox.zoom`); repeated requests are drawn once; a resize is drawn when it stops. An error leaves the last good picture. Receivers wait with `WidgetKit.whenDrawn`.

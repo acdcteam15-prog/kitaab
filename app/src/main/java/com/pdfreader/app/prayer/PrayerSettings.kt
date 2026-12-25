@@ -146,6 +146,10 @@ internal class PrayerSettings(private val act: BaseActivity, private val th: QTh
         SetRow(R.drawable.ic_q_sun, L.t("Ends before Dhuhr", "ينتهي قبل الظهر"), mins(store.duhaEnd)) { chooseDuha(L.t("Ends before Dhuhr", "ينتهي قبل الظهر"), intArrayOf(5, 10, 15, 20, 30)) { store.duhaEnd = it } },
         SetRow(R.drawable.ic_q_bell, L.t("Notify when it starts", "تنبيه عند دخول وقته"), on = store.duhaNotify) { store.duhaNotify = !store.duhaNotify; changed() },
         SetRow(R.drawable.ic_q_clock, L.t("Notify before it ends", "تنبيه قبل خروج وقته"), if (store.duhaBefore == 0) L.t("Off", "متوقف") else mins(store.duhaBefore)) { chooseDuha(L.t("Notify before it ends", "تنبيه قبل خروج وقته"), intArrayOf(0, 15, 30, 45)) { store.duhaBefore = it } },
+        SetHead(L.t("Sunnah fasts", "صيام السنة")),
+        SetRow(R.drawable.ic_stat_moon, L.t("Show on Home", "إظهاره في الرئيسية"), L.t("Mondays, Thursdays, white days, Arafah and Ashura, from Asr of the day before", "الاثنين والخميس والأيام البيض وعرفة وعاشوراء، من عصر اليوم السابق"), on = store.fastCard) {
+            store.fastCard = !store.fastCard; changed()
+        },
         SetHead(L.t("Friday", "الجمعة")),
         SetRow(R.drawable.ic_s_mimbar, L.t("Friday mode", "وضع الجمعة"), L.t("Jumu'ah instead of Dhuhr on Fridays", "الجمعة بدل الظهر يوم الجمعة"), on = store.fridayMode) { store.fridayMode = !store.fridayMode; changed() },
         SetRow(R.drawable.ic_q_clock, L.t("Khutbah time", "وقت الخطبة"), khutbahSummary()) { chooseKhutbah() },

@@ -10,3 +10,8 @@ tone_marimba.wav
 tone_pop.wav
 tone_soft.wav
 tone_triple.wav
+
+Delete these files too (no longer used since 1.60.0, harmless if they stay):
+app/src/main/res/drawable/ic_app_bg_*.xml
+app/src/main/res/drawable/ic_app_fg_*.xml
+app/src/main/res/mipmap-anydpi-v26/ic_app_*.xml

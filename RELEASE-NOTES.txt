@@ -1,15 +1,13 @@
-• أربعة ويدجت جديدة: المسبحة، والتاريخ الهجري مع الأيام المتبقية لرمضان أو العيد، وسنة أو دعاء اليوم، ومشغّل القرآن
-• كل الويدجت تتغيّر مع حجمها: يكبر الخط أو يصغر، ومواقيت الصلاة تصبح في صفين، ورف الكتب يعرض حتى خمسة كتب
-• قسم «الويدجت» في الإعدادات: شفافية الخلفية، ولون النص، وإضافة أي ويدجت بلمسة
-• صور الويدجت في قائمة الإضافة بشكل جديد، ولكل ويدجت اسمه
-• أيقونة التطبيق تأخذ ألوان السمة التي تختارها
-• «مسح التقدم المحلي» يحذف فعلًا تقدم القراءة من هذا الهاتف
-• أيام التتابع تُحسب بيوم هاتفك، وتعود إلى الصفر إن انقطعت، وتتجدّد الويدجت عند منتصف الليل
+• أيقونة التطبيق تطابق ما تراه: ألوان السمة نفسها، والوضع الداكن، واللون الذي تختاره، وتتغيّر فور خروجك من التطبيق
+• بطاقة في الرئيسية لصيام السنة: الاثنين والخميس والأيام البيض وعرفة وعاشوراء، مع وقت الإفطار أو الفجر
+• القارئ: بعد الانتقال إلى صفحة أخرى تعود إلى صفحتك بلمسة واحدة
+• القرآن: متى تختم إن واصلت بوتيرة هذا الأسبوع
+• ويدجت سنة أو دعاء اليوم: زر «غيرها» لبطاقة أخرى
+• ويدجت التاريخ الهجري الأطول يذكر صيام اليوم أو الغد
 
-• Four new widgets: tasbih, Hijri date with the days to Ramadan or Eid, sunnah or duaa of the day, and a Quran player
-• All widgets follow their size: larger or smaller text, prayer times in two rows, and up to five books on the shelf
-• A Widgets section in Settings: transparency, text colour, and adding any widget with a tap
-• New pictures in the list of widgets, and every widget has its own name
-• The app icon takes the colours of the theme you choose
-• "Clear local progress" now really deletes the reading progress on this phone
-• The reading streak follows the day of your phone and goes back to zero when it is broken, and all widgets are renewed at midnight
+• The app icon matches what you see: the real colours of the theme, dark mode and your accent colour, and it changes the moment you leave the app
+• A card on Home for the sunnah fasts: Monday, Thursday, the white days, Arafah and Ashura, with the time of iftar or Fajr
+• Reader: after jumping to another page, one tap brings you back to the page you were on
+• Quran: the day you will finish the khatma at this week's pace
+• Sunnah or duaa widget: an "Another" button for a different card
+• A taller Hijri date widget names the fast of today or tomorrow

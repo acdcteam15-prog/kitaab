@@ -48,10 +48,15 @@ class HijriWidget : BookyWidget() {
             WidgetText.number(ctx, v, R.id.whDay, "${h.day}")
             WidgetText.set(ctx, v, R.id.whMonth, PrayerHijri.months[h.month - 1] + if (box.w >= 130) " ${h.year}" else "", room)
             WidgetText.set(ctx, v, R.id.whNext, HijriNext.of(date, st.hijriShift)?.line ?: "", room)
+            // a taller widget also names the sunnah fast of today or tomorrow
+            val today = com.pdfreader.app.prayer.SunnahFast.of(date, st.hijriShift)
+            val fast = today ?: com.pdfreader.app.prayer.SunnahFast.of(date.plusDays(1), st.hijriShift)
+            if (fast != null) WidgetText.set(ctx, v, R.id.whFast, (if (today != null) L.t("Today: ", "اليوم ") else L.t("Tomorrow: ", "غدًا ")) + com.pdfreader.app.prayer.SunnahFast.title(fast), room)
+            v.show(R.id.whFast, fast != null && box.h >= 165)
             v.show(R.id.whGreg, box.h >= 96); v.show(R.id.whNext, box.h >= 120)
             v.setOnClickPendingIntent(R.id.whRoot, PrayerScheduler.open(ctx))
             return WidgetTheme.finish(ctx, box, v, WidgetTheme.look(ctx), primary = intArrayOf(R.id.whMonth),
-                secondary = intArrayOf(R.id.whGreg), accent = intArrayOf(R.id.whDay, R.id.whNext))
+                secondary = intArrayOf(R.id.whGreg, R.id.whFast), accent = intArrayOf(R.id.whDay, R.id.whNext))
         }
     }
 }

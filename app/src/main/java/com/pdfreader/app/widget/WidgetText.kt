@@ -58,8 +58,8 @@ internal object WidgetText {
         put(14f, false, R.id.wbEmpty)
         // tasbih, Hijri date, text of the day, player
         put(15f, true, R.id.wtName); put(62f, true, R.id.wtCount); put(11.5f, false, R.id.wtTotal); put(12f, true, R.id.wtReset)
-        put(12.5f, false, R.id.whGreg); put(62f, true, R.id.whDay); put(16f, true, R.id.whMonth); put(12f, true, R.id.whNext)
-        put(13f, true, R.id.wdLabel); put(12f, true, R.id.wdMode); put(12f, false, R.id.wdRef)
+        put(12.5f, false, R.id.whGreg); put(62f, true, R.id.whDay); put(16f, true, R.id.whMonth); put(12f, true, R.id.whNext); put(12f, false, R.id.whFast)
+        put(13f, true, R.id.wdLabel); put(12f, true, R.id.wdMode); put(12f, true, R.id.wdMore); put(12f, false, R.id.wdRef)
         put(15f, true, R.id.wmTitle); put(12f, false, R.id.wmSub)
         m
     }

@@ -30,4 +30,28 @@ class WidgetTest {
         assertEquals(0.74f, WidgetBox(1, 60, 60, 150, 150).zoom, 0.001f)
         assertEquals(1.7f, WidgetBox(1, 900, 900, 150, 150).zoom, 0.001f)
     }
+
+    /** Monday and Thursday, the white days, and never on a day when fasting is not allowed. */
+    @Test fun sunnahFast() {
+        val f = com.pdfreader.app.prayer.SunnahFast
+        assertEquals(com.pdfreader.app.prayer.SunnahFast.Kind.MONDAY, f.of(LocalDate.of(2026, 12, 28), 0))
+        assertEquals(null, f.of(LocalDate.of(2026, 12, 25), 0))
+        var d = LocalDate.of(2026, 1, 1)
+        while (d.year < 2030) {
+            val h = PrayerHijri.of(d, 0); val k = f.of(d, 0)
+            if (h.month == 9 || (h.month == 10 && h.day == 1) || (h.month == 12 && h.day in 10..13)) assertEquals("$d", null, k)
+            else if (h.day in 13..15) assertEquals("$d", com.pdfreader.app.prayer.SunnahFast.Kind.WHITE, k)
+            d = d.plusDays(1)
+        }
+    }
+
+    /** 7 days of 100 ayat, 1000 left: ten more days. */
+    @Test fun khatmaForecast() {
+        val st = com.pdfreader.app.quran.QuranState()
+        val today = 20000L
+        st.khatma = com.pdfreader.app.quran.Khatma(startDay = today - 30, pos = com.pdfreader.app.quran.QuranIndex.TOTAL - 1000)
+        assertEquals(null, com.pdfreader.app.quran.QuranStats.finishDay(st, today))
+        for (d in today - 6..today) st.wird[d.toString()] = 100
+        assertEquals(today + 10, com.pdfreader.app.quran.QuranStats.finishDay(st, today))
+    }
 }

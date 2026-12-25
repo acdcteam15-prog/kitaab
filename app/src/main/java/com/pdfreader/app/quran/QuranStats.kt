@@ -52,6 +52,30 @@ object QuranStats {
         Day(d, (((st.readSecs[d.toString()] ?: 0L) + 59) / 60).toInt(), st.wird[d.toString()] ?: 0)
     }
 
+    /**
+     * The day the khatma ends at the speed of the last seven days (or since it began, when that is less), or null when nothing was read
+     * in them or the end is more than a year away.
+     */
+    fun finishDay(st: QuranState, today: Long): Long? {
+        val k = st.khatma ?: return null
+        if (k.finished) return null
+        val from = maxOf(today - 6, k.startDay)
+        if (from > today) return null
+        val ayat = (from..today).sumOf { (st.wird[it.toString()] ?: 0).toLong() }
+        if (ayat <= 0) return null
+        val span = today - from + 1
+        val need = ((QuranIndex.TOTAL - k.pos) * span + ayat - 1) / ayat
+        return if (need > 366) null else today + need
+    }
+
+    /** "At this pace you finish on Friday 12 March", or null. */
+    fun forecast(st: QuranState, today: Long): String? = finishDay(st, today)?.let { d ->
+        val date = java.time.LocalDate.ofEpochDay(d)
+        val h = com.pdfreader.app.prayer.PrayerHijri
+        val name = "${h.weekdays[date.dayOfWeek.value - 1]} ${date.dayOfMonth} ${h.gregorianMonths[date.monthValue - 1]}"
+        L.t("At this week's pace you finish on $name", "بوتيرة هذا الأسبوع تختم $name")
+    }
+
     /** Milestone reached by a khitma at [percent] (0, 25, 50, 75 or 100). */
     fun milestone(percent: Int): Int = when { percent >= 100 -> 100; percent >= 75 -> 75; percent >= 50 -> 50; percent >= 25 -> 25; else -> 0 }
 

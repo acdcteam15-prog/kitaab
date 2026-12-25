@@ -345,6 +345,7 @@ class QuranHomeActivity : BaseActivity() {
             kLabel.text = L.t("Khatma · ${k.pagesLeft()} pages left", "الختمة · بقي ${k.pagesLeft()} صفحة")
             kMain.text = if (k.days <= 0) L.t("Today: ${st.readToday(today)} ayat", "اليوم: ${ar(st.readToday(today))} آية") else if (left == 0) L.t("Today's wird is done ✓", "أتممت ورد اليوم ✓") else L.t("Today's wird: $left ayat left", "ورد اليوم: بقي ${ar(left)} آية")
             kSub.text = st.progressG().takeIf { it >= 0 }?.let { L.t("Mark: ${idx.label(it)}", "العلامة: ${idx.label(it)}") } ?: L.t("Set the progress mark", "ضع علامة التقدم")
+            QuranStats.forecast(st, today)?.let { kSub.append("\n$it") }
         }
         tabs.forEachIndexed { i, t ->
             val on = i == tab && !searching

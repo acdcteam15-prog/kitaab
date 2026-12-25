@@ -177,7 +177,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun offerJump(page: Int) {
         Snackbar.make(binding.root, L.t("📱 Your other device is on page ${page + 1}", "📱 جهازك الآخر عند الصفحة ${page + 1}"), 8_000)
-            .setAction(L.t("Jump", "انتقال")) { goTo(page, true) }
+            .setAction(L.t("Jump", "انتقال")) { jump(page) }
             .setActionTextColor(themeColor(R.attr.kAccent))
             .show()
     }
@@ -247,6 +247,17 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val last = maxOf(totalPages, rtlCount) - 1
         val page = if (last >= 0) realPage.coerceIn(0, last) else realPage
         binding.pdfView.jumpTo(toDisplayPage(page), animate)
+    }
+
+    /** A jump the person asked for: afterwards one tap brings them back to the page they were reading. */
+    private fun jump(realPage: Int) {
+        val from = currentPage
+        goTo(realPage, true)
+        if (kotlin.math.abs(realPage - from) < 2) return
+        Snackbar.make(binding.root, L.t("Page ${realPage + 1}", "صفحة ${realPage + 1}"), 7_000)
+            .setAction(L.t("Back to page ${from + 1}", "العودة إلى صفحة ${from + 1}")) { goTo(from, true) }
+            .setActionTextColor(themeColor(R.attr.kAccent))
+            .show()
     }
 
     private fun countPages(file: File): Int = try {
@@ -643,7 +654,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         }.toTypedArray()
         com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("📝 Highlights & notes", "📝 التظليلات والملاحظات"))
-            .setItems(labels) { _, i -> goTo(sorted[i].page, true) }
+            .setItems(labels) { _, i -> jump(sorted[i].page) }
             .setNegativeButton(L.t("Close", "إغلاق"), null)
             .show()
     }
@@ -1186,7 +1197,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun jumpToPin() {
         if (pinPage < 0) return
         if (pinPage == currentPage) drawPinOverlay("pulse")
-        else { pendingPinPulse = true; goTo(pinPage, true) }
+        else { pendingPinPulse = true; jump(pinPage) }
     }
     private var pendingPinPulse = false
 
@@ -1216,7 +1227,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
             override fun onStopTrackingTouch(sb: SeekBar) {
                 binding.cardSeekPreview.animate().alpha(0f).scaleX(0.85f).scaleY(0.85f).setDuration(140)
                     .withEndAction { binding.cardSeekPreview.visibility = View.GONE }.start()
-                goTo(sb.progress, true)
+                jump(sb.progress)
                 scheduleAutoHide()
             }
         })
@@ -1276,7 +1287,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun setupBookmarkPanel() {
         bookmarkAdapter = BookmarkAdapter(
             onItemClick = { bookmark ->
-                goTo(bookmark.pageNumber, true)
+                jump(bookmark.pageNumber)
                 toggleBookmarkPanel(false)
             },
             onItemLongClick = { bookmark ->
@@ -1352,7 +1363,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         scheduleAutoHide()
     }
 
-    private fun fmtMin(m: Int): String = if (m >= 60) "${m / 60}h ${m % 60}m" else L.t("$m min", "$m د")
+    private fun fmtMin(m: Int): String = if (m >= 60) L.t("${m / 60}h ${m % 60}m", "${m / 60} س ${m % 60} د") else L.t("$m min", "$m د")
 
     private fun fmtClock(ms: Long): String {
         val sec = ms / 1000
@@ -1501,10 +1512,10 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("Jump to Page", "الانتقال إلى صفحة"))
             .setView(input)
-            .setPositiveButton("Go") { _, _ ->
+            .setPositiveButton(L.t("Go", "انتقال")) { _, _ ->
                 val page = input.text.toString().toIntOrNull()
                 if (page != null && page in 1..totalPages) {
-                    goTo(page - 1, true)
+                    jump(page - 1)
                 } else {
                     Toast.makeText(this, L.t("Invalid page number", "رقم صفحة غير صحيح"), Toast.LENGTH_SHORT).show()
                 }

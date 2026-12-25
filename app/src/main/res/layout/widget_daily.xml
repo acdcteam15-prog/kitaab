@@ -16,6 +16,10 @@
             <ImageView android:id="@+id/wdLabel" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_gravity="start|center_vertical" android:adjustViewBounds="true" android:contentDescription="@null" android:scaleType="fitCenter"/>
         </FrameLayout>
+        <LinearLayout android:id="@+id/wdMoreBox" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:orientation="horizontal"
+            android:layout_marginEnd="6dp" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="1dp" android:paddingBottom="1dp">
+            <ImageView android:id="@+id/wdMore" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true"/>
+        </LinearLayout>
         <LinearLayout android:id="@+id/wdModeBox" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:orientation="horizontal"
             android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="1dp" android:paddingBottom="1dp">
             <ImageView android:id="@+id/wdMode" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true"/>

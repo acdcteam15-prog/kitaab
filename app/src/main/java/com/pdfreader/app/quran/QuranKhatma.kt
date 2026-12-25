@@ -43,6 +43,7 @@ internal object QuranKhatma {
             } else append(L.t(" · no set duration\n", " · بلا مدة محددة\n"))
             append(L.t("Read today: ${st.readToday(today)} ayat", "قرأت اليوم: ${ar(st.readToday(today))} آية"))
             if (k.readSecs >= 60) append(L.t(" · time on this khatma: ${QuranStats.duration(k.readSecs)}", " · وقت هذه الختمة: ${QuranStats.duration(k.readSecs)}"))
+            QuranStats.forecast(st, today)?.let { append("\n$it") }
             append("\n${QuranStats.motivation(st, today)}")
         }
         com.pdfreader.app.ui.base.SheetDialog.Builder(a).setTitle(L.t("🎯 Khatma", "🎯 الختمة"))

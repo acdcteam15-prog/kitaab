@@ -78,6 +78,12 @@ abstract class BaseActivity : AppCompatActivity() {
         super.startActivityForResult(intent, requestCode, options)
     }
 
+    /** Home, recent apps or another app: not called when the screen is only locked. */
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        AppIcon.leaving = true
+    }
+
     override fun finish() {
         super.finish()
         transition(R.anim.k_hold_fade_in, R.anim.k_slide_out_right)

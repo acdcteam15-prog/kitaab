@@ -367,6 +367,7 @@ class PrayerReceiver : BroadcastReceiver() {
                 if (due.isNotEmpty()) st.lastHandled = due.last().at
             }
             PrayerScheduler.schedule(app)
+            com.pdfreader.app.ui.base.AppIcon.sync(app)      // the phone may have turned dark or light since the app was closed
             // a short tone is played by the app itself: the receiver stays alive until it ends
             waiting = PrayerTones.whenIdle(finish)
         } finally { if (!waiting) finish() }

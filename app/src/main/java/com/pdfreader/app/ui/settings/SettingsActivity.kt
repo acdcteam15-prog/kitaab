@@ -444,7 +444,7 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun lookRows(): List<SetItem> = listOf(
         SetRow(R.drawable.ic_palette, L.t("Theme, accent and style", "السمة واللون والشكل"), themeName()) { AppearanceSheet.show(this) },
         SetRow(R.drawable.ic_q_star, L.t("App icon follows the theme", "أيقونة التطبيق حسب السمة"),
-            L.t("It changes when you leave the app. Some phones move the icon on the home screen.", "تتغيّر عند الخروج من التطبيق، وقد تنقل بعض الهواتف مكان الأيقونة."),
+            L.t("With the accent, by day and by night. It changes when you leave the app. Some phones move the icon on the home screen.", "مع اللون المختار، نهارًا وليلًا. تتغيّر عند الخروج من التطبيق، وقد تنقل بعض الهواتف مكان الأيقونة."),
             on = com.pdfreader.app.ui.base.AppIcon.follows(this)) { com.pdfreader.app.ui.base.AppIcon.setFollows(this, !com.pdfreader.app.ui.base.AppIcon.follows(this)) },
         SetRow(R.drawable.ic_q_language, L.t("Language", "اللغة"), languageName()) { chooseLanguage() }
     )
