@@ -12,6 +12,7 @@ import androidx.core.view.ViewCompat
 /**
  * A header that slides away with the finger while the list under it is scrolled up, and comes back when the list is pulled
  * down from its top. It moves one pixel for each pixel of the finger, so nothing is switched on or off and nothing jumps.
+ * A finger that starts on the header moves it as well, so a tall header never blocks the way to the list.
  */
 class FoldHeader(context: Context, private val content: View) : FrameLayout(context) {
     var folded = 0
@@ -28,7 +29,63 @@ class FoldHeader(context: Context, private val content: View) : FrameLayout(cont
         requestLayout()
     }
 
-    fun reset() = foldTo(0)
+    fun reset() { settle?.cancel(); foldTo(0) }
+
+    private val slop = android.view.ViewConfiguration.get(context).scaledTouchSlop
+    private var settle: android.animation.ValueAnimator? = null
+    private var speed: android.view.VelocityTracker? = null
+    private var downX = 0f
+    private var lastY = 0f
+    private var dragging = false
+
+    // the header moves under the finger, so everything is measured on the screen (raw), not in the view
+    private fun track(e: android.view.MotionEvent) {
+        val r = android.view.MotionEvent.obtain(e); r.setLocation(e.rawX, e.rawY)
+        speed?.addMovement(r); r.recycle()
+    }
+
+    override fun onInterceptTouchEvent(e: android.view.MotionEvent): Boolean {
+        when (e.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> {
+                settle?.cancel()
+                downX = e.rawX; lastY = e.rawY; dragging = false
+                speed?.recycle(); speed = android.view.VelocityTracker.obtain(); track(e)
+            }
+            android.view.MotionEvent.ACTION_MOVE -> {
+                track(e)
+                val dy = e.rawY - lastY
+                if (!dragging && kotlin.math.abs(dy) > slop && kotlin.math.abs(dy) > kotlin.math.abs(e.rawX - downX)) {
+                    dragging = true; lastY = e.rawY
+                    parent?.requestDisallowInterceptTouchEvent(true)
+                }
+            }
+        }
+        return dragging
+    }
+
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
+        when (e.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> return true        // an empty spot of the header can be dragged too
+            android.view.MotionEvent.ACTION_MOVE -> {
+                if (!dragging) { if (!onInterceptTouchEvent(e)) return true } else track(e)
+                foldTo(folded + (lastY - e.rawY).toInt()); lastY = e.rawY
+            }
+            android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                val v = speed?.let { it.computeCurrentVelocity(1000); it.yVelocity } ?: 0f
+                speed?.recycle(); speed = null
+                if (dragging && kotlin.math.abs(v) > 600 * resources.displayMetrics.density) {
+                    settle = android.animation.ValueAnimator.ofInt(folded, if (v < 0) full else 0).apply {
+                        duration = 220; interpolator = android.view.animation.DecelerateInterpolator()
+                        addUpdateListener { foldTo(it.animatedValue as Int) }
+                        start()
+                    }
+                }
+                dragging = false
+            }
+        }
+        return true
+    }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)

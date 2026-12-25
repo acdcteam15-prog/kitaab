@@ -111,6 +111,10 @@ internal data class QRow(
     val badge: String? = null,
     /** An ayah shown in its card under the text. */
     val ayah: CharSequence? = null,
+    /** A surah: revealed in Mecca (true) or Medina (false), shown as a small label at the end of the row. */
+    val meccan: Boolean? = null,
+    /** The place where the person is reading now: its number stands on a filled star. */
+    val here: Boolean = false,
     val onClick: () -> Unit
 )
 
@@ -119,7 +123,7 @@ internal class QRowAdapter(private val th: QTheme? = null, private val flat: Boo
     var rows: List<QRow> = emptyList()
         set(v) { field = v; notifyDataSetChanged() }
 
-    class VH(val root: LinearLayout, val title: TextView, val sub: TextView, val qsub: TextView, val trail: TextView, val badge: TextView) : RecyclerView.ViewHolder(root)
+    class VH(val root: LinearLayout, val title: TextView, val sub: TextView, val qsub: TextView, val trail: TextView, val badge: TextView, val origin: LinearLayout) : RecyclerView.ViewHolder(root)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val ctx = parent.context
@@ -148,11 +152,10 @@ internal class QRowAdapter(private val th: QTheme? = null, private val flat: Boo
         val badge = QuranUi.text(ctx, sizeSp = 13f, bold = true).apply {
             gravity = Gravity.CENTER
             if (th != null) {
-                setTextColor(th.accent)
-                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor((th.accent and 0x00FFFFFF) or 0x1F000000) }
+                setTextColor(th.accent); includeFontPadding = false
             }
         }
-        root.addView(badge, QuranUi.lp(QuranUi.dp(ctx, 38), QuranUi.dp(ctx, 38)).apply { marginEnd = QuranUi.dp(ctx, 12) })
+        root.addView(badge, QuranUi.lp(QuranUi.dp(ctx, 42), QuranUi.dp(ctx, 42)).apply { marginEnd = QuranUi.dp(ctx, 12) })
         val trail = QuranUi.text(ctx, sizeSp = 13f, secondary = true).apply { setPadding(QuranUi.dp(ctx, 8), 0, 0, 0) }
         if (th != null) {
             title.setTextColor(th.ink); sub.setTextColor(th.inkSoft); qsub.setTextColor(th.ink); trail.setTextColor(th.accent)
@@ -160,7 +163,11 @@ internal class QRowAdapter(private val th: QTheme? = null, private val flat: Boo
         }
         root.addView(col, QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(trail)
-        return VH(root, title, sub, qsub, trail, badge)
+        val origin = QuranUi.horizontal(ctx).apply { setPadding(QuranUi.dp(ctx, 9), QuranUi.dp(ctx, 4), QuranUi.dp(ctx, 9), QuranUi.dp(ctx, 4)) }
+        origin.addView(android.widget.ImageView(ctx), QuranUi.lp(QuranUi.dp(ctx, 14), QuranUi.dp(ctx, 14)).apply { marginEnd = QuranUi.dp(ctx, 5) })
+        origin.addView(QuranUi.text(ctx, sizeSp = 12f, bold = true).apply { includeFontPadding = false })
+        root.addView(origin, QuranUi.lp(ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = QuranUi.dp(ctx, 8) })
+        return VH(root, title, sub, qsub, trail, badge, origin)
     }
 
     override fun onBindViewHolder(h: VH, position: Int) {
@@ -174,6 +181,23 @@ internal class QRowAdapter(private val th: QTheme? = null, private val flat: Boo
         h.sub.text = if (r.quranSubtitle) "" else s ?: ""
         h.badge.visibility = if (r.badge == null) View.GONE else View.VISIBLE
         h.badge.text = r.badge ?: ""
+        if (th != null && r.badge != null) {
+            val soft = (th.accent and 0x00FFFFFF) or 0x1F000000
+            h.badge.background = StarBadge(if (r.here) th.accent else soft, if (r.here) th.accent else (th.accent and 0x00FFFFFF) or 0x66000000, h.badge.resources.displayMetrics.density)
+            h.badge.setTextColor(if (r.here) th.onAccent else th.accent)
+        }
+        h.origin.visibility = if (r.meccan == null) View.GONE else View.VISIBLE
+        if (r.meccan != null) {
+            // two colours, so the two kinds can be told apart while scrolling: the accent for Mecca, the soft ink for Medina
+            val c = if (th == null) h.title.currentTextColor else if (r.meccan) th.accent else th.ink
+            h.origin.background = GradientDrawable().apply {
+                cornerRadius = 20f * h.origin.resources.displayMetrics.density
+                if (r.meccan) setColor((c and 0x00FFFFFF) or 0x1F000000)
+                else setStroke(QuranUi.dp(h.origin.context, 1), (c and 0x00FFFFFF) or 0x40000000)
+            }
+            (h.origin.getChildAt(0) as android.widget.ImageView).apply { setImageResource(QuranOrigin.icon(r.meccan)); setColorFilter(c) }
+            (h.origin.getChildAt(1) as TextView).apply { text = QuranOrigin.name(r.meccan); setTextColor(c) }
+        }
         h.trail.text = r.trailing ?: ""
         h.trail.visibility = if (r.trailing == null) View.GONE else View.VISIBLE
         h.root.setOnClickListener { r.onClick() }

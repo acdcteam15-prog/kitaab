@@ -22,6 +22,7 @@ internal object WorshipBackup {
     private fun prefs(ctx: Context, file: String): SharedPreferences = ctx.applicationContext.getSharedPreferences(file, Context.MODE_PRIVATE)
 
     fun export(ctx: Context): JSONObject {
+        com.pdfreader.app.quran.KahfProgress.tidy(ctx)
         com.pdfreader.app.azkar.AzkarStore(ctx)          // brings an old azkar file to today's numbering first
         val out = JSONObject()
         for (f in FILES) {
@@ -44,6 +45,7 @@ internal object WorshipBackup {
 
     /** Returns how many values were added. */
     fun restore(ctx: Context, root: JSONObject): Int {
+        com.pdfreader.app.quran.KahfProgress.tidy(ctx)     // Al-Kahf in a backup of 1.57 or older is read the same way, below
         com.pdfreader.app.azkar.AzkarStore(ctx)
         var n = 0
         for (f in FILES) {
@@ -51,8 +53,6 @@ internal object WorshipBackup {
             val sp = prefs(ctx, f)
             val here = sp.all
             val e = sp.edit()
-            // Al-Kahf: only the same week can be joined, and a week already begun here stays
-            if (f == "kahf" && here.isNotEmpty() && sp.getLong("week", 0L) != (o.optJSONObject("week")?.optLong("l") ?: 0L)) continue
             for (k in o.keys()) {
                 val v = o.optJSONObject(k) ?: continue
                 val old = here[k]
@@ -75,6 +75,7 @@ internal object WorshipBackup {
             }
             e.apply()
         }
+        com.pdfreader.app.quran.KahfProgress.tidy(ctx)
         return n
     }
 }

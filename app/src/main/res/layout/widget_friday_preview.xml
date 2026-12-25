@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Friday widget: Al-Kahf progress, khutbah and salawat -->
+<!-- Friday widget: Al-Kahf read or not, khutbah and salawat -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/wfRoot"
     android:layout_width="match_parent"
@@ -17,15 +17,13 @@
             <TextView android:id="@+id/wfWhen" android:layout_width="wrap_content" android:layout_height="wrap_content" 
             android:maxLines="1" android:text="اليوم الجمعة" android:textColor="#CCFFFFFF" android:textSize="12sp"/>
         </LinearLayout>
-        <ProgressBar android:id="@+id/wfBar" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent"
-            android:layout_height="6dp" android:layout_marginTop="8dp" android:layout_marginBottom="6dp" android:max="110" android:progressTint="#D8B24A" android:progressBackgroundTint="#33FFFFFF"/>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layoutDirection="rtl" android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layoutDirection="rtl" android:orientation="horizontal" android:layout_marginTop="8dp" android:gravity="center_vertical">
             <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
             <TextView android:id="@+id/wfPages" android:layout_width="wrap_content" android:layout_height="wrap_content" 
-            android:maxLines="1" android:text="40 من 110 آية" android:textColor="#FFFFFF" android:textSize="13sp"/>
+            android:maxLines="1" android:text="تمت القراءة ✓ · 5 جمع متتالية" android:textColor="#FFFFFF" android:textSize="13sp"/>
             </FrameLayout>
             <TextView android:id="@+id/wfDone" android:layout_width="wrap_content" android:layout_height="wrap_content" 
-            android:maxLines="1" android:text="قرأتها" android:textColor="#D8B24A" android:textSize="13sp"/>
+            android:maxLines="1" android:text="تراجع" android:textColor="#D8B24A" android:textSize="13sp"/>
         </LinearLayout>
         <TextView android:id="@+id/wfLine" android:layout_width="wrap_content" android:layout_height="wrap_content" 
             android:maxLines="1" android:text="أكثر من الصلاة على النبي ﷺ" android:textColor="#CCFFFFFF" android:textSize="12sp"/>

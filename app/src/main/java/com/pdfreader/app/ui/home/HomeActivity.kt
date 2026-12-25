@@ -231,6 +231,7 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         if (key == pathMinute) return
         pathMinute = key
         updateRawatibCard(now)
+        updateFridayCard()           // it comes on Thursday evening, and may be marked from its notification meanwhile
         val five = com.pdfreader.app.prayer.Prayer.values().filter { it.isPrayer }
         val s = st.setup()
         val date = java.time.LocalDate.now(s.zone)
@@ -269,19 +270,30 @@ class HomeActivity : com.pdfreader.app.ui.base.BaseActivity() {
         }
     }
 
-    /** From Thursday evening to the end of Friday: Surat Al-Kahf, continued where the reading stopped. */
+    /** From Thursday evening to the end of Friday: Surat Al-Kahf and its "I read it" button. A tap on the card opens the surah. */
     private fun updateFridayCard() {
         val kahf = com.pdfreader.app.quran.KahfProgress
         val show = kahf.counting()
         binding.cardFriday.visibility = if (show) View.VISIBLE else View.GONE
         if (!show) return
-        val read = kahf.ayatRead(this); val done = kahf.done(this)
+        val done = kahf.done(this)
+        val row = kahf.streakText(this)
         binding.tvFridayTitle.text = L.t("Surat Al-Kahf", "سورة الكهف")
-        binding.tvFridaySub.text = if (done) L.t("Read ✓ · send salawat on the Prophet ﷺ", "تمت القراءة ✓ · أكثر من الصلاة على النبي ﷺ")
-            else if (read == 0) L.t("Sunnah of Friday: start reading", "من سنن الجمعة، ابدأ القراءة")
-            else L.t("$read of ${kahf.COUNT} ayat", "$read من ${kahf.COUNT} آية")
-        chip(binding.ivFriday, read.toFloat() / kahf.COUNT)
-        binding.cardFriday.setOnClickListener { com.pdfreader.app.quran.QuranReaderActivity.open(this, kahf.resumeAt(this)) }
+        binding.tvFridaySub.text = if (done) L.t("Read ✓", "تمت القراءة ✓") + (if (row.isEmpty()) "" else " · $row") +
+                L.t("\nSend salawat on the Prophet ﷺ", "\nأكثر من الصلاة على النبي ﷺ")
+            else if (row.isEmpty()) L.t("Sunnah of Friday", "من سنن الجمعة") else L.t("$row, keep it going", "$row، واصل")
+        chip(binding.ivFriday, if (done) 1f else 0f)
+        binding.cardFriday.setOnClickListener { com.pdfreader.app.quran.QuranReaderActivity.open(this, kahf.FIRST) }
+        binding.btnFriday.apply {
+            text = if (done) L.t("Undo", "تراجع") else L.t("I read it", "قرأتها")
+            backgroundTintList = android.content.res.ColorStateList.valueOf(themeColor(if (done) R.attr.kSurfaceVariant else R.attr.kAccent))
+            setTextColor(themeColor(if (done) R.attr.kTextPrimary else R.attr.kTextOnAccent))
+            setOnClickListener {
+                it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                kahf.mark(this@HomeActivity, !done)
+                updateFridayCard()
+            }
+        }
     }
 
     /** One ayah a day in the Quran font (the same as the widget's); a tap opens its tafsir. */

@@ -35,8 +35,6 @@ object PrayerScheduler {
     const val CH_PRE = "prayer_pre"
     const val EXTRA_KIND = "kind"
     const val EXTRA_PRAYER = "prayer"
-    /** Al-Kahf 1 as a 0-based ayah index. */
-    private const val KAHF_G = 2140
     const val ACTION_FIRE = "com.pdfreader.app.prayer.FIRE"
     private const val MINUTE = 60_000L
 
@@ -62,6 +60,8 @@ object PrayerScheduler {
             com.pdfreader.app.azkar.SunnahStore(ctx).addEvents(date, day, s.zone, out)
             if (st.isFriday(date) && st.kahfMinute >= 0)
                 out += PrayerEvent(PrayerEvent.KAHF, Prayer.DHUHR, date.atStartOfDay(s.zone).plusMinutes(st.kahfMinute.toLong()).toInstant().toEpochMilli())
+            if (st.isFriday(date) && st.kahfAgain)
+                out += PrayerEvent(PrayerEvent.KAHF, Prayer.ASR, day.millis(Prayer.ASR) + 30 * MINUTE, "again")
             // Duha: always scheduled, so the widgets change at its start and end; the notifications are a choice
             val duha = Duha.window(st, day)
             out += PrayerEvent(PrayerEvent.DUHA_START, Prayer.SUNRISE, duha.start)
@@ -244,9 +244,16 @@ object PrayerScheduler {
                 }
             }
             PrayerEvent.IQAMA -> PrayerCountdown.iqamaCame(ctx, e.prayer, e.at)
-            PrayerEvent.KAHF -> notify(ctx, e.prayer, preChannel(ctx, st), L.t("Surat Al-Kahf", "سورة الكهف"), L.t("It is Friday: tap to read Surat Al-Kahf", "اليوم الجمعة، اضغط لقراءة سورة الكهف"), 7216,
-                PendingIntent.getActivity(ctx, 7216, Intent(ctx, com.pdfreader.app.quran.QuranReaderActivity::class.java).putExtra(com.pdfreader.app.quran.QuranReaderActivity.EXTRA_G, KAHF_G), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
-                icon = R.drawable.ic_stat_azkar, tone = st.preTone)
+            // nothing to remind of once it is marked as read
+            PrayerEvent.KAHF -> if (!com.pdfreader.app.quran.KahfProgress.done(ctx)) {
+                val id = com.pdfreader.app.quran.KahfProgress.NOTIFICATION
+                notify(ctx, e.prayer, preChannel(ctx, st), L.t("Surat Al-Kahf", "سورة الكهف"),
+                    if (e.tag == "again") L.t("Not marked yet, there is still time before Maghrib", "لم تسجّل قراءتها بعد، وما زال في الوقت سعة قبل المغرب")
+                    else L.t("It is Friday. Read it, then tap “I read it”", "اليوم الجمعة. اقرأها ثم اضغط «قرأتها»"), id,
+                    PendingIntent.getActivity(ctx, id, Intent(ctx, com.pdfreader.app.quran.QuranReaderActivity::class.java).putExtra(com.pdfreader.app.quran.QuranReaderActivity.EXTRA_G, com.pdfreader.app.quran.KahfProgress.FIRST), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
+                    icon = R.drawable.ic_stat_azkar, tone = st.preTone,
+                    button = L.t("I read it ✓", "قرأتها ✓") to com.pdfreader.app.widget.KahfTickReceiver.readIntent(ctx))
+            }
             PrayerEvent.DUHA_START -> if (st.duhaNotify) notify(ctx, e.prayer, preChannel(ctx, st), L.t("Duha time", "وقت صلاة الضحى"),
                 L.t("Until ${Duha.window(st, st.today()).endClock}", "حتى ${PrayerUi.ar(Duha.window(st, st.today()).endClock)}"), 7230, tone = st.preTone)
             PrayerEvent.DUHA_SOON -> notify(ctx, e.prayer, preChannel(ctx, st), L.t("Duha ends soon", "قرب انتهاء وقت الضحى"),
@@ -286,13 +293,14 @@ object PrayerScheduler {
         PendingIntent.getActivity(ctx, 7105, Intent(ctx, com.pdfreader.app.azkar.AzkarActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
-    private fun notify(ctx: Context, p: Prayer, channel: String, title: String, text: String, id: Int = 7200 + p.ordinal, tap: PendingIntent? = null, azkarButton: Boolean = false, icon: Int = R.drawable.ic_stat_prayer, snoozeId: String? = null, loud: Boolean = false, tone: String? = null) {
+    private fun notify(ctx: Context, p: Prayer, channel: String, title: String, text: String, id: Int = 7200 + p.ordinal, tap: PendingIntent? = null, azkarButton: Boolean = false, icon: Int = R.drawable.ic_stat_prayer, snoozeId: String? = null, loud: Boolean = false, tone: String? = null, button: Pair<String, PendingIntent>? = null) {
         // the channel decides: the "alarm volume" channel has no sound of its own, the app plays the tone instead
         val onAlarm = loud || channel == PrayerTones.ALARM_CH
         if (onAlarm) PrayerTones.playAlarm(ctx, tone ?: PrayerStore(ctx).alertTone)
         if (!canNotify(ctx)) return
         val n = NotificationCompat.Builder(ctx, channel).apply {
             if (azkarButton) addAction(0, L.t("Azkar after prayer", "أذكار بعد الصلاة"), azkarAfterPrayer(ctx))
+            if (button != null) addAction(0, button.first, button.second)
             if (snoozeId != null) addAction(0, L.t("Remind me in 10 min", "ذكّرني بعد ١٠ دقائق"), com.pdfreader.app.azkar.AzkarSnoozeReceiver.snoozeIntent(ctx, snoozeId))
         }
             .setSmallIcon(icon)

@@ -103,6 +103,11 @@ class PrayerStore(ctx: Context) {
         get() = sp.getInt("kahf_min", 9 * 60)
         set(v) = sp.edit().putInt("kahf_min", v.coerceIn(-1, 1439)).apply()
 
+    /** A second Friday reminder after Asr, only when Al-Kahf is not marked as read yet (off by default). */
+    var kahfAgain: Boolean
+        get() = sp.getBoolean("kahf_again", false)
+        set(v) = sp.edit().putBoolean("kahf_again", v).apply()
+
     // ── Duha
     /** Duha starts this many minutes after sunrise. */
     var duhaStart: Int

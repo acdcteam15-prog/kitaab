@@ -95,14 +95,14 @@ class PrayerActivity : BaseActivity() {
             iconRes(ctx, R.drawable.ic_q_sun, L.t("Azkar", "الأذكار"), th.ink) { com.pdfreader.app.azkar.AzkarActivity.open(ctx) },
             iconRes(ctx, R.drawable.ic_q_compass, L.t("Qibla", "القبلة"), th.ink) { startActivity(Intent(ctx, PrayerQiblaActivity::class.java)) },
             iconRes(ctx, R.drawable.ic_q_range, L.t("Month", "الشهر"), th.ink) { startActivity(Intent(ctx, PrayerMonthActivity::class.java)) },
-            iconRes(ctx, R.drawable.ic_tune, L.t("Settings", "الإعدادات"), th.ink) { startActivity(Intent(ctx, PrayerSettingsActivity::class.java)) }))
+            iconRes(ctx, R.drawable.ic_tune, L.t("Settings", "الإعدادات"), th.ink) { com.pdfreader.app.ui.settings.SettingsActivity.open(ctx, com.pdfreader.app.ui.settings.SettingsActivity.TIMES) }))
 
         val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(PrayerUi.dp(ctx, 14), 0, PrayerUi.dp(ctx, 14), PrayerUi.dp(ctx, 24)) }
 
         warning = PrayerUi.text(ctx, "", 13f, th.onAccent, true).apply {
             background = accentFill(th.accent, 14f, ctx); setPadding(PrayerUi.dp(ctx, 14), PrayerUi.dp(ctx, 10), PrayerUi.dp(ctx, 14), PrayerUi.dp(ctx, 10))
             visibility = View.GONE
-            setOnClickListener { startActivity(Intent(ctx, PrayerSettingsActivity::class.java)) }
+            setOnClickListener { com.pdfreader.app.ui.settings.SettingsActivity.open(ctx, com.pdfreader.app.ui.settings.SettingsActivity.PHONE) }
         }
         body.addView(warning, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = PrayerUi.dp(ctx, 10) })
 
@@ -127,7 +127,7 @@ class PrayerActivity : BaseActivity() {
         body.addView(hero)
 
         // Duha: its window and the time left to its start or end; a tap opens its settings
-        val duhaCard = PrayerUi.card(ctx, th, 14, 20f).apply { setOnClickListener { startActivity(Intent(ctx, PrayerSettingsActivity::class.java)) } }
+        val duhaCard = PrayerUi.card(ctx, th, 14, 20f).apply { setOnClickListener { com.pdfreader.app.ui.settings.SettingsActivity.open(ctx, com.pdfreader.app.ui.settings.SettingsActivity.OCCASIONS) } }
         duhaTitle = PrayerUi.text(ctx, "", 14f, th.inkSoft)
         duhaLeft = PrayerUi.text(ctx, "", 24f, th.accent, true)
         duhaTimes = PrayerUi.text(ctx, "", 13f, th.inkSoft)
@@ -152,7 +152,7 @@ class PrayerActivity : BaseActivity() {
 
         rows = PrayerUi.card(ctx, th, 6, 22f)
         body.addView(rows)
-        methodTv = PrayerUi.text(ctx, "", 12f, th.inkSoft).apply { setPadding(PrayerUi.dp(ctx, 6), PrayerUi.dp(ctx, 12), PrayerUi.dp(ctx, 6), 0); setOnClickListener { startActivity(Intent(ctx, PrayerSettingsActivity::class.java)) } }
+        methodTv = PrayerUi.text(ctx, "", 12f, th.inkSoft).apply { setPadding(PrayerUi.dp(ctx, 6), PrayerUi.dp(ctx, 12), PrayerUi.dp(ctx, 6), 0); setOnClickListener { com.pdfreader.app.ui.settings.SettingsActivity.open(ctx, com.pdfreader.app.ui.settings.SettingsActivity.TIMES) } }
         body.addView(methodTv)
 
         root.addView(ScrollView(ctx).apply { addView(body); isFillViewport = true }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))

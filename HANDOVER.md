@@ -1,4 +1,4 @@
-# Booky — system and handover (version 1.57.0)
+# Booky — system and handover (version 1.58.0)
 
 Read this first when you start a new session on Booky. It says what the app is, how it is built and shipped, how the code is laid out,
 what Bader wants, the traps already hit, and what is open.
@@ -33,7 +33,7 @@ their own Google account and Drive, or none. Arabic-first (RTL), English as the 
 |---|---|
 | `ui/home` | `HomeActivity` (greeting + gear, prayer card with the sun path, Now cards, day tiles with rings, Continue, ayah of the day), `LibraryActivity` (books grid, shelves, search, sort, reading summary) |
 | `ui/reader` | PDF reader (`ReaderActivity`), highlights, bookmarks, crop, page turn, brightness |
-| `ui/settings` | `SettingsActivity` (built in code: groups, icons, search), `BackupUi`, `StorageUi` |
+| `ui/settings` | `SettingsActivity` (every setting of the app: sections that open one at a time, search; rows in `SettingsModel`), `BackupUi`, `StorageUi` |
 | `ui/notes` | `NotesActivity`: all highlights, notes, bookmarks; open at page; share as text |
 | `ui/base` | `L.t(en, ar)` language helper, `Themes`, `BaseActivity`, `Motion` |
 | `quran` | Mushaf pages (`MushafPageView`), reader, fonts (`QuranFonts`), audio (`QuranAudio`, `QuranPlaybackService` with sleep timer), state/sync (`QuranStore`, `QuranSync`), khatma, memorisation, search, widgets |
@@ -144,6 +144,10 @@ Expect compile errors on the first build; ask Bader for `build-error.txt` and fi
 1.54.0 (Duha in `prayer/Duha`; `FridayWidget` + `KahfProgress`; widget texts are ImageViews drawn by `widget/WidgetText`: add a size there for every new id, colour with `WidgetText.ink`, never setTextViewText; Bader wants English numbers in widgets, Arabic digits stay inside the app; both Rawatib widgets are 4x1).
 
 1.55.0 (Rawatib of a day = `SunnahStore.units(day)`/`goal(day)`, never the number 12: Friday has 8, nothing before Jumu'ah, two after; `SunnahStore.due` = the group to pray now; iqama follow-up off by default, screens ask `PrayerCountdown.waiting`, not `iqamaNow`; Home: `DayPathView`, `RingChip`, sections Now / Your day / Continue; `WorshipBackup` lists the preference files to back up, add new ones there; scheduler kind NEW_DAY=18 redraws the widgets at midnight).
+
+1.57.0 was built by GitHub on 25 December 2026, so everything up to it compiles.
+
+1.58.0 (all settings live in `SettingsActivity`: add a `SetRow` to a section, never a new settings screen; prayer rows come from `prayer/PrayerSettings`; link to a section with `SettingsActivity.open`; Al-Kahf is marked by button only, Bader reads it from a printed mushaf, so never count its ayat again; surah rows carry the Meccan / Medinan label through `QRow.meccan`).
 
 ## 8b. Daily Sunnah and Share (1.25 to 1.27)
 

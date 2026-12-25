@@ -18,6 +18,8 @@ internal interface MushafSource {
     fun isSajda(g: Int): Boolean
     fun sajdaWords(g: Int): IntRange?      // the words of ayah g to draw the sajda line above, or null
     fun surahName(n: Int): String
+    fun surahOrigin(n: Int): String        // "مكية" / "مدنية", on the right of the surah banner
+    fun surahAyat(n: Int): String          // "آياتها ٢٨٦", on its left
     fun marks(g: Int): Int                 // bit 1 = bookmark, bit 2 = note, bits 4-12 = mark colour index (value shr 2)
     val playingG: Int
     val flashG: Int
@@ -58,6 +60,7 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
         return paint.measureText(c.text).also { paint.typeface = textFace }
     }
     private val small = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    private val side = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = com.pdfreader.app.ui.base.TextStyle.face(ctx, true) }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val rect = RectF()
@@ -283,6 +286,17 @@ internal class MushafPageView(ctx: Context, private val src: MushafSource) : Vie
         val wd = paint.measureText(label)
         c.drawText(label, colLeft + (colW - wd) / 2f, ln.top + rowH / 2f + paint.textSize * 0.25f, paint)
         paint.textSize = textSize
+        // both sides of the name: where the surah was revealed and how many ayat it has (left out where there is no room)
+        side.color = th.inkSoft
+        side.textSize = minOf(12f * d, rowH * 0.32f)
+        val origin = src.surahOrigin(ln.surah); val ayat = src.surahAyat(ln.surah)
+        val room = (colW - wd) / 2f - 20 * d
+        if (maxOf(side.measureText(origin), side.measureText(ayat)) > room) return
+        val y = ln.top + rowH / 2f + side.textSize * 0.35f
+        side.textAlign = Paint.Align.RIGHT
+        c.drawText(origin, colLeft + colW - 12 * d, y, side)
+        side.textAlign = Paint.Align.LEFT
+        c.drawText(ayat, colLeft + 12 * d, y, side)
     }
 
     private fun handleTap(x: Float, y: Float) {

@@ -1,25 +1,17 @@
-• عشر سمات جديدة (٢٠ في المجموع)، مع معاينة مصغّرة لكل سمة قبل اختيارها
-• سمة للنهار وأخرى لليل، ولون مميّز من اختيارك فوق أي سمة
-• زوايا البطاقات: حادة أو ناعمة أو مستديرة، وزخرفة خفيفة خلف الصفحات
-• تتبدّل السمة بنعومة وتبقى نافذة المظهر مفتوحة لتجرّب أكثر من سمة
-• ألوان ورق جديدة لكتب PDF تلوّن الصفحة نفسها، وحجم أغلفة المكتبة من اختيارك
-• Booky للجميع: كل شخص يربط Google Drive الخاص به، وكتبه وتقدّمه له وحده
-• القراءة بلا حساب: ابدأ فورًا، واربط Google Drive لاحقًا فينتقل إليه كل شيء
-• إعداد كتبك خطوة بخطوة: أين تُحفظ، وكيف تضيفها، وكيف تُفتح
-• شارك كتابًا: ملف PDF أو رابط Google Drive يمكنك إيقافه، وأضف كتابًا من رابط صديق
-• شارك تظليلًا أو تقدّمك كصورة
-• صفحة «دعوة صديق»: رمز QR أو رابط أو ملف التطبيق نفسه
-• إصلاحات: المزامنة الفورية بعنوان خاص لكل شخص، والمكتبة تعرض أكثر من ١٠٠ كتاب، و«تبديل المستخدم» يخرج من حساب Google
+• سورة الكهف يوم الجمعة: زر «قرأتها» في الرئيسية وفي الإشعار نفسه، بلا عدّ للآيات
+• عدد الجُمع المتتالية التي قرأت فيها الكهف، وتذكير ثانٍ اختياري بعد العصر إن لم تسجّلها
+• كل الإعدادات في صفحة واحدة بأقسام تُفتح وتُغلق: المظهر والقارئ والقرآن والصلاة والأذكار والنسخ والحساب
+• بحث في الإعدادات: اكتب كلمة وغيّر الإعداد من نتيجة البحث مباشرة
+• إعدادات القارئ والمصحف التي كانت في قوائمهما متاحة هنا أيضًا، وقسم لأذونات الهاتف ينبّهك إلى الناقص
+• صفحة القرآن بشكل جديد: حلقة للختمة، ومخطط لقراءتك في آخر سبعة أيام، والقراءة والقارئ بلمسة واحدة
+• كل سورة تُظهر هل هي مكية أم مدنية، في القائمة وفي رأس السورة داخل المصحف
+• السورة التي وقفت عندها مميّزة في القائمة
 
-• Ten new themes (20 in all), each with a small preview before you choose
-• One theme for the day and another for the night, and an accent colour of your choice over any theme
-• Sharp, soft or round cards, and a faint pattern behind the pages
-• Themes change with a smooth fade, and the Appearance sheet stays open so you can try several
-• New paper colours for PDF books that tint the page itself, and a choice of cover size in the library
-• Booky for everyone: each person connects their own Google Drive, and their books and progress are theirs alone
-• Read without an account: start straight away, connect Google Drive later and everything moves there
-• Set up your books step by step: where they are kept, how to add them, how they open
-• Share a book as a PDF or as a Google Drive link you can turn off, and add a book from a friend's link
-• Share a highlight or your progress as a picture
-• "Invite a friend" page: QR code, link, or the app file itself
-• Fixes: live sync uses a private address for each person, the library shows more than 100 books, and Switch user signs out of Google
+• Surat Al-Kahf on Friday: an "I read it" button on Home and in the notification itself, with no counting of ayat
+• How many Fridays in a row you read it, and an optional second reminder after Asr if it is not marked
+• All settings on one page, in sections that open and close: appearance, reader, Quran, prayer, azkar, backup, account
+• Search the settings: type a word and change the setting right in the results
+• The reader and mushaf options from their menus are here too, and a phone permissions section shows what is missing
+• New look for the Quran page: a khatma ring, a chart of your last seven days, the reading and the reciter one tap away
+• Every surah shows whether it is Meccan or Medinan, in the list and in its banner in the mushaf
+• The surah you stopped at stands out in the list

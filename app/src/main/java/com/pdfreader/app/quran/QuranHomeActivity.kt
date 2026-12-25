@@ -83,8 +83,9 @@ class QuranHomeActivity : BaseActivity() {
             QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         titleBar.addView(iconRes(this, R.drawable.ic_q_search, L.t("Search", "بحث"), th.accent) { openSearch() })
         titleBar.addView(iconRes(this, R.drawable.ic_q_repeat_one, L.t("Memorisation", "الحفظ"), th.accent) { MemorizeActivity.open(this) })
-        titleBar.addView(iconRes(this, R.drawable.ic_q_book, L.t("Reading", "القراءة"), th.accent) { chooseReading() })
-        titleBar.addView(iconRes(this, R.drawable.ic_q_play, L.t("Reciter", "القارئ"), th.accent) { chooseReciter() })
+        titleBar.addView(iconRes(this, R.drawable.ic_tune, L.t("Quran settings", "إعدادات القرآن"), th.accent) {
+            com.pdfreader.app.ui.settings.SettingsActivity.open(this, com.pdfreader.app.ui.settings.SettingsActivity.QURAN)
+        })
         top.addView(titleBar, QuranUi.lp())
 
         sbox = LinearLayout(this).apply {
@@ -117,9 +118,11 @@ class QuranHomeActivity : BaseActivity() {
         top.addView(sbox, QuranUi.lp().apply { setMargins(px(8), 0, px(8), 0) })
         root.addView(top)
 
-        // One wide card: the khatma with today's wird, and "continue reading" under it
-        header = P.card(this, th, 16, 22f).apply { elevation = px(4).toFloat() }
-        val khatma = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setOnClickListener { QuranKhatma.show(this@QuranHomeActivity, store.state.lastG) { refresh() } } }
+        // First card: the khatma with today's wird, "continue reading" under it, then the reading and the reciter
+        header = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val card = P.card(this, th, 16, 22f).apply { elevation = px(4).toFloat() }
+        header.addView(card, QuranUi.lp())
+        val khatma = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setOnClickListener { QuranKhatma.show(this@QuranHomeActivity, store.state.lastG) { refresh() } } }
         kLabel = P.text(this, "", 12.5f, th.accent, true)
         kMain = P.text(this, "", 18f, th.ink, true).apply { setPadding(0, px(4), 0, 0) }
         wirdBar = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
@@ -128,17 +131,47 @@ class QuranHomeActivity : BaseActivity() {
             progressBackgroundTintList = android.content.res.ColorStateList.valueOf((th.inkSoft and 0x00FFFFFF) or 0x55000000)
         }
         kSub = P.text(this, "", 12.5f, th.inkSoft)
-        khatma.addView(kLabel); khatma.addView(kMain)
-        khatma.addView(wirdBar, QuranUi.lp(ViewGroup.LayoutParams.MATCH_PARENT, px(10)).apply { topMargin = px(8); bottomMargin = px(4) })
-        khatma.addView(kSub)
-        header.addView(khatma)
-        header.addView(P.divider(this, th), QuranUi.lp(ViewGroup.LayoutParams.MATCH_PARENT, px(1)).apply { topMargin = px(12); bottomMargin = px(10) })
-        val cont = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setOnClickListener { QuranReaderActivity.open(this@QuranHomeActivity, store.state.lastG) } }
+        val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        words.addView(kLabel); words.addView(kMain)
+        words.addView(wirdBar, QuranUi.lp(ViewGroup.LayoutParams.MATCH_PARENT, px(10)).apply { topMargin = px(6); bottomMargin = px(4) })
+        words.addView(kSub)
+        ring = KhatmaRing(this, th)
+        khatma.addView(ring, QuranUi.lp(px(76), px(76)).apply { marginEnd = px(14) })
+        khatma.addView(words, QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        com.pdfreader.app.ui.base.Motion.press(khatma)
+        card.addView(khatma)
+        card.addView(P.divider(this, th), QuranUi.lp(ViewGroup.LayoutParams.MATCH_PARENT, px(1)).apply { topMargin = px(14); bottomMargin = px(12) })
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setOnClickListener { QuranReaderActivity.open(this@QuranHomeActivity, store.state.lastG) } }
+        val cont = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         cont.addView(P.text(this, L.t("Continue reading", "متابعة القراءة"), 12.5f, th.accent, true))
         cMain = P.text(this, "", 16f, th.ink, true)
         cSub = P.text(this, "", 12.5f, th.inkSoft)
         cont.addView(cMain); cont.addView(cSub)
-        header.addView(cont)
+        row.addView(cont, QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(P.pill(this, th, L.t("Open", "افتح"), true) { QuranReaderActivity.open(this, store.state.lastG) }.also { com.pdfreader.app.ui.base.Motion.press(it) })
+        card.addView(row)
+        // what the mushaf opens in, one tap to change
+        val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        readingChip = chip(R.drawable.ic_q_book, L.t("Reading", "القراءة")) { QuranChoices.pickReading(this) { refresh() } }
+        reciterChip = chip(R.drawable.ic_q_play, L.t("Reciter", "القارئ")) { QuranChoices.pickReciter(this) { refresh() } }
+        chips.addView(readingChip.parent as View, QuranUi.lp(0, px(44), 1f).apply { marginEnd = px(8) })
+        chips.addView(reciterChip.parent as View, QuranUi.lp(0, px(44), 1f))
+        card.addView(chips, QuranUi.lp().apply { topMargin = px(12) })
+
+        // Second card: the last seven days
+        val week = P.card(this, th, 14, 22f).apply { elevation = px(4).toFloat() }
+        val weekTop = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        weekTop.addView(P.text(this, L.t("Your week", "أسبوعك مع القرآن"), 12.5f, th.accent, true), QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        streakRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        streakRow.addView(android.widget.ImageView(this).apply { setImageResource(R.drawable.ic_q_flame); setColorFilter(th.accent) }, QuranUi.lp(px(16), px(16)).apply { marginEnd = px(4) })
+        streakTv = P.text(this, "", 12.5f, th.ink, true)
+        streakRow.addView(streakTv)
+        weekTop.addView(streakRow)
+        weekTv = P.text(this, "", 12.5f, th.inkSoft).apply { setPadding(0, px(2), 0, px(8)) }
+        bars = WeekBars(this, th) { showDay() }
+        week.addView(weekTop); week.addView(weekTv)
+        week.addView(bars, QuranUi.lp(ViewGroup.LayoutParams.MATCH_PARENT, px(82)))
+        header.addView(week, QuranUi.lp().apply { topMargin = px(10) })
         // the card slides away with the finger while the list is scrolled, and comes back when the list is pulled down
         header.layoutParams = android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { setMargins(px(14), px(4), px(14), px(8)) }
@@ -146,18 +179,22 @@ class QuranHomeActivity : BaseActivity() {
         val column = com.pdfreader.app.ui.base.FoldColumn(this, fold).apply { layoutDirection = View.LAYOUT_DIRECTION_RTL }
         root.addView(column, QuranUi.lp(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
-        // Tabs as chips
-        val tabBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(P.dp(context, 10), P.dp(context, 4), P.dp(context, 10), P.dp(context, 8)) }
+        // Tabs: one rounded strip, the open one filled
+        val tabBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
+            background = rounded(th.surface, 24f, context, (th.inkSoft and 0x00FFFFFF) or 0x33000000, 1f)
+            setPadding(px(4), px(4), px(4), px(4))
+        }
         listOf(L.t("Surahs", "السور"), L.t("Juz", "الأجزاء"), L.t("Khatmas", "الختمات"), L.t("Notes", "الملاحظات")).forEachIndexed { i, label ->
             val t = TextView(this).apply {
                 text = label; gravity = Gravity.CENTER; setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14f)
-                setPadding(0, P.dp(context, 9), 0, P.dp(context, 9))
+                maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; minHeight = px(40)
                 setOnClickListener { tab = i; closeSearch(); header.visibility = View.VISIBLE; fold.reset() }
             }
             tabs += t
-            tabBar.addView(t, QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(P.dp(this@QuranHomeActivity, 4), 0, P.dp(this@QuranHomeActivity, 4), 0) })
+            tabBar.addView(t, QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         }
-        column.addView(tabBar)
+        column.addView(tabBar, QuranUi.lp().apply { setMargins(px(14), px(4), px(14), px(10)) })
 
         val list = RecyclerView(this)
         list.layoutManager = LinearLayoutManager(this)
@@ -181,6 +218,42 @@ class QuranHomeActivity : BaseActivity() {
     private lateinit var header: LinearLayout
     private lateinit var fold: com.pdfreader.app.ui.base.FoldHeader
     private lateinit var wirdBar: android.widget.ProgressBar
+    private lateinit var ring: KhatmaRing
+    private lateinit var bars: WeekBars
+    private lateinit var weekTv: TextView
+    private lateinit var streakTv: TextView
+    private lateinit var streakRow: LinearLayout
+    private lateinit var readingChip: TextView
+    private lateinit var reciterChip: TextView
+
+    /** A quiet pill with an icon; the returned text shows the current choice. */
+    private fun chip(icon: Int, name: String, onClick: () -> Unit): TextView {
+        val P = com.pdfreader.app.prayer.PrayerUi
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = rounded(th.bg, 22f, context, (th.inkSoft and 0x00FFFFFF) or 0x33000000, 1f)
+            setPadding(P.dp(context, 12), 0, P.dp(context, 10), 0)
+            contentDescription = name; setOnClickListener { onClick() }
+        }
+        box.addView(android.widget.ImageView(this).apply { setImageResource(icon); setColorFilter(th.accent) }, QuranUi.lp(P.dp(this, 18), P.dp(this, 18)).apply { marginEnd = P.dp(this@QuranHomeActivity, 8) })
+        val t = P.text(this, "", 13f, th.ink).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+        box.addView(t, QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        com.pdfreader.app.ui.base.Motion.press(box)
+        return t
+    }
+
+    /** The line above the bars: the whole week, or the day that was tapped. */
+    private fun showDay() {
+        val week = QuranStats.week(store.state, QuranStore.today())
+        fun line(minutes: Int, ayat: Int) = QuranStats.duration(minutes * 60L) + if (ayat > 0) L.t(" · $ayat ayat of the khatma", " · $ayat آية من الختمة") else ""
+        val i = bars.picked
+        weekTv.text = when {
+            week.all { it.minutes == 0 && it.ayat == 0 } -> L.t("The days fill as you read or listen in the app", "تمتلئ الأيام كلما قرأت أو استمعت في التطبيق")
+            i == 6 -> L.t("Today ", "اليوم ") + line(week[6].minutes, week[6].ayat) + L.t(" · week ", " · الأسبوع ") + QuranStats.duration(week.sumOf { it.minutes } * 60L)
+            else -> WeekBars.dayName(week[i].day, false) + ": " + line(week[i].minutes, week[i].ayat)
+        }
+    }
+
     private var searchJob: kotlinx.coroutines.Job? = null
 
     private val keyboard get() = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
@@ -226,7 +299,7 @@ class QuranHomeActivity : BaseActivity() {
         val hits = if (q.length < 2) emptyList() else withContext(Dispatchers.Default) { QuranData.search(this@QuranHomeActivity, q, wholeWord) }
         searching = true
         header.visibility = View.GONE
-        tabs.forEach { it.setTextColor(th.inkSoft); it.background = rounded(th.surface, 20f, this) }
+        tabs.forEach { it.setTextColor(th.inkSoft); it.background = null }
         val accent = QuranUi.color(this, R.attr.kAccent)
         val hlc = (accent and 0x00FFFFFF) or 0x66000000
         val head = QRow(L.t("“$q”: ${hits.size}${if (hits.size >= 500) "+" else ""} ayat", "«$q»: ${ar(hits.size)}${if (hits.size >= 500) "+" else ""} آية"), null) {}
@@ -239,25 +312,10 @@ class QuranHomeActivity : BaseActivity() {
     }
 
     private fun surahRow(s: QuranIndex.Surah): QRow {
-        val ar = QuranIndex::toArabicDigits
+        val here = idx.surahOf(store.state.lastG).number == s.number
         return QRow(L.t("Surah ${s.name}", "سورة ${s.name}"),
-            L.t("${if (s.meccan) "Meccan" else "Medinan"} · ${s.ayahCount} ayat · page ${idx.pageOf(s.start)}", "${if (s.meccan) "مكية" else "مدنية"} · ${ar(s.ayahCount)} آية · صفحة ${ar(idx.pageOf(s.start))}"),
-            badge = L.t("${s.number}", ar(s.number))) { QuranReaderActivity.open(this, s.start) }
-    }
-
-    /** Pop-up to choose the reading (qira'a) the Quran opens in; the reader applies it when it opens. */
-    private fun chooseReading() {
-        val ui = getSharedPreferences("quran_ui", Context.MODE_PRIVATE)
-        val cur = Readings.all.indexOfFirst { it.id == ui.getString("reading", Readings.HAFS) }.coerceAtLeast(0)
-        val names = Readings.all.map { r ->
-            r.name + if (r.id != Readings.HAFS && ReadingReciters.forReading(r.id).isEmpty()) L.t("  (text only, no audio)", "  (نص بلا صوت)") else ""
-        }.toTypedArray()
-        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Choose the reading", "اختر القراءة"))
-            .setSingleChoiceItems(names, cur) { d, i ->
-                ui.edit().putString("reading", Readings.all[i].id).apply()
-                d.dismiss()
-                android.widget.Toast.makeText(this, L.t("The surah will open in the reading ${Readings.all[i].name}", "ستفتح السورة بقراءة ${Readings.all[i].name}"), android.widget.Toast.LENGTH_SHORT).show()
-            }.setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
+            L.t("${s.ayahCount} ayat · page ${idx.pageOf(s.start)}", "${s.ayahCount} آية · صفحة ${idx.pageOf(s.start)}") + if (here) L.t(" · you are here", " · أنت هنا") else "",
+            badge = L.t("${s.number}", "${s.number}"), meccan = s.meccan, here = here) { QuranReaderActivity.open(this, s.start) }
     }
 
     private fun refresh() {
@@ -268,6 +326,14 @@ class QuranHomeActivity : BaseActivity() {
         cSub.text = L.t("Page ${idx.pageOf(st.lastG)} · Juz ${idx.juzOf(st.lastG)}", "صفحة ${ar(idx.pageOf(st.lastG))} · الجزء ${ar(idx.juzOf(st.lastG))}")
         val k = st.khatma
         val today = QuranStore.today()
+        readingChip.text = QuranChoices.readingName(this)
+        reciterChip.text = QuranChoices.reciterName(this)
+        bars.set(QuranStats.week(st, today)); showDay()
+        val streak = QuranStats.streak(st, today)
+        streakRow.visibility = if (streak >= 2) View.VISIBLE else View.GONE
+        streakTv.text = L.t("$streak days in a row", if (streak == 2) "يومان متتاليان" else if (streak <= 10) "$streak أيام متتالية" else "$streak يومًا متتاليًا")
+        ring.visibility = if (k == null || k.finished) View.GONE else View.VISIBLE
+        if (k != null && !k.finished) ring.set(k.percent())
         if (k == null || k.finished) {
             kLabel.text = L.t("Khatma", "الختمة"); kMain.text = L.t("Start tracking a khatma", "ابدأ تتبع ختمة"); kSub.text = L.t("Completed khatmas: ${st.khatmasDone}", "الختمات المكتملة: ${ar(st.khatmasDone)}")
             wirdBar.visibility = View.GONE
@@ -276,14 +342,14 @@ class QuranHomeActivity : BaseActivity() {
             val goal = k.wirdToday(today, st.readToday(today))
             wirdBar.visibility = if (goal > 0) View.VISIBLE else View.GONE
             if (goal > 0) wirdBar.progress = ((goal - left) * 100 / goal).coerceIn(0, 100)
-            kLabel.text = L.t("Khatma ${k.percent()}%", "الختمة ${ar(k.percent())}٪")
-            kMain.text = if (k.days <= 0) L.t("Today: ${st.readToday(today)} ayat", "اليوم: ${ar(st.readToday(today))} آية") else if (left == 0) L.t("✅ Today's wird is done", "✅ أتممت ورد اليوم") else L.t("Today's wird: $left ayat left", "ورد اليوم: بقي ${ar(left)} آية")
+            kLabel.text = L.t("Khatma · ${k.pagesLeft()} pages left", "الختمة · بقي ${k.pagesLeft()} صفحة")
+            kMain.text = if (k.days <= 0) L.t("Today: ${st.readToday(today)} ayat", "اليوم: ${ar(st.readToday(today))} آية") else if (left == 0) L.t("Today's wird is done ✓", "أتممت ورد اليوم ✓") else L.t("Today's wird: $left ayat left", "ورد اليوم: بقي ${ar(left)} آية")
             kSub.text = st.progressG().takeIf { it >= 0 }?.let { L.t("Mark: ${idx.label(it)}", "العلامة: ${idx.label(it)}") } ?: L.t("Set the progress mark", "ضع علامة التقدم")
         }
         tabs.forEachIndexed { i, t ->
             val on = i == tab && !searching
             t.setTextColor(if (on) th.onAccent else th.inkSoft)
-            t.background = if (on) accentFill(th.accent, 20f, this) else rounded(th.surface, 20f, this)
+            t.background = if (on) accentFill(th.accent, 20f, this) else null
             t.typeface = com.pdfreader.app.ui.base.TextStyle.face(this, on)
         }
         if (searching) return
@@ -291,7 +357,8 @@ class QuranHomeActivity : BaseActivity() {
             0 -> idx.surahs.map { surahRow(it) }
             1 -> (0 until 30).map { j ->
                 val g = idx.juzStarts[j]
-                QRow(L.t("Juz ${j + 1}", "الجزء ${ar(j + 1)}"), idx.label(g), L.t("p. ${idx.pageOf(g)}", "ص ${ar(idx.pageOf(g))}")) { QuranReaderActivity.open(this, g) }
+                QRow(L.t("Juz ${j + 1}", "الجزء ${ar(j + 1)}"), idx.label(g), L.t("p. ${idx.pageOf(g)}", "ص ${ar(idx.pageOf(g))}"),
+                    badge = "${j + 1}".let { L.t(it, it) }, here = idx.juzOf(st.lastG) == j + 1) { QuranReaderActivity.open(this, g) }
             }
             2 -> historyRows(st)
             else -> st.activeNotes().map { n ->
@@ -342,15 +409,6 @@ class QuranHomeActivity : BaseActivity() {
         searchJob?.cancel()
         idx.parseReference(q)?.let { QuranReaderActivity.open(this, it); return }
         searchJob = lifecycleScope.launch { showResults(q) }
-    }
-
-    private fun chooseReciter() {
-        val cur = Reciters.all.indexOf(Reciters.byId(store.state.reciter))
-        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Choose the reciter", "اختر القارئ"))
-            .setSingleChoiceItems(Reciters.all.map { it.name }.toTypedArray(), cur) { d, i ->
-                store.edit { it.reciter = Reciters.all[i].id; it.reciterAt = System.currentTimeMillis() }
-                d.dismiss()
-            }.show()
     }
 
     override fun onResume() {

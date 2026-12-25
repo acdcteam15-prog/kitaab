@@ -43,6 +43,15 @@ object QuranStats {
         return n
     }
 
+    /** One day of the week chart: minutes with the mushaf open or playing, and ayat added to the khatma. */
+    class Day(val day: Long, val minutes: Int, val ayat: Int)
+
+    /** The last seven days, today last. A few seconds of reading still show as one minute. */
+    fun week(st: QuranState, today: Long): List<Day> = (6 downTo 0).map { back ->
+        val d = today - back
+        Day(d, (((st.readSecs[d.toString()] ?: 0L) + 59) / 60).toInt(), st.wird[d.toString()] ?: 0)
+    }
+
     /** Milestone reached by a khitma at [percent] (0, 25, 50, 75 or 100). */
     fun milestone(percent: Int): Int = when { percent >= 100 -> 100; percent >= 75 -> 75; percent >= 50 -> 50; percent >= 25 -> 25; else -> 0 }
 

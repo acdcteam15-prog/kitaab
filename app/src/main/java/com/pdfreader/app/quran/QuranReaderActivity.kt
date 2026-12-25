@@ -364,32 +364,20 @@ class QuranReaderActivity : BaseActivity() {
         return rowToG.getOrElse(r) { 0 }.coerceAtLeast(0)
     }
 
-    private fun lastVisibleG(): Int {
-        var r = lm.findLastCompletelyVisibleItemPosition().takeIf { it >= 0 } ?: lm.findLastVisibleItemPosition()
-        while (r > 0 && rowToG[r] < 0) r--
-        return rowEnd.getOrElse(r) { 0 }.coerceAtLeast(0)
-    }
-
     /** Scrolling stopped: remember the place, and move the khatma on when you are reading on from it. */
-    private fun onSettled() = saveProgress(currentTopG(), lastVisibleG())
+    private fun onSettled() = saveProgress(currentTopG())
 
     private fun onPageSettled() {
         val p = pageIndexNow()
-        saveProgress(hafsOf(layoutNow.startAyah[p]), hafsOf(layoutNow.lastAyah[p]))
+        saveProgress(hafsOf(layoutNow.startAyah[p]))
         if (autoHide && barsShown && pageMode && System.currentTimeMillis() - lastUserScroll < 4000) setBars(false)
     }
 
-    private fun saveProgress(first: Int, last: Int) {
+    private fun saveProgress(first: Int) {
         val now = System.currentTimeMillis()
-        noteKahf(first, last)
         store.edit { st ->
             st.setLast(first, now)   // the khitma progress mark moves only when you set it (ayah actions → تقدم الختمة)
         }
-    }
-
-    /** Al-Kahf read on the night or day of Friday counts for the Friday widget. */
-    private fun noteKahf(first: Int, last: Int) {
-        if (KahfProgress.shown(this, first, last)) com.pdfreader.app.widget.FridayWidget.refresh(this)
     }
 
     private fun jumpTo(g: Int, flash: Boolean = false) {
@@ -453,7 +441,7 @@ class QuranReaderActivity : BaseActivity() {
                 val box = h.itemView as LinearLayout
                 (box.getChildAt(0) as TextView).text = L.t("Surah ${s.name}", "سورة ${s.name}")
                 (box.getChildAt(1) as TextView).text =
-                    L.t("${if (s.meccan) "Meccan" else "Medinan"} · ${s.ayahCount} ayat · number ${s.number}", "${if (s.meccan) "مكية" else "مدنية"} · آياتها ${QuranIndex.toArabicDigits(s.ayahCount)} · ترتيبها ${QuranIndex.toArabicDigits(s.number)}")
+                    L.t("${QuranOrigin.name(s.meccan)} · ${s.ayahCount} ayat · number ${s.number}", "${QuranOrigin.name(s.meccan)} · آياتها ${QuranIndex.toArabicDigits(s.ayahCount)} · ترتيبها ${QuranIndex.toArabicDigits(s.number)}")
                 val b = box.getChildAt(2) as TextView
                 b.visibility = if (QuranData.hasBasmalaHeader(s.number)) View.VISIBLE else View.GONE
                 b.text = QuranData.BASMALA
@@ -517,6 +505,9 @@ class QuranReaderActivity : BaseActivity() {
         override fun isSajda(g: Int) = reading == null && idx.isSajda(g)   // a reading's own text already carries its sajda sign
         override fun sajdaWords(g: Int) = if (reading == null) QuranSajda.words(g) else null
         override fun surahName(n: Int) = idx.surahs[(n - 1).coerceIn(0, 113)].name
+        override fun surahOrigin(n: Int) = QuranOrigin.name(idx.surahs[(n - 1).coerceIn(0, 113)].meccan)
+        override fun surahAyat(n: Int) = (reading?.ayahCount(n.coerceIn(1, 114)) ?: idx.surahs[(n - 1).coerceIn(0, 113)].ayahCount)
+            .let { L.t("$it ayat", "آياتها $it") }
         override fun marks(g: Int): Int {
             val st = store.state
             val rd = reading ?: return (if (g == st.progressG()) 1 else 0) or (if (st.noteOf(g) != null) 2 else 0)
@@ -1246,10 +1237,6 @@ class QuranReaderActivity : BaseActivity() {
         super.onPause()
         tickHandler.removeCallbacks(ticker)
         flushReadTime()
-        if (::lm.isInitialized) {
-            if (pageMode) noteKahf(hafsOf(layoutNow.startAyah[pageIndexNow()]), hafsOf(layoutNow.lastAyah[pageIndexNow()]))
-            else noteKahf(currentTopG(), lastVisibleG())
-        }
         if (::lm.isInitialized) store.edit { it.setLast(currentTopG(), System.currentTimeMillis()) }
         QuranSync.stopListening()
         QuranSync.pushNow(this)

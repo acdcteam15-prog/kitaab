@@ -1,3 +1,10 @@
+# Booky 1.58.0 — Al-Kahf button, one Settings page, Quran page
+
+- **Al-Kahf.** `KahfProgress` keeps marked Fridays (`fridays` in prefs `kahf`), not ayat; the mushaf no longer counts. Old data is converted by `tidy()`. Buttons: `btnFriday` on Home, an action in the Friday notification (`KahfTickReceiver.readIntent`), and the button the widget already had. The reminder is skipped once it is marked. `PrayerStore.kahfAgain`: second reminder 30 minutes after Asr (off by default).
+- **Settings.** `SettingsActivity` = `SetSection`s (`SettingsModel.kt`), one open at a time, search over all rows, `SettingsActivity.open(ctx, section)`. `PrayerSettingsActivity` only leads there; its content is `prayer/PrayerSettings.kt`. Rows are asked again when a pop-up closes (`onWindowFocusChanged`).
+- **Quran page.** `QuranHomeViews.kt` (`KhatmaRing`, `WeekBars`, `StarBadge`), `QuranChoices.kt` (reading, reciter, `QuranOrigin`). `QRow.meccan` and `QRow.here`. `FoldHeader` can be dragged itself. The surah banner in `MushafPageView` shows Meccan / Medinan and the number of ayat.
+- Checked: Kotlin type check against the Android 37 classes with stand-ins for AndroidX and Google, the new unit tests, XML. No Android build here.
+
 # Booky 1.57.0 — themes and look
 
 - 1.56.0 was never built; this version contains it.
