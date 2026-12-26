@@ -1,3 +1,10 @@
+# Booky 1.61.0 — silent only during prayer
+
+- **The fault.** Booky never silenced for Duha, but the end of a silent time could be lost (a delayed alarm in Doze, or settings changed in the window) and the phone stayed quiet until the next prayer's end. On Android 15+ restoring a saved filter other than ALL also switched Booky's own silent rule on again.
+- **`prayer/Silence.kt`.** `window()` says when; `reconcile()` gives the sound back whenever no window runs (every alarm event and every `schedule()`); the end has its own alarm-clock alarm (`SilenceReceiver`), so it shows the alarm icon while the phone is silent. Android 15+ releases with ALL only, and clears a left-over rule once. A change the person made meanwhile is kept.
+- **New.** "Sound on" notification while silent, vibrate instead of Do Not Disturb (`silentVibrate`, needs no access), Jumu'ah silent length after the khutbah (`fridaySilentAfter`, default 30).
+- Checked: type check with stand-ins, new unit test. No Android build or phone run here.
+
 # Booky 1.60.0 — the icon matches the theme, small additions
 
 - 1.59.0 was built by GitHub (build 5083).

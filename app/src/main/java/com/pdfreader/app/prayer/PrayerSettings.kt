@@ -63,7 +63,7 @@ internal class PrayerSettings(private val act: BaseActivity, private val th: QTh
 
     /** What the alarms need and do not have yet. Do Not Disturb counts only when a prayer silences the phone. */
     fun missing(): Int = listOf(notifyOk(), PrayerScheduler.canExact(act), batteryOk(),
-        !volumeZero(), PrayerScheduler.hasPolicyAccess(act) || Prayer.values().none { it.isPrayer && store.silent(it) > 0 }).count { !it }
+        !volumeZero(), Silence.allowed(act, store) || Prayer.values().none { it.isPrayer && store.silent(it) > 0 }).count { !it }
 
     /** Tones that must be heard on a silent phone play on the alarm volume, which is at zero. */
     private fun volumeZero() = store.loudLevel != PrayerStore.LOUD_OFF && PrayerScheduler.alarmMuted(act)
@@ -102,7 +102,8 @@ internal class PrayerSettings(private val act: BaseActivity, private val th: QTh
         return listOf(SetHead(L.t("Each prayer", "كل صلاة"))) +
             Prayer.values().map { p -> SetRow(if (store.mode(p) == PrayerMode.OFF) R.drawable.ic_q_bell_off else R.drawable.ic_q_bell, p.label, prayerSummary(p)) { prayerSheet(p) } } +
             listOf(
-                SetNote(L.t("Tap a prayer to set its alert, the reminder before it, and when the phone goes silent (Do Not Disturb) after it.", "اضغط على الصلاة لضبط تنبيهها والتذكير قبلها ووقت كتم الهاتف («عدم الإزعاج») بعدها.")),
+                SetNote(L.t("Tap a prayer to set its alert, the reminder before it, and when the phone goes silent after it.", "اضغط على الصلاة لضبط تنبيهها والتذكير قبلها ووقت كتم الهاتف بعدها.")),
+                SetRow(R.drawable.ic_q_moon, L.t("During prayer the phone", "أثناء الصلاة يكون الهاتف"), quietName(store.silentVibrate)) { chooseQuiet() },
                 SetHead(L.t("Adhan sound", "صوت الأذان")),
                 SetRow(R.drawable.ic_q_mosque, L.t("Adhan for prayers", "أذان الصلوات"), PrayerAdhans.label(store.adhanFile) ?: PrayerAdhans.all[0].name) { chooseSound(false) },
                 SetRow(R.drawable.ic_s_dawn, L.t("Fajr adhan", "أذان الفجر"), PrayerAdhans.label(store.fajrAdhanFile) ?: L.t("Same as the other prayers", "مثل بقية الصلوات")) { chooseSound(true) },
@@ -159,7 +160,8 @@ internal class PrayerSettings(private val act: BaseActivity, private val th: QTh
             if (store.kahfAgain) needNotifications()
             changed()
         },
-        SetNote(L.t("On Fridays the iqama countdown (when it is on) runs to the khutbah, and a phone set to go silent after Dhuhr stays silent until 30 minutes after the khutbah begins.", "يوم الجمعة يعدّ عدّاد الإقامة (إن كان مفعّلًا) إلى الخطبة، وإذا كان كتم الهاتف بعد الظهر مفعّلًا فيبقى صامتًا حتى ٣٠ دقيقة بعد بدء الخطبة.")),
+        SetRow(R.drawable.ic_q_moon, L.t("Silent until, after the khutbah begins", "الصمت حتى، بعد بدء الخطبة"), mins(store.fridaySilentAfter)) { chooseFridaySilent() },
+        SetNote(L.t("On Fridays the iqama countdown (when it is on) runs to the khutbah. The silent time above is used when silence is set for Dhuhr.", "يوم الجمعة يعدّ عدّاد الإقامة (إن كان مفعّلًا) إلى الخطبة. ويُعمل بمدة الصمت أعلاه إذا كان كتم الهاتف مفعّلًا للظهر.")),
         SetHead(L.t("Ramadan", "رمضان")),
         SetRow(R.drawable.ic_q_moon, L.t("Ramadan mode", "وضع رمضان"), when (store.ramadanMode) { Ramadan.ON -> L.t("On", "مفعّل"); Ramadan.OFF -> L.t("Off", "متوقف"); else -> L.t("Automatic (from the Hijri date)", "تلقائي (من التاريخ الهجري)") }) { chooseRamadan() },
         SetRow(R.drawable.ic_s_dawn, L.t("Imsak before Fajr", "الإمساك قبل الفجر"), if (store.imsakMinutes == 0) L.t("None", "بدون") else PrayerUi.ar(L.t("${store.imsakMinutes} minutes", "${store.imsakMinutes} دقائق"))) { chooseImsak() },
@@ -227,10 +229,10 @@ internal class PrayerSettings(private val act: BaseActivity, private val th: QTh
             }
             val sil = intArrayOf(0, 5, 10, 15, 20, 30, 45, 60)
             items += com.pdfreader.app.quran.SheetItem(com.pdfreader.app.R.drawable.ic_q_moon, L.t("Silence the phone for", "كتم الهاتف لمدة"),
-                (if (store.silent(p) == 0) none else mins(store.silent(p))) + if (store.silent(p) > 0 && !PrayerScheduler.hasPolicyAccess(act)) L.t(" · needs Do Not Disturb access", " · يحتاج إذن عدم الإزعاج") else "") {
+                (if (store.silent(p) == 0) none else mins(store.silent(p))) + if (store.silent(p) > 0 && !Silence.allowed(act, store)) L.t(" · needs Do Not Disturb access", " · يحتاج إذن عدم الإزعاج") else "") {
                 pick(L.t("Silence the phone for", "كتم الهاتف لمدة"), sil.map { if (it == 0) none else mins(it) }, sil.indexOf(store.silent(p)).coerceAtLeast(0)) { i ->
                     store.setSilent(p, sil[i])
-                    if (sil[i] > 0 && !PrayerScheduler.hasPolicyAccess(act)) {
+                    if (sil[i] > 0 && !Silence.allowed(act, store)) {
                         Toast.makeText(act, L.t("Allow Do Not Disturb access for Booky, then come back", "اسمح لـ Booky بالوصول إلى «عدم الإزعاج» ثم ارجع"), Toast.LENGTH_LONG).show()
                         runCatching { act.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
                     }
@@ -327,6 +329,28 @@ internal class PrayerSettings(private val act: BaseActivity, private val th: QTh
     private fun chooseDuha(title: String, values: IntArray, onPick: (Int) -> Unit) {
         val labels = values.map { if (it == 0) L.t("Off", "متوقف") else mins(it) }.toTypedArray()
         com.pdfreader.app.ui.base.SheetDialog.Builder(act).setTitle(title).setItems(labels) { _, i -> onPick(values[i]); changed() }.show()
+    }
+
+    private fun quietName(vibrate: Boolean) = if (vibrate) L.t("Vibrates", "على الاهتزاز") else L.t("Is on Do Not Disturb (alarms only)", "في «عدم الإزعاج» (المنبّهات فقط)")
+
+    private fun chooseQuiet() {
+        com.pdfreader.app.ui.base.SheetDialog.Builder(act).setTitle(L.t("During prayer the phone", "أثناء الصلاة يكون الهاتف"))
+            .setSingleChoiceItems(arrayOf(quietName(false), quietName(true)), if (store.silentVibrate) 1 else 0) { d, i ->
+                d.dismiss()
+                Silence.release(act)      // a silent time running now ends in the way it began
+                store.silentVibrate = i == 1
+                if (i == 0 && !PrayerScheduler.hasPolicyAccess(act) && Prayer.values().any { it.isPrayer && store.silent(it) > 0 }) {
+                    Toast.makeText(act, L.t("Allow Do Not Disturb access for Booky, then come back", "اسمح لـ Booky بالوصول إلى «عدم الإزعاج» ثم ارجع"), Toast.LENGTH_LONG).show()
+                    runCatching { act.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
+                }
+                changed()
+            }.setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
+    }
+
+    private fun chooseFridaySilent() {
+        val vals = intArrayOf(20, 30, 45, 60, 75)
+        com.pdfreader.app.ui.base.SheetDialog.Builder(act).setTitle(L.t("Silent until, after the khutbah begins", "الصمت حتى، بعد بدء الخطبة"))
+            .setItems(vals.map { mins(it) }.toTypedArray()) { _, i -> store.fridaySilentAfter = vals[i]; changed() }.show()
     }
 
     private fun chooseKahf() {

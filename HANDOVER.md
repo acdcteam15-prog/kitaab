@@ -192,3 +192,5 @@ Polish
 - **Qurany** (separate project, not started): local Windows web app that prepares reciter audio (per-ayah timing, per-word timing, per-ayah mp3, release zip) and converts one reading to another; Booky would consume its output.
 - Ideas not selected yet: suggestions 2, 4 and 8 from the last list.
 - Direction priorities he set: reading experience, annotations, library, sync and backup.
+
+1.61.0 (silencing lives in `prayer/Silence.kt`: never call `setInterruptionFilter` or `ringerMode` elsewhere; silent only during the five prayers, never Sunrise or Duha, and `reconcile` must always be able to give the sound back. On Android 15+ release with `INTERRUPTION_FILTER_ALL` only. Request codes 7106 and 7107 and notification 7240 are taken).

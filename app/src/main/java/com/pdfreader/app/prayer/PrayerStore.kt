@@ -168,6 +168,15 @@ class PrayerStore(ctx: Context) {
         get() = sp.getInt("silent", 0)
         set(v) = sp.edit().putInt("silent", v).apply()
 
+    /** Vibrate instead of Do Not Disturb during a prayer. */
+    var silentVibrate: Boolean
+        get() = sp.getBoolean("silent_vibrate", false)
+        set(v) = sp.edit().putBoolean("silent_vibrate", v).apply()
+    /** On Jumu'ah the phone stays silent until this many minutes after the khutbah begins. */
+    var fridaySilentAfter: Int
+        get() = sp.getInt("friday_silent_after", 30)
+        set(v) = sp.edit().putInt("friday_silent_after", v.coerceIn(10, 90)).apply()
+
     // Per prayer (all in one sheet on the settings page). Until one is set for a prayer, the old all-prayers value is used.
     fun pre(p: Prayer): Int = sp.getInt("pre_${p.ordinal}", preMinutes)
     fun setPre(p: Prayer, v: Int) = sp.edit().putInt("pre_${p.ordinal}", v).apply()
@@ -243,6 +252,14 @@ class PrayerStore(ctx: Context) {
     var savedFilter: Int
         get() = sp.getInt("saved_filter", -1)
         set(v) = sp.edit().putInt("saved_filter", v).apply()
+    /** The ringer mode to put back after a silent time on vibrate; -1 = nothing held. */
+    var savedRinger: Int
+        get() = sp.getInt("saved_ringer", -1)
+        set(v) = sp.edit().putInt("saved_ringer", v).apply()
+    /** A silent rule left on by an earlier version has been cleared (Android 15 and later). */
+    var silentCleaned: Boolean
+        get() = sp.getBoolean("silent_cleaned", false)
+        set(v) = sp.edit().putBoolean("silent_cleaned", v).apply()
 
     /** The position the times are calculated for: the official city point for the UAE method (when on), else the saved position. */
     fun calcPoint(): Pair<Double, Double> {

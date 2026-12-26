@@ -43,7 +43,7 @@ object PrayerScheduler {
         val st = PrayerStore(ctx)
         val s = st.setup()
         val out = ArrayList<PrayerEvent>()
-        val policy = hasPolicyAccess(ctx)
+        val maySilence = Silence.allowed(ctx, st)
         val first = LocalDate.now(s.zone).minusDays(1)
         for (k in 0..3) {
             val date = first.plusDays(k.toLong())
@@ -75,13 +75,11 @@ object PrayerScheduler {
                 val mode = st.mode(p)
                 if (mode != PrayerMode.OFF && p.isPrayer) {
                     if (st.pre(p) > 0) out += PrayerEvent(PrayerEvent.PRE, p, t - st.pre(p) * MINUTE)
-                    if (policy && st.silent(p) > 0) {
-                        // silent only after the adhan and the alert have been heard (delay chosen per prayer)
-                        val from = t + st.silentDelay(p) * MINUTE
-                        out += PrayerEvent(PrayerEvent.SILENT_START, p, from)
-                        // on Friday the phone stays silent through the khutbah and the prayer
-                        val end = from + st.silent(p) * MINUTE
-                        out += PrayerEvent(PrayerEvent.SILENT_END, p, if (p == Prayer.DHUHR && st.isFriday(date)) maxOf(end, t + (wait + 30) * MINUTE) else end)
+                    // silent only after the adhan and the alert have been heard; see [Silence]
+                    val quiet = if (maySilence) Silence.window(st, date, day, p) else null
+                    if (quiet != null) {
+                        out += PrayerEvent(PrayerEvent.SILENT_START, p, quiet.start)
+                        out += PrayerEvent(PrayerEvent.SILENT_END, p, quiet.end)
                     }
                 }
             }
@@ -103,6 +101,7 @@ object PrayerScheduler {
     fun schedule(ctx: Context) {
         val app = ctx.applicationContext
         ensureChannels(app)
+        Silence.reconcile(app)   // never left silent outside a prayer
         val st = PrayerStore(app)
         val next = events(app, maxOf(st.lastHandled + 1, System.currentTimeMillis() - 2 * MINUTE)).firstOrNull() ?: return
         val am = app.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -260,8 +259,8 @@ object PrayerScheduler {
                 L.t("${st.duhaBefore} minutes left", "بقي ${PrayerUi.ar(st.duhaBefore.toString())} دقيقة"), 7230, icon = R.drawable.ic_stat_clock, tone = st.preTone)
             PrayerEvent.DUHA_END -> NotificationManagerCompat.from(ctx).cancel(7230)
             PrayerEvent.NEW_DAY -> {}      // the redraw comes with the next schedule()
-            PrayerEvent.SILENT_START -> silence(ctx, true)
-            PrayerEvent.SILENT_END -> silence(ctx, false)
+            PrayerEvent.SILENT_START -> Silence.begin(ctx)
+            PrayerEvent.SILENT_END -> Silence.reconcile(ctx)
         }
     }
 
@@ -331,19 +330,6 @@ object PrayerScheduler {
             if (q != null) countdownAlert(ctx, st, q) else notify(ctx, p, alertChannel(ctx, st), timeTitle(ctx, p), PrayerUi.ar(st.today().clock(p)), azkarButton = p.isPrayer, loud = loud(st))
         }
     }
-
-    private fun silence(ctx: Context, on: Boolean) {
-        if (!hasPolicyAccess(ctx)) return
-        val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val st = PrayerStore(ctx)
-        if (on) {
-            if (st.savedFilter < 0) st.savedFilter = nm.currentInterruptionFilter
-            nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALARMS)
-        } else if (st.savedFilter >= 0) {
-            nm.setInterruptionFilter(st.savedFilter.coerceAtLeast(NotificationManager.INTERRUPTION_FILTER_ALL))
-            st.savedFilter = -1
-        }
-    }
 }
 
 /** Fires when the alarm goes off, and after a restart, update, clock or zone change. */
@@ -361,8 +347,8 @@ class PrayerReceiver : BroadcastReceiver() {
                 // everything that is due now (a minute of grace for an alarm that came a little early), once
                 val due = PrayerScheduler.events(app, st.lastHandled + 1).filter { it.at <= now + 60_000L }
                 for (e in due) {
-                    // a prayer that passed while the phone was off is not announced late (more than 5 minutes), the silent-mode end always is
-                    if (now - e.at <= 5 * 60_000L || e.kind == PrayerEvent.SILENT_END) PrayerScheduler.fire(app, e)
+                    // a prayer that passed while the phone was off is not announced late (more than 5 minutes); silence checks its own window
+                    if (now - e.at <= 5 * 60_000L || e.kind == PrayerEvent.SILENT_END || e.kind == PrayerEvent.SILENT_START) PrayerScheduler.fire(app, e)
                 }
                 if (due.isNotEmpty()) st.lastHandled = due.last().at
             }

@@ -1,13 +1,9 @@
-• أيقونة التطبيق تطابق ما تراه: ألوان السمة نفسها، والوضع الداكن، واللون الذي تختاره، وتتغيّر فور خروجك من التطبيق
-• بطاقة في الرئيسية لصيام السنة: الاثنين والخميس والأيام البيض وعرفة وعاشوراء، مع وقت الإفطار أو الفجر
-• القارئ: بعد الانتقال إلى صفحة أخرى تعود إلى صفحتك بلمسة واحدة
-• القرآن: متى تختم إن واصلت بوتيرة هذا الأسبوع
-• ويدجت سنة أو دعاء اليوم: زر «غيرها» لبطاقة أخرى
-• ويدجت التاريخ الهجري الأطول يذكر صيام اليوم أو الغد
+• الهاتف يُكتم أثناء الصلاة فقط: أُصلح بقاؤه على «عدم الإزعاج» بعد الفجر حتى الضحى
+• إشعار أثناء الصمت فيه وقت انتهائه وزر «إعادة الصوت»
+• يمكنك اختيار الاهتزاز بدل «عدم الإزعاج»
+• الجمعة: اختر متى ينتهي الصمت بعد بدء الخطبة
 
-• The app icon matches what you see: the real colours of the theme, dark mode and your accent colour, and it changes the moment you leave the app
-• A card on Home for the sunnah fasts: Monday, Thursday, the white days, Arafah and Ashura, with the time of iftar or Fajr
-• Reader: after jumping to another page, one tap brings you back to the page you were on
-• Quran: the day you will finish the khatma at this week's pace
-• Sunnah or duaa widget: an "Another" button for a different card
-• A taller Hijri date widget names the fast of today or tomorrow
+• The phone is silent during prayer only: fixed Do Not Disturb staying on after Fajr into Duha
+• While silent, a notification shows when it ends, with a "Sound on" button
+• You can choose vibrate instead of Do Not Disturb
+• Friday: choose how long after the khutbah begins the silence ends
