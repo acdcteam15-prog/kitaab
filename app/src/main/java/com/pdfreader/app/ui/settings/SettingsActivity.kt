@@ -41,6 +41,7 @@ import com.pdfreader.app.quran.QuranChoices
 import com.pdfreader.app.quran.QuranFonts
 import com.pdfreader.app.quran.QuranKhatma
 import com.pdfreader.app.quran.QuranStore
+import com.pdfreader.app.prayer.PrayerScheduler
 import com.pdfreader.app.quran.QuranThemes
 import com.pdfreader.app.quran.QuranWaqf
 import com.pdfreader.app.quran.rounded
@@ -48,6 +49,7 @@ import com.pdfreader.app.tafsir.TafsirActivity
 import com.pdfreader.app.tafsir.TafsirDb
 import com.pdfreader.app.tafsir.TafsirSources
 import com.pdfreader.app.ui.base.AppearanceSheet
+import com.pdfreader.app.ui.base.DailyTheme
 import com.pdfreader.app.ui.base.L
 import com.pdfreader.app.ui.base.SheetDialog
 import com.pdfreader.app.ui.base.TextStyle
@@ -79,8 +81,9 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
         private const val WARN = 0xFFD98324.toInt()
         private const val DANGER = 0xFFD9534F.toInt()
 
-        fun open(ctx: Context, section: String) =
-            ctx.startActivity(Intent(ctx, SettingsActivity::class.java).putExtra(EXTRA_SECTION, section))
+        fun linkTo(ctx: Context, section: String): Intent = Intent(ctx, SettingsActivity::class.java).putExtra(EXTRA_SECTION, section)
+
+        fun open(ctx: Context, section: String) = ctx.startActivity(linkTo(ctx, section))
     }
 
     private lateinit var binding: ActivitySettingsBinding
@@ -438,11 +441,21 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun themeName(): String {
         val mode = when (prefs.appearance) { "light" -> L.t("Light", "فاتح"); "dark" -> L.t("Dark", "داكن"); else -> L.t("System", "النظام") }
-        return Themes.label(Themes.active(this)) + " · " + mode
+        val daily = if (DailyTheme.enabled(this)) L.t("Daily: ", "يوميًا: ") else ""
+        return daily + Themes.label(Themes.active(this)) + " · " + mode
+    }
+
+    private fun toggleDailyTheme() {
+        DailyTheme.setEnabled(this, !DailyTheme.enabled(this))
+        PrayerScheduler.schedule(this)
+        com.pdfreader.app.widget.WidgetTheme.refreshAll(this)
+        window.decorView.post { com.pdfreader.app.ui.base.ThemeFade.recreate(this) }
     }
 
     private fun lookRows(): List<SetItem> = listOf(
         SetRow(R.drawable.ic_palette, L.t("Theme, accent and style", "السمة واللون والشكل"), themeName()) { AppearanceSheet.show(this) },
+        SetRow(R.drawable.ic_q_sun, L.t("A new theme every day", "سمة جديدة كل يوم"), L.t("Changes at Fajr: screens, widgets, icon and notifications", "تتغيّر مع الفجر: الشاشات والويدجت والأيقونة والإشعارات"),
+            on = DailyTheme.enabled(this)) { toggleDailyTheme() },
         SetRow(R.drawable.ic_q_star, L.t("App icon follows the theme", "أيقونة التطبيق حسب السمة"),
             L.t("With the accent, by day and by night. It changes when you leave the app. Some phones move the icon on the home screen.", "مع اللون المختار، نهارًا وليلًا. تتغيّر عند الخروج من التطبيق، وقد تنقل بعض الهواتف مكان الأيقونة."),
             on = com.pdfreader.app.ui.base.AppIcon.follows(this)) { com.pdfreader.app.ui.base.AppIcon.setFollows(this, !com.pdfreader.app.ui.base.AppIcon.follows(this)) },

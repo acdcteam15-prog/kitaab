@@ -112,7 +112,7 @@ class UpdateDownloadService : Service() {
                 else -> context.getString(R.string.upd_dl_percent, state.percent)
             }
             val b = NotificationCompat.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_stat_update)
+                .setSmallIcon(R.drawable.ic_stat_update).setColor(com.pdfreader.app.ui.base.Themes.notifyColor(context))
                 .setContentTitle(com.pdfreader.app.ui.base.L.n(context.getString(R.string.upd_dl_title)))
                 .setContentText(com.pdfreader.app.ui.base.L.n(text))
                 .setContentIntent(open)

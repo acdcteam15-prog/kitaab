@@ -41,7 +41,7 @@ class PrayerAdhanService : Service() {
         iqamaAt = q?.iqamaAt ?: 0L
         val id = if (q != null) PrayerCountdown.IQAMA_ID else 7300
         val n: Notification = if (q != null) PrayerCountdown.withAdhan(this, q) else NotificationCompat.Builder(this, PrayerScheduler.CH_ADHAN)
-            .setSmallIcon(R.drawable.ic_stat_prayer)
+            .setSmallIcon(R.drawable.ic_stat_prayer).setColor(com.pdfreader.app.ui.base.Themes.notifyColor(this))
             .setContentTitle(PrayerScheduler.timeTitle(this, p))
             .setContentText(PrayerUi.ar(PrayerStore(this).today().clock(p)))
             .setCategory(NotificationCompat.CATEGORY_ALARM).setOngoing(true)

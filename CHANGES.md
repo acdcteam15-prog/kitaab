@@ -1,3 +1,12 @@
+# Booky 1.62.0 — a new theme every day
+
+- **`ui/base/ThemeRotation.kt`** (pure, tested): every theme has one day before any repeats, never two days in a row, same answer on every phone with the same list.
+- **`ui/base/DailyTheme.kt`.** On by default. The day starts at Fajr. Special looks (accent and pattern too): Eid al-Fitr, Eid al-Adha, National Day (UAE time zone), Ramadan, Friday. Morning note at sunrise (`PrayerEvent.THEME_NOTE`).
+- **One source.** Ask `Themes.active / accent / pattern`, never `prefs.accentColor` or `ReaderPrefs.pattern`, to draw anything.
+- Widgets are redrawn and the launcher icon follows at Fajr. Notifications carry the theme colour (the Quran player keeps the system's media look).
+- Appearance sheet: switch, special days, morning note, themes in turn. Tapping a theme keeps it and turns the daily change off.
+- No Android build or phone run here.
+
 # Booky 1.61.0 — silent only during prayer
 
 - **The fault.** Booky never silenced for Duha, but the end of a silent time could be lost (a delayed alarm in Doze, or settings changed in the window) and the phone stayed quiet until the next prayer's end. On Android 15+ restoring a saved filter other than ALL also switched Booky's own silent rule on again.

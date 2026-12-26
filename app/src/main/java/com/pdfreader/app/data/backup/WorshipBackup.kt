@@ -11,10 +11,10 @@ import org.json.JSONObject
  * already chosen on this phone is never changed.
  */
 internal object WorshipBackup {
-    private val FILES = listOf("azkar2", "azkar_alerts", "sunnah", "kahf", "prayer", "tasbih")
+    private val FILES = listOf("azkar2", "azkar_alerts", "sunnah", "kahf", "prayer", "tasbih", "daily_theme")
 
     /** Bookkeeping of one phone, and sound files that exist only on it. */
-    private val SKIP = setOf("pruned", "last_handled", "saved_filter", "saved_ringer", "silent_cleaned", "iqama_hidden", "iqama_alert_ch")
+    private val SKIP = setOf("pruned", "last_handled", "saved_filter", "saved_ringer", "silent_cleaned", "iqama_hidden", "iqama_alert_ch", "shown", "swap_day", "swap_key")
 
     private fun skip(key: String, value: Any?) =
         key in SKIP || ((key == "adhan" || key == "adhan_fajr") && !(value as? String).orEmpty().startsWith("raw:"))

@@ -46,7 +46,7 @@ class GoalReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWork
         val text = if (streak >= 2) L.t("$pagesLeft pages to go — keep your $streak-day streak 🔥", "بقي $pagesLeft صفحة — حافظ على تتابعك $streak يومًا 🔥")
                    else L.t("$pagesLeft pages to reach today's goal", "بقي $pagesLeft صفحة لبلوغ هدف اليوم")
         val n = NotificationCompat.Builder(ctx, CHANNEL)
-            .setSmallIcon(R.drawable.ic_bookmark_filled)
+            .setSmallIcon(R.drawable.ic_bookmark_filled).setColor(com.pdfreader.app.ui.base.Themes.notifyColor(ctx))
             .setContentTitle(L.t("📖 Time to read", "📖 حان وقت القراءة"))
             .setContentText(text)
             .setContentIntent(open)

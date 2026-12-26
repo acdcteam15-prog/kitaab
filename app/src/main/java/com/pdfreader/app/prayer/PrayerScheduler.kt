@@ -22,7 +22,7 @@ import java.time.LocalDate
 
 /** One moment the alarm machinery must act on. */
 class PrayerEvent(val kind: Int, val prayer: Prayer, val at: Long, val tag: String = "") {
-    companion object { const val TIME = 0; const val PRE = 1; const val SILENT_START = 2; const val SILENT_END = 3; const val SUHOOR = 4; const val IMSAK = 5; const val AZKAR_AM = 6; const val AZKAR_PM = 7; const val AZKAR_SLEEP = 8; const val SUNNAH_DAY = 9; const val SUNNAH_CH = 10; const val RAWATIB = 11; const val AZKAR_ALERT = 12; const val IQAMA = 13; const val KAHF = 14; const val DUHA_START = 15; const val DUHA_SOON = 16; const val DUHA_END = 17; const val NEW_DAY = 18 }
+    companion object { const val TIME = 0; const val PRE = 1; const val SILENT_START = 2; const val SILENT_END = 3; const val SUHOOR = 4; const val IMSAK = 5; const val AZKAR_AM = 6; const val AZKAR_PM = 7; const val AZKAR_SLEEP = 8; const val SUNNAH_DAY = 9; const val SUNNAH_CH = 10; const val RAWATIB = 11; const val AZKAR_ALERT = 12; const val IQAMA = 13; const val KAHF = 14; const val DUHA_START = 15; const val DUHA_SOON = 16; const val DUHA_END = 17; const val NEW_DAY = 18; const val THEME_NOTE = 19 }
 }
 
 /**
@@ -66,6 +66,9 @@ object PrayerScheduler {
             val duha = Duha.window(st, day)
             out += PrayerEvent(PrayerEvent.DUHA_START, Prayer.SUNRISE, duha.start)
             out += PrayerEvent(PrayerEvent.DUHA_END, Prayer.SUNRISE, duha.end)
+            // the theme of the day is named at sunrise, after the Fajr alerts
+            if (com.pdfreader.app.ui.base.DailyTheme.enabled(ctx) && com.pdfreader.app.ui.base.DailyTheme.morningNote(ctx))
+                out += PrayerEvent(PrayerEvent.THEME_NOTE, Prayer.SUNRISE, day.millis(Prayer.SUNRISE))
             if (st.duhaBefore > 0) out += PrayerEvent(PrayerEvent.DUHA_SOON, Prayer.SUNRISE, duha.end - st.duhaBefore * MINUTE)
             for (p in Prayer.values()) {
                 val t = day.millis(p)
@@ -259,6 +262,7 @@ object PrayerScheduler {
                 L.t("${st.duhaBefore} minutes left", "بقي ${PrayerUi.ar(st.duhaBefore.toString())} دقيقة"), 7230, icon = R.drawable.ic_stat_clock, tone = st.preTone)
             PrayerEvent.DUHA_END -> NotificationManagerCompat.from(ctx).cancel(7230)
             PrayerEvent.NEW_DAY -> {}      // the redraw comes with the next schedule()
+            PrayerEvent.THEME_NOTE -> com.pdfreader.app.ui.base.DailyTheme.notifyToday(ctx)
             PrayerEvent.SILENT_START -> Silence.begin(ctx)
             PrayerEvent.SILENT_END -> Silence.reconcile(ctx)
         }
@@ -302,7 +306,7 @@ object PrayerScheduler {
             if (button != null) addAction(0, button.first, button.second)
             if (snoozeId != null) addAction(0, L.t("Remind me in 10 min", "ذكّرني بعد ١٠ دقائق"), com.pdfreader.app.azkar.AzkarSnoozeReceiver.snoozeIntent(ctx, snoozeId))
         }
-            .setSmallIcon(icon)
+            .setSmallIcon(icon).setColor(com.pdfreader.app.ui.base.Themes.notifyColor(ctx))
             .setContentTitle(title).setContentText(text)
             // an alarm-category notification on an alarm-volume channel is also let through "alarms only" Do Not Disturb
             .setCategory(if (onAlarm) NotificationCompat.CATEGORY_ALARM else NotificationCompat.CATEGORY_REMINDER).setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -353,6 +357,7 @@ class PrayerReceiver : BroadcastReceiver() {
                 if (due.isNotEmpty()) st.lastHandled = due.last().at
             }
             PrayerScheduler.schedule(app)
+            com.pdfreader.app.ui.base.DailyTheme.onTick(app)   // a new look at Fajr
             com.pdfreader.app.ui.base.AppIcon.sync(app)      // the phone may have turned dark or light since the app was closed
             // a short tone is played by the app itself: the receiver stays alive until it ends
             waiting = PrayerTones.whenIdle(finish)

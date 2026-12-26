@@ -64,6 +64,7 @@ object PrayerCountdown {
         val name = st.name(p, java.time.Instant.ofEpochMilli(at).atZone(st.setup().zone).toLocalDate())
         val n = NotificationCompat.Builder(app, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_prayer)
+            .setColor(com.pdfreader.app.ui.base.Themes.notifyColor(app))
             .setContentTitle(L.t("Next: $name", "القادمة: $name")).setContentText(text)
             .setWhen(at).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
             .setOngoing(true).setOnlyAlertOnce(true).setSilent(true).setLocalOnly(true)
@@ -209,7 +210,7 @@ object PrayerCountdown {
             .setCategory(if (silent) NotificationCompat.CATEGORY_STATUS else NotificationCompat.CATEGORY_ALARM)
             .setPriority(if (silent) NotificationCompat.PRIORITY_DEFAULT else NotificationCompat.PRIORITY_HIGH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setColor(ContextCompat.getColor(app, if (soon) R.color.iqama_soon else R.color.iqama_accent))
+            .setColor(if (soon) ContextCompat.getColor(app, R.color.iqama_soon) else com.pdfreader.app.ui.base.Themes.notifyColor(app))
             .setContentIntent(PrayerScheduler.open(app))
             .setDeleteIntent(action(app, IqamaReceiver.HIDE, 7111, q.iqamaAt))
         if (silent) b.setSilent(true)
@@ -221,7 +222,7 @@ object PrayerCountdown {
             if (Build.VERSION.SDK_INT >= 36) b.addExtras(Bundle().apply { putBoolean("android.requestPromotedOngoing", true) })
         } else {
             val base = SystemClock.elapsedRealtime() + left
-            val ink = ContextCompat.getColor(app, if (soon) R.color.iqama_soon else R.color.iqama_accent)
+            val ink = if (soon) ContextCompat.getColor(app, R.color.iqama_soon) else com.pdfreader.app.ui.base.Themes.notifyColor(app)
             fun view(layout: Int) = RemoteViews(app.packageName, layout).apply {
                 setTextViewText(R.id.nqTitle, title)
                 setTextViewText(R.id.nqSub, sub)
@@ -275,7 +276,7 @@ object PrayerCountdown {
             .setTimeoutAfter(5 * MINUTE).setAutoCancel(true).setSilent(true).setLocalOnly(true)
             .setCategory(NotificationCompat.CATEGORY_REMINDER).setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setColor(ContextCompat.getColor(app, R.color.iqama_accent))
+            .setColor(com.pdfreader.app.ui.base.Themes.notifyColor(app))
             .setContentIntent(PrayerScheduler.open(app))
             .addAction(0, L.t("Azkar after prayer", "أذكار بعد الصلاة"), PrayerScheduler.sectionIntent(app, "s_after_salah", 7107))
             .build()

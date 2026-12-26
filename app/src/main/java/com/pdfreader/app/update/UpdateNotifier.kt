@@ -33,7 +33,7 @@ object UpdateNotifier {
         )
         val text = context.getString(if (ready) R.string.upd_notif_ready else R.string.upd_notif_text)
         val n = NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_update)
+            .setSmallIcon(R.drawable.ic_stat_update).setColor(com.pdfreader.app.ui.base.Themes.notifyColor(context))
             .setContentTitle(com.pdfreader.app.ui.base.L.n(title))
             .setContentText(com.pdfreader.app.ui.base.L.n(text))
             .setContentIntent(open)

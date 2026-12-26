@@ -145,7 +145,7 @@ object Silence {
         val soundOn = PendingIntent.getBroadcast(ctx, END_CODE + 1, Intent(ctx, SilenceReceiver::class.java).setAction(ACTION_SOUND_ON),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(ctx, CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_prayer)
+            .setSmallIcon(R.drawable.ic_stat_prayer).setColor(com.pdfreader.app.ui.base.Themes.notifyColor(ctx))
             .setContentTitle(if (st.silentVibrate) L.t("On vibrate for prayer", "الهاتف على الاهتزاز للصلاة") else L.t("Silent for prayer", "الهاتف صامت للصلاة"))
             .setContentText(L.t("Until $clock", "حتى ${PrayerUi.ar(clock)}"))
             .setContentIntent(PrayerScheduler.open(ctx))

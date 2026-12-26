@@ -9,7 +9,6 @@ import android.graphics.Shader
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.LayerDrawable
-import com.pdfreader.app.utils.ReaderPrefs
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -22,11 +21,11 @@ object Backdrop {
         STARS -> L.t("Stars", "نجوم"); LATTICE -> L.t("Lattice", "شبك"); DOTS -> L.t("Dots", "نقاط"); else -> L.t("Plain", "سادة")
     }
 
-    fun on(ctx: Context): Boolean = ReaderPrefs(ctx).pattern != NONE
+    fun on(ctx: Context): Boolean = Themes.pattern(ctx) != NONE
 
     /** [base] (a plain colour or the page gradient) with the chosen pattern over it. */
     fun over(ctx: Context, base: Drawable, bg: Int, accent: Int): Drawable {
-        val key = ReaderPrefs(ctx).pattern
+        val key = Themes.pattern(ctx)
         if (key == NONE || key !in all) return base
         return LayerDrawable(arrayOf(base, tile(ctx, key, bg, accent)))
     }

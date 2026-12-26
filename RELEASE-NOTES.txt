@@ -1,9 +1,9 @@
-• الهاتف يُكتم أثناء الصلاة فقط: أُصلح بقاؤه على «عدم الإزعاج» بعد الفجر حتى الضحى
-• إشعار أثناء الصمت فيه وقت انتهائه وزر «إعادة الصوت»
-• يمكنك اختيار الاهتزاز بدل «عدم الإزعاج»
-• الجمعة: اختر متى ينتهي الصمت بعد بدء الخطبة
+• سمة جديدة كل يوم مع الفجر: في الشاشات والويدجت وأيقونة التطبيق والإشعارات (مفعّلة تلقائيًا)
+• مظهر خاص للجمعة ورمضان والعيدين واليوم الوطني
+• إشعار هادئ عند الشروق باسم سمة اليوم
+• اختر السمات التي تتناوب، أو المس «فاجئني» لسمة أخرى اليوم
 
-• The phone is silent during prayer only: fixed Do Not Disturb staying on after Fajr into Duha
-• While silent, a notification shows when it ends, with a "Sound on" button
-• You can choose vibrate instead of Do Not Disturb
-• Friday: choose how long after the khutbah begins the silence ends
+• A new theme every day at Fajr: screens, widgets, app icon and notifications (on by default)
+• Special looks for Friday, Ramadan, the two Eids and National Day
+• A quiet note at sunrise with the theme of the day
+• Choose which themes take turns, or tap "Surprise me" for another one today

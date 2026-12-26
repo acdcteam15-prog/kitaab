@@ -126,7 +126,7 @@ class TafsirDownloadService : Service() {
             val pause = PendingIntent.getService(ctx, 1, Intent(ctx, TafsirDownloadService::class.java).setAction(ACTION_PAUSE),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val b = NotificationCompat.Builder(ctx, CHANNEL)
-                .setSmallIcon(R.drawable.ic_stat_update)
+                .setSmallIcon(R.drawable.ic_stat_update).setColor(com.pdfreader.app.ui.base.Themes.notifyColor(ctx))
                 .setContentTitle(L.t("Downloading tafsir", "تنزيل التفاسير"))
                 .setContentText(if (phase == Phase.VERIFYING) L.t("Verifying the file…", "جارٍ التحقق من الملف…") else L.t("$percent%", "$percent٪"))
                 .setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true).setPriority(NotificationCompat.PRIORITY_LOW)

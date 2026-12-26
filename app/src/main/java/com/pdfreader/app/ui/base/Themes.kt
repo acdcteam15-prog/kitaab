@@ -77,24 +77,37 @@ object Themes {
         else -> (context.applicationContext.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
     }
 
-    /** The theme on screen now: at night the night theme, when one was chosen. */
+    /** The theme on screen now: the day's one, else the chosen one (at night the night theme, when one was chosen). */
     fun active(context: Context): Entry {
+        DailyTheme.today(context)?.let { return entry(it.key) }
         val p = PreferenceManager(context)
         return entry(if (p.nightTheme.isNotEmpty() && isNight(context)) p.nightTheme else p.colorTheme)
     }
 
     fun currentKey(context: Context): String = active(context).key
 
+    /** The accent on screen now: a special day brings its own, else the chosen one. */
+    fun accent(context: Context): String = DailyTheme.today(context)?.occasion?.accent ?: PreferenceManager(context).accentColor
+
+    /** The background pattern on screen now. */
+    fun pattern(context: Context): String = DailyTheme.today(context)?.occasion?.pattern ?: ReaderPrefs(context).pattern
+
+    /** The colour of the app in a notification. A notification follows the phone's light or dark, not the app's. */
+    fun notifyColor(context: Context): Int {
+        val night = (context.applicationContext.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        return ThemeColors.get(themed(context, active(context), night), R.attr.kAccentDark)
+    }
+
     /** Everything a screen was built with. When it differs, the screen has to be rebuilt. */
     fun signature(context: Context): String {
         val look = ReaderPrefs(context)
-        return listOf(currentKey(context), PreferenceManager(context).accentColor, look.corners, look.pattern, look.gradients).joinToString("|")
+        return listOf(currentKey(context), accent(context), look.corners, pattern(context), look.gradients).joinToString("|")
     }
 
     private fun accentOverlay(key: String): Int = accents.firstOrNull { it.key == key }?.overlay ?: 0
 
     /** A context that carries the colours of [e] by day or by night (theme previews and widgets). */
-    fun themed(context: Context, e: Entry, night: Boolean, accent: String = PreferenceManager(context).accentColor): Context {
+    fun themed(context: Context, e: Entry, night: Boolean, accent: String = accent(context)): Context {
         val cfg = Configuration(context.resources.configuration)
         cfg.uiMode = (cfg.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
             (if (night) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO)
@@ -118,7 +131,7 @@ object Themes {
     fun apply(activity: Activity): String {
         val e = active(activity)
         if (e.overlay != 0) activity.theme.applyStyle(e.overlay, true)
-        accentOverlay(PreferenceManager(activity).accentColor).let { if (it != 0) activity.theme.applyStyle(it, true) }
+        accentOverlay(accent(activity)).let { if (it != 0) activity.theme.applyStyle(it, true) }
         Corners.overlay(activity).let { if (it != 0) activity.theme.applyStyle(it, true) }
         activity.theme.applyStyle(if (L.isAr()) R.style.ThemeOverlay_Booky_Font_Ar else R.style.ThemeOverlay_Booky_Font, true)
         return signature(activity)

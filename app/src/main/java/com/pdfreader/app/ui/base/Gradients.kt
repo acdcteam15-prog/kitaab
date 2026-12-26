@@ -70,7 +70,7 @@ object Gradients {
 
     private fun pal(ctx: Context): Pal {
         val theme = Themes.currentKey(ctx)
-        val key = theme + "|" + com.pdfreader.app.utils.PreferenceManager(ctx).accentColor
+        val key = theme + "|" + Themes.accent(ctx)
         val bg = ThemeColors.get(ctx, R.attr.kBackground)
         cur?.let { if (it.key == key && it.bg == bg) return it }
         fun c(a: Int) = ThemeColors.get(ctx, a)

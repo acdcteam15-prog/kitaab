@@ -13,7 +13,7 @@ import android.util.Log
 import com.pdfreader.app.utils.PreferenceManager
 
 /**
- * The icon of the app in the launcher: the theme on screen (by day or by night) with the chosen accent. Each of them has an activity-alias
+ * The icon of the app in the launcher: the theme on screen (by day or by night) with its accent. Each of them has an activity-alias
  * in the manifest with its own icon, and exactly one is enabled. The icons and the aliases are made by tools/make_icons.py from the
  * colours of the themes; run it again when a theme or an accent changes. Settings > Appearance switches the whole thing off.
  *
@@ -38,7 +38,7 @@ object AppIcon {
 
     private fun wanted(ctx: Context): String {
         if (!follows(ctx)) return ORIGINAL
-        val accent = PreferenceManager(ctx).accentColor
+        val accent = Themes.accent(ctx)
         return alias(Themes.currentKey(ctx), Themes.isNight(ctx), if (Themes.accents.any { it.key == accent }) accent else "")
     }
 

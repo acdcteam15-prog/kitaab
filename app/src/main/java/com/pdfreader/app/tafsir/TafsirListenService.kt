@@ -108,7 +108,7 @@ class TafsirListenService : Service() {
             PendingIntent.getService(this, code, Intent(this, TafsirListenService::class.java).setAction(act), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)).build()
         val on = TafsirListen.playing
         return Notification.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_q_volume)
+            .setSmallIcon(R.drawable.ic_q_volume).setColor(com.pdfreader.app.ui.base.Themes.notifyColor(this))
             .setContentTitle(title()).setContentText(book())
             .setContentIntent(openPage())
             .setVisibility(Notification.VISIBILITY_PUBLIC).setCategory(Notification.CATEGORY_TRANSPORT)
