@@ -1,3 +1,11 @@
+# Booky 1.64.0 — Rawatib by prayer time, past days, calendar
+
+- **`SunnahStore.setTicked`** is the one gate (returns false): a group opens at the adhan of its prayer; today and six days back can be changed. Page, Home card and widgets all use it.
+- **Page.** Locked rows show a lock and the time, and open by themselves. Week dots open a day; "Fill the whole day" for past days; toast when a day is full.
+- **`azkar/SunnahCalendar.kt`** (new): month view over the 60 days kept.
+- Widgets show a lock on a group not yet open. The Azkar page no longer says "of 12" on a Friday.
+- No Android build or phone run here.
+
 # Booky 1.63.0 — auto scroll, night azkar
 
 - **`quran/QuranAutoScroll.kt`** (new, with `ic_q_autoscroll`): top-bar button and menu item in the reader. Choreographer glide, 10 speeds (seconds per screen), stop at end of surah / juz / 5-30 minutes, volume keys (not while a recitation plays). In page mode the pager turns vertical without snapping while it runs and is restored afterwards.

@@ -3,6 +3,7 @@ package com.pdfreader.app.azkar
 import android.content.Context
 import com.pdfreader.app.prayer.DayTimes
 import com.pdfreader.app.prayer.Prayer
+import com.pdfreader.app.prayer.PrayerCalc
 import com.pdfreader.app.prayer.PrayerEvent
 import com.pdfreader.app.prayer.PrayerStore
 import com.pdfreader.app.ui.base.L
@@ -42,7 +43,24 @@ internal class SunnahStore(ctx: Context) {
     /** How many rak'ahs [day] has: 12, or 8 on a Friday. */
     fun goal(day: LocalDate): Int = units(day).sumOf { it.rakaat }
     fun ticked(day: LocalDate, id: String): Boolean = sp.getBoolean("r_${day}_$id", false)
-    fun setTicked(day: LocalDate, id: String, on: Boolean) { sp.edit().putBoolean("r_${day}_$id", on).apply() }
+    /**
+     * Ticks or unticks a group. Refused (false) for a day that can no longer be changed, and for ticking a group whose
+     * prayer time has not come. Every screen and widget goes through here.
+     */
+    fun setTicked(day: LocalDate, id: String, on: Boolean): Boolean {
+        val u = units(day).firstOrNull { it.id == id } ?: return false
+        if (!editable(day) || (on && !open(day, u))) return false
+        sp.edit().putBoolean("r_${day}_$id", on).apply()
+        return true
+    }
+
+    /** Today and the six days before it: the days of the week dots, so a forgotten tick can still be added. */
+    fun editable(day: LocalDate): Boolean = LocalDate.now().let { !day.isAfter(it) && !day.isBefore(it.minusDays(BACK_DAYS)) }
+    /** When the prayer of [u] comes on [day]; its group can be ticked from then on. */
+    fun opensAt(day: LocalDate, u: RawatibUnit): Long = PrayerCalc.day(day, prayers.setup()).millis(u.prayer)
+    fun open(day: LocalDate, u: RawatibUnit, now: Long = System.currentTimeMillis()): Boolean = editable(day) && now >= opensAt(day, u)
+    /** The prayer time of [u] on [day] as text. */
+    fun clock(day: LocalDate, u: RawatibUnit): String = com.pdfreader.app.prayer.PrayerUi.ar(PrayerCalc.day(day, prayers.setup()).clock(u.prayer))
     fun rakaat(day: LocalDate): Int = units(day).filter { ticked(day, it.id) }.sumOf { it.rakaat }
     fun full(day: LocalDate): Boolean = rakaat(day) >= goal(day)
 
@@ -71,7 +89,7 @@ internal class SunnahStore(ctx: Context) {
     private fun prune() {
         val stamp = LocalDate.now().toString()
         if (sp.getString("pruned", "") == stamp) return
-        val keep = LocalDate.now().minusDays(60).toString()
+        val keep = LocalDate.now().minusDays(HISTORY_DAYS).toString()
         val e = sp.edit()
         for (k in sp.all.keys) if (k.startsWith("r_") && k.length > 12 && k.substring(2, 12) < keep) e.remove(k)
         e.putString("pruned", stamp).apply()
@@ -168,6 +186,10 @@ internal class SunnahStore(ctx: Context) {
 
     companion object {
         private const val MIN = 60_000L
+        /** How many days before today can still be filled in. */
+        const val BACK_DAYS = 6L
+        /** How long the ticks are kept, for the calendar. */
+        const val HISTORY_DAYS = 60L
 
         val RAWATIB = listOf(
             RawatibUnit("fajr2", "ركعتان قبل الفجر", "2 rak'ahs before Fajr", 2, Prayer.FAJR, 5),

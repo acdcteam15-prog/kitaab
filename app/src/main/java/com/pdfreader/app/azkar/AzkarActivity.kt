@@ -138,7 +138,7 @@ class AzkarActivity : BaseActivity() {
         val sunnahCard = PrayerUi.card(this, th, 16, 22f).apply { isClickable = true; isFocusable = true }
         sunnahCard.addView(PrayerUi.text(this, L.t("Sunnahs of the day and night", "سنن اليوم والليلة"), 16f, th.ink, true))
         sunnahCard.addView(PrayerUi.text(this, L.t("${num(AzkarSections.ALL.count { it.sunnah })} chapters of the book \"1000 Sunnah a day and night\", the Rawatib tracker and reminders", "${num(AzkarSections.ALL.count { it.sunnah })} باباً من كتاب «١٠٠٠ سنة في اليوم والليلة»، مع متابعة السنن الرواتب والتذكيرات"), 12.5f, th.inkSoft).apply { setPadding(0, PrayerUi.dp(context, 4), 0, 0) })
-        sunnahCard.addView(PrayerUi.text(this, L.t("Rawatib today: ${num(sn.rakaat(java.time.LocalDate.now()))} of 12 rak'ahs", "الرواتب اليوم: ${num(sn.rakaat(java.time.LocalDate.now()))} من ١٢ ركعة"), 12.5f, th.accent, true).apply { setPadding(0, PrayerUi.dp(context, 8), 0, 0) })
+        sunnahCard.addView(PrayerUi.text(this, L.t("Rawatib today: ${num(sn.rakaat(java.time.LocalDate.now()))} of ${sn.goal(java.time.LocalDate.now())} rak'ahs", "الرواتب اليوم: ${num(sn.rakaat(java.time.LocalDate.now()))} من ${num(sn.goal(java.time.LocalDate.now()))} ركعة"), 12.5f, th.accent, true).apply { setPadding(0, PrayerUi.dp(context, 8), 0, 0) })
         sunnahCard.setOnClickListener { SunnahActivity.open(this) }
         content.addView(sunnahCard)
 

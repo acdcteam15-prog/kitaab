@@ -1,9 +1,7 @@
-• التمرير التلقائي للمصحف: الصفحات تنساب وحدها بعشر سرعات، مع التوقف عند نهاية السورة أو الجزء أو بعد وقت تحدده
-• أزرار الصوت تغيّر السرعة، ووضع الإصبع على الشاشة يوقف التمرير مؤقتًا
-• قسم جديد: أذكار الليل والاستيقاظ، مع سنن القيام وصفات الوتر
-• شارة بلون سمة اليوم في الإشعارات
+• لا تُسجَّل السنة الراتبة قبل دخول وقت صلاتها
+• سجّل ما فاتك: المس أي يوم من آخر ٧ أيام، أو سجّل اليوم كاملًا
+• تقويم شهري للرواتب مع أطول سلسلة أيام
 
-• Auto scroll for the Quran: pages glide at ten speeds, and can stop at the end of the surah or juz, or after a set time
-• Volume buttons change the speed; a finger on the screen holds the page
-• New section: Night and waking azkar, with the sunnahs of night prayer and the forms of witr
-• Notifications carry a badge in the colour of the day's theme
+• A Rawatib sunnah can no longer be ticked before its prayer time
+• Fill in what you missed: tap any of the last 7 days, or fill a whole day
+• A monthly calendar of the Rawatib with your best run of days

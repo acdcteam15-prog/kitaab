@@ -147,6 +147,7 @@ Expect compile errors on the first build; ask Bader for `build-error.txt` and fi
 
 1.57.0 was built by GitHub on 25 December 2026, so everything up to it compiles.
 
+1.64.0 (Rawatib ticks only through `SunnahStore.setTicked`, which refuses before the adhan and older than 6 days back; `SunnahCalendar.kt`). Not yet built or run.
 1.63.0 (Quran auto scroll: `quran/QuranAutoScroll.kt`, hooked through its `Host` in the reader; section `night` in `assets/azkar/night.json`; notifications also get `.setLargeIcon(Themes.badge(ctx))`; Arabic minutes go through `L.minutesAr`). Not yet built or run.
 1.62.0 (daily theme: `ui/base/DailyTheme` + pure `ThemeRotation`, on by default, day starts at Fajr; draw with `Themes.active/accent/pattern`, never the raw preferences; every new notification gets `.setColor(Themes.notifyColor(ctx))`).
 

@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
 import androidx.core.graphics.ColorUtils
+import android.widget.Toast
 import com.pdfreader.app.R
 import com.pdfreader.app.azkar.SunnahActivity
 import com.pdfreader.app.azkar.SunnahStore
@@ -82,7 +83,7 @@ class SunnahWidget : BookyWidget() {
                 if (u == null) continue
                 val on = st.ticked(today, u.id)
                 WidgetText.set(ctx, v, names[i], shortName(u.id, u.rakaat, groups.size < 5))
-                WidgetText.set(ctx, v, marks[i], if (on) "✓" else "○")
+                WidgetText.set(ctx, v, marks[i], if (on) "✓" else if (st.open(today, u)) "○" else "🔒")
                 val ink = WidgetTheme.pill(v, cells[i], on, look)
                 WidgetText.ink(v, names[i], ink ?: look.secondary); WidgetText.ink(v, marks[i], ink ?: look.primary)
                 v.setOnClickPendingIntent(cells[i], tickIntent(ctx, i, u.id))
@@ -167,9 +168,13 @@ class SunnahTickReceiver : BroadcastReceiver() {
             val id = intent.getStringExtra(EXTRA_ID) ?: return
             val st = SunnahStore(app)
             val today = LocalDate.now()
-            if (st.units(today).any { it.id == id }) {      // else an old pill from another day
+            val unit = st.units(today).firstOrNull { it.id == id }      // none: an old pill from another day
+            if (unit != null) {
                 SunnahWidget.editing = false
-                st.setTicked(today, id, !st.ticked(today, id))
+                if (!st.setTicked(today, id, !st.ticked(today, id))) {
+                    val time = st.clock(today, unit)
+                    Toast.makeText(app, L.t("It opens at $time", "تُفتح الساعة $time"), Toast.LENGTH_SHORT).show()
+                }
             }
         }
         SunnahWidget.refresh(app)
