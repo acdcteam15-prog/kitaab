@@ -126,7 +126,7 @@ object DailyTheme {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(ctx, NOTE_CHANNEL)
             .setSmallIcon(R.drawable.ic_palette)
-            .setColor(Themes.notifyColor(ctx))
+            .setColor(Themes.notifyColor(ctx)).setLargeIcon(Themes.badge(ctx))
             .setContentTitle(L.t("Today's look", "مظهر اليوم"))
             .setContentText(title(ctx))
             .setContentIntent(open).setAutoCancel(true).setSilent(true).setLocalOnly(true)

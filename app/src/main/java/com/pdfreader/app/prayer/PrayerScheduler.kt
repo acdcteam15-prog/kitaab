@@ -197,11 +197,11 @@ object PrayerScheduler {
                 }
             }
             PrayerEvent.PRE -> {
-                notify(ctx, e.prayer, reminderChannel(ctx, st), L.t("In ${st.pre(e.prayer)} min: ", "بعد ${PrayerUi.ar(st.pre(e.prayer).toString())} دقيقة: ") + (if (e.prayer == Prayer.MAGHRIB && st.ramadanActive(java.time.LocalDate.now(st.setup().zone))) L.t("Iftar", "الإفطار") else st.name(e.prayer, java.time.LocalDate.now(st.setup().zone))), PrayerUi.ar(st.today().clock(e.prayer)), icon = R.drawable.ic_stat_clock, loud = loud(st), tone = st.preTone)
+                notify(ctx, e.prayer, reminderChannel(ctx, st), L.t("In ${st.pre(e.prayer)} min: ", "بعد ${PrayerUi.ar(com.pdfreader.app.ui.base.L.minutesAr(st.pre(e.prayer)))}: ") + (if (e.prayer == Prayer.MAGHRIB && st.ramadanActive(java.time.LocalDate.now(st.setup().zone))) L.t("Iftar", "الإفطار") else st.name(e.prayer, java.time.LocalDate.now(st.setup().zone))), PrayerUi.ar(st.today().clock(e.prayer)), icon = R.drawable.ic_stat_clock, loud = loud(st), tone = st.preTone)
             }
             PrayerEvent.SUHOOR -> {
                 val t = st.today()
-                notify(ctx, e.prayer, reminderChannel(ctx, st), L.t("Suhoor time", "وقت السحور"), L.t("Imsak in ${st.suhoorMinutes} min · ${PrayerCalc.clock(t.minute(Prayer.FAJR) - st.imsakMinutes)}", "الإمساك بعد ${PrayerUi.ar(st.suhoorMinutes.toString())} دقيقة · ${PrayerUi.ar(PrayerCalc.clock(t.minute(Prayer.FAJR) - st.imsakMinutes))}"), 7210, icon = R.drawable.ic_stat_moon, loud = loud(st), tone = st.preTone)
+                notify(ctx, e.prayer, reminderChannel(ctx, st), L.t("Suhoor time", "وقت السحور"), L.t("Imsak in ${st.suhoorMinutes} min · ${PrayerCalc.clock(t.minute(Prayer.FAJR) - st.imsakMinutes)}", "الإمساك بعد ${PrayerUi.ar(com.pdfreader.app.ui.base.L.minutesAr(st.suhoorMinutes))} · ${PrayerUi.ar(PrayerCalc.clock(t.minute(Prayer.FAJR) - st.imsakMinutes))}"), 7210, icon = R.drawable.ic_stat_moon, loud = loud(st), tone = st.preTone)
             }
             PrayerEvent.IMSAK -> {
                 val t = st.today()
@@ -259,7 +259,7 @@ object PrayerScheduler {
             PrayerEvent.DUHA_START -> if (st.duhaNotify) notify(ctx, e.prayer, preChannel(ctx, st), L.t("Duha time", "وقت صلاة الضحى"),
                 L.t("Until ${Duha.window(st, st.today()).endClock}", "حتى ${PrayerUi.ar(Duha.window(st, st.today()).endClock)}"), 7230, tone = st.preTone)
             PrayerEvent.DUHA_SOON -> notify(ctx, e.prayer, preChannel(ctx, st), L.t("Duha ends soon", "قرب انتهاء وقت الضحى"),
-                L.t("${st.duhaBefore} minutes left", "بقي ${PrayerUi.ar(st.duhaBefore.toString())} دقيقة"), 7230, icon = R.drawable.ic_stat_clock, tone = st.preTone)
+                L.t("${st.duhaBefore} minutes left", "بقي ${PrayerUi.ar(com.pdfreader.app.ui.base.L.minutesAr(st.duhaBefore))}"), 7230, icon = R.drawable.ic_stat_clock, tone = st.preTone)
             PrayerEvent.DUHA_END -> NotificationManagerCompat.from(ctx).cancel(7230)
             PrayerEvent.NEW_DAY -> {}      // the redraw comes with the next schedule()
             PrayerEvent.THEME_NOTE -> com.pdfreader.app.ui.base.DailyTheme.notifyToday(ctx)
@@ -306,7 +306,7 @@ object PrayerScheduler {
             if (button != null) addAction(0, button.first, button.second)
             if (snoozeId != null) addAction(0, L.t("Remind me in 10 min", "ذكّرني بعد ١٠ دقائق"), com.pdfreader.app.azkar.AzkarSnoozeReceiver.snoozeIntent(ctx, snoozeId))
         }
-            .setSmallIcon(icon).setColor(com.pdfreader.app.ui.base.Themes.notifyColor(ctx))
+            .setSmallIcon(icon).setColor(com.pdfreader.app.ui.base.Themes.notifyColor(ctx)).setLargeIcon(com.pdfreader.app.ui.base.Themes.badge(ctx))
             .setContentTitle(title).setContentText(text)
             // an alarm-category notification on an alarm-volume channel is also let through "alarms only" Do Not Disturb
             .setCategory(if (onAlarm) NotificationCompat.CATEGORY_ALARM else NotificationCompat.CATEGORY_REMINDER).setPriority(NotificationCompat.PRIORITY_HIGH)

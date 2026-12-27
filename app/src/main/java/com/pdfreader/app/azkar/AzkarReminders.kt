@@ -83,7 +83,7 @@ internal object AzkarReminders {
         val mins = intArrayOf(0, 5, 10, 15, 20, 30, 40, 60, 90, 120)
         val cur = if (az.prayer(a) == prayer) mins.indexOf(az.minute(a)) else -1
         showQuranChoices(ctx, th, L.t("How long after ${prayer.label}?", "بعد ${prayer.label} بكم؟"), a.title,
-            mins.map { if (it == 0) L.t("Right at the prayer", "عند الصلاة مباشرة") else PrayerUi.ar(L.t("$it min", "$it دقيقة")) }, cur,
+            mins.map { if (it == 0) L.t("Right at the prayer", "عند الصلاة مباشرة") else PrayerUi.ar(L.t("$it min", L.minutesAr(it))) }, cur,
             { j -> az.setTime(a, prayer, mins[j]); az.setOn(a, true); ensureNotify(ctx); PrayerScheduler.schedule(ctx); alertSheet(ctx, th, a) },
             { prayerPage(ctx, th, a) })
     }

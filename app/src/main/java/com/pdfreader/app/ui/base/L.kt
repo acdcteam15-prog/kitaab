@@ -42,6 +42,13 @@ object L {
     /** For a text that is not made with [t] (a clock, a book title, a string resource): Arabic digits when the app is in Arabic. */
     fun n(s: CharSequence): String = if (isAr()) digits(s.toString()) else s.toString()
 
+    /** "1 دقيقة", "دقيقتين", "5 دقائق", "15 دقيقة": the Arabic word for minutes after [n]. The number is in the text. */
+    fun minutesAr(n: Int): String = when {
+        n == 2 -> "دقيقتين"
+        n % 100 in 3..10 -> "$n دقائق"
+        else -> "$n دقيقة"
+    }
+
     // the digits inside a format specifier (%02d, %.1f, %1$s) must stay as they are, or String.format breaks
     private val PART = Regex("%[-+ #,(0-9.$]*[a-zA-Z%]|[0-9]+")
 

@@ -1,9 +1,9 @@
-• سمة جديدة كل يوم مع الفجر: في الشاشات والويدجت وأيقونة التطبيق والإشعارات (مفعّلة تلقائيًا)
-• مظهر خاص للجمعة ورمضان والعيدين واليوم الوطني
-• إشعار هادئ عند الشروق باسم سمة اليوم
-• اختر السمات التي تتناوب، أو المس «فاجئني» لسمة أخرى اليوم
+• التمرير التلقائي للمصحف: الصفحات تنساب وحدها بعشر سرعات، مع التوقف عند نهاية السورة أو الجزء أو بعد وقت تحدده
+• أزرار الصوت تغيّر السرعة، ووضع الإصبع على الشاشة يوقف التمرير مؤقتًا
+• قسم جديد: أذكار الليل والاستيقاظ، مع سنن القيام وصفات الوتر
+• شارة بلون سمة اليوم في الإشعارات
 
-• A new theme every day at Fajr: screens, widgets, app icon and notifications (on by default)
-• Special looks for Friday, Ramadan, the two Eids and National Day
-• A quiet note at sunrise with the theme of the day
-• Choose which themes take turns, or tap "Surprise me" for another one today
+• Auto scroll for the Quran: pages glide at ten speeds, and can stop at the end of the surah or juz, or after a set time
+• Volume buttons change the speed; a finger on the screen holds the page
+• New section: Night and waking azkar, with the sunnahs of night prayer and the forms of witr
+• Notifications carry a badge in the colour of the day's theme

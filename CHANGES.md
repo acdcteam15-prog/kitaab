@@ -1,3 +1,11 @@
+# Booky 1.63.0 — auto scroll, night azkar
+
+- **`quran/QuranAutoScroll.kt`** (new, with `ic_q_autoscroll`): top-bar button and menu item in the reader. Choreographer glide, 10 speeds (seconds per screen), stop at end of surah / juz / 5-30 minutes, volume keys (not while a recitation plays). In page mode the pager turns vertical without snapping while it runs and is restored afterwards.
+- **`assets/azkar/night.json`** + section `night`: 14 cards from the night-prayer PDF. Page 14 of the PDF names الناس for the third witr rak'ah; the card says الإخلاص, as page 17 and its hadith do. A footnote about Ibn Hajar was left out. The travel PDF was already fully in `travel.json`.
+- **`Themes.badge`**: large icon in the theme colour on every notification (the small app icon is fixed at install).
+- **`L.minutesAr`**: "٥ دقائق", not "٥ دقيقة".
+- No Android build or phone run here.
+
 # Booky 1.62.0 — a new theme every day
 
 - **`ui/base/ThemeRotation.kt`** (pure, tested): every theme has one day before any repeats, never two days in a row, same answer on every phone with the same list.

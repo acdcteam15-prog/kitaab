@@ -61,6 +61,7 @@ internal object AzkarSections {
         AzkarSection("morning", "أذكار الصباح", "Morning azkar", com.pdfreader.app.R.drawable.ic_s_sunrise, daily = true),
         AzkarSection("evening", "أذكار المساء", "Evening azkar", com.pdfreader.app.R.drawable.ic_s_sunset, daily = true),
         AzkarSection("sleep", "أذكار النوم", "Azkar before sleep", com.pdfreader.app.R.drawable.ic_s_sleepz, daily = true),
+        AzkarSection("night", "أذكار الليل والاستيقاظ", "Night and waking azkar", com.pdfreader.app.R.drawable.ic_s_moon_star),
         AzkarSection("travel", "دعاء السفر", "Travel supplications", com.pdfreader.app.R.drawable.ic_s_travel),
         AzkarSection("istikhara", "دعاء الاستخارة", "Istikhara prayer", com.pdfreader.app.R.drawable.ic_s_scales),
         AzkarSection("newborn", "التهنئة بالمولود", "Congratulating on a newborn", com.pdfreader.app.R.drawable.ic_s_rattle),

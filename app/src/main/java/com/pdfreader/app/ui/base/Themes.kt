@@ -3,9 +3,14 @@ package com.pdfreader.app.ui.base
 import android.app.Activity
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.view.ContextThemeWrapper
 import androidx.annotation.StyleRes
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import com.pdfreader.app.R
 import com.pdfreader.app.utils.PreferenceManager
 import com.pdfreader.app.utils.ReaderPrefs
@@ -96,6 +101,31 @@ object Themes {
     fun notifyColor(context: Context): Int {
         val night = (context.applicationContext.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         return ThemeColors.get(themed(context, active(context), night), R.attr.kAccentDark)
+    }
+
+    private class Badge(val color: Int, val bitmap: Bitmap)
+    @Volatile private var badge: Badge? = null
+
+    /**
+     * Booky's mihrab on a circle of the theme's colour, for the large icon of a notification. The small app icon that Android
+     * draws is fixed when the app is installed, so this is what follows the theme.
+     */
+    fun badge(context: Context): Bitmap {
+        val color = notifyColor(context)
+        badge?.let { if (it.color == color) return it.bitmap }
+        val size = (64 * context.resources.displayMetrics.density).toInt()
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawCircle(size / 2f, size / 2f, size / 2f, Paint(Paint.ANTI_ALIAS_FLAG).also { it.color = color })
+        ContextCompat.getDrawable(context, R.drawable.ic_launcher_monochrome)?.mutate()?.let {
+            // the drawing keeps the wide margins of a launcher icon, so it is drawn larger than the circle
+            val out = size / 5
+            it.setBounds(-out, -out, size + out, size + out)
+            it.setTint(if (ColorUtils.calculateLuminance(color) > 0.4) 0xFF17130C.toInt() else 0xFFFFFFFF.toInt())
+            it.draw(canvas)
+        }
+        badge = Badge(color, bitmap)
+        return bitmap
     }
 
     /** Everything a screen was built with. When it differs, the screen has to be rebuilt. */

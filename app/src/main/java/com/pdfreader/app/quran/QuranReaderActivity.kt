@@ -73,6 +73,9 @@ import kotlinx.coroutines.withContext
  */
 class QuranReaderActivity : BaseActivity() {
 
+    private var auto: QuranAutoScroll? = null
+    private var barsBeforeAuto = true
+
     override val autoBars get() = false
 
     private lateinit var idx: QuranIndex
@@ -225,6 +228,7 @@ class QuranReaderActivity : BaseActivity() {
         top.addView(iconRes(this, R.drawable.ic_q_back, L.t("Back", "رجوع"), th.ink) { finish() })
         titleView = TextView(this).apply { setTextColor(th.ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); maxLines = 2; setPadding((6 * d).toInt(), 0, (6 * d).toInt(), 0) }
         top.addView(titleView, QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        top.addView(iconRes(this, R.drawable.ic_q_autoscroll, L.t("Auto scroll", "التمرير التلقائي"), th.ink) { toggleAutoScroll() })
         top.addView(iconRes(this, R.drawable.ic_q_search, L.t("Search and go to", "بحث وانتقال"), th.ink) { showGoTo() })
         top.addView(iconRes(this, R.drawable.ic_q_more, L.t("Menu", "القائمة"), th.ink) { showMenu() })
         col.addView(top)
@@ -261,6 +265,7 @@ class QuranReaderActivity : BaseActivity() {
             }
             override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
                 updateTitle()
+                if (auto?.active == true) return
                 // Page-turn feel: the page leaving fades a little while the next one comes in.
                 val vertical = pagerLm.orientation == LinearLayoutManager.VERTICAL
                 for (i in 0 until rv.childCount) {
@@ -309,6 +314,7 @@ class QuranReaderActivity : BaseActivity() {
         frame.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
             .apply { setMargins((14 * d).toInt(), 0, (14 * d).toInt(), (14 * d).toInt()) })
         playerBar = bar
+        auto = QuranAutoScroll(autoHost, th).also { it.addBar(frame) }
         onBackPressedDispatcher.addCallback(this, backWhenHidden)
         pager.clipToPadding = true
         pager.setPadding(0, 0, 0, if (pageMode) QuranUi.dp(this, 82) else 0)
@@ -381,6 +387,7 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     private fun jumpTo(g: Int, flash: Boolean = false) {
+        auto?.moved()
         if (flash) { flashG = g; refreshAyah(g) }
         if (pageMode) {
             pager.scrollToPosition(layoutNow.pageOfAyah(localOf(g)))
@@ -395,6 +402,81 @@ class QuranReaderActivity : BaseActivity() {
         list.post { updateTitle() }
         if (flash) list.postDelayed({ val o = flashG; flashG = -1; if (o >= 0) refreshAyah(o) }, 2500)
     }
+
+    // ── Auto scroll ───────────────────────────────────────────────────────────
+
+    private fun toggleAutoScroll() {
+        val a = auto ?: return
+        if (a.active) a.stop() else a.start()
+    }
+
+    private val autoHost = object : QuranAutoScroll.Host {
+        override val activity get() = this@QuranReaderActivity
+        override val glidingPages get() = pageMode
+
+        override fun beginGlide(): RecyclerView {
+            barsBeforeAuto = barsShown
+            if (!pageMode) { updatePlayerBar(); return list }
+            // the pages stand one under the other, without snapping, so they can flow
+            val p = pageIndexNow()
+            snap?.attachToRecyclerView(null)
+            pagerLm.orientation = LinearLayoutManager.VERTICAL
+            pager.stopScroll()
+            setBars(false)
+            pagerLm.scrollToPositionWithOffset(p, 0)
+            return pager
+        }
+
+        override fun endGlide() {
+            if (pageMode) {
+                val middle = pager.findChildViewUnder(pager.width / 2f, pager.height / 2f)
+                val p = middle?.let { pager.getChildAdapterPosition(it) }?.takeIf { it >= 0 } ?: pageIndexNow()
+                pagerLm.orientation = if (turnStyle == "v") LinearLayoutManager.VERTICAL else LinearLayoutManager.HORIZONTAL
+                attachSnap()
+                setBars(barsBeforeAuto)
+                pager.scrollToPosition(p)
+                pager.post { updateTitle(); onPageSettled() }
+            } else {
+                updatePlayerBar()
+                onSettled()
+            }
+            applyKeepOn()
+        }
+
+        override fun stopPosition(juz: Boolean): Int {
+            fun endOf(g: Int): Int {
+                if (!juz) return idx.surahOf(g).end
+                var e = g
+                while (e + 1 < QuranIndex.TOTAL && idx.juzOf(e + 1) == idx.juzOf(g)) e++
+                return e
+            }
+            fun positionOf(g: Int) = if (pageMode) layoutNow.lastPageOfAyah(localOf(g)) else gToRow[g]
+            val seen = if (pageMode) pageIndexNow() else lm.findLastCompletelyVisibleItemPosition()
+            var end = endOf(currentTopG())
+            // one that ends on what is already on the screen: go on to the next
+            while (positionOf(end) <= seen && end + 1 < QuranIndex.TOTAL) end = endOf(end + 1)
+            return positionOf(end)
+        }
+
+        override fun glided() { lastTouch = System.currentTimeMillis() }
+    }
+
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean {
+        val a = auto
+        if (a != null && a.active && a.volumeKeys && controller?.isPlaying != true && isVolume(keyCode)) {
+            if (keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP) a.faster() else a.slower()
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onKeyUp(keyCode: Int, event: android.view.KeyEvent): Boolean {
+        val a = auto
+        if (a != null && a.active && a.volumeKeys && controller?.isPlaying != true && isVolume(keyCode)) return true
+        return super.onKeyUp(keyCode, event)
+    }
+
+    private fun isVolume(k: Int) = k == android.view.KeyEvent.KEYCODE_VOLUME_UP || k == android.view.KeyEvent.KEYCODE_VOLUME_DOWN
 
     // ── Ayah rows ─────────────────────────────────────────────────────────────
 
@@ -579,6 +661,11 @@ class QuranReaderActivity : BaseActivity() {
      * can be read. Full screen ends with a double tap or the Back button.
      */
     private fun updatePlayerBar() {
+        if (auto?.active == true) {      // the auto scroll bar stands where the player stands
+            playerBar?.visibility = View.GONE
+            pager.setPadding(0, 0, 0, if (pageMode) QuranUi.dp(this, 70) else 0)
+            return
+        }
         val playing = controller?.isPlaying == true
         playerBar?.visibility = if (barsShown || !pageMode || playing) View.VISIBLE else View.GONE
         // Solid, and the page is lifted above it, so no text is ever hidden behind the player.
@@ -786,6 +873,7 @@ class QuranReaderActivity : BaseActivity() {
         if (!on && reading != null) {
             Toast.makeText(this, L.t("The ${Readings.byId(readingId).short} reading is shown as printed pages only; choose Hafs to see the list", "قراءة ${Readings.byId(readingId).short} تُعرض بالصفحات المطبوعة فقط؛ اختر حفصًا لعرض القائمة"), Toast.LENGTH_LONG).show(); return
         }
+        auto?.stop()
         val g = currentTopG()
         pageMode = on
         list.visibility = if (on) View.GONE else View.VISIBLE
@@ -797,6 +885,7 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     private fun applyTurnStyle(style: String) {
+        auto?.stop()
         val g = currentTopG()
         turnStyle = style
         pagerLm.orientation = if (style == "v") LinearLayoutManager.VERTICAL else LinearLayoutManager.HORIZONTAL
@@ -851,6 +940,7 @@ class QuranReaderActivity : BaseActivity() {
         val recName = readingReciter()?.name ?: if (reading != null) L.t("No audio for this reading yet", "لا يوجد صوت لهذه القراءة بعد") else r.name
         fun onOff(b: Boolean) = if (b) L.t("On", "مفعّل") else L.t("Off", "متوقف")
         val items = ArrayList<SheetItem>()
+        items += SheetItem(R.drawable.ic_q_autoscroll, L.t("Auto scroll", "التمرير التلقائي")) { toggleAutoScroll() }
         if (pageMode) items += SheetItem(R.drawable.ic_q_fullscreen, L.t("Full screen", "ملء الشاشة")) { setBars(false) }
         items += SheetItem(R.drawable.ic_q_book, L.t("Reading", "القراءة"), Readings.byId(readingId).short) { chooseReading() }
         items += SheetItem(R.drawable.ic_q_check, L.t("Khatma", "الختمة")) { QuranKhatma.show(this, g) { refreshAll() } }
@@ -903,6 +993,7 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     private fun applyReading(id: String) {
+        auto?.stop()
         if (id == (reading?.info?.id ?: Readings.HAFS)) return
         val g = currentTopG()
         lifecycleScope.launch {
@@ -990,7 +1081,7 @@ class QuranReaderActivity : BaseActivity() {
         }
         val sleepOpts = intArrayOf(0, 15, 30, 45, 60, 90)
         val sleepSp = Spinner(this).apply {
-            adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, sleepOpts.map { if (it == 0) L.t("Off", "إيقاف") else L.t("$it min", "${QuranIndex.toArabicDigits(it)} دقيقة") })
+            adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, sleepOpts.map { if (it == 0) L.t("Off", "إيقاف") else L.t("$it min", L.minutesAr(it)) })
             setSelection(sleepOpts.indexOf(ui.getInt("sleepMin", 0)).coerceAtLeast(0))
         }
         val reciter = Spinner(this).apply {
@@ -1076,7 +1167,7 @@ class QuranReaderActivity : BaseActivity() {
             refreshAyah(playingG)
             nowText.text = (item?.mediaMetadata?.title ?: idx.label(playingG)).toString() + "\n" + (item?.mediaMetadata?.artist ?: "")
             // Follow the reciter unless you scrolled yourself in the last 8 seconds.
-            if (follow && System.currentTimeMillis() - lastUserScroll > 8000) {
+            if (follow && auto?.active != true && System.currentTimeMillis() - lastUserScroll > 8000) {
                 if (pageMode) {
                     val e = localOf(playingG)
                     val pg = layoutNow.pageOfAyah(e)
@@ -1202,6 +1293,10 @@ class QuranReaderActivity : BaseActivity() {
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
         lastTouch = System.currentTimeMillis()
         when (ev.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> auto?.touch(true)
+            android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> auto?.touch(false)
+        }
+        when (ev.actionMasked) {
             android.view.MotionEvent.ACTION_DOWN -> { dtDownX = ev.rawX; dtDownY = ev.rawY; dtDownT = ev.eventTime; dtMoved = false }
             android.view.MotionEvent.ACTION_MOVE -> if (Math.hypot((ev.rawX - dtDownX).toDouble(), (ev.rawY - dtDownY).toDouble()) > ViewConfiguration.get(this).scaledTouchSlop) dtMoved = true
             android.view.MotionEvent.ACTION_POINTER_DOWN -> dtMoved = true
@@ -1227,6 +1322,7 @@ class QuranReaderActivity : BaseActivity() {
 
     override fun onPause() {
         super.onPause()
+        auto?.pause()
         tickHandler.removeCallbacks(ticker)
         flushReadTime()
         if (::lm.isInitialized) store.edit { it.setLast(currentTopG(), System.currentTimeMillis()) }
@@ -1235,6 +1331,7 @@ class QuranReaderActivity : BaseActivity() {
     }
 
     override fun onDestroy() {
+        auto?.stop()
         controller?.removeListener(playerListener)
         controllerFuture?.let { MediaController.releaseFuture(it) }   // playback continues in the service
         super.onDestroy()
