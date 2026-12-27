@@ -33,6 +33,8 @@ internal class QuranAutoScroll(private val host: Host, private val th: QTheme) {
         /** True when the glide runs over whole pages: it stops with the target page at the top, else with its row at the bottom. */
         val glidingPages: Boolean
         fun glided()
+        /** The glide is paused: the screen may turn off again, unless the reader keeps it on. */
+        fun rested()
     }
 
     private val ctx: Context get() = host.activity
@@ -136,7 +138,7 @@ internal class QuranAutoScroll(private val host: Host, private val th: QTheme) {
             lastFrame = 0L
             if (stopAt < 0) aim()
             host.activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        }
+        } else host.rested()
         refresh()
         fade()
     }

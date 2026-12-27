@@ -85,7 +85,7 @@ object QuranStats {
         val ar = QuranIndex::toArabicDigits
         val streak = streak(st, today)
         if (k == null || k.finished || k.pos <= k.startG) {
-            return if (st.khatmasDone > 0) L.t("Start a new khatma — you have completed ${st.khatmasDone} by God's grace", "ابدأ ختمة جديدة — أنجزت ${ar(st.khatmasDone)} ختمة بفضل الله") else L.t("Tap an ayah, then “Khatma progress” to start tracking your khatma", "اضغط على آية ثم «تقدم الختمة» لتبدأ تتبع ختمتك")
+            return if (st.khatmasDone > 0) L.t("Start a new khatma — you have completed ${st.khatmasDone} by God's grace", "ابدأ ختمة جديدة — أنجزت ${L.khatmasAr(st.khatmasDone, true)} بفضل الله") else L.t("Tap an ayah, then “Khatma progress” to start tracking your khatma", "اضغط على آية ثم «تقدم الختمة» لتبدأ تتبع ختمتك")
         }
         val p = k.percent()
         val parts = ArrayList<String>()
@@ -97,9 +97,9 @@ object QuranStats {
         }
         if (k.days > 0) {
             val behind = k.remainingToday(today, st.readToday(today))
-            parts += if (behind == 0) L.t("You are on plan today", "أنت على الخطة اليوم") else L.t("$behind ayat left for today's wird", "بقي ${ar(behind)} آية لورد اليوم")
+            parts += if (behind == 0) L.t("You are on plan today", "أنت على الخطة اليوم") else L.t("$behind ayat left for today's wird", "بقي ${L.ayatAr(behind)} لورد اليوم")
         }
-        if (streak >= 2) parts += L.t("$streak days in a row", "${ar(streak)} أيام متتالية")
+        if (streak >= 2) parts += L.t("$streak days in a row", L.rowAr(streak))
         return parts.joinToString(" · ")
     }
 

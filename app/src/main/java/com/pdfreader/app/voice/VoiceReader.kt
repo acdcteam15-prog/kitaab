@@ -47,7 +47,7 @@ class VoiceReader(context: Context, private val listener: Listener, private val 
             main.post {
                 if (status != TextToSpeech.SUCCESS) {
                     failed = true
-                    listener.onUnavailable("The phone's voice engine did not start.", false)
+                    listener.onUnavailable(com.pdfreader.app.ui.base.L.t("The phone's voice engine did not start.", "لم يبدأ محرك الصوت في الهاتف."), false)
                 } else {
                     setUpArabic()
                 }
@@ -66,7 +66,7 @@ class VoiceReader(context: Context, private val listener: Listener, private val 
         val result = engine.setLanguage(Locale.forLanguageTag(language))
         if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
             failed = true
-            listener.onUnavailable(if (language == "ar") "No Arabic voice is installed on this phone." else "No voice for this language is installed on this phone.", true)
+            listener.onUnavailable(if (language == "ar") com.pdfreader.app.ui.base.L.t("No Arabic voice is installed on this phone.", "لا يوجد صوت عربي مثبّت على هذا الهاتف.") else com.pdfreader.app.ui.base.L.t("No voice for this language is installed on this phone.", "لا يوجد صوت لهذه اللغة مثبّت على هذا الهاتف."), true)
             return
         }
         engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
@@ -90,7 +90,7 @@ class VoiceReader(context: Context, private val listener: Listener, private val 
             if (errorsInRow >= 3) {
                 playing = false
                 listener.onPlaying(false)
-                listener.onUnavailable("The voice keeps failing. Check the phone's text-to-speech settings.", false)
+                listener.onUnavailable(com.pdfreader.app.ui.base.L.t("The voice keeps failing. Check the phone's text-to-speech settings.", "يتوقف الصوت مرارًا. راجع إعدادات تحويل النص إلى كلام في الهاتف."), false)
                 return@post
             }
             index++

@@ -49,7 +49,7 @@ class DuaaActivity : BaseActivity() {
         val order = listOf("dua_sunnah", "dua_quran", "ruqya")
         content.addView(AzkarUi.grid(this, order.mapNotNull { AzkarSections.get(it) }.mapIndexed { i, s ->
             val n = AzkarCards.load(this, s.id).size
-            AzkarUi.tile(this, th, s, L.t("${num(n)} cards", "${num(n)} بطاقة"), null, 60L * i) { AzkarReaderActivity.open(this, s.id) }
+            AzkarUi.tile(this, th, s, L.t("${num(n)} cards", L.cardsAr(n)), null, 60L * i) { AzkarReaderActivity.open(this, s.id) }
         }))
     }
 

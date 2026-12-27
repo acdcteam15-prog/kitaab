@@ -36,6 +36,10 @@ interface BookmarkDao {
     @Query("SELECT DISTINCT bookId FROM bookmarks WHERE ownerName = :owner AND bookId NOT LIKE 'azkar-guide-%' AND bookId NOT LIKE 'local-%' AND isSynced = 0")
     suspend fun booksWithUnsynced(owner: String): List<String>
 
+    /** Not in Drive after all (another phone wrote over it): it is sent again. */
+    @Query("UPDATE bookmarks SET isSynced = 0 WHERE uid = :uid")
+    suspend fun markPending(uid: String)
+
     @Query("UPDATE bookmarks SET isSynced = 1 WHERE uid = :uid AND updatedAt = :updatedAt")
     suspend fun markSyncedIfUnchanged(uid: String, updatedAt: Long)
 

@@ -90,6 +90,8 @@ class BackupManager(private val context: Context) {
             .setFields("files(id, name, modifiedTime, size)")
             .setOrderBy("modifiedTime desc")
             .setSpaces("drive").execute().files.orEmpty()
+            // "ali" must not see (and later prune) the backups of "ali_b": the date comes right after the name
+            .filter { it.name.orEmpty().removePrefix(prefix(owner)).firstOrNull()?.isDigit() == true }
             .map { BackupInfo(it.id, it.name, it.modifiedTime?.value ?: 0L, it.getSize() ?: 0L) }
     }
 

@@ -120,7 +120,9 @@ class QuranReaderActivity : BaseActivity() {
     private var cutRect: android.graphics.RectF? = null
     private var statusH = 0
     private val backWhenHidden = object : OnBackPressedCallback(false) {
-        override fun handleOnBackPressed() { setBars(true) }   // first Back brings the bars back, the next one leaves
+        override fun handleOnBackPressed() {      // first Back ends the auto scroll or brings the bars back, the next one leaves
+            if (auto?.active == true) { barsBeforeAuto = true; auto?.stop() } else setBars(true)
+        }
     }
     /** How pages turn: swipe left/right ("h") or scroll up/down ("v"). */
     private var turnStyle: String
@@ -226,6 +228,7 @@ class QuranReaderActivity : BaseActivity() {
             if (!grad) setBackgroundColor(th.bg)
         }
         top.addView(iconRes(this, R.drawable.ic_q_back, L.t("Back", "رجوع"), th.ink) { finish() })
+        titleKey = -1L
         titleView = TextView(this).apply { setTextColor(th.ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); maxLines = 2; setPadding((6 * d).toInt(), 0, (6 * d).toInt(), 0) }
         top.addView(titleView, QuranUi.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         top.addView(iconRes(this, R.drawable.ic_q_autoscroll, L.t("Auto scroll", "التمرير التلقائي"), th.ink) { toggleAutoScroll() })
@@ -339,16 +342,22 @@ class QuranReaderActivity : BaseActivity() {
         connectPlayer()
     }
 
+    private var titleKey = -1L
+
     private fun updateTitle() {
         val g = currentTopG()
         val s = idx.surahOf(g)
         val q = idx.quarterOf(g)
+        val pageNo = if (pageMode) pageIndexNow() + 1 else idx.pageOf(g)
+        // asked on every frame of a scroll: the line is written again only when something in it changed
+        val key = ((s.number * 1000L + pageNo) * 1000L + q) * 100L + idx.juzOf(g)
+        if (key == titleKey) return
+        titleKey = key
         val ar = QuranIndex::toArabicDigits
         val sb = SpannableStringBuilder(L.t("Surah ${s.name}\n", "سورة ${s.name}\n"))
         sb.setSpan(StyleSpan(android.graphics.Typeface.BOLD), 0, sb.length - 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         sb.setSpan(RelativeSizeSpan(1.12f), 0, sb.length - 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         val st = sb.length
-        val pageNo = if (pageMode) pageIndexNow() + 1 else idx.pageOf(g)
         sb.append(L.t("Juz ${idx.juzOf(g)} · Hizb ${(q - 1) / 4 + 1} · page $pageNo", "الجزء ${ar(idx.juzOf(g))} · الحزب ${ar((q - 1) / 4 + 1)} · صفحة ${ar(pageNo)}"))
         sb.setSpan(ForegroundColorSpan(th.inkSoft), st, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         sb.setSpan(RelativeSizeSpan(0.8f), st, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -442,6 +451,8 @@ class QuranReaderActivity : BaseActivity() {
             }
             applyKeepOn()
         }
+
+        override fun rested() = applyKeepOn()
 
         override fun stopPosition(juz: Boolean): Int {
             fun endOf(g: Int): Int {
@@ -1055,7 +1066,7 @@ class QuranReaderActivity : BaseActivity() {
     private fun showRepeatOne(g: Int) {
         val opts = intArrayOf(3, 5, 7, 10, 20, 0)
         com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Repeat ${idx.label(g)}", "تكرار ${idx.label(g)}"))
-            .setItems(opts.map { if (it == 0) L.t("Without stopping", "بلا توقف") else L.t("$it times", "${QuranIndex.toArabicDigits(it)} مرات") }.toTypedArray()) { _, i ->
+            .setItems(opts.map { if (it == 0) L.t("Without stopping", "بلا توقف") else L.t("$it times", L.timesAr(it)) }.toTypedArray()) { _, i ->
                 val n = opts[i]
                 play(if (n == 0) QuranAudio.Plan(g, g, 1, 0, store.state.reciter) else QuranAudio.Plan(g, g, n, 1, store.state.reciter))
             }.show()
@@ -1072,11 +1083,11 @@ class QuranReaderActivity : BaseActivity() {
         val ayahReps = intArrayOf(1, 2, 3, 5, 7, 10, 15, 20)
         val rangeReps = intArrayOf(1, 2, 3, 5, 7, 10, 0)
         val ayahRep = Spinner(this).apply {
-            adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, ayahReps.map { if (it == 1) L.t("Once", "مرة واحدة") else L.t("$it times", "${QuranIndex.toArabicDigits(it)} مرات") })
+            adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, ayahReps.map { if (it == 1) L.t("Once", "مرة واحدة") else L.t("$it times", L.timesAr(it)) })
             setSelection(ayahReps.indexOf(ui.getInt("ayahRep", 1)).coerceAtLeast(0))
         }
         val rangeRep = Spinner(this).apply {
-            adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, rangeReps.map { if (it == 0) L.t("Without stopping", "بلا توقف") else if (it == 1) L.t("Once", "مرة واحدة") else L.t("$it times", "${QuranIndex.toArabicDigits(it)} مرات") })
+            adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, rangeReps.map { if (it == 0) L.t("Without stopping", "بلا توقف") else if (it == 1) L.t("Once", "مرة واحدة") else L.t("$it times", L.timesAr(it)) })
             setSelection(rangeReps.indexOf(ui.getInt("rangeRep", 1)).coerceAtLeast(0))
         }
         val sleepOpts = intArrayOf(0, 15, 30, 45, 60, 90)
@@ -1243,11 +1254,11 @@ class QuranReaderActivity : BaseActivity() {
         val msg = buildString {
             append(L.t("May God accept it from you. Khatmas: ${sum.count}\n", "تقبّل الله منك. عدد الختمات: ${ar(sum.count)}\n"))
             if (r != null) {
-                append(L.t("You finished it in ${r.days} days", "أتممتها في ${ar(r.days)} يوماً"))
+                append(L.t("You finished it in ${r.days} days", "أتممتها في ${L.daysAr(r.days, true)}"))
                 if (r.readSecs >= 60) append(L.t(" · reading time ${QuranStats.duration(r.readSecs)}", " · وقت القراءة ${QuranStats.duration(r.readSecs)}"))
                 append("\n")
                 if (st.khitmas.size > 1 && r.days <= sum.fastestDays) append(L.t("🏆 This is your fastest khatma!\n", "🏆 هذه أسرع ختمة لك!\n"))
-                else if (sum.averageDays > 0 && st.khitmas.size > 1) append(L.t("Your average: ${sum.averageDays} days\n", "متوسطك: ${ar(sum.averageDays)} يوماً\n"))
+                else if (sum.averageDays > 0 && st.khitmas.size > 1) append(L.t("Your average: ${sum.averageDays} days\n", "متوسطك: ${L.daysAr(sum.averageDays)}\n"))
             }
             append(L.t("Start a new khatma?", "هل تبدأ ختمة جديدة؟"))
         }

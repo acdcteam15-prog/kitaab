@@ -41,29 +41,38 @@ class DriveRepository(private val context: Context) {
 
         val pdfFile = getLocalFile(fileId) ?: return null
         return try {
-            val pfd = ParcelFileDescriptor.open(pdfFile, ParcelFileDescriptor.MODE_READ_ONLY)
-            val renderer = PdfRenderer(pfd)
-            val page = renderer.openPage(0)
-
-            // Render at fixed width 300px, maintain aspect ratio
-            val width  = 300
-            val height = (width.toFloat() / page.width * page.height).toInt()
-            val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-            bmp.eraseColor(android.graphics.Color.WHITE)
-            page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-            page.close()
-            renderer.close()
-            pfd.close()
-
-            FileOutputStream(thumbFile).use { out ->
-                bmp.compress(Bitmap.CompressFormat.PNG, 85, out)
+            val bmp = ParcelFileDescriptor.open(pdfFile, ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
+                PdfRenderer(pfd).use { renderer ->
+                    renderer.openPage(0).use { page ->
+                        // Render at fixed width 300px, maintain aspect ratio
+                        val width  = 300
+                        val height = (width.toFloat() / page.width * page.height).toInt().coerceIn(1, 3000)
+                        Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also {
+                            it.eraseColor(android.graphics.Color.WHITE)
+                            page.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        }
+                    }
+                }
             }
+            // written beside it and renamed, so a half-written picture is never taken for the cover
+            val part = File(getThumbDir(), "$fileId.${System.nanoTime()}.part")
+            FileOutputStream(part).use { out -> bmp.compress(Bitmap.CompressFormat.PNG, 85, out) }
             bmp.recycle()
+            if (!part.renameTo(thumbFile)) { part.delete(); return null }
             thumbFile.absolutePath
         } catch (e: Exception) {
             Log.e(TAG, "Thumb generation failed for $fileId: ${e.message}")
             null
         }
+    }
+
+    /** Copies [from] to [to] in one step: the book appears whole or not at all, also when the app is closed in the middle. */
+    private fun placeWhole(from: File, to: File) {
+        val part = File(to.parentFile, "${to.name}.part")
+        try {
+            from.copyTo(part, overwrite = true)
+            if (!part.renameTo(to)) { to.delete(); if (!part.renameTo(to)) throw java.io.IOException("Could not save ${to.name}") }
+        } finally { part.delete() }
     }
 
     // ── Local book list ───────────────────────────────────────────────────────
@@ -166,7 +175,7 @@ class DriveRepository(private val context: Context) {
             }
             FileOutputStream(tempFile).use { out -> request.executeMediaAndDownloadTo(out) }
             onProgress(100)
-            tempFile.copyTo(cacheFile, overwrite = true)
+            placeWhole(tempFile, cacheFile)
             tempFile.delete()
 
             if (ownerName.isNotEmpty()) {
@@ -225,7 +234,7 @@ class DriveRepository(private val context: Context) {
 
             // Local copy + metadata, same layout downloadPdf() writes
             val dir = getBooksDir()
-            localFile.copyTo(File(dir, "${created.id}.pdf"), overwrite = true)
+            placeWhole(localFile, File(dir, "${created.id}.pdf"))
             File(dir, "${created.id}.json").writeText(
                 org.json.JSONObject().apply {
                     put("id",           created.id)

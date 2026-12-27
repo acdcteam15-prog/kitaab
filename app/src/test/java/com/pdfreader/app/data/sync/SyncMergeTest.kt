@@ -129,4 +129,28 @@ class SyncMergeTest {
         assertEquals(BookmarkAction.OVERWRITE, SyncMerge.decideHighlight(5, 10, true))
         assertEquals(BookmarkAction.IGNORE,    SyncMerge.decideHighlight(20, 10, false))
     }
+
+    // ── Two phones writing the file at the same moment ───────────────────────
+
+    /** A and B read the same file; B's write lands last. A's page and pin must find their way back into the file, once. */
+    @Test fun aWriteThatWasOverwrittenIsSentAgain() {
+        val doc = ProgressDoc("Bader")                                         // what is in Drive after B's write: A's is gone
+        doc.putProgress(p(page = 20, ts = 2_000))
+        val a = p(page = 35, ts = 3_000, pin = 4, pinTs = 3_000)                // A counts it as sent
+        val cloud = doc.books["b1"]!!.progress!!
+        val merged = SyncMerge.merge(a, cloud)
+        assertTrue(SyncMerge.sameContent(merged, a))
+        assertFalse("the file is behind, so A sends again", SyncMerge.sameContent(merged, cloud))
+        doc.putProgress(a)
+        val after = ProgressDoc.parse(doc.toJson(), "Bader")!!.books["b1"]!!.progress!!
+        assertTrue("and then it is quiet", SyncMerge.sameContent(SyncMerge.merge(a, after), after))
+    }
+
+    @Test fun lostBookmarksAreSentAgain() {
+        assertTrue(SyncMerge.lost(10, false, null))        // not in the file at all
+        assertTrue(SyncMerge.lost(10, true, 5))            // a delete that did not arrive
+        assertFalse(SyncMerge.lost(10, true, null))        // deleted, and the file never had it
+        assertFalse(SyncMerge.lost(10, false, 10))
+        assertFalse(SyncMerge.lost(5, false, 10))          // the file is newer
+    }
 }

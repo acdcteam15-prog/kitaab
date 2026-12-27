@@ -1,3 +1,19 @@
+# Booky 1.65.0 — full review, bug fixes
+
+- 1.63.0 was built by GitHub (build 5087).
+- **Reading reminder.** It is now `PrayerEvent.READ_GOAL` on the exact alarm. The WorkManager job was cancelled by the app start it caused itself, so it never ran while the app was closed.
+- **Sync.** Two phones writing `progress.json` together lost one phone's update for good. `resendLost` and `applyCloud` mark such rows as not sent and `syncNow` pushes again (`SyncMerge.lost`, tested).
+- **Half files.** `DriveRepository.placeWhole` and the cover write to `.part` and rename; `QuranAudio.isCached` checks the whole ayah. Recitation addresses always use Latin digits.
+- **Notifications.** The daily theme note is 7241 (7240 is the "phone is silent" one; each removed the other).
+- **Clock moved back.** `PrayerScheduler.trustClock`: alarms no longer wait for the old future time.
+- **Library.** A book that failed or was deleted and is downloaded again now refreshes the list (finished work is remembered by work id).
+- **Statistics.** The week uses the phone's date, not UTC, and its first session counts.
+- **Backup.** the plain mushaf settings (`quran_ui`) are included; "ali" no longer sees the backups of "ali_b".
+- **Auto scroll.** Back stops it, a pause lets the screen turn off, the title is not rebuilt on every frame.
+- **Arabic.** `L.pagesAr / ayatAr / daysAr / cardsAr / booksAr / khatmasAr / timesAr / rowAr`; remaining English texts translated.
+- Rawatib open with a minute of grace; turning the phone no longer redraws every widget.
+- Checked: type check against the Android libraries (Drive, media3 and a few others were not available), 33 unit tests. No Android build or phone run here.
+
 # Booky 1.64.0 — Rawatib by prayer time, past days, calendar
 
 - **`SunnahStore.setTicked`** is the one gate (returns false): a group opens at the adhan of its prayer; today and six days back can be changed. Page, Home card and widgets all use it.

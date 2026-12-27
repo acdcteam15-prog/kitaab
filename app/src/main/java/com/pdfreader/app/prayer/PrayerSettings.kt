@@ -165,7 +165,7 @@ internal class PrayerSettings(private val act: BaseActivity, private val th: QTh
         SetHead(L.t("Ramadan", "رمضان")),
         SetRow(R.drawable.ic_q_moon, L.t("Ramadan mode", "وضع رمضان"), when (store.ramadanMode) { Ramadan.ON -> L.t("On", "مفعّل"); Ramadan.OFF -> L.t("Off", "متوقف"); else -> L.t("Automatic (from the Hijri date)", "تلقائي (من التاريخ الهجري)") }) { chooseRamadan() },
         SetRow(R.drawable.ic_s_dawn, L.t("Imsak before Fajr", "الإمساك قبل الفجر"), if (store.imsakMinutes == 0) L.t("None", "بدون") else PrayerUi.ar(L.t("${store.imsakMinutes} minutes", "${store.imsakMinutes} دقائق"))) { chooseImsak() },
-        SetRow(R.drawable.ic_s_fork, L.t("Suhoor reminder", "تذكير السحور"), if (store.suhoorMinutes == 0) L.t("None", "بدون") else PrayerUi.ar(L.t("${store.suhoorMinutes} min before imsak", "قبل الإمساك بـ ${store.suhoorMinutes} دقيقة"))) { chooseSuhoor() },
+        SetRow(R.drawable.ic_s_fork, L.t("Suhoor reminder", "تذكير السحور"), if (store.suhoorMinutes == 0) L.t("None", "بدون") else PrayerUi.ar(L.t("${store.suhoorMinutes} min before imsak", "قبل الإمساك بـ ${L.minutesAr(store.suhoorMinutes)}"))) { chooseSuhoor() },
         SetNote(L.t("In Ramadan the prayer screen shows an iftar and imsak countdown, and Maghrib is called “Iftar” in alerts.", "في رمضان يظهر عدّاد الإفطار والإمساك في شاشة الصلاة، وتُسمّى صلاة المغرب «الإفطار» في التنبيهات."))
     ).filterNotNull()
 
@@ -196,7 +196,7 @@ internal class PrayerSettings(private val act: BaseActivity, private val th: QTh
     private fun changed() { PrayerScheduler.schedule(act); render() }
 
     private fun modeName(m: Int) = when (m) { PrayerMode.ADHAN -> L.t("Adhan", "الأذان"); PrayerMode.BEEP -> L.t("Short tone", "نغمة قصيرة"); else -> L.t("None", "بدون") }
-    private fun mins(n: Int) = PrayerUi.ar(L.t("$n min", "$n دقيقة"))
+    private fun mins(n: Int) = PrayerUi.ar(L.t("$n min", L.minutesAr(n)))
 
     /** "Adhan · reminder 10 min before · silent 15 min after 3 min" */
     private fun prayerSummary(p: Prayer): String {
@@ -454,7 +454,7 @@ internal class PrayerSettings(private val act: BaseActivity, private val th: QTh
     private fun chooseSuhoor() {
         val vals = intArrayOf(0, 15, 30, 45, 60)
         com.pdfreader.app.ui.base.SheetDialog.Builder(act).setTitle(L.t("Suhoor reminder", "تذكير السحور"))
-            .setSingleChoiceItems(vals.map { if (it == 0) L.t("None", "بدون") else PrayerUi.ar(L.t("$it min before imsak", "قبل الإمساك بـ $it دقيقة")) }.toTypedArray(), vals.indexOf(store.suhoorMinutes).coerceAtLeast(0)) { d, i -> d.dismiss(); store.suhoorMinutes = vals[i]; changed() }
+            .setSingleChoiceItems(vals.map { if (it == 0) L.t("None", "بدون") else PrayerUi.ar(L.t("$it min before imsak", "قبل الإمساك بـ ${L.minutesAr(it)}")) }.toTypedArray(), vals.indexOf(store.suhoorMinutes).coerceAtLeast(0)) { d, i -> d.dismiss(); store.suhoorMinutes = vals[i]; changed() }
             .setNegativeButton(L.t("Cancel", "إلغاء"), null).show()
     }
 

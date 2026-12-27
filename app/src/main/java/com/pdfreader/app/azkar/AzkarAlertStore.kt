@@ -71,8 +71,8 @@ internal class AzkarAlertStore(ctx: Context) {
     fun timeText(a: AzkarAlert): String {
         val p = prayer(a); val m = minute(a)
         if (p == null) return L.t("at ", "الساعة ") + PrayerUi.ar("%02d:%02d".format(m / 60, m % 60))
-        val n = PrayerUi.ar(m.toString())
-        return if (m == 0) L.t("at ${p.label}", "عند ${p.label}") else L.t("$m min after ${p.label}", "بعد ${p.label} بـ $n دقيقة")
+        val n = PrayerUi.ar(L.minutesAr(m))
+        return if (m == 0) L.t("at ${p.label}", "عند ${p.label}") else L.t("$m min after ${p.label}", "بعد ${p.label} بـ $n")
     }
 
     fun daysText(a: AzkarAlert): String {

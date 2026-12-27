@@ -89,8 +89,10 @@ class ProgressRepository(private val context: Context) {
                     if (com.pdfreader.app.sync.SyncKey.ensure(context, drive, ownerName))
                         (context.applicationContext as? com.pdfreader.app.KitaabApplication)?.onSyncKeyReady()
                 } catch (e: java.io.IOException) { Log.d(TAG, "sync key: ${e.javaClass.simpleName}") }
-                val pushed  = pushPendingLocked(drive, ownerName)
+                var pushed  = pushPendingLocked(drive, ownerName)
                 val updated = pullLocked(drive, ownerName)
+                // the pull may find that another phone wrote over something of this one: it goes out again at once
+                if (hasPendingNow(ownerName)) pushed += pushPendingLocked(drive, ownerName)
                 if (pushed > 0) FirebaseSyncManager.notifyPush(ownerName)
                 Log.d(TAG, "syncNow($reason) ✓ pushed=$pushed pulled=$updated")
                 if (pushed > 0 || updated > 0)
@@ -628,9 +630,23 @@ class ProgressRepository(private val context: Context) {
             e.progress?.let { if (applyCloud(it.copy(bookId = bookId, ownerName = ownerName))) updated++ }
             applyBookmarks(e.bookmarks.map { it.copy(bookId = bookId, ownerName = ownerName) })
             applyHighlights(e.highlights.map { it.copy(bookId = bookId, ownerName = ownerName) })
+            resendLost(bookId, ownerName, e)
         }
         if (file.fileId != null) store.rememberMtime(store.docMtimeKey(ownerName), file.mtime)
         return updated
+    }
+
+    /**
+     * Two phones that write progress.json in the same moment: the last one wins, and what the other had just sent is gone from the
+     * file although it counts as sent here. Whatever the file lacks, or has in an older version, is marked to be sent again.
+     */
+    private suspend fun resendLost(bookId: String, ownerName: String, e: com.pdfreader.app.data.sync.BookEntry) {
+        val marks = e.bookmarks.associate { it.uid to it.updatedAt }
+        for (b in bookmarkDao.getAllIncludingDeleted(bookId, ownerName))
+            if (b.isSynced && SyncMerge.lost(b.updatedAt, b.isDeleted, marks[b.uid])) bookmarkDao.markPending(b.uid)
+        val lights = e.highlights.associate { it.uid to it.updatedAt }
+        for (h in highlightDao.allIncludingDeleted(bookId, ownerName))
+            if (h.isSynced && SyncMerge.lost(h.updatedAt, h.isDeleted, lights[h.uid])) highlightDao.markPending(h.uid)
     }
 
     /** The cloud copy of one book (null when the book is not in progress.json). */
@@ -676,7 +692,11 @@ class ProgressRepository(private val context: Context) {
             return@withTransaction true
         }
         val merged = merge(local, cloud)
-        if (sameContent(merged, local)) return@withTransaction false
+        if (sameContent(merged, local)) {
+            // nothing new for this phone; but when the file is behind, this row was written over by another phone and goes out again
+            if (local.isSynced && !sameContent(merged, cloud)) progressDao.saveProgress(local.copy(isSynced = false))
+            return@withTransaction false
+        }
         // If the merge equals the cloud copy, cloud fully supersedes local → synced.
         // Otherwise local still has something newer → keep pending so it gets pushed.
         progressDao.saveProgress(merged.copy(

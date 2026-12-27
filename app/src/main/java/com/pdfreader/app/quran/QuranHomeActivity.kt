@@ -245,7 +245,7 @@ class QuranHomeActivity : BaseActivity() {
     /** The line above the bars: the whole week, or the day that was tapped. */
     private fun showDay() {
         val week = QuranStats.week(store.state, QuranStore.today())
-        fun line(minutes: Int, ayat: Int) = QuranStats.duration(minutes * 60L) + if (ayat > 0) L.t(" · $ayat ayat of the khatma", " · $ayat آية من الختمة") else ""
+        fun line(minutes: Int, ayat: Int) = QuranStats.duration(minutes * 60L) + if (ayat > 0) L.t(" · $ayat ayat of the khatma", " · ${L.ayatAr(ayat)} من الختمة") else ""
         val i = bars.picked
         weekTv.text = when {
             week.all { it.minutes == 0 && it.ayat == 0 } -> L.t("The days fill as you read or listen in the app", "تمتلئ الأيام كلما قرأت أو استمعت في التطبيق")
@@ -302,7 +302,7 @@ class QuranHomeActivity : BaseActivity() {
         tabs.forEach { it.setTextColor(th.inkSoft); it.background = null }
         val accent = QuranUi.color(this, R.attr.kAccent)
         val hlc = (accent and 0x00FFFFFF) or 0x66000000
-        val head = QRow(L.t("“$q”: ${hits.size}${if (hits.size >= 500) "+" else ""} ayat", "«$q»: ${ar(hits.size)}${if (hits.size >= 500) "+" else ""} آية"), null) {}
+        val head = QRow(L.t("“$q”: ${hits.size}${if (hits.size >= 500) "+" else ""} ayat", "«$q»: ${if (hits.size >= 500) "${hits.size}+ آية" else L.ayatAr(hits.size)}"), null) {}
         adapter.rows = places + head + hits.map { g ->
             val t = android.text.SpannableStringBuilder(QuranFonts.fix(this, ayat[g]))
             for (r in ArabicText.highlight(ayat[g], QuranData.searchLine(this, g), q, wholeWord))
@@ -314,7 +314,7 @@ class QuranHomeActivity : BaseActivity() {
     private fun surahRow(s: QuranIndex.Surah): QRow {
         val here = idx.surahOf(store.state.lastG).number == s.number
         return QRow(L.t("Surah ${s.name}", "سورة ${s.name}"),
-            L.t("${s.ayahCount} ayat · page ${idx.pageOf(s.start)}", "${s.ayahCount} آية · صفحة ${idx.pageOf(s.start)}") + if (here) L.t(" · you are here", " · أنت هنا") else "",
+            L.t("${s.ayahCount} ayat · page ${idx.pageOf(s.start)}", "${L.ayatAr(s.ayahCount)} · صفحة ${idx.pageOf(s.start)}") + if (here) L.t(" · you are here", " · أنت هنا") else "",
             badge = L.t("${s.number}", "${s.number}"), meccan = s.meccan, here = here) { QuranReaderActivity.open(this, s.start) }
     }
 
@@ -331,7 +331,7 @@ class QuranHomeActivity : BaseActivity() {
         bars.set(QuranStats.week(st, today)); showDay()
         val streak = QuranStats.streak(st, today)
         streakRow.visibility = if (streak >= 2) View.VISIBLE else View.GONE
-        streakTv.text = L.t("$streak days in a row", if (streak == 2) "يومان متتاليان" else if (streak <= 10) "$streak أيام متتالية" else "$streak يومًا متتاليًا")
+        streakTv.text = L.t("$streak days in a row", L.rowAr(streak))
         ring.visibility = if (k == null || k.finished) View.GONE else View.VISIBLE
         if (k != null && !k.finished) ring.set(k.percent())
         if (k == null || k.finished) {
@@ -342,8 +342,8 @@ class QuranHomeActivity : BaseActivity() {
             val goal = k.wirdToday(today, st.readToday(today))
             wirdBar.visibility = if (goal > 0) View.VISIBLE else View.GONE
             if (goal > 0) wirdBar.progress = ((goal - left) * 100 / goal).coerceIn(0, 100)
-            kLabel.text = L.t("Khatma · ${k.pagesLeft()} pages left", "الختمة · بقي ${k.pagesLeft()} صفحة")
-            kMain.text = if (k.days <= 0) L.t("Today: ${st.readToday(today)} ayat", "اليوم: ${ar(st.readToday(today))} آية") else if (left == 0) L.t("Today's wird is done ✓", "أتممت ورد اليوم ✓") else L.t("Today's wird: $left ayat left", "ورد اليوم: بقي ${ar(left)} آية")
+            kLabel.text = L.t("Khatma · ${k.pagesLeft()} pages left", "الختمة · بقي ${L.pagesAr(k.pagesLeft())}")
+            kMain.text = if (k.days <= 0) L.t("Today: ${st.readToday(today)} ayat", "اليوم: ${L.ayatAr(st.readToday(today))}") else if (left == 0) L.t("Today's wird is done ✓", "أتممت ورد اليوم ✓") else L.t("Today's wird: $left ayat left", "ورد اليوم: بقي ${L.ayatAr(left)}")
             kSub.text = st.progressG().takeIf { it >= 0 }?.let { L.t("Mark: ${idx.label(it)}", "العلامة: ${idx.label(it)}") } ?: L.t("Set the progress mark", "ضع علامة التقدم")
             QuranStats.forecast(st, today)?.let { kSub.append("\n$it") }
         }
@@ -384,19 +384,19 @@ class QuranHomeActivity : BaseActivity() {
         rows += QRow("💬 ${QuranStats.motivation(st, today)}", null) {}
         val sum = QuranStats.summary(st)
         if (sum.count > 0 && st.khitmas.isNotEmpty()) {
-            rows += QRow(L.t("📊 ${sum.count} khatmas · average ${sum.averageDays} days", "📊 ${ar(sum.count)} ختمة · المتوسط ${ar(sum.averageDays)} يوماً"),
-                L.t("Fastest ${sum.fastestDays} days · longest ${sum.longestDays} days", "الأسرع ${ar(sum.fastestDays)} يوماً · الأطول ${ar(sum.longestDays)} يوماً")) {}
-            rows += QRow(L.t("📈 ${sum.ayatPerDay} ayat a day (about ${Math.round(sum.pagesPerDay).toInt()} pages)", "📈 ${ar(sum.ayatPerDay)} آية يومياً (${ar(Math.round(sum.pagesPerDay).toInt())} صفحات تقريباً)"),
-                if (sum.minutesPerDay > 0) L.t("⏱ ${sum.minutesPerDay} min a day · average ${QuranStats.duration(sum.averageReadSecs)} per khatma", "⏱ ${ar(sum.minutesPerDay)} دقيقة يومياً · متوسط ${QuranStats.duration(sum.averageReadSecs)} للختمة") else null) {}
+            rows += QRow(L.t("📊 ${sum.count} khatmas · average ${sum.averageDays} days", "📊 ${L.khatmasAr(sum.count)} · المتوسط ${L.daysAr(sum.averageDays)}"),
+                L.t("Fastest ${sum.fastestDays} days · longest ${sum.longestDays} days", "الأسرع ${L.daysAr(sum.fastestDays)} · الأطول ${L.daysAr(sum.longestDays)}")) {}
+            rows += QRow(L.t("📈 ${sum.ayatPerDay} ayat a day (about ${Math.round(sum.pagesPerDay).toInt()} pages)", "📈 ${L.ayatAr(sum.ayatPerDay)} يوميًا (${L.pagesAr(Math.round(sum.pagesPerDay).toInt())} تقريبًا)"),
+                if (sum.minutesPerDay > 0) L.t("⏱ ${sum.minutesPerDay} min a day · average ${QuranStats.duration(sum.averageReadSecs)} per khatma", "⏱ ${L.minutesAr(sum.minutesPerDay)} يوميًا · متوسط ${QuranStats.duration(sum.averageReadSecs)} للختمة") else null) {}
         }
         val streak = QuranStats.streak(st, today)
-        if (streak >= 1) rows += QRow(L.t("🔥 $streak days in a row of reading", "🔥 ${ar(streak)} أيام متتالية من القراءة"), null) {}
+        if (streak >= 1) rows += QRow(L.t("🔥 $streak days in a row of reading", if (streak == 1) "🔥 يوم واحد من القراءة" else "🔥 ${L.rowAr(streak)} من القراءة"), null) {}
         val list = st.khitmas.sortedByDescending { it.endDay }
         list.forEachIndexed { i, r ->
             val from = java.time.LocalDate.ofEpochDay(r.startDay); val to = java.time.LocalDate.ofEpochDay(r.endDay)
-            rows += QRow(L.t("✅ Khatma ${list.size - i} · ${r.days} days", "✅ ختمة ${ar(list.size - i)} · ${ar(r.days)} يوماً"),
+            rows += QRow(L.t("✅ Khatma ${list.size - i} · ${r.days} days", "✅ ختمة ${ar(list.size - i)} · ${L.daysAr(r.days)}"),
                 "$from ← $to" + (if (r.readSecs >= 60) " · ⏱ ${QuranStats.duration(r.readSecs)}" else "") +
-                    (if (r.plannedDays > 0) L.t(" · target ${r.plannedDays} days", " · الهدف ${ar(r.plannedDays)} يوماً") else ""),
+                    (if (r.plannedDays > 0) L.t(" · target ${r.plannedDays} days", " · الهدف ${L.daysAr(r.plannedDays)}") else ""),
                 L.t("${r.ayat / r.days.coerceAtLeast(1)} ayat/day", "${ar(r.ayat / r.days.coerceAtLeast(1))} آية/يوم")) {}
         }
         if (list.isEmpty()) rows += QRow(L.t("No completed khatmas yet", "لا توجد ختمات مكتملة بعد"), L.t("When the progress mark reaches the last ayah, the khatma is recorded here", "عند وصول علامة التقدم إلى آخر آية تُسجَّل الختمة هنا")) {}

@@ -132,7 +132,7 @@ internal object ShareCards {
         val hours = p.totalReadingTimeMs / 3_600_000f
         val time = if (hours >= 1f) L.t("%.1f hours".format(java.util.Locale.ENGLISH, hours), "%.1f ساعة".format(java.util.Locale.ENGLISH, hours))
             else L.t("${(hours * 60).toInt()} min", "${(hours * 60).toInt()} د")
-        val pages = if (p.isFinished) L.t("${p.totalPages} pages", "${p.totalPages} صفحة")
+        val pages = if (p.isFinished) L.t("${p.totalPages} pages", L.pagesAr(p.totalPages))
             else L.t("Page ${p.currentPage + 1} of ${p.totalPages}", "صفحة ${p.currentPage + 1} من ${p.totalPages}")
         val line = layout("$pages  ·  $time", paint(ctx, th.inkSoft, 40f, false), wide, 1)
         val pct = layout(L.t("$percent%", "$percent٪"), paint(ctx, th.ink, 64f, true), wide, 1)

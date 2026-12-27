@@ -86,7 +86,7 @@ object BackupUi {
                                     (if (r.quran) L.t("Quran: updated\n", "القرآن: تم التحديث\n") else "") +
                                     (if (r.worship > 0) L.t("Azkar, Rawatib and prayer: updated\n", "الأذكار والرواتب والصلاة: تم التحديث\n") else "") +
                                     L.t("\n(Items already up to date were left as they are.)", "\n(العناصر المحدّثة أصلًا تُركت كما هي.)"))
-                                .setPositiveButton("OK", null).show()
+                                .setPositiveButton(L.t("OK", "حسنًا"), null).show()
                         },
                         onFailure = { Toast.makeText(activity, L.t("Restore failed: ${it.message}", "فشلت الاستعادة: ${it.message}"), Toast.LENGTH_LONG).show() }
                     )

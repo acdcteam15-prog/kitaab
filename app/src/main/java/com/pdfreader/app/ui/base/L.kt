@@ -49,6 +49,25 @@ object L {
         else -> "$n دقيقة"
     }
 
+    /** Arabic counting: one, two, 3 to 10 with the plural, 11 to 99 with [many], a round hundred with the singular. [of]: after من، في، بعد. */
+    private fun count(n: Int, single: String, one: String, two: String, few: String, many: String, of: Boolean): String = when {
+        n == 1 -> one
+        n == 2 -> if (of) two.dropLast(2) + "ين" else two
+        n % 100 in 3..10 -> "$n $few"
+        n % 100 in 11..99 -> "$n $many"
+        else -> "$n $single"
+    }
+
+    fun pagesAr(n: Int, of: Boolean = false) = count(n, "صفحة", "صفحة واحدة", "صفحتان", "صفحات", "صفحة", of)
+    fun ayatAr(n: Int, of: Boolean = false) = count(n, "آية", "آية واحدة", "آيتان", "آيات", "آية", of)
+    fun daysAr(n: Int, of: Boolean = false) = count(n, "يوم", "يوم واحد", "يومان", "أيام", "يومًا", of)
+    fun cardsAr(n: Int, of: Boolean = false) = count(n, "بطاقة", "بطاقة واحدة", "بطاقتان", "بطاقات", "بطاقة", of)
+    fun booksAr(n: Int, of: Boolean = false) = count(n, "كتاب", "كتاب واحد", "كتابان", "كتب", "كتابًا", of)
+    fun khatmasAr(n: Int, of: Boolean = false) = count(n, "ختمة", "ختمة واحدة", "ختمتان", "ختمات", "ختمة", of)
+    fun timesAr(n: Int, of: Boolean = false) = count(n, "مرة", "مرة واحدة", "مرتان", "مرات", "مرة", of)
+    /** "3 أيام متتالية", "12 يومًا متتاليًا". */
+    fun rowAr(n: Int): String = when { n == 2 -> "يومان متتاليان"; n % 100 in 3..10 -> "$n أيام متتالية"; else -> "$n يومًا متتاليًا" }
+
     // the digits inside a format specifier (%02d, %.1f, %1$s) must stay as they are, or String.format breaks
     private val PART = Regex("%[-+ #,(0-9.$]*[a-zA-Z%]|[0-9]+")
 

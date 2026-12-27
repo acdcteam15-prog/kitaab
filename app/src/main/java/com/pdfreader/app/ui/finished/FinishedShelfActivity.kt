@@ -160,7 +160,7 @@ class FinishedShelfActivity : com.pdfreader.app.ui.base.BaseActivity() {
             val longest = books.maxByOrNull { it.totalPages }
             buildString {
                 append(L.t("📅 Busiest month: $monthName (${perMonth[busiest]})", "📅 أنشط شهر: $monthName (${perMonth[busiest]})"))
-                if (longest != null) append(L.t("\n📚 Longest: ${prettyTitle(longest.bookName)} — ${longest.totalPages} pages", "\n📚 الأطول: ${prettyTitle(longest.bookName)} — ${longest.totalPages} صفحة"))
+                if (longest != null) append(L.t("\n📚 Longest: ${prettyTitle(longest.bookName)} — ${longest.totalPages} pages", "\n📚 الأطول: ${prettyTitle(longest.bookName)} — ${L.pagesAr(longest.totalPages)}"))
             }
         }
     }
@@ -207,7 +207,7 @@ class FinishedShelfActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
         com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(prettyTitle(p.bookName.ifEmpty { "Book" }))
-            .setMessage(L.t("Finished ${sdf.format(Date(p.finishedAt))}  •  ${p.totalPages} pages  •  ${"%.1f".format(hours)} h", "انتهى ${sdf.format(Date(p.finishedAt))}  •  ${p.totalPages} صفحة  •  ${"%.1f".format(hours)} س"))
+            .setMessage(L.t("Finished ${sdf.format(Date(p.finishedAt))}  •  ${p.totalPages} pages  •  ${"%.1f".format(hours)} h", "انتهى ${sdf.format(Date(p.finishedAt))}  •  ${L.pagesAr(p.totalPages)}  •  ${"%.1f".format(hours)} س"))
             .setItems(actions.map { it.first }.toTypedArray()) { _, which -> actions[which].second() }
             .show()
     }

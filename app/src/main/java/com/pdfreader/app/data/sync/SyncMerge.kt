@@ -59,6 +59,10 @@ object SyncMerge {
         return Apply.Update(merged, synced = sameContent(merged, cloud))
     }
 
+    /** A sent bookmark or highlight that the file does not have ([remoteUpdatedAt] null) or has in an older version. A lost delete of something the file never had needs nothing. */
+    fun lost(updatedAt: Long, deleted: Boolean, remoteUpdatedAt: Long?): Boolean =
+        if (remoteUpdatedAt == null) !deleted else updatedAt > remoteUpdatedAt
+
     /** Legacy bookmarks (no uid) get the same deterministic id on both devices. */
     fun legacyUid(bookId: String, page: Int, createdAt: Long) = "legacy_${bookId}_${page}_${createdAt}"
 

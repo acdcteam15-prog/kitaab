@@ -32,16 +32,16 @@ internal object QuranKhatma {
         val msg = buildString {
             append(L.t("Progress: ${k.percent()}% — ", "التقدم: ${ar(k.percent())}٪ — "))
             append(if (g >= 0) L.t("You reached ${idx.label(g)}", "وصلت إلى ${idx.label(g)}") else L.t("No progress mark yet", "لم تضع علامة التقدم بعد"))
-            if (g >= 0) append(L.t("\nPage ${idx.pageOf(g)} of 604 · ${k.pagesLeft()} pages left", "\nالصفحة ${ar(idx.pageOf(g))} من ٦٠٤ · بقي ${ar(k.pagesLeft())} صفحة"))
+            if (g >= 0) append(L.t("\nPage ${idx.pageOf(g)} of 604 · ${k.pagesLeft()} pages left", "\nالصفحة ${ar(idx.pageOf(g))} من ٦٠٤ · بقي ${L.pagesAr(k.pagesLeft())}"))
             append(L.t("\nDay ${dayNo.toInt()}", "\nاليوم ${ar(dayNo.toInt())}"))
             if (k.days > 0) {
                 append(L.t(" of ${k.days}\n", " من ${ar(k.days)}\n"))
                 val left = k.remainingToday(today, st.readToday(today))
                 if (left == 0) append(L.t("✅ Today's wird is done\n", "✅ أتممت ورد اليوم\n"))
-                else append(L.t("Today's wird: $left ayat left\n", "ورد اليوم: بقي ${ar(left)} آية\n"))
-                append(L.t("To finish on time: ${k.neededPerDay(today)} ayat a day\n", "لتختم في موعدك: ${ar(k.neededPerDay(today))} آية يومياً\n"))
+                else append(L.t("Today's wird: $left ayat left\n", "ورد اليوم: بقي ${L.ayatAr(left)}\n"))
+                append(L.t("To finish on time: ${k.neededPerDay(today)} ayat a day\n", "لتختم في موعدك: ${L.ayatAr(k.neededPerDay(today))} يوميًا\n"))
             } else append(L.t(" · no set duration\n", " · بلا مدة محددة\n"))
-            append(L.t("Read today: ${st.readToday(today)} ayat", "قرأت اليوم: ${ar(st.readToday(today))} آية"))
+            append(L.t("Read today: ${st.readToday(today)} ayat", "قرأت اليوم: ${L.ayatAr(st.readToday(today))}"))
             if (k.readSecs >= 60) append(L.t(" · time on this khatma: ${QuranStats.duration(k.readSecs)}", " · وقت هذه الختمة: ${QuranStats.duration(k.readSecs)}"))
             QuranStats.forecast(st, today)?.let { append("\n$it") }
             append("\n${QuranStats.motivation(st, today)}")
@@ -83,7 +83,7 @@ internal object QuranKhatma {
             when (d) {
                 30 -> L.t("30 days (one juz a day)", "٣٠ يوماً (جزء كل يوم)")
                 60 -> L.t("60 days (half a juz a day)", "٦٠ يوماً (نصف جزء كل يوم)")
-                else -> L.t("$d days", "${QuranIndex.toArabicDigits(d)} أيام")
+                else -> L.t("$d days", L.daysAr(d))
             }
         } + L.t("Another duration…", "مدة أخرى…")
         com.pdfreader.app.ui.base.SheetDialog.Builder(a).setTitle(L.t("Khatma target", "هدف الختمة"))

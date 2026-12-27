@@ -58,7 +58,7 @@ class ReadingWidget : BookyWidget() {
             v.setProgressBar(R.id.wProgress, 100, book?.percent ?: 0, false)
             WidgetText.set(ctx, v, R.id.wPage, if (book == null) "" else L.t("Page ${book.currentPage + 1} / ${book.totalPages}  •  ${book.percent}%", "صفحة ${book.currentPage + 1} من ${book.totalPages}  •  ${book.percent}%"), room)
             val pages = prefs.pagesToday; val goal = prefs.dailyPageGoal; val streak = prefs.streakNow
-            WidgetText.set(ctx, v, R.id.wToday, (if (pages >= goal) L.t("✓ Goal done ($pages pages)", "✓ تحقق الهدف ($pages صفحة)") else L.t("Today: $pages / $goal pages", "اليوم: $pages من $goal صفحة")) +
+            WidgetText.set(ctx, v, R.id.wToday, (if (pages >= goal) L.t("✓ Goal done ($pages pages)", "✓ تحقق الهدف (${L.pagesAr(pages)})") else L.t("Today: $pages / $goal pages", "اليوم: $pages من ${L.pagesAr(goal, true)}")) +
                 (if (streak >= 2) "   🔥 $streak" else ""), room)
             v.show(R.id.wLabel, showLabel); v.show(R.id.wPage, showPage); v.show(R.id.wProgress, book != null); v.show(R.id.wToday, showToday)
             v.setInt(R.id.wColumn, "setLayoutDirection", if (L.isAr()) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR)

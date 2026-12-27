@@ -37,7 +37,7 @@ object Reciters {
     fun byId(id: String?) = all.firstOrNull { it.id == id } ?: all.first()
 
     fun url(r: Reciter, surah: Int, ayah: Int) =
-        "https://everyayah.com/data/${r.folder}/%03d%03d.mp3".format(surah, ayah)
+        "https://everyayah.com/data/${r.folder}/%03d%03d.mp3".format(java.util.Locale.ROOT, surah, ayah)
 }
 
 /**
@@ -69,7 +69,10 @@ object QuranAudio {
     fun cachedBytes(ctx: Context): Long = runCatching { cache(ctx).cacheSpace }.getOrDefault(0L)
 
     fun isCached(ctx: Context, url: String): Boolean = runCatching {
-        cache(ctx).isCached(url, 0, 1)
+        val c = cache(ctx)
+        // the whole ayah, not only its beginning: one that was cut off is downloaded to its end
+        val length = androidx.media3.datasource.cache.ContentMetadata.getContentLength(c.getContentMetadata(url))
+        if (length > 0) c.isCached(url, 0, length) else c.isCached(url, 0, 1)
     }.getOrDefault(false)
 
     /** Downloads every ayah of [surah] (blocking; call off the main thread). Reports (done, total). */

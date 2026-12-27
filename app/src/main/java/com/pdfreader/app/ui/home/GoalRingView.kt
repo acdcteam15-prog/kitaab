@@ -37,7 +37,7 @@ class GoalRingView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
     fun set(pagesToday: Int, dailyGoal: Int, animate: Boolean = true) {
         pages = pagesToday; goal = dailyGoal.coerceAtLeast(1)
         val target = (pages.toFloat() / goal).coerceIn(0f, 1f)
-        contentDescription = L.t("$pages of $goal pages today", "$pages من $goal صفحة اليوم")
+        contentDescription = L.t("$pages of $goal pages today", "$pages من ${L.pagesAr(goal, true)} اليوم")
         if (!animate) { shown = target; invalidate(); return }
         ValueAnimator.ofFloat(shown, target).apply {
             duration = 700; interpolator = DecelerateInterpolator()

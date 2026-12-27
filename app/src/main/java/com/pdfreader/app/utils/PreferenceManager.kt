@@ -249,7 +249,7 @@ class PreferenceManager(context: Context) {
 
     /** Call after every session with the current all-time totals for this user. */
     fun recordWeeklyActivity(totalPagesAllTime: Int, totalMsAllTime: Long) {
-        val todayEpochDay = System.currentTimeMillis() / 86_400_000L
+        val todayEpochDay = java.time.LocalDate.now().toEpochDay()
         val thisWeek      = (todayEpochDay / 7).toInt()
 
         val raw  = prefs.getString("weekly_snapshot_${currentUser}", null)
@@ -257,11 +257,14 @@ class PreferenceManager(context: Context) {
         val storedWeek = json?.optInt("weekNumber", -1) ?: -1
 
         if (json == null || storedWeek != thisWeek) {
-            // New week — baseline = current totals, this week's delta starts at 0
+            // New week — it starts from the last totals of the week before, so the first session counts too
+            val before = json?.takeIf { storedWeek == thisWeek - 1 }
+            val pagesBefore = before?.optInt("totalPagesCurrent", totalPagesAllTime)?.coerceAtMost(totalPagesAllTime) ?: totalPagesAllTime
+            val msBefore = before?.optLong("totalMsCurrent", totalMsAllTime)?.coerceAtMost(totalMsAllTime) ?: totalMsAllTime
             val newJson = JSONObject().apply {
                 put("weekNumber",         thisWeek)
-                put("totalPagesBaseline", totalPagesAllTime)
-                put("totalMsBaseline",    totalMsAllTime)
+                put("totalPagesBaseline", pagesBefore)
+                put("totalMsBaseline",    msBefore)
                 put("totalPagesCurrent",  totalPagesAllTime)  // stored for offline use
                 put("totalMsCurrent",     totalMsAllTime)     // stored for offline use
                 put("daysActive",         todayEpochDay.toString())
@@ -294,7 +297,7 @@ class PreferenceManager(context: Context) {
      * If they are from different weeks, the current week wins.
      */
     fun mergeWeeklySnapshot(driveJson: String) {
-        val todayEpochDay = System.currentTimeMillis() / 86_400_000L
+        val todayEpochDay = java.time.LocalDate.now().toEpochDay()
         val thisWeek      = (todayEpochDay / 7).toInt()
         val driveObj = runCatching { org.json.JSONObject(driveJson) }.getOrNull() ?: return
         if (driveObj.optInt("weekNumber", -1) != thisWeek) return  // ignore stale Drive data
@@ -323,13 +326,15 @@ class PreferenceManager(context: Context) {
             put("weekNumber",         thisWeek)
             put("totalPagesBaseline", minOf(localBase, driveBase))
             put("totalMsBaseline",    minOf(localMsBase, driveMsBase))
+            put("totalPagesCurrent",  maxOf(localObj.optInt("totalPagesCurrent", 0), driveObj.optInt("totalPagesCurrent", 0)))
+            put("totalMsCurrent",     maxOf(localObj.optLong("totalMsCurrent", 0L), driveObj.optLong("totalMsCurrent", 0L)))
             put("daysActive",         localDays.joinToString(","))
         }
         prefs.edit().putString("weekly_snapshot_${currentUser}", merged.toString()).apply()
     }
 
     fun getWeeklySummary(totalPagesAllTime: Int, totalMsAllTime: Long): WeekSummary {
-        val todayEpochDay = System.currentTimeMillis() / 86_400_000L
+        val todayEpochDay = java.time.LocalDate.now().toEpochDay()
         val thisWeek      = (todayEpochDay / 7).toInt()
 
         val raw  = prefs.getString("weekly_snapshot_${currentUser}", null)

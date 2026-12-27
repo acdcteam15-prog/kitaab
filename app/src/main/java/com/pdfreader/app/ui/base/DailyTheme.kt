@@ -21,7 +21,7 @@ import java.time.LocalDate
  */
 object DailyTheme {
     private const val NOTE_CHANNEL = "daily_theme"
-    private const val NOTE_ID = 7240
+    private const val NOTE_ID = 7241
 
     class Today(val key: String, val occasion: ThemeRotation.Occasion?)
 

@@ -236,7 +236,7 @@ class StreakWidget : BookyWidget() {
             v.show(R.id.wsLabel, box.h >= 128)
             v.show(R.id.wsToday, box.h >= 96); v.show(R.id.wsBar, box.h >= 84)
             v.setProgressBar(R.id.wsBar, 100, (today * 100 / goal).coerceIn(0, 100), false)
-            WidgetText.set(ctx, v, R.id.wsToday, if (today >= goal) L.t("✓ Today's goal done", "✓ أنجزت هدف اليوم") else L.t("Today $today of $goal pages", "اليوم $today من $goal صفحة"), box.w - 24)
+            WidgetText.set(ctx, v, R.id.wsToday, if (today >= goal) L.t("✓ Today's goal done", "✓ أنجزت هدف اليوم") else L.t("Today $today of $goal pages", "اليوم $today من ${L.pagesAr(goal, true)}"), box.w - 24)
             v.setOnClickPendingIntent(R.id.wsRoot, WidgetKit.open(ctx, 11, Intent(ctx, HomeActivity::class.java)))
             return WidgetTheme.finish(ctx, box, v, WidgetTheme.look(ctx), primary = intArrayOf(R.id.wsToday),
                 secondary = intArrayOf(R.id.wsLabel), accent = intArrayOf(R.id.wsStreak), progress = intArrayOf(R.id.wsBar))

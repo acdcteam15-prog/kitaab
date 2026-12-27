@@ -50,7 +50,7 @@ class QuranMarkWidget : BookyWidget() {
             val pct = st.khatma?.percent() ?: 0
             val left = st.khatma?.pagesLeft() ?: 0
             WidgetText.set(ctx, v, R.id.wqLabel, if (mark == null) L.t("Continue reading", "متابعة القراءة")
-                else if (box.w < 260) "$pct%" else L.t("$pct% · $left pages left", "$pct% · بقي $left صفحة"), box.w / 2 - 16)
+                else if (box.w < 260) "$pct%" else L.t("$pct% · $left pages left", "$pct% · بقي ${L.pagesAr(left)}"), box.w / 2 - 16)
             WidgetText.set(ctx, v, R.id.wqTitle, "${idx.surahOf(g).name} · ${L.t("p.", "ص")} ${idx.pageOf(g)}", box.w / 2)
             val ayah = QuranData.ayat(ctx).getOrNull(g) ?: ""
             v.setContentDescription(R.id.wqPic, "$ayah ${idx.label(g)}")

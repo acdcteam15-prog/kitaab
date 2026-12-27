@@ -22,7 +22,7 @@ import java.time.LocalDate
 
 /** One moment the alarm machinery must act on. */
 class PrayerEvent(val kind: Int, val prayer: Prayer, val at: Long, val tag: String = "") {
-    companion object { const val TIME = 0; const val PRE = 1; const val SILENT_START = 2; const val SILENT_END = 3; const val SUHOOR = 4; const val IMSAK = 5; const val AZKAR_AM = 6; const val AZKAR_PM = 7; const val AZKAR_SLEEP = 8; const val SUNNAH_DAY = 9; const val SUNNAH_CH = 10; const val RAWATIB = 11; const val AZKAR_ALERT = 12; const val IQAMA = 13; const val KAHF = 14; const val DUHA_START = 15; const val DUHA_SOON = 16; const val DUHA_END = 17; const val NEW_DAY = 18; const val THEME_NOTE = 19 }
+    companion object { const val TIME = 0; const val PRE = 1; const val SILENT_START = 2; const val SILENT_END = 3; const val SUHOOR = 4; const val IMSAK = 5; const val AZKAR_AM = 6; const val AZKAR_PM = 7; const val AZKAR_SLEEP = 8; const val SUNNAH_DAY = 9; const val SUNNAH_CH = 10; const val RAWATIB = 11; const val AZKAR_ALERT = 12; const val IQAMA = 13; const val KAHF = 14; const val DUHA_START = 15; const val DUHA_SOON = 16; const val DUHA_END = 17; const val NEW_DAY = 18; const val THEME_NOTE = 19; const val READ_GOAL = 20 }
 }
 
 /**
@@ -45,6 +45,13 @@ object PrayerScheduler {
         val out = ArrayList<PrayerEvent>()
         val maySilence = Silence.allowed(ctx, st)
         val first = LocalDate.now(s.zone).minusDays(1)
+        // the daily reading reminder, at the phone's own clock time
+        val reading = com.pdfreader.app.utils.PreferenceManager(ctx)
+        if (reading.goalReminderEnabled) {
+            val here = java.time.ZoneId.systemDefault()
+            for (k in -1..2) out += PrayerEvent(PrayerEvent.READ_GOAL, Prayer.FAJR,
+                LocalDate.now(here).plusDays(k.toLong()).atTime(java.time.LocalTime.ofSecondOfDay(reading.goalReminderMinutes.coerceIn(0, 1439) * 60L)).atZone(here).toInstant().toEpochMilli())
+        }
         for (k in 0..3) {
             val date = first.plusDays(k.toLong())
             val day = PrayerCalc.day(date, s)
@@ -100,12 +107,19 @@ object PrayerScheduler {
         PendingIntent.getBroadcast(ctx, 7100, Intent(ctx, PrayerReceiver::class.java).setAction(ACTION_FIRE),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
+    /** The clock was moved back: what was "handled" in a future that did not come must not keep the alarms quiet until then. */
+    fun trustClock(st: PrayerStore) {
+        val now = System.currentTimeMillis()
+        if (st.lastHandled > now + 2 * MINUTE) st.lastHandled = now
+    }
+
     /** Arm the alarm for the next event after what was already handled. Safe to call any time, as often as needed. */
     fun schedule(ctx: Context) {
         val app = ctx.applicationContext
         ensureChannels(app)
         Silence.reconcile(app)   // never left silent outside a prayer
         val st = PrayerStore(app)
+        trustClock(st)
         val next = events(app, maxOf(st.lastHandled + 1, System.currentTimeMillis() - 2 * MINUTE)).firstOrNull() ?: return
         val am = app.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val pi = pending(app)
@@ -262,6 +276,7 @@ object PrayerScheduler {
                 L.t("${st.duhaBefore} minutes left", "بقي ${PrayerUi.ar(com.pdfreader.app.ui.base.L.minutesAr(st.duhaBefore))}"), 7230, icon = R.drawable.ic_stat_clock, tone = st.preTone)
             PrayerEvent.DUHA_END -> NotificationManagerCompat.from(ctx).cancel(7230)
             PrayerEvent.NEW_DAY -> {}      // the redraw comes with the next schedule()
+            PrayerEvent.READ_GOAL -> com.pdfreader.app.worker.GoalReminderWorker.remind(ctx)
             PrayerEvent.THEME_NOTE -> com.pdfreader.app.ui.base.DailyTheme.notifyToday(ctx)
             PrayerEvent.SILENT_START -> Silence.begin(ctx)
             PrayerEvent.SILENT_END -> Silence.reconcile(ctx)
@@ -347,6 +362,7 @@ class PrayerReceiver : BroadcastReceiver() {
         try {
             if (intent.action == PrayerScheduler.ACTION_FIRE) {
                 val st = PrayerStore(app)
+                PrayerScheduler.trustClock(st)
                 val now = System.currentTimeMillis()
                 // everything that is due now (a minute of grace for an alarm that came a little early), once
                 val due = PrayerScheduler.events(app, st.lastHandled + 1).filter { it.at <= now + 60_000L }

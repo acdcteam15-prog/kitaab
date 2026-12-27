@@ -96,7 +96,7 @@ class UpdateRepository(context: Context) {
         } catch (e: UpdateException) {
             CheckResult.Failed(e.message ?: L.t("Update check failed", "فشل التحقق من التحديث"))
         } catch (e: Exception) {
-            CheckResult.Failed("Could not reach GitHub (${e.javaClass.simpleName}). Check your internet connection.")
+            CheckResult.Failed(L.t("Could not reach GitHub (${e.javaClass.simpleName}). Check your internet connection.", "تعذّر الوصول إلى GitHub (${e.javaClass.simpleName}). تحقق من اتصال الإنترنت."))
         }
     }
 
@@ -192,11 +192,11 @@ class UpdateRepository(context: Context) {
         }
         val pi = archive ?: throw UpdateException(L.t("The downloaded file is not a valid app package.", "الملف الذي تم تنزيله ليس حزمة تطبيق صالحة."))
         if (pi.packageName != appContext.packageName) {
-            throw UpdateException("The downloaded file belongs to a different app (${pi.packageName}).")
+            throw UpdateException(L.t("The downloaded file belongs to a different app (${pi.packageName}).", "الملف المنزَّل يخص تطبيقًا آخر (${pi.packageName})."))
         }
         val code = PackageInfoCompat.getLongVersionCode(pi)
         if (expected > 0 && code != expected) {
-            throw UpdateException("The downloaded file has build $code but the release says $expected.")
+            throw UpdateException(L.t("The downloaded file has build $code but the release says $expected.", "الملف المنزَّل إصداره $code بينما المنشور $expected."))
         }
     }
 

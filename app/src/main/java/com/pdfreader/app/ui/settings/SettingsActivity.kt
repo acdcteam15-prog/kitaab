@@ -551,8 +551,8 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 choose(L.t("Look of the place marker", "شكل علامة الموضع"), markers.map { it.second }, markers.indexOfFirst { it.first == prefs.pinStyle }) { prefs.pinStyle = markers[it].first }
             },
             SetHead(L.t("Goal", "الهدف")),
-            SetRow(R.drawable.ic_s_flag, L.t("Daily goal", "الهدف اليومي"), L.t("${prefs.dailyPageGoal} pages a day · ${prefs.pagesToday} today", "${prefs.dailyPageGoal} صفحة يوميًا · ${prefs.pagesToday} اليوم")) {
-                choose(L.t("Daily goal", "الهدف اليومي"), goals.map { L.t("$it pages a day", "$it صفحة يوميًا") }, goals.indexOf(prefs.dailyPageGoal)) {
+            SetRow(R.drawable.ic_s_flag, L.t("Daily goal", "الهدف اليومي"), L.t("${prefs.dailyPageGoal} pages a day · ${prefs.pagesToday} today", "${L.pagesAr(prefs.dailyPageGoal)} يوميًا · ${prefs.pagesToday} اليوم")) {
+                choose(L.t("Daily goal", "الهدف اليومي"), goals.map { L.t("$it pages a day", "${L.pagesAr(it)} يوميًا") }, goals.indexOf(prefs.dailyPageGoal)) {
                     prefs.dailyPageGoal = goals[it]; com.pdfreader.app.widget.ReadingWidget.refresh(this)
                 }
             },
@@ -642,7 +642,7 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val st = QuranStore.get(this).state
         val k = st.khatma
         return if (k == null || k.finished) L.t("No khatma being tracked", "لا توجد ختمة قيد التتبع")
-            else if (k.days > 0) L.t("In ${k.days} days", if (k.days in 3..10) "في ${k.days} أيام" else "في ${k.days} يومًا") else L.t("No set duration", "بلا مدة محددة")
+            else if (k.days > 0) L.t("In ${k.days} days", "في ${L.daysAr(k.days, true)}") else L.t("No set duration", "بلا مدة محددة")
     }
 
     private fun chooseTafsirTabs() {

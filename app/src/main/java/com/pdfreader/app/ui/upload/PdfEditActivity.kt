@@ -160,7 +160,7 @@ class PdfEditActivity : com.pdfreader.app.ui.base.BaseActivity() {
     private fun updateInfo() {
         val removed = total - pages.size
         binding.tvInfo.text =
-            if (removed > 0) L.t("${pages.size} of $total pages  ·  $removed removed", "${pages.size} من $total صفحة  ·  حُذف $removed") else L.t("$total pages", "$total صفحة")
+            if (removed > 0) L.t("${pages.size} of $total pages  ·  $removed removed", "${pages.size} من ${L.pagesAr(total, true)}  ·  حُذف $removed") else L.t("$total pages", L.pagesAr(total))
     }
 
     private fun deleteAt(pos: Int) {

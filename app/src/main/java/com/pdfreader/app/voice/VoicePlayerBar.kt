@@ -46,11 +46,11 @@ class VoicePlayerBar(
         addView(sentence, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
 
         val row = LinearLayout(context).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER }
-        row.addView(button("⏮").apply { setOnClickListener { onPrevious() }; contentDescription = "Previous sentence" })
-        row.addView(play.apply { setOnClickListener { onToggle() }; contentDescription = "Play or pause" })
-        row.addView(button("⏭").apply { setOnClickListener { onNext() }; contentDescription = "Next sentence" })
-        row.addView(speed.apply { setOnClickListener { onSpeed() }; contentDescription = "Speed" })
-        row.addView(button("✕").apply { setOnClickListener { onClose() }; contentDescription = "Stop reading aloud" })
+        row.addView(button("⏮").apply { setOnClickListener { onPrevious() }; contentDescription = com.pdfreader.app.ui.base.L.t("Previous sentence", "الجملة السابقة") })
+        row.addView(play.apply { setOnClickListener { onToggle() }; contentDescription = com.pdfreader.app.ui.base.L.t("Play or pause", "تشغيل أو إيقاف مؤقت") })
+        row.addView(button("⏭").apply { setOnClickListener { onNext() }; contentDescription = com.pdfreader.app.ui.base.L.t("Next sentence", "الجملة التالية") })
+        row.addView(speed.apply { setOnClickListener { onSpeed() }; contentDescription = com.pdfreader.app.ui.base.L.t("Speed", "السرعة") })
+        row.addView(button("✕").apply { setOnClickListener { onClose() }; contentDescription = com.pdfreader.app.ui.base.L.t("Stop reading aloud", "إيقاف القراءة") })
         addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
     }
 

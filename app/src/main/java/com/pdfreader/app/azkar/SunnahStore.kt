@@ -56,9 +56,9 @@ internal class SunnahStore(ctx: Context) {
 
     /** Today and the six days before it: the days of the week dots, so a forgotten tick can still be added. */
     fun editable(day: LocalDate): Boolean = LocalDate.now().let { !day.isAfter(it) && !day.isBefore(it.minusDays(BACK_DAYS)) }
-    /** When the prayer of [u] comes on [day]; its group can be ticked from then on. */
+    /** When the prayer of [u] comes on [day]; its group can be ticked from then on (a minute early counts: the alarm may be). */
     fun opensAt(day: LocalDate, u: RawatibUnit): Long = PrayerCalc.day(day, prayers.setup()).millis(u.prayer)
-    fun open(day: LocalDate, u: RawatibUnit, now: Long = System.currentTimeMillis()): Boolean = editable(day) && now >= opensAt(day, u)
+    fun open(day: LocalDate, u: RawatibUnit, now: Long = System.currentTimeMillis()): Boolean = editable(day) && now + 60_000L >= opensAt(day, u)
     /** The prayer time of [u] on [day] as text. */
     fun clock(day: LocalDate, u: RawatibUnit): String = com.pdfreader.app.prayer.PrayerUi.ar(PrayerCalc.day(day, prayers.setup()).clock(u.prayer))
     fun rakaat(day: LocalDate): Int = units(day).filter { ticked(day, it.id) }.sumOf { it.rakaat }
@@ -241,11 +241,11 @@ internal class SunnahStore(ctx: Context) {
             val pr = t.prayer
             if (pr == null) return L.t("at ", "الساعة ") + com.pdfreader.app.prayer.PrayerUi.ar("%02d:%02d".format(t.minute / 60, t.minute % 60))
             val m = kotlin.math.abs(t.minute)
-            val n = com.pdfreader.app.prayer.PrayerUi.ar(m.toString())
+            val n = com.pdfreader.app.prayer.PrayerUi.ar(L.minutesAr(m))
             return when {
-                t.minute < 0 -> L.t("$m min before ${pr.label}", "قبل ${pr.label} بـ $n دقيقة")
+                t.minute < 0 -> L.t("$m min before ${pr.label}", "قبل ${pr.label} بـ $n")
                 t.minute == 0 -> L.t("at ${pr.label}", "عند ${pr.label}")
-                else -> L.t("$m min after ${pr.label}", "بعد ${pr.label} بـ $n دقيقة")
+                else -> L.t("$m min after ${pr.label}", "بعد ${pr.label} بـ $n")
             }
         }
     }

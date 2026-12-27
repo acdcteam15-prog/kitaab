@@ -173,7 +173,7 @@ internal object QuranSearchUi {
                 maxLines = 1; ellipsize = TextUtils.TruncateAt.END; textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             })
             addView(TextView(ctx).apply {
-                text = L.t("${hits.size}${if (more) "+" else ""} ayat", "${ar(hits.size)}${if (more) "+" else ""} آية"); setTextColor(th.inkSoft); setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                text = L.t("${hits.size}${if (more) "+" else ""} ayat", if (more) "${hits.size}+ آية" else L.ayatAr(hits.size)); setTextColor(th.inkSoft); setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
                 textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             })
         }

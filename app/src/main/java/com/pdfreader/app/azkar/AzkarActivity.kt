@@ -113,7 +113,7 @@ class AzkarActivity : BaseActivity() {
         line.addView(ring, LinearLayout.LayoutParams(PrayerUi.dp(this, 64), PrayerUi.dp(this, 64)))
         val txt = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(PrayerUi.dp(context, 14), 0, 0, 0) }
         txt.addView(PrayerUi.text(this, L.t("Today's azkar", "أذكار اليوم"), 16f, th.ink, true))
-        txt.addView(PrayerUi.text(this, L.t("Completed ${num(done)} of ${num(total)} cards", "أكملت ${num(done)} من ${num(total)} بطاقة"), 12.5f, th.inkSoft).apply { setPadding(0, PrayerUi.dp(context, 2), 0, 0) })
+        txt.addView(PrayerUi.text(this, L.t("Completed ${num(done)} of ${num(total)} cards", "أكملت ${num(done)} من ${L.cardsAr(total, true)}"), 12.5f, th.inkSoft).apply { setPadding(0, PrayerUi.dp(context, 2), 0, 0) })
         line.addView(txt, LinearLayout.LayoutParams(0, -2, 1f))
         top.addView(line)
         ring.post { ring.sweep() }
@@ -137,7 +137,7 @@ class AzkarActivity : BaseActivity() {
         val sn = SunnahStore(this)
         val sunnahCard = PrayerUi.card(this, th, 16, 22f).apply { isClickable = true; isFocusable = true }
         sunnahCard.addView(PrayerUi.text(this, L.t("Sunnahs of the day and night", "سنن اليوم والليلة"), 16f, th.ink, true))
-        sunnahCard.addView(PrayerUi.text(this, L.t("${num(AzkarSections.ALL.count { it.sunnah })} chapters of the book \"1000 Sunnah a day and night\", the Rawatib tracker and reminders", "${num(AzkarSections.ALL.count { it.sunnah })} باباً من كتاب «١٠٠٠ سنة في اليوم والليلة»، مع متابعة السنن الرواتب والتذكيرات"), 12.5f, th.inkSoft).apply { setPadding(0, PrayerUi.dp(context, 4), 0, 0) })
+        sunnahCard.addView(PrayerUi.text(this, L.t("${num(AzkarSections.ALL.count { it.sunnah })} chapters of the book \"1000 Sunnah a day and night\", the Rawatib tracker and reminders", "${num(AzkarSections.ALL.count { it.sunnah })} بابًا من كتاب «١٠٠٠ سنة في اليوم والليلة»، مع متابعة السنن الرواتب والتذكيرات"), 12.5f, th.inkSoft).apply { setPadding(0, PrayerUi.dp(context, 4), 0, 0) })
         sunnahCard.addView(PrayerUi.text(this, L.t("Rawatib today: ${num(sn.rakaat(java.time.LocalDate.now()))} of ${sn.goal(java.time.LocalDate.now())} rak'ahs", "الرواتب اليوم: ${num(sn.rakaat(java.time.LocalDate.now()))} من ${num(sn.goal(java.time.LocalDate.now()))} ركعة"), 12.5f, th.accent, true).apply { setPadding(0, PrayerUi.dp(context, 8), 0, 0) })
         sunnahCard.setOnClickListener { SunnahActivity.open(this) }
         content.addView(sunnahCard)
@@ -146,7 +146,7 @@ class AzkarActivity : BaseActivity() {
         content.addView(PrayerUi.section(this, th, L.t("Supplications", "الأدعية")))
         content.addView(AzkarUi.grid(this, AzkarSections.ALL.filter { !it.daily && !it.sunnah && !it.isGuide && !it.duaa }.mapIndexed { i, s ->
             val n = AzkarCards.load(this, s.id).size
-            AzkarUi.tile(this, th, s, L.t("${num(n)} cards", "${num(n)} بطاقة"), null, 60L * i) { AzkarReaderActivity.open(this, s.id) }
+            AzkarUi.tile(this, th, s, L.t("${num(n)} cards", L.cardsAr(n)), null, 60L * i) { AzkarReaderActivity.open(this, s.id) }
         }))
 
         // ── Guides
@@ -165,7 +165,7 @@ class AzkarActivity : BaseActivity() {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
         val streak = store.streak()
         fun num(n: Int) = if (L.isAr()) QuranIndex.toArabicDigits(n) else n.toString()
-        box.addView(PrayerUi.text(this, if (streak > 0) L.t("${num(streak)} days in a row", "${num(streak)} أيام متتالية") else L.t("Finish the morning or evening azkar to start a streak", "أكمل أذكار الصباح أو المساء لتبدأ سلسلة أيام"), 12.5f, if (streak > 0) th.accent else th.inkSoft, streak > 0))
+        box.addView(PrayerUi.text(this, if (streak > 0) L.t("${num(streak)} days in a row", if (streak == 1) "يوم واحد" else L.rowAr(streak)) else L.t("Finish the morning or evening azkar to start a streak", "أكمل أذكار الصباح أو المساء لتبدأ سلسلة أيام"), 12.5f, if (streak > 0) th.accent else th.inkSoft, streak > 0))
         val dots = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, 8 * d, 0, 0) }
         val loc = if (L.isAr()) java.util.Locale("ar") else java.util.Locale.getDefault()
         val today = java.time.LocalDate.now()

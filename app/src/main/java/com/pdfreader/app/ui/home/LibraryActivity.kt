@@ -411,10 +411,10 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
                                     if (name.isEmpty()) name = title
                                 }
                                 WorkInfo.State.SUCCEEDED ->
-                                    if (finishedUploads.add(id) && uploadsPrimed)
+                                    if (finishedUploads.add(info.id.toString()) && uploadsPrimed)
                                         done += info.outputData.getString(UploadWorker.K_NAME) ?: title
                                 WorkInfo.State.FAILED ->
-                                    if (finishedUploads.add(id) && uploadsPrimed) Toast.makeText(
+                                    if (finishedUploads.add(info.id.toString()) && uploadsPrimed) Toast.makeText(
                                         this@LibraryActivity,
                                         info.outputData.getString(UploadWorker.K_ERROR).let { err -> L.t("Upload failed: ${err ?: "unknown error"}", "فشل الرفع: ${err ?: "خطأ غير معروف"}") },
                                         Toast.LENGTH_LONG).show()
@@ -515,7 +515,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
         }
         bookAdapter.submitList(list)
         updateHeaderSubtitle()
-        binding.tvBookCount.text = L.t("${list.size} book${if (list.size == 1) "" else "s"}", "${list.size} كتاب")
+        binding.tvBookCount.text = L.t("${list.size} book${if (list.size == 1) "" else "s"}", L.booksAr(list.size))
         updateReadingRow(allBooks.filter { it.second?.isFinished != true })
         stopSkeleton()
         if (list.isEmpty() && allBooks.isNotEmpty() && currentSearch.isEmpty()) {
@@ -583,7 +583,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun showGoalDialog() {
         val goals = intArrayOf(5, 10, 20, 30, 50, 100)
-        val labels = goals.map { L.t("$it pages a day", "$it صفحة يوميًا") }.toTypedArray()
+        val labels = goals.map { L.t("$it pages a day", "${L.pagesAr(it)} يوميًا") }.toTypedArray()
         val current = goals.indexOf(prefs.dailyPageGoal).coerceAtLeast(-1)
         val remindLabel = if (prefs.goalReminderEnabled)
             L.n(L.t("🔔 Reminder at %02d:%02d (tap to change)", "🔔 التذكير عند %02d:%02d (اضغط للتغيير)").format(prefs.goalReminderMinutes / 60, prefs.goalReminderMinutes % 60))
@@ -602,7 +602,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
     }
 
     private fun showReminderDialog() {
-        val opts = arrayOf("Off", L.t("Pick a time…", "اختر وقتًا…"))
+        val opts = arrayOf(L.t("Off", "متوقف"), L.t("Pick a time…", "اختر وقتًا…"))
         com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Daily reading reminder", "تذكير القراءة اليومي"))
             .setItems(opts) { _, i ->
                 if (i == 0) {
@@ -638,7 +638,7 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
         if (reading > 0) parts += L.t("$reading in progress", "$reading قيد القراءة")
         if (finishedCount > 0) parts += L.t("$finishedCount finished", "$finishedCount منتهية")
         val streak = prefs.streakNow
-        if (streak >= 2) parts += L.t("🔥 $streak-day streak", "🔥 $streak يومًا متتاليًا")
+        if (streak >= 2) parts += L.t("🔥 $streak-day streak", "🔥 ${L.rowAr(streak)}")
         binding.tvHeaderSubtitle.text = if (parts.isEmpty()) L.t("What are we reading today?", "ماذا نقرأ اليوم؟") else parts.joinToString("  •  ")
     }
 
@@ -744,8 +744,8 @@ class LibraryActivity : com.pdfreader.app.ui.base.BaseActivity() {
                             when (info.state) {
                                 WorkInfo.State.RUNNING  -> map[id] = info.progress.getInt(DownloadWorker.K_PROGRESS, 0)
                                 WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED -> map[id] = -1
-                                WorkInfo.State.SUCCEEDED -> if (finishedDownloads.add(id)) newlyDone = true
-                                WorkInfo.State.FAILED -> if (finishedDownloads.add(id)) Toast.makeText(
+                                WorkInfo.State.SUCCEEDED -> if (finishedDownloads.add(info.id.toString())) newlyDone = true
+                                WorkInfo.State.FAILED -> if (finishedDownloads.add(info.id.toString())) Toast.makeText(
                                     this@LibraryActivity, L.t("A download failed — tap ⬇ to retry", "فشل تنزيل — اضغط ⬇ لإعادة المحاولة"), Toast.LENGTH_LONG).show()
                                 else -> {}
                             }

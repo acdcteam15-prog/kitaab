@@ -204,7 +204,7 @@ class ShelfListAdapter(
         val books = shelfMap[name] ?: emptyList()
 
         holder.tvName.text  = name
-        holder.tvCount.text = L.t("${books.size} book${if (books.size != 1) "s" else ""}", "${books.size} كتاب")
+        holder.tvCount.text = L.t("${books.size} book${if (books.size != 1) "s" else ""}", L.booksAr(books.size))
         holder.tvPreview.text = books.take(3).joinToString(" • ") { it.first.name }
             .ifEmpty { L.t("No books yet", "لا كتب بعد") }
 

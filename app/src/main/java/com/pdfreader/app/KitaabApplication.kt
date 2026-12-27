@@ -30,9 +30,8 @@ class KitaabApplication : Application() {
         startFirebaseListener()
         requestSync("startup")
         uploadLocalBooks()
-        com.pdfreader.app.worker.GoalReminderWorker.schedule(this)
-        // prayer alarms: re-armed at every app start (also after a restart or update, see PrayerReceiver)
-        runCatching { com.pdfreader.app.prayer.PrayerScheduler.schedule(this) }
+        // prayer alarms and the reading reminder: re-armed at every app start (also after a restart or update, see PrayerReceiver)
+        runCatching { com.pdfreader.app.worker.GoalReminderWorker.schedule(this) }
         runCatching { com.pdfreader.app.prayer.PrayerRearmWorker.schedule(this) }
         maybeAutoBackup()
         com.pdfreader.app.update.UpdateWorker.schedule(this)
@@ -40,9 +39,14 @@ class KitaabApplication : Application() {
         com.pdfreader.app.ui.base.AppIcon.watch(this)      // the launcher icon follows the theme
     }
 
-    /** The phone switched between light and dark: the widgets follow the app's theme, so redraw them. */
+    private var lookOf = 0
+
+    /** Light or dark, the language or the text size changed: the widgets are redrawn. Turning the phone changes nothing in them. */
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
+        val look = java.util.Objects.hash(newConfig.uiMode, newConfig.locales, newConfig.fontScale, newConfig.densityDpi)
+        if (look == lookOf) return
+        lookOf = look
         runCatching { com.pdfreader.app.widget.WidgetTheme.refreshAll(this) }
     }
 

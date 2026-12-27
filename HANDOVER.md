@@ -42,7 +42,7 @@ their own Google account and Drive, or none. Arabic-first (RTL), English as the 
 | `tafsir` | nine sources (`TafsirSources`; Muyassar built in, others from a one-time 214 MB database), per-source tabs switch |
 | `voice` | read-aloud from OCR text synced through Drive |
 | `data` | Room `AppDatabase` v6 (ReadingProgress, Bookmark, BookCategory, SyncEvent, Highlight), repositories, Drive sync (`DriveStore`, `ProgressDoc`, `SyncMerge`), `backup/BackupManager` |
-| `sync`, `worker` | Firebase realtime notification + WorkManager jobs (sync, download, upload, goal reminder) |
+| `sync`, `worker` | Firebase realtime notification + WorkManager jobs (sync, download, upload) |
 | `widget` | home-screen widgets (`BookyWidgets.kt`: next prayer, prayer list, streak, ayah, shelf, azkar progress; `ReadingWidget`) |
 | `ui/setup` | `BookSetupActivity` (steps for a new person), `AddFromLink` |
 | `share` | `ShareBook`, `ShareCards`, `ShareFiles`, `InviteActivity` |
@@ -146,6 +146,8 @@ Expect compile errors on the first build; ask Bader for `build-error.txt` and fi
 1.55.0 (Rawatib of a day = `SunnahStore.units(day)`/`goal(day)`, never the number 12: Friday has 8, nothing before Jumu'ah, two after; `SunnahStore.due` = the group to pray now; iqama follow-up off by default, screens ask `PrayerCountdown.waiting`, not `iqamaNow`; Home: `DayPathView`, `RingChip`, sections Now / Your day / Continue; `WorshipBackup` lists the preference files to back up, add new ones there; scheduler kind NEW_DAY=18 redraws the widgets at midnight).
 
 1.57.0 was built by GitHub on 25 December 2026, so everything up to it compiles.
+
+1.65.0 (full review. The reading reminder is an event of `PrayerScheduler`, never a periodic WorkManager job scheduled at app start. Numbers in Arabic text go through `L.pagesAr`, `L.daysAr` and the like, never "$n صفحة". Files that others read are written to `.part` and renamed. Notification 7241 is taken). Not yet built or run.
 
 1.64.0 (Rawatib ticks only through `SunnahStore.setTicked`, which refuses before the adhan and older than 6 days back; `SunnahCalendar.kt`). Not yet built or run.
 1.63.0 (Quran auto scroll: `quran/QuranAutoScroll.kt`, hooked through its `Host` in the reader; section `night` in `assets/azkar/night.json`; notifications also get `.setLargeIcon(Themes.badge(ctx))`; Arabic minutes go through `L.minutesAr`). Not yet built or run.

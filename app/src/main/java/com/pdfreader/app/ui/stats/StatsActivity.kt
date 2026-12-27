@@ -110,10 +110,10 @@ class StatsActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
         root.addView(row(
             tile(R.drawable.ic_q_flame, "${prefs.streakNow}", L.t("Day streak", "أيام متتالية"), L.t("Best ${maxOf(prefs.bestStreak, prefs.readingStreakDays)}", "الأفضل ${maxOf(prefs.bestStreak, prefs.readingStreakDays)}")),
-            tile(R.drawable.ic_q_stats, "${week.pagesThisWeek}", L.t("Pages this week", "صفحات هذا الأسبوع"), L.t("${duration(week.minutesThisWeek)} · ${week.daysActive} days", "${duration(week.minutesThisWeek)} · ${week.daysActive} أيام"))
+            tile(R.drawable.ic_q_stats, "${week.pagesThisWeek}", L.t("Pages this week", "صفحات هذا الأسبوع"), L.t("${duration(week.minutesThisWeek)} · ${week.daysActive} days", "${duration(week.minutesThisWeek)} · ${L.daysAr(week.daysActive)}"))
         ))
         root.addView(row(
-            tile(R.drawable.ic_q_clock, duration(TimeUnit.MILLISECONDS.toMinutes(totalMs)), L.t("Total time", "الوقت الكلي"), L.t("$totalPages pages read", "$totalPages صفحة مقروءة")),
+            tile(R.drawable.ic_q_clock, duration(TimeUnit.MILLISECONDS.toMinutes(totalMs)), L.t("Total time", "الوقت الكلي"), L.t("$totalPages pages read", "المقروء: ${L.pagesAr(totalPages)}")),
             tile(R.drawable.ic_q_book, "$finished / ${list.size}", L.t("Books finished", "كتب منتهية"), null)
         ))
 
@@ -214,7 +214,7 @@ class StatsActivity : com.pdfreader.app.ui.base.BaseActivity() {
     }
 
     private fun duration(minutes: Long): String =
-        if (minutes >= 60) "${minutes / 60} h ${"%02d".format(minutes % 60)} min" else L.t("$minutes min", "$minutes د")
+        if (minutes >= 60) L.t("${minutes / 60} h ${minutes % 60} min", "${minutes / 60} س ${minutes % 60} د") else L.t("$minutes min", "$minutes د")
 
     /** Seven bars, today highlighted, with the minutes above each bar and the weekday below. */
     private class WeekBars(ctx: android.content.Context, private val days: List<Pair<String, Long>>, private val th: QTheme) : View(ctx) {

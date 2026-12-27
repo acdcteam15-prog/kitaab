@@ -1,7 +1,15 @@
-• لا تُسجَّل السنة الراتبة قبل دخول وقت صلاتها
-• سجّل ما فاتك: المس أي يوم من آخر ٧ أيام، أو سجّل اليوم كاملًا
-• تقويم شهري للرواتب مع أطول سلسلة أيام
+• تذكير القراءة اليومي يصل الآن حتى والتطبيق مغلق
+• مزامنة أوثق بين هاتفين يُستخدمان في الوقت نفسه
+• الكتب والتلاوات التي انقطع تنزيلها لا تُحسب مكتملة
+• إحصاءات الأسبوع تُحسب بتوقيت هاتفك
+• النسخة الاحتياطية تشمل إعدادات المصحف والتمرير التلقائي
+• زر الرجوع يوقف التمرير التلقائي، والشاشة تنطفئ عند إيقافه مؤقتًا
+• تصحيح صيغ الأعداد وترجمة ما بقي بالإنجليزية
 
-• A Rawatib sunnah can no longer be ticked before its prayer time
-• Fill in what you missed: tap any of the last 7 days, or fill a whole day
-• A monthly calendar of the Rawatib with your best run of days
+• The daily reading reminder now arrives when the app is closed
+• Safer sync when two phones are used at the same time
+• Books and recitations that stopped halfway no longer count as downloaded
+• Weekly statistics follow your phone's clock
+• Backups include your mushaf and auto scroll settings
+• Back stops auto scroll, and the screen can turn off while it is paused
+• Correct Arabic number wording, and the last English messages translated

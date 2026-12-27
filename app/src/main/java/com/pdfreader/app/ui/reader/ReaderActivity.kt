@@ -1070,12 +1070,14 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         }, Toast.LENGTH_SHORT).show()
     }
 
+    private fun cleanName(level: Int) = when (level) { 0 -> L.t("off", "متوقف"); 1 -> L.t("light", "خفيف"); else -> L.t("strong", "قوي") }
+
     private fun cycleClean() {
         val pr = profile ?: return
         pr.cleanLevel = (pr.cleanLevel + 1) % 3
         saveProfile()
         applyReadingTheme()
-        Toast.makeText(this, L.t("🧼 Clean scan: ", "🧼 تنظيف المسح: ") + listOf("off", "light", "strong")[pr.cleanLevel],
+        Toast.makeText(this, L.t("🧼 Clean scan: ", "🧼 تنظيف المسح: ") + cleanName(pr.cleanLevel),
             Toast.LENGTH_SHORT).show()
     }
 
@@ -1337,7 +1339,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         binding.tvPageInfo.text = when (extras.readerInfoMode) {
             1 -> {
                 val t = if (eta != null) L.t("~${fmtMin(eta)} left", "متبقٍ ~${fmtMin(eta)}") else L.t("time left: reading a bit more to estimate…", "الوقت المتبقي: اقرأ قليلًا لنقدّره…")
-                L.t("$left ${if (left == 1) "page" else "pages"} left  •  $t", "متبقٍ $left صفحة  •  $t")
+                L.t("$left ${if (left == 1) "page" else "pages"} left  •  $t", "متبقٍ ${L.pagesAr(left)}  •  $t")
             }
             2 -> {
                 val goal = extras.dailyMinuteGoal
@@ -1391,7 +1393,7 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
 
     private fun showTimeGoalDialog() {
         val opts = intArrayOf(0, 10, 15, 20, 30, 45, 60, 90)
-        val labels = opts.map { if (it == 0) L.t("No time goal", "بلا هدف زمني") else L.t("$it minutes a day", "$it دقيقة يوميًا") }.toTypedArray()
+        val labels = opts.map { if (it == 0) L.t("No time goal", "بلا هدف زمني") else L.t("$it minutes a day", "${L.minutesAr(it)} يوميًا") }.toTypedArray()
         val cur = opts.indexOf(extras.dailyMinuteGoal).coerceAtLeast(0)
         com.pdfreader.app.ui.base.SheetDialog.Builder(this)
             .setTitle(L.t("🎯 Daily goal · ${todayMs() / 60_000} min today", "🎯 هدف اليوم · ${todayMs() / 60_000} د اليوم"))
@@ -1731,8 +1733,8 @@ class ReaderActivity : com.pdfreader.app.ui.base.BaseActivity() {
         // Scans & footnotes
         val level = profile?.cleanLevel ?: 0
         tile("📎", L.t("Footnote\nfold", "طيّ\nالحواشي"), foldActive(), sheet.layoutToggles2) { toggleFold() }
-        tile("🧼", L.t("Clean scan\n", "تنظيف\nالمسح\n") + listOf("off", "light", "strong")[level], level > 0, sheet.layoutToggles2) { cycleClean() }
-        tile("📐", "Deskew", isBookMode && profile?.deskew == true, sheet.layoutToggles2) { toggleDeskew() }
+        tile("🧼", L.t("Clean scan\n", "تنظيف\nالمسح\n") + cleanName(level), level > 0, sheet.layoutToggles2) { cycleClean() }
+        tile("📐", L.t("Deskew", "تعديل\nالميل"), isBookMode && profile?.deskew == true, sheet.layoutToggles2) { toggleDeskew() }
         tile("🌓", L.t("Dark\npages", "صفحات\nداكنة"), prefs.invertPages, sheet.layoutToggles2) { toggleInvertPages() }
 
         // Marker style (segmented)

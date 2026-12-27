@@ -111,7 +111,7 @@ class HeatmapActivity : com.pdfreader.app.ui.base.BaseActivity() {
                         val date = Date(epochDay * 86_400_000L)
                         android.widget.Toast.makeText(
                             this@HeatmapActivity,
-                            L.t("${sdf.format(date)}: $activity book(s) read", "${sdf.format(date)}: قُرئ $activity كتاب"),
+                            L.t("${sdf.format(date)}: $activity book(s) read", "${sdf.format(date)}: قُرئ ${L.booksAr(activity)}"),
                             android.widget.Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -124,7 +124,7 @@ class HeatmapActivity : com.pdfreader.app.ui.base.BaseActivity() {
         val totalReadDays  = readDays.size
         val currentStreak  = prefs.readingStreakDays
         binding.tvHeatmapSummary.text =
-            L.t("📚 $totalReadDays days read in the last 6 months  •  🔥 $currentStreak day streak", "📚 $totalReadDays يومًا قراءة في آخر ٦ أشهر  •  🔥 $currentStreak يومًا متتاليًا")
+            L.t("📚 $totalReadDays days read in the last 6 months  •  🔥 $currentStreak day streak", "📚 ${L.daysAr(totalReadDays)} من القراءة في آخر ٦ أشهر  •  🔥 التتابع: ${L.daysAr(currentStreak)}")
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
