@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The eight-pointed star of the mushaf, for the pictures in the list of widgets -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="40dp" android:height="40dp" android:viewportWidth="100" android:viewportHeight="100">
+    <path android:pathData="M50.00,2.00 L64.70,14.52 L83.94,16.06 L85.48,35.30 L98.00,50.00 L85.48,64.70 L83.94,83.94 L64.70,85.48 L50.00,98.00 L35.30,85.48 L16.06,83.94 L14.52,64.70 L2.00,50.00 L14.52,35.30 L16.06,16.06 L35.30,14.52 Z" android:fillColor="@color/wpv_accent"/>
+</vector>

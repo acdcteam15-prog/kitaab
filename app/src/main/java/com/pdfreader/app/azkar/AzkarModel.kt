@@ -293,6 +293,16 @@ internal class AzkarStore(ctx: Context) {
         get() = sp.getBoolean("keep_awake", true)
         set(v) = sp.edit().putBoolean("keep_awake", v).apply()
 
+    /** The reading page: only the words (true), or everything on it like the printed guide. */
+    var simplePage: Boolean
+        get() = sp.getBoolean("simple_page", true)
+        set(v) = sp.edit().putBoolean("simple_page", v).apply()
+
+    /** On the simple page: the hadith and the source stay open once they were opened. The chapters of the Sunnah book show them from the start. */
+    fun notesOpen(section: String): Boolean = sp.getBoolean(notesKey(section), section.startsWith("s_"))
+    fun setNotesOpen(section: String, on: Boolean) = sp.edit().putBoolean(notesKey(section), on).apply()
+    private fun notesKey(section: String) = if (section.startsWith("s_")) "notes_sunnah" else "notes_azkar"
+
     companion object {
         /** Morning before 3 pm, evening until late, then the azkar before sleep. */
         fun timeSection(): String {

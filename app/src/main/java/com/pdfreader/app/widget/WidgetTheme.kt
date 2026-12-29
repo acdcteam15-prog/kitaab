@@ -17,6 +17,8 @@ import com.pdfreader.app.ui.base.Themes
 /** The colours a widget uses right now: the app's chosen colour theme (light or dark) and its gradient. */
 internal class WidgetLook(
     val primary: Int, val secondary: Int, val accent: Int, val divider: Int, val soft: Int,
+    /** How much of the card is seen: 0 (only the text) to 1. */
+    val glass: Float = 1f,
     private val background: (Float) -> Drawable
 ) {
     fun drawable(radiusPx: Float): Drawable = background(radiusPx)
@@ -63,20 +65,23 @@ internal object WidgetTheme {
             primary = primary, secondary = secondary, accent = accent,
             divider = ColorUtils.setAlphaComponent(primary, 0x33),
             soft = ColorUtils.setAlphaComponent(accent, 0x33),
+            glass = glass,
             background = { r -> (Gradients.fillFor(tc, card, r) ?: GradientDrawable().apply { setColor(card); cornerRadius = r }).apply { alpha = (glass * 255).toInt() } }
         )
     }
 
     /** The widget's rounded background at the widget's own shape (scaled down so it stays light for the launcher). */
-    private fun bitmap(ctx: Context, look: WidgetLook, box: WidgetBox): Bitmap {
+    private fun bitmap(ctx: Context, look: WidgetLook, box: WidgetBox, scene: WidgetScene, at: Float): Bitmap {
         val d = ctx.resources.displayMetrics.density
         var pw = box.w * d; var ph = box.h * d
-        val k = minOf(1f, 420f / maxOf(pw, ph))
+        val k = minOf(1f, 640f / maxOf(pw, ph))
         pw *= k; ph *= k
         val bmp = Bitmap.createBitmap(pw.toInt().coerceAtLeast(64), ph.toInt().coerceAtLeast(64), Bitmap.Config.ARGB_8888)
         val dr = look.drawable(26f * d * k)
         dr.setBounds(0, 0, bmp.width, bmp.height)
-        dr.draw(Canvas(bmp))
+        val c = Canvas(bmp)
+        dr.draw(c)
+        if (WidgetPrefs.art(ctx)) WidgetArt.backdrop(c, bmp.width.toFloat(), bmp.height.toFloat(), 26f * d * k, d * k, look.accent, look.primary, scene, at, look.glass)
         return bmp
     }
 
@@ -86,11 +91,12 @@ internal object WidgetTheme {
     /**
      * The last step of every widget: colours the texts by role and draws the background.
      * [progress] bars follow the accent on Android 12 and later (older versions keep the colour from the layout).
+     * [scene] and [at]: the quiet picture behind the texts, see [WidgetArt.backdrop].
      */
     fun finish(
         ctx: Context, box: WidgetBox, v: RemoteViews, look: WidgetLook,
         primary: IntArray = IntArray(0), secondary: IntArray = IntArray(0), accent: IntArray = IntArray(0),
-        dividers: IntArray = IntArray(0), progress: IntArray = IntArray(0)
+        dividers: IntArray = IntArray(0), progress: IntArray = IntArray(0), scene: WidgetScene = WidgetScene.STAR, at: Float = 0f
     ): RemoteViews {
         fun tint(i: Int, c: Int) = if (i in clocks) v.setTextColor(i, c) else WidgetText.ink(v, i, c)
         for (i in primary) tint(i, look.primary)
@@ -101,7 +107,7 @@ internal object WidgetTheme {
             v.setColorStateList(i, "setProgressTintList", ColorStateList.valueOf(look.accent))
             v.setColorStateList(i, "setProgressBackgroundTintList", ColorStateList.valueOf(look.divider))
         }
-        v.setImageViewBitmap(R.id.wBg, bitmap(ctx, look, box))
+        v.setImageViewBitmap(R.id.wBg, bitmap(ctx, look, box, scene, at))
         return v
     }
 

@@ -54,8 +54,12 @@ class HijriWidget : BookyWidget() {
             if (fast != null) WidgetText.set(ctx, v, R.id.whFast, (if (today != null) L.t("Today: ", "اليوم ") else L.t("Tomorrow: ", "غدًا ")) + com.pdfreader.app.prayer.SunnahFast.title(fast), room)
             v.show(R.id.whFast, fast != null && box.h >= 165)
             v.show(R.id.whGreg, box.h >= 96); v.show(R.id.whNext, box.h >= 120)
+            // the moon of this night of the month stands beside the day
+            val look = WidgetTheme.look(ctx)
+            v.setImageViewBitmap(R.id.whMoon, WidgetPictures.moon(ctx, (26 * box.zoom).toInt(), h.day, look))
+            v.show(R.id.whMoon, box.w >= 96)
             v.setOnClickPendingIntent(R.id.whRoot, PrayerScheduler.open(ctx))
-            return WidgetTheme.finish(ctx, box, v, WidgetTheme.look(ctx), primary = intArrayOf(R.id.whMonth),
+            return WidgetTheme.finish(ctx, box, v, look, primary = intArrayOf(R.id.whMonth),
                 secondary = intArrayOf(R.id.whGreg, R.id.whFast), accent = intArrayOf(R.id.whDay, R.id.whNext))
         }
     }

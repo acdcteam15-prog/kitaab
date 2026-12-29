@@ -480,6 +480,9 @@ class SettingsActivity : com.pdfreader.app.ui.base.BaseActivity() {
                 WidgetPrefs.setInk(this, inks[it].first); WidgetTheme.refreshAll(this)
             }
         }
+        rows += SetRow(R.drawable.ic_q_star, L.t("Light and star behind the text", "ضوء ونجمة خلف النص"), L.t("Off: a plain card", "عند الإيقاف: بطاقة سادة"), on = WidgetPrefs.art(this)) {
+            WidgetPrefs.setArt(this, !WidgetPrefs.art(this)); WidgetTheme.refreshAll(this)
+        }
         if (manager.isRequestPinAppWidgetSupported) {
             rows += SetHead(add)
             val names = manager.getInstalledProvidersForPackage(packageName, null).associate { it.provider to it.loadLabel(packageManager) }

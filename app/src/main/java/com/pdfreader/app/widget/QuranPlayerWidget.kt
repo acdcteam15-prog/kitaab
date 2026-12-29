@@ -1,9 +1,11 @@
 package com.pdfreader.app.widget
 
+import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -37,6 +39,7 @@ class QuranPlayerWidget : BookyWidget() {
             if (playing == this.playing && g == this.g) return
             this.playing = playing; this.g = g
             refresh(ctx)
+            QuranBarWidget.playing(ctx, playing); SurahWidget.playing(ctx, playing, g)
         }
 
         override suspend fun draw(ctx: Context, box: WidgetBox): RemoteViews {
@@ -71,6 +74,7 @@ class QuranPlayerWidget : BookyWidget() {
 class QuranPlayerReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         val action = intent.action ?: return
+        val surah = if (action == SURAH) intent.data?.lastPathSegment?.toIntOrNull() ?: return else 0
         val app = ctx.applicationContext
         val pending = goAsync()
         val future = MediaController.Builder(app, SessionToken(app, ComponentName(app, QuranPlaybackService::class.java))).buildAsync()
@@ -78,7 +82,7 @@ class QuranPlayerReceiver : BroadcastReceiver() {
         Handler(Looper.getMainLooper()).postDelayed({ MediaController.releaseFuture(future); pending.finish() }, 5_000)
         future.addListener({
             val c = runCatching { future.get() }.getOrNull() ?: return@addListener
-            runCatching { act(app, c, action) }
+            runCatching { if (surah > 0) recite(app, c, surah) else act(app, c, action) }
         }, ContextCompat.getMainExecutor(app))
     }
 
@@ -92,18 +96,38 @@ class QuranPlayerReceiver : BroadcastReceiver() {
         }
     }
 
+    /** One surah from its beginning. When it is the one that was paused, it goes on where it stopped. */
+    private fun recite(app: Context, c: MediaController, surah: Int) {
+        val s = QuranData.index(app).surahs[(surah - 1).coerceIn(0, 113)]
+        val now = QuranAudio.globalOf(c.currentMediaItem?.mediaId)
+        if (c.mediaItemCount > 0 && now in s.start..s.end && c.playbackState != Player.STATE_ENDED) {
+            if (c.isPlaying) c.pause() else { if (c.playbackState == Player.STATE_IDLE) c.prepare(); c.play() }
+            return
+        }
+        play(app, c, s.start, s.end)
+    }
+
     /** Nothing was playing: from the ayah where the person stopped, to the end of the Quran. */
     private fun start(app: Context, c: MediaController, step: Int) {
+        play(app, c, (QuranStore.get(app).state.lastG + step).coerceIn(0, QuranIndex.TOTAL - 1), QuranIndex.TOTAL - 1)
+    }
+
+    private fun play(app: Context, c: MediaController, from: Int, to: Int) {
         val reciter = QuranChoices.audioReciter(app) ?: return
-        val from = (QuranStore.get(app).state.lastG + step).coerceIn(0, QuranIndex.TOTAL - 1)
         val sleep = app.getSharedPreferences("quran_ui", Context.MODE_PRIVATE).getInt("sleepMin", 0)
         c.sendCustomCommand(SessionCommand(QuranPlaybackService.ACTION_PLAY, Bundle.EMPTY),
-            QuranPlaybackService.args(QuranAudio.Plan(from, QuranIndex.TOTAL - 1, 1, 1, reciter)).apply { putInt("sleepMin", sleep) })
+            QuranPlaybackService.args(QuranAudio.Plan(from, to, 1, 1, reciter)).apply { putInt("sleepMin", sleep) })
     }
 
     companion object {
         const val TOGGLE = "com.pdfreader.app.widget.PLAYER_TOGGLE"
         const val PREV = "com.pdfreader.app.widget.PLAYER_PREV"
         const val NEXT = "com.pdfreader.app.widget.PLAYER_NEXT"
+        private const val SURAH = "com.pdfreader.app.widget.PLAYER_SURAH"
+
+        /** The button of a surah shortcut: plays [surah], or pauses it. */
+        fun surah(ctx: Context, surah: Int, on: Boolean): PendingIntent = PendingIntent.getBroadcast(ctx, 7543,
+            Intent(ctx, QuranPlayerReceiver::class.java).setAction(if (on) TOGGLE else SURAH).setData(Uri.parse("booky://surah/$surah")),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 }

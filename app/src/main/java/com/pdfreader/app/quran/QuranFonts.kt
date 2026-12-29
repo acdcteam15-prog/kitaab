@@ -49,7 +49,7 @@ internal object QuranFonts {
 
     fun set(ctx: Context, id: String) {
         chosen = id; prefs(ctx).edit().putString(KEY, id).apply()
-        com.pdfreader.app.widget.AyahWidget.refresh(ctx); QuranMarkWidget.refreshNow(ctx)      // the widgets write in this font too
+        com.pdfreader.app.widget.AyahWidget.refresh(ctx); QuranMarkWidget.refreshNow(ctx); com.pdfreader.app.widget.SavedAyatWidget.refresh(ctx)      // the widgets write in this font too
     }
 
     fun load(ctx: Context, o: Opt = current(ctx)): Typeface = synchronized(cache) {

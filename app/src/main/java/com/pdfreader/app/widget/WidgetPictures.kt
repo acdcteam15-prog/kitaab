@@ -103,6 +103,63 @@ internal object WidgetPictures {
         return bmp
     }
 
+    private fun square(ctx: Context, sizeDp: Int): Pair<Bitmap, Float> {
+        val d = ctx.resources.displayMetrics.density.coerceAtMost(3f)
+        val s = (sizeDp.coerceIn(20, 260) * d).toInt()
+        return Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888).also { it.density = (d * 160).toInt() } to d
+    }
+
+    /** Progress rings, the first outside, as a picture of [sizeDp] x [sizeDp]. */
+    fun rings(ctx: Context, sizeDp: Int, thickDp: Float, look: WidgetLook, parts: FloatArray): Bitmap {
+        val (bmp, d) = square(ctx, sizeDp)
+        val thick = (thickDp * sizeDp / 100f).coerceIn(3.5f, 11f)
+        WidgetArt.rings(Canvas(bmp), bmp.width.toFloat(), thick * d, 2.5f * d, look.accent, look.divider, parts)
+        return bmp
+    }
+
+    /** The moon of a day of the Hijri month. */
+    fun moon(ctx: Context, sizeDp: Int, day: Int, look: WidgetLook): Bitmap {
+        val (bmp, d) = square(ctx, sizeDp)
+        val m = bmp.width / 2f
+        WidgetArt.moon(Canvas(bmp), m, m, m - d, WidgetArt.lightOf(day), look.accent, look.divider, growing = day <= 15)
+        return bmp
+    }
+
+    /** The number of a surah on the eight-pointed star of the mushaf. */
+    fun badge(ctx: Context, sizeDp: Int, number: Int, look: WidgetLook, full: Boolean): Bitmap {
+        val (bmp, d) = square(ctx, sizeDp)
+        val c = Canvas(bmp); val m = bmp.width / 2f
+        val star = WidgetArt.star(m, m, m - d)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (full) look.accent else look.soft }
+        c.drawPath(star, p)
+        p.style = Paint.Style.STROKE; p.strokeWidth = 1.2f * d; p.color = look.accent; c.drawPath(star, p)
+        val t = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = WidgetText.face(ctx, true); color = if (full) look.onAccent else look.accent; textAlign = Paint.Align.CENTER; textSize = bmp.width * if (number > 99) 0.34f else 0.40f }
+        c.drawText("$number", m, m - (t.ascent() + t.descent()) / 2, t)
+        return bmp
+    }
+
+    /** One line of Quran text; what does not fit ends with "…". */
+    fun line(ctx: Context, text: String, wDp: Int, hDp: Int, ink: Int, sp: Float): Bitmap {
+        val d = ctx.resources.displayMetrics.density
+        val k = minOf(d, 900f / wDp.coerceAtLeast(1))
+        val w = (wDp * k).toInt().coerceAtLeast(60); val h = (hDp * k).toInt().coerceAtLeast(20)
+        val paint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = QuranFonts.load(ctx); color = ink; textSize = sp * k }
+        // no line holds more words than this, and a very long ayah is not measured in full
+        val words = QuranFonts.fix(ctx, text).split(' ')
+        var n = minOf(words.size, 18)
+        fun shown() = words.take(n).joinToString(" ") + if (n < words.size) " …" else ""
+        fun layout(s: String) = StaticLayout.Builder.obtain(s, 0, s.length, paint, w).setTextDirection(TextDirectionHeuristics.RTL).setIncludePad(false).build()
+        var l = layout(shown())
+        while (l.lineCount > 1 && n > 1) { n--; l = layout(shown()) }
+        while (l.height > h && paint.textSize > 11 * k) { paint.textSize -= k; l = layout(shown()) }
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        bmp.density = (k * 160).toInt()
+        val c = Canvas(bmp)
+        c.translate(0f, (h - l.height) / 2f)
+        l.draw(c)
+        return bmp
+    }
+
     /** The cover of a book, or a quiet page with its first letter while there is no picture. The bitmap has the screen's density. */
     fun book(ctx: Context, cover: Bitmap?, title: String, wDp: Int, hDp: Int, look: WidgetLook): Bitmap {
         val d = ctx.resources.displayMetrics.density.coerceAtMost(3f)

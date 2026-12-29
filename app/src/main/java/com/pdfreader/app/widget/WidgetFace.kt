@@ -60,7 +60,7 @@ internal abstract class WidgetFace(val cls: Class<out AppWidgetProvider>, val w:
         if (Build.VERSION.SDK_INT < 35) return
         val sp = WidgetPrefs.file(app)
         val key = "preview_${cls.simpleName}"
-        val look = listOf(1, Themes.signature(app), Themes.isNight(app), L.isAr(), WidgetPrefs.opacity(app), WidgetPrefs.ink(app)).joinToString("|")
+        val look = listOf(2, Themes.signature(app), Themes.isNight(app), L.isAr(), WidgetPrefs.opacity(app), WidgetPrefs.ink(app), WidgetPrefs.art(app)).joinToString("|")
         if (sp.getString(key, "") == look) return
         val v = picture(app, WidgetBox(0, w, h, w, h)) ?: return
         // Android takes only a few of these an hour; what it refuses is tried again the next time the app is left
@@ -114,4 +114,8 @@ internal object WidgetPrefs {
 
     fun ink(ctx: Context): String = file(ctx).getString("ink", THEME) ?: THEME
     fun setInk(ctx: Context, v: String) = file(ctx).edit().putString("ink", v).apply()
+
+    /** The light and the star behind the texts; off = the plain card. */
+    fun art(ctx: Context): Boolean = file(ctx).getBoolean("art", true)
+    fun setArt(ctx: Context, v: Boolean) = file(ctx).edit().putBoolean("art", v).apply()
 }

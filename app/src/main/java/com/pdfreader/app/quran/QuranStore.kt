@@ -38,7 +38,7 @@ class QuranStore private constructor(private val ctx: Context) {
     /** Changes the state, saves it and schedules a cloud push. */
     fun edit(push: Boolean = true, block: (QuranState) -> Unit) {
         synchronized(this) { block(state); write() }
-        QuranMarkWidget.refresh(ctx)
+        tellWidgets()
         if (push) QuranSync.schedulePush(ctx)
     }
 
@@ -48,7 +48,7 @@ class QuranStore private constructor(private val ctx: Context) {
         val changed = merged != state
         state = merged
         if (changed) write()
-        if (changed) QuranMarkWidget.refresh(ctx)
+        if (changed) tellWidgets()
         changed
     }
 
@@ -64,8 +64,11 @@ class QuranStore private constructor(private val ctx: Context) {
             parked(person).writeText(gson.toJson(state), Charsets.UTF_8)
             state = QuranState(); write()
         }
-        QuranMarkWidget.refresh(ctx)
+        tellWidgets()
     }
+
+    /** Both redraw only when what they show has changed. */
+    private fun tellWidgets() { QuranMarkWidget.refresh(ctx); com.pdfreader.app.widget.SavedAyatWidget.changed(ctx) }
 
     /** [person] is back on this phone: take what was put aside. */
     fun unpark(person: String) {

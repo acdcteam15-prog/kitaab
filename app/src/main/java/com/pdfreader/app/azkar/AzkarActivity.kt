@@ -65,7 +65,7 @@ internal class AzkarRing(ctx: Context, private val th: QTheme) : View(ctx) {
 }
 
 /**
- * The azkar hub: today's progress, the daily azkar, the supplications and the PDF guides. Every section opens in
+ * The azkar hub: the azkar of this time of day with one button, then everything else as short lists. Every section opens in
  * [AzkarReaderActivity] (cards typed from the guides); the three big guides are downloaded once and then work offline.
  */
 class AzkarActivity : BaseActivity() {
@@ -105,67 +105,87 @@ class AzkarActivity : BaseActivity() {
         val ar = QuranIndex::toArabicDigits
         fun num(n: Int) = if (L.isAr()) ar(n) else n.toString()
 
-        // ── Today
-        val (done, total) = AzkarStore.overall(this)
-        val top = PrayerUi.card(this, th, 16, 22f)
-        val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
-        val ring = AzkarRing(this, th).also { it.done = done; it.total = total }
-        line.addView(ring, LinearLayout.LayoutParams(PrayerUi.dp(this, 64), PrayerUi.dp(this, 64)))
-        val txt = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(PrayerUi.dp(context, 14), 0, 0, 0) }
-        txt.addView(PrayerUi.text(this, L.t("Today's azkar", "أذكار اليوم"), 16f, th.ink, true))
-        txt.addView(PrayerUi.text(this, L.t("Completed ${num(done)} of ${num(total)} cards", "أكملت ${num(done)} من ${L.cardsAr(total, true)}"), 12.5f, th.inkSoft).apply { setPadding(0, PrayerUi.dp(context, 2), 0, 0) })
-        line.addView(txt, LinearLayout.LayoutParams(0, -2, 1f))
-        top.addView(line)
+        fun px(v: Int) = PrayerUi.dp(this, v)
+
+        // ── Now: the azkar of this time of day, one tap to begin
+        val now = AzkarSections.get(AzkarStore.timeSection()) ?: AzkarSections.DAILY.first()
+        val cards = AzkarCards.load(this, now.id)
+        val done = store.done(now.id, cards)
+        val top = PrayerUi.card(this, th, 20, 26f).apply { gravity = Gravity.CENTER_HORIZONTAL }
+        val ring = AzkarRing(this, th).also { it.done = done; it.total = cards.size }
+        top.addView(ring, LinearLayout.LayoutParams(px(104), px(104)))
         ring.post { ring.sweep() }
-        top.addView(weekRow(), LinearLayout.LayoutParams(-1, -2).apply { topMargin = PrayerUi.dp(this@AzkarActivity, 14) })
-        val last = store.lastSection.let { if (it.isEmpty() || AzkarSections.get(it)?.isGuide != false) AzkarStore.timeSection() else it }
-        val lastTitle = AzkarSections.get(last)?.title ?: ""
-        top.addView(PrayerUi.pill(this, th, L.t("Continue: $lastTitle", "متابعة: $lastTitle"), true) { AzkarReaderActivity.open(this, last) },
-            LinearLayout.LayoutParams(-1, -2).apply { topMargin = PrayerUi.dp(this@AzkarActivity, 12) })
-        content.addView(top, LinearLayout.LayoutParams(-1, -2).apply { topMargin = PrayerUi.dp(this@AzkarActivity, 4) })
+        fun middle(t: TextView) = t.apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER }
+        top.addView(middle(PrayerUi.text(this, now.title, 21f, th.ink, true)), LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(10) })
+        val finished = cards.isNotEmpty() && done >= cards.size
+        top.addView(middle(PrayerUi.text(this, if (finished) L.t("Done for today, may Allah accept it", "أتممتها اليوم، تقبّل الله منك")
+            else L.t("${num(done)} of ${num(cards.size)}", "${num(done)} من ${L.cardsAr(cards.size, true)}"), 13f, th.inkSoft)))
+        top.addView(PrayerUi.pill(this, th, if (finished) L.t("Read again", "اقرأها مرة أخرى") else if (done > 0) L.t("Continue", "متابعة") else L.t("Begin", "ابدأ"), true) { AzkarReaderActivity.open(this, now.id) }
+            .apply { textSize = 16f; com.pdfreader.app.ui.base.Motion.press(this) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(14) })
+        // the streak in a few words; the seven days open with a tap
+        val streak = store.streak()
+        val week = weekRow().apply { visibility = if (weekOpen) View.VISIBLE else View.GONE }
+        fun streakText() = (if (streak > 0) L.t("🔥 ${num(streak)} days in a row", "🔥 " + if (streak == 1) "يوم واحد" else L.rowAr(streak)) else L.t("Last seven days", "آخر سبعة أيام")) + if (weekOpen) "  ▴" else "  ▾"
+        val more = middle(PrayerUi.text(this, streakText(), 12.5f, if (streak > 0) th.accent else th.inkSoft, streak > 0)).apply { setPadding(px(12), px(12), px(12), px(4)) }
+        more.setOnClickListener { weekOpen = !weekOpen; week.visibility = if (weekOpen) View.VISIBLE else View.GONE; more.text = streakText() }
+        top.addView(more, LinearLayout.LayoutParams(-1, -2)); top.addView(week, LinearLayout.LayoutParams(-1, -2))
+        content.addView(top, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(4) })
 
-        // ── Daily azkar
-        content.addView(PrayerUi.section(this, th, L.t("Daily azkar", "الأذكار اليومية")))
-        content.addView(AzkarUi.grid(this, AzkarSections.DAILY.mapIndexed { i, s ->
-            val cards = AzkarCards.load(this, s.id)
-            val dn = store.done(s.id, cards)
-            AzkarUi.tile(this, th, s, L.t("${num(dn)} of ${num(cards.size)} today", "${num(dn)} من ${num(cards.size)} اليوم"), if (cards.isEmpty()) 0f else dn.toFloat() / cards.size, 60L * i) { AzkarReaderActivity.open(this, s.id) }
-        }))
+        // ── Everything else: one quiet list
+        val sn = SunnahStore(this); val today = java.time.LocalDate.now()
+        content.addView(list(AzkarSections.DAILY.filter { it !== now }.map { s ->
+            val c = AzkarCards.load(this, s.id); val n = store.done(s.id, c)
+            line(s.icon, s.title, if (c.isNotEmpty() && n >= c.size) "✓" else if (n > 0) L.t("${num(n)} of ${num(c.size)}", "${num(n)} من ${num(c.size)}") else "") { AzkarReaderActivity.open(this, s.id) }
+        } + line(R.drawable.ic_h_sunnah, L.t("Daily Sunnah and Rawatib", "السنن اليومية والرواتب"), L.t("${num(sn.rakaat(today))} of ${sn.goal(today)}", "${num(sn.rakaat(today))} من ${num(sn.goal(today))}")) { SunnahActivity.open(this) }), LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(14) })
 
-        // ── Daily Sunnah: one entry, the chapters are on their own page
-        content.addView(PrayerUi.section(this, th, L.t("Daily Sunnah", "السنن اليومية")))
-        val sn = SunnahStore(this)
-        val sunnahCard = PrayerUi.card(this, th, 16, 22f).apply { isClickable = true; isFocusable = true }
-        sunnahCard.addView(PrayerUi.text(this, L.t("Sunnahs of the day and night", "سنن اليوم والليلة"), 16f, th.ink, true))
-        sunnahCard.addView(PrayerUi.text(this, L.t("${num(AzkarSections.ALL.count { it.sunnah })} chapters of the book \"1000 Sunnah a day and night\", the Rawatib tracker and reminders", "${num(AzkarSections.ALL.count { it.sunnah })} بابًا من كتاب «١٠٠٠ سنة في اليوم والليلة»، مع متابعة السنن الرواتب والتذكيرات"), 12.5f, th.inkSoft).apply { setPadding(0, PrayerUi.dp(context, 4), 0, 0) })
-        sunnahCard.addView(PrayerUi.text(this, L.t("Rawatib today: ${num(sn.rakaat(java.time.LocalDate.now()))} of ${sn.goal(java.time.LocalDate.now())} rak'ahs", "الرواتب اليوم: ${num(sn.rakaat(java.time.LocalDate.now()))} من ${num(sn.goal(java.time.LocalDate.now()))} ركعة"), 12.5f, th.accent, true).apply { setPadding(0, PrayerUi.dp(context, 8), 0, 0) })
-        sunnahCard.setOnClickListener { SunnahActivity.open(this) }
-        content.addView(sunnahCard)
-
-        // ── Supplications
-        content.addView(PrayerUi.section(this, th, L.t("Supplications", "الأدعية")))
-        content.addView(AzkarUi.grid(this, AzkarSections.ALL.filter { !it.daily && !it.sunnah && !it.isGuide && !it.duaa }.mapIndexed { i, s ->
-            val n = AzkarCards.load(this, s.id).size
-            AzkarUi.tile(this, th, s, L.t("${num(n)} cards", L.cardsAr(n)), null, 60L * i) { AzkarReaderActivity.open(this, s.id) }
-        }))
-
-        // ── Guides
-        content.addView(PrayerUi.section(this, th, L.t("Guides (PDF)", "الأدلة (PDF)")))
-        content.addView(AzkarUi.grid(this, AzkarSections.ALL.filter { it.isGuide }.mapIndexed { i, s ->
-            val have = AzkarStore.guideFile(this, s).let { it.exists() && it.length() > 100_000 }
-            val value = if (have) L.t("Downloaded · works offline", "تم التنزيل · يعمل دون إنترنت") else L.t("Download once · ${num(s.guideMb)} MB", "تنزيل مرة واحدة · ${num(s.guideMb)} ميجابايت")
-            AzkarUi.tile(this, th, s, value, null, 60L * i) { openGuide(s) }
-        }))
+        content.addView(list(AzkarSections.ALL.filter { !it.daily && !it.sunnah && !it.isGuide && !it.duaa }.map { s ->
+            line(s.icon, s.title, "") { AzkarReaderActivity.open(this, s.id) }
+        } + line(R.drawable.ic_q_book, L.t("Guides (PDF)", "الأدلة (PDF)"), num(guides.size)) { guideSheet() }), LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(14) })
         scroll.post { scroll.scrollTo(0, y) }
     }
 
-    /** The last seven days as small circles (filled when the morning or evening azkar were finished) and the streak. */
+    private var weekOpen = false
+    private val guides get() = AzkarSections.ALL.filter { it.isGuide }
+
+    /** Rows inside one card, with a thin line between them. */
+    private fun list(rows: List<View>): LinearLayout = PrayerUi.card(this, th, 6, 22f).apply {
+        rows.forEachIndexed { i, r ->
+            if (i > 0) addView(PrayerUi.divider(context, th), LinearLayout.LayoutParams(-1, PrayerUi.dp(context, 1)).apply { marginStart = PrayerUi.dp(context, 56); marginEnd = PrayerUi.dp(context, 12) })
+            addView(r)
+        }
+    }
+
+    /** One row: icon, name, and how far it is today. */
+    private fun line(icon: Int, name: String, value: String, onClick: () -> Unit): View {
+        fun px(v: Int) = PrayerUi.dp(this, v)
+        val r = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
+            minimumHeight = px(56); setPadding(px(12), px(6), px(12), px(6))
+            val tv = android.util.TypedValue()
+            if (theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true)) setBackgroundResource(tv.resourceId)
+            setOnClickListener { onClick() }
+        }
+        r.addView(android.widget.ImageView(this).apply { setImageResource(icon); setColorFilter(th.accent) }, LinearLayout.LayoutParams(px(26), px(26)).apply { marginEnd = px(16) })
+        r.addView(PrayerUi.text(this, name, 16f, th.ink, true), LinearLayout.LayoutParams(0, -2, 1f))
+        if (value.isNotEmpty()) r.addView(PrayerUi.text(this, value, 13f, if (value == "✓") th.accent else th.inkSoft, value == "✓"))
+        return r
+    }
+
+    /** The PDF guides: which are on the phone, and which are downloaded once. */
+    private fun guideSheet() {
+        val list = guides
+        val names = list.map { s ->
+            val have = AzkarStore.guideFile(this, s).let { it.exists() && it.length() > 100_000 }
+            s.title + if (have) "  ✓" else L.t("  · ${s.guideMb} MB", "  · ${s.guideMb} ميجابايت")
+        }.toTypedArray()
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(L.t("Guides (PDF)", "الأدلة (PDF)"))
+            .setItems(names) { _, i -> openGuide(list[i]) }.setNegativeButton(L.t("Close", "إغلاق"), null).show()
+    }
+
+    /** The last seven days as small circles, filled when the morning or evening azkar were finished. */
     private fun weekRow(): View {
         val d = PrayerUi.dp(this, 1)
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
-        val streak = store.streak()
-        fun num(n: Int) = if (L.isAr()) QuranIndex.toArabicDigits(n) else n.toString()
-        box.addView(PrayerUi.text(this, if (streak > 0) L.t("${num(streak)} days in a row", if (streak == 1) "يوم واحد" else L.rowAr(streak)) else L.t("Finish the morning or evening azkar to start a streak", "أكمل أذكار الصباح أو المساء لتبدأ سلسلة أيام"), 12.5f, if (streak > 0) th.accent else th.inkSoft, streak > 0))
         val dots = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, 8 * d, 0, 0) }
         val loc = if (L.isAr()) java.util.Locale("ar") else java.util.Locale.getDefault()
         val today = java.time.LocalDate.now()

@@ -738,10 +738,18 @@ class QuranReaderActivity : BaseActivity() {
             SheetItem(R.drawable.ic_q_repeat_one, L.t("Memorise", "الحفظ")) { MemorizeActivity.open(this, g) },
             SheetItem(R.drawable.ic_q_bookmark, if (g == st.progressG()) L.t("Khatma progress (here)", "تقدم الختمة (هنا)") else L.t("Khatma progress", "تقدم الختمة")) { setKhitmaProgress(g) },
             SheetItem(R.drawable.ic_q_note, if (st.noteOf(g) != null) L.t("Edit the note", "تعديل الملاحظة") else L.t("Note", "ملاحظة")) { editNote(g) },
-            SheetItem(R.drawable.ic_q_copy, L.t("Copy the ayah", "نسخ الآية")) { copyAyah(g) }
+            SheetItem(R.drawable.ic_q_copy, L.t("Copy the ayah", "نسخ الآية")) { copyAyah(g) },
+            SheetItem(if (st.isBookmarked(g)) R.drawable.ic_q_star_fill else R.drawable.ic_q_star, if (st.isBookmarked(g)) L.t("In favourites", "في المفضلة") else L.t("Favourite", "المفضلة")) { toggleFavourite(g) }
         )
         val ar = QuranIndex::toArabicDigits
         showQuranSheet(this, th, idx.label(g), L.t("Page ${pageNoOf(g)} · Juz ${idx.juzOf(g)}", "صفحة ${ar(pageNoOf(g))} · الجزء ${ar(idx.juzOf(g))}"), items, grid = true)
+    }
+
+    /** The favourite ayahs are listed on the Quran page and in their home-screen widget. */
+    private fun toggleFavourite(g: Int) {
+        var on = false
+        store.edit { on = it.toggleBookmark(g, System.currentTimeMillis()) }
+        Toast.makeText(this, if (on) L.t("Added to favourites", "أُضيفت إلى المفضلة") else L.t("Removed from favourites", "أُزيلت من المفضلة"), Toast.LENGTH_SHORT).show()
     }
 
     // ── Khitma progress: the one mark through the Quran ───────────────────────

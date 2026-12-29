@@ -67,6 +67,7 @@ class QuranHomeActivity : BaseActivity() {
             withContext(Dispatchers.IO) { idx = QuranData.index(this@QuranHomeActivity); ayat = QuranData.ayat(this@QuranHomeActivity) }
             buildUi()
             refresh()
+            if (intent.getBooleanExtra(EXTRA_SEARCH, false) && savedInstanceState == null) openSearch()
             QuranSync.pull(this@QuranHomeActivity) { if (it) refresh() }
         }
     }
@@ -185,7 +186,7 @@ class QuranHomeActivity : BaseActivity() {
             background = rounded(th.surface, 24f, context, (th.inkSoft and 0x00FFFFFF) or 0x33000000, 1f)
             setPadding(px(4), px(4), px(4), px(4))
         }
-        listOf(L.t("Surahs", "السور"), L.t("Juz", "الأجزاء"), L.t("Khatmas", "الختمات"), L.t("Notes", "الملاحظات")).forEachIndexed { i, label ->
+        listOf(L.t("Surahs", "السور"), L.t("Juz", "الأجزاء"), L.t("Khatmas", "الختمات"), L.t("Saved", "محفوظاتي")).forEachIndexed { i, label ->
             val t = TextView(this).apply {
                 text = label; gravity = Gravity.CENTER; setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14f)
                 maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; minHeight = px(40)
@@ -315,7 +316,7 @@ class QuranHomeActivity : BaseActivity() {
         val here = idx.surahOf(store.state.lastG).number == s.number
         return QRow(L.t("Surah ${s.name}", "سورة ${s.name}"),
             L.t("${s.ayahCount} ayat · page ${idx.pageOf(s.start)}", "${L.ayatAr(s.ayahCount)} · صفحة ${idx.pageOf(s.start)}") + if (here) L.t(" · you are here", " · أنت هنا") else "",
-            badge = L.t("${s.number}", "${s.number}"), meccan = s.meccan, here = here) { QuranReaderActivity.open(this, s.start) }
+            badge = L.t("${s.number}", "${s.number}"), meccan = s.meccan, here = here, onLongClick = { pinSurah(s.number) }) { QuranReaderActivity.open(this, s.start) }
     }
 
     private fun refresh() {
@@ -362,10 +363,33 @@ class QuranHomeActivity : BaseActivity() {
                     badge = "${j + 1}".let { L.t(it, it) }, here = idx.juzOf(st.lastG) == j + 1) { QuranReaderActivity.open(this, g) }
             }
             2 -> historyRows(st)
-            else -> st.activeNotes().map { n ->
-                QRow(idx.label(n.g), n.text, ayah = QuranFonts.fix(this, ayat[n.g])) { QuranReaderActivity.open(this, n.g) }
-            }.ifEmpty { listOf(QRow(L.t("No notes yet", "لا توجد ملاحظات بعد"), L.t("Tap any ayah, then “Add note”", "اضغط على أي آية ثم «إضافة ملاحظة»")) {}) }
+            else -> savedRows(st)
         }
+    }
+
+    /** The favourite ayahs (the newest first), then the notes in the order of the mushaf. */
+    private fun savedRows(st: QuranState): List<QRow> {
+        val fav = st.favourites().map { b ->
+            QRow("★ " + idx.label(b.g), st.noteOf(b.g), ayah = QuranFonts.fix(this, ayat[b.g]), onLongClick = { unsave(b.g) }) { QuranReaderActivity.open(this, b.g) }
+        }
+        val notes = st.activeNotes().filter { !st.isBookmarked(it.g) }.map { n ->
+            QRow(idx.label(n.g), n.text, ayah = QuranFonts.fix(this, ayat[n.g])) { QuranReaderActivity.open(this, n.g) }
+        }
+        return (fav + notes).ifEmpty { listOf(QRow(L.t("Nothing saved yet", "لا توجد محفوظات بعد"), L.t("Tap any ayah, then “Favourite” or “Note”", "اضغط على أي آية ثم «المفضلة» أو «ملاحظة»")) {}) }
+    }
+
+    /** Hold a favourite: take it out of the list. */
+    private fun unsave(g: Int) {
+        com.pdfreader.app.ui.base.SheetDialog.Builder(this).setTitle(idx.label(g))
+            .setMessage(L.t("Remove this ayah from the favourites?", "إزالة هذه الآية من المفضلة؟"))
+            .setNegativeButton(L.t("Cancel", "إلغاء"), null)
+            .setPositiveButton(L.t("Remove", "إزالة")) { _, _ -> store.edit { if (it.isBookmarked(g)) it.toggleBookmark(g, System.currentTimeMillis()) }; refresh() }.show()
+    }
+
+    /** Hold a surah: a shortcut to it on the home screen. */
+    private fun pinSurah(n: Int) {
+        if (!com.pdfreader.app.widget.SurahShortcuts.pin(this, n))
+            android.widget.Toast.makeText(this, L.t("Add it from the widgets of the home screen", "أضفها من ويدجت الشاشة الرئيسية"), android.widget.Toast.LENGTH_LONG).show()
     }
 
     /** The khitma table: the running khitma, your numbers, then every finished khitma (newest first). */
@@ -426,6 +450,10 @@ class QuranHomeActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_TAB = "tab"
+        /** Opens with the search field ready to type in. */
+        const val EXTRA_SEARCH = "search"
+        /** The tab with the favourite ayahs and the notes. */
+        const val TAB_SAVED = 3
         /** Opens the Quran home on the khitma table. */
         fun openHistory(ctx: Context) = ctx.startActivity(Intent(ctx, QuranHomeActivity::class.java).putExtra(EXTRA_TAB, 2))
     }

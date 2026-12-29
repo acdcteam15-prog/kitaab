@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A ring that is partly full, for the pictures in the list of widgets -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="100dp" android:height="100dp" android:viewportWidth="100" android:viewportHeight="100">
+    <path android:pathData="M50,6 A44,44 0 1 1 49.9,6 Z" android:strokeColor="@color/wpv_line" android:strokeWidth="7"/>
+    <path android:pathData="M50,6 A44,44 0 1 1 19.88,82.07" android:strokeColor="@color/wpv_accent" android:strokeWidth="7" android:strokeLineCap="round"/>
+</vector>

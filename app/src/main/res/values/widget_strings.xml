@@ -61,4 +61,19 @@
     <string name="wpv_today">Today: 9 / 20 pages   🔥 7</string>
     <string name="wpv_days">days streak</string>
     <string name="wpv_goal">Today 9 of 20 pages</string>
+    <string name="widget_surah_label">Surah shortcut</string>
+    <string name="widget_surah_description">One tap opens the surah you choose; the button plays it</string>
+    <string name="widget_quran_bar_label">Quran quick bar</string>
+    <string name="widget_quran_bar_description">Continue reading, search, favourite ayahs and listening</string>
+    <string name="widget_saved_label">Favourite ayahs</string>
+    <string name="widget_saved_description">The ayahs you starred, the newest first</string>
+    <string name="wpv_kahf_short">Al-Kahf</string>
+    <string name="wpv_kahf_sub">110 ayat</string>
+    <string name="wpv_kcont">Continue</string>
+    <string name="wpv_ksearch">Search</string>
+    <string name="wpv_kfav">Favourites</string>
+    <string name="wpv_klisten">Listen</string>
+    <string name="wpv_s1">Al-Baqarah 255</string>
+    <string name="wpv_s2">Ta-Ha 114</string>
+    <string name="wpv_s3">Ash-Sharh 5</string>
 </resources>

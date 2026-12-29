@@ -108,6 +108,8 @@ data class QuranState(
 ) {
     fun activeBookmarks() = bookmarks.values.filter { !it.deleted }.sortedBy { it.g }
     fun activeNotes() = notes.values.filter { !it.deleted && it.text.isNotBlank() }.sortedBy { it.g }
+    /** The favourite ayahs, the newest first. */
+    fun favourites() = bookmarks.values.filter { !it.deleted }.sortedByDescending { it.at }
     fun isBookmarked(g: Int) = bookmarks[g.toString()]?.deleted == false
     fun noteOf(g: Int): String? = notes[g.toString()]?.takeIf { !it.deleted && it.text.isNotBlank() }?.text
 

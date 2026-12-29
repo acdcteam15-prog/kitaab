@@ -1,15 +1,19 @@
-• تذكير القراءة اليومي يصل الآن حتى والتطبيق مغلق
-• مزامنة أوثق بين هاتفين يُستخدمان في الوقت نفسه
-• الكتب والتلاوات التي انقطع تنزيلها لا تُحسب مكتملة
-• إحصاءات الأسبوع تُحسب بتوقيت هاتفك
-• النسخة الاحتياطية تشمل إعدادات المصحف والتمرير التلقائي
-• زر الرجوع يوقف التمرير التلقائي، والشاشة تنطفئ عند إيقافه مؤقتًا
-• تصحيح صيغ الأعداد وترجمة ما بقي بالإنجليزية
+• بوصلة قبلة جديدة: تتجمع نجمة من ثماني قطع عندما تدخل الكعبة المحراب
+• ترى الشمس والقمر على البوصلة في مكانهما الحقيقي لتتأكد من الاتجاه
+• تعمل البوصلة حتى على هاتف بلا حساس: أدِر القرص حتى تطابق الشمس
+• ويدجت جديد: اختصار لأي سورة تختارها، مع زر للاستماع
+• ويدجت جديد: شريط القرآن السريع، وويدجت لآياتك المفضلة
+• أضف أي آية إلى المفضلة من قائمة الآية، وتجدها في «محفوظاتي»
+• اضغط مطولًا على أي سورة لوضعها على الشاشة الرئيسية
+• مظهر أجمل للويدجت: حلقات للتقدم، وقمر الليلة، وضوء ونجمة في الخلفية
+• صفحة أذكار أبسط: زر واحد لأذكار الوقت، وبطاقة بالنص فقط وعدّاد كبير
 
-• The daily reading reminder now arrives when the app is closed
-• Safer sync when two phones are used at the same time
-• Books and recitations that stopped halfway no longer count as downloaded
-• Weekly statistics follow your phone's clock
-• Backups include your mushaf and auto scroll settings
-• Back stops auto scroll, and the screen can turn off while it is paused
-• Correct Arabic number wording, and the last English messages translated
+• New Qibla compass: a star of eight pieces comes together when the Kaaba enters the mihrab
+• The sun and the moon stand on the compass where they really are, so you can check the direction
+• It works on a phone without a compass too: turn the dial until the sun matches
+• New widget: a shortcut to any surah you choose, with a listen button
+• New widgets: a Quran quick bar, and your favourite ayahs
+• Add any ayah to the favourites from its menu, and find it under Saved
+• Hold any surah to put it on the home screen
+• Better looking widgets: progress rings, tonight's moon, light and a star behind the text
+• Simpler azkar: one button for the azkar of this time, and a card with only the words and a big counter

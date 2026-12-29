@@ -56,16 +56,19 @@ class TasbihWidget : BookyWidget() {
             val v = RemoteViews(ctx.packageName, R.layout.widget_tasbih)
             WidgetText.set(ctx, v, R.id.wtName, d.text, box.w - 20)
             WidgetText.number(ctx, v, R.id.wtCount, "$n")
-            v.setProgressBar(R.id.wtBar, d.round, if (n > 0 && n % d.round == 0) d.round else n % d.round, false)
+            // the ring fills with every round of the dhikr
+            val look = WidgetTheme.look(ctx)
+            val words = WidgetText.height(ctx, R.id.wtName) + 4 + if (box.h >= 100) WidgetText.height(ctx, R.id.wtTotal) + 4 else 0
+            v.setImageViewBitmap(R.id.wtRing, WidgetPictures.rings(ctx, minOf(box.w, box.h - words) - 20, 6f, look,
+                floatArrayOf(if (n > 0 && n % d.round == 0) 1f else (n % d.round) / d.round.toFloat())))
             WidgetText.set(ctx, v, R.id.wtTotal, if (rounds > 0) "✓ $rounds × ${d.round}" else L.t("of ${d.round}", "من ${d.round}"))
             WidgetText.set(ctx, v, R.id.wtReset, L.t("Reset", "تصفير"))
             v.show(R.id.wtReset, n > 0 && box.h >= 100); v.show(R.id.wtTotal, box.h >= 100)
-            v.show(R.id.wtBar, box.h >= 80)
             v.setOnClickPendingIntent(R.id.wtRoot, WidgetKit.tap(ctx, 7530, TasbihReceiver::class.java, TasbihReceiver.COUNT))
             v.setOnClickPendingIntent(R.id.wtName, WidgetKit.tap(ctx, 7531, TasbihReceiver::class.java, TasbihReceiver.NEXT))
             v.setOnClickPendingIntent(R.id.wtReset, WidgetKit.tap(ctx, 7532, TasbihReceiver::class.java, TasbihReceiver.RESET))
-            return WidgetTheme.finish(ctx, box, v, WidgetTheme.look(ctx), primary = intArrayOf(R.id.wtCount),
-                secondary = intArrayOf(R.id.wtTotal, R.id.wtReset), accent = intArrayOf(R.id.wtName), progress = intArrayOf(R.id.wtBar))
+            return WidgetTheme.finish(ctx, box, v, look, primary = intArrayOf(R.id.wtCount),
+                secondary = intArrayOf(R.id.wtTotal, R.id.wtReset), accent = intArrayOf(R.id.wtName))
         }
     }
 }

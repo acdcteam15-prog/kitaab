@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wide widget: four ways into the Quran: continue, search, favourite ayahs, listen -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wkRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Theme background, drawn by WidgetTheme -->
+    <ImageView android:id="@+id/wBg" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:contentDescription="@null" android:scaleType="fitXY"/>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:layoutDirection="rtl" android:orientation="horizontal" android:padding="8dp">
+        <LinearLayout android:id="@+id/wkc1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:gravity="center" android:orientation="vertical" android:paddingTop="4dp" android:paddingBottom="4dp">
+            <ImageView android:id="@+id/wki1" android:layout_width="24dp" android:layout_height="24dp" android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/ic_q_book"/>
+            <ImageView android:id="@+id/wkt1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true" android:layout_marginTop="2dp"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/wkc2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:gravity="center" android:orientation="vertical" android:paddingTop="4dp" android:paddingBottom="4dp">
+            <ImageView android:id="@+id/wki2" android:layout_width="24dp" android:layout_height="24dp" android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/ic_q_search"/>
+            <ImageView android:id="@+id/wkt2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true" android:layout_marginTop="2dp"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/wkc3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:gravity="center" android:orientation="vertical" android:paddingTop="4dp" android:paddingBottom="4dp">
+            <ImageView android:id="@+id/wki3" android:layout_width="24dp" android:layout_height="24dp" android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/ic_q_star"/>
+            <ImageView android:id="@+id/wkt3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true" android:layout_marginTop="2dp"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/wkc4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:gravity="center" android:orientation="vertical" android:paddingTop="4dp" android:paddingBottom="4dp">
+            <ImageView android:id="@+id/wki4" android:layout_width="24dp" android:layout_height="24dp" android:contentDescription="@null" android:scaleType="fitCenter" android:src="@drawable/ic_q_play"/>
+            <ImageView android:id="@+id/wkt4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" android:scaleType="centerInside" android:adjustViewBounds="true" android:layout_marginTop="2dp"/>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

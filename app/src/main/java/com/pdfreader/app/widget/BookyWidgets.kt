@@ -64,7 +64,7 @@ internal object WidgetKit {
     /** Every widget of the app, in the order of the list in Settings. */
     val faces: List<WidgetFace> get() = listOf(
         PrayerWidget, NextPrayerWidget, PrayerListWidget, HijriWidget, SunnahWidget, SunnahMiniWidget, FridayWidget,
-        com.pdfreader.app.quran.QuranMarkWidget, AyahWidget, QuranPlayerWidget, AzkarWidget, TasbihWidget, DailyWidget, ReadingWidget, ShelfWidget, StreakWidget
+        com.pdfreader.app.quran.QuranMarkWidget, AyahWidget, QuranPlayerWidget, SurahWidget, QuranBarWidget, SavedAyatWidget, AzkarWidget, TasbihWidget, DailyWidget, ReadingWidget, ShelfWidget, StreakWidget
     )
 
     /**
@@ -138,6 +138,7 @@ class NextPrayerWidget : BookyWidget() {
             val duha = if (iq == null) com.pdfreader.app.prayer.Duha.inWidgets(st, now) else null
             fun clock(at: Long) = java.time.Instant.ofEpochMilli(at).atZone(s.zone).let { PrayerCalc.clock(it.hour * 60 + it.minute) }
             val at: Long; val tag: String; val name: String; val time: String
+            var sun: Prayer? = null         // where the sun of the picture stands
             if (iq != null) {
                 at = iq.iqamaAt; tag = L.t("${iq.word} in", "${iq.word} بعد"); name = iq.name; time = clock(at)
             } else if (duha != null) {
@@ -145,10 +146,12 @@ class NextPrayerWidget : BookyWidget() {
                 name = L.t("Duha", "الضحى"); time = duha.window.startClock + " – " + duha.window.endClock
             } else if (st.ramadanActive(date)) {
                 val ph = Ramadan.phase(s, st.imsakMinutes, now)
+                sun = if (ph.fasting) Prayer.MAGHRIB else Prayer.ISHA
                 at = ph.target; tag = L.t("Ramadan", "رمضان"); name = if (ph.fasting) L.t("Iftar", "الإفطار") else L.t("Imsak", "الإمساك"); time = clock(at)
             } else {
                 val (p, t) = PrayerWidget.next(ctx, now)
                 // sunrise ends the time of Fajr; it is not a prayer
+                sun = p
                 at = t; tag = if (p == Prayer.SUNRISE) L.t("Fajr ends in", "ينتهي وقت الفجر بعد") else L.t("Next prayer", "الصلاة القادمة")
                 name = st.name(p, java.time.Instant.ofEpochMilli(t).atZone(s.zone).toLocalDate()); time = clock(at)
             }
@@ -159,8 +162,13 @@ class NextPrayerWidget : BookyWidget() {
             v.show(R.id.wnTag, box.h >= 110); v.show(R.id.wnTime, box.h >= 84)
             v.countTo(R.id.wnChrono, at, now)
             v.setOnClickPendingIntent(R.id.wnRoot, PrayerScheduler.open(ctx))
+            val way = when (sun ?: iq?.prayer) {
+                Prayer.FAJR, Prayer.ISHA -> 2f
+                Prayer.SUNRISE -> 0.1f; Prayer.DHUHR -> 0.5f; Prayer.ASR -> 0.72f; Prayer.MAGHRIB -> 0.9f
+                else -> if (duha != null) 0.28f else 0.9f
+            }
             return WidgetTheme.finish(ctx, box, v, WidgetTheme.look(ctx),
-                primary = intArrayOf(R.id.wnTime, R.id.wnChrono), secondary = intArrayOf(R.id.wnTag), accent = intArrayOf(R.id.wnName))
+                primary = intArrayOf(R.id.wnTime, R.id.wnChrono), secondary = intArrayOf(R.id.wnTag), accent = intArrayOf(R.id.wnName), scene = WidgetScene.SKY, at = way)
         }
     }
 }
@@ -225,21 +233,24 @@ class StreakWidget : BookyWidget() {
             val prefs = PreferenceManager(ctx)
             val goal = prefs.dailyPageGoal.coerceAtLeast(1); val today = prefs.pagesToday; val streak = prefs.streakNow
             val v = RemoteViews(ctx.packageName, R.layout.widget_streak)
-            WidgetText.set(ctx, v, R.id.wsStreak, "🔥 $streak")
+            val look = WidgetTheme.look(ctx)
+            // the ring is today's goal; the number of days stands inside it
+            val words = (if (box.h >= 118) WidgetText.height(ctx, R.id.wsToday) + 6 else 0)
+            v.setImageViewBitmap(R.id.wsRing, WidgetPictures.rings(ctx, minOf(box.w, box.h - words) - 24, 7f, look, floatArrayOf(today / goal.toFloat())))
+            WidgetText.number(ctx, v, R.id.wsStreak, "$streak")
             WidgetText.set(ctx, v, R.id.wsLabel, when {
                 streak == 0 -> L.t("read today to start", "اقرأ اليوم لتبدأ")
                 streak == 1 -> L.t("day streak", "يوم متتالٍ")
                 streak == 2 -> L.t("days streak", "يومان متتاليان")
                 streak <= 10 -> L.t("days streak", "أيام متتالية")
                 else -> L.t("days streak", "يومًا متتاليًا")
-            }, box.w - 24)
-            v.show(R.id.wsLabel, box.h >= 128)
-            v.show(R.id.wsToday, box.h >= 96); v.show(R.id.wsBar, box.h >= 84)
-            v.setProgressBar(R.id.wsBar, 100, (today * 100 / goal).coerceIn(0, 100), false)
+            }, minOf(box.w, box.h - words) - 60)
+            v.show(R.id.wsLabel, box.h >= 112); v.show(R.id.wsFlame, box.h >= 132)
+            v.show(R.id.wsToday, box.h >= 118)
             WidgetText.set(ctx, v, R.id.wsToday, if (today >= goal) L.t("✓ Today's goal done", "✓ أنجزت هدف اليوم") else L.t("Today $today of $goal pages", "اليوم $today من ${L.pagesAr(goal, true)}"), box.w - 24)
             v.setOnClickPendingIntent(R.id.wsRoot, WidgetKit.open(ctx, 11, Intent(ctx, HomeActivity::class.java)))
-            return WidgetTheme.finish(ctx, box, v, WidgetTheme.look(ctx), primary = intArrayOf(R.id.wsToday),
-                secondary = intArrayOf(R.id.wsLabel), accent = intArrayOf(R.id.wsStreak), progress = intArrayOf(R.id.wsBar))
+            return WidgetTheme.finish(ctx, box, v, look, primary = intArrayOf(R.id.wsToday, R.id.wsStreak),
+                secondary = intArrayOf(R.id.wsLabel), accent = intArrayOf(R.id.wsFlame))
         }
     }
 }
@@ -253,23 +264,28 @@ class AzkarWidget : BookyWidget() {
             val st = com.pdfreader.app.azkar.AzkarStore(ctx)
             val v = RemoteViews(ctx.packageName, R.layout.widget_azkar)
             var done = 0; var total = 0
-            val lines = ArrayList<String>()
+            val lines = ArrayList<String>(); val parts = ArrayList<Float>()
+            val look = WidgetTheme.look(ctx)
             for (s in com.pdfreader.app.azkar.AzkarSections.DAILY) {
                 val c = com.pdfreader.app.azkar.AzkarCards.load(ctx, s.id)
                 val d = st.done(s.id, c)
                 done += d; total += c.size
+                parts += if (c.isEmpty()) 0f else d.toFloat() / c.size
                 lines += (if (d >= c.size && c.isNotEmpty()) "✓ " else "") + s.title
             }
             val pct = if (total == 0) 0 else done * 100 / total
+            // three rings, from the outside: morning, evening, sleep
+            val rows = if (box.h >= 180) 2 else 1
+            val words = (if (box.h >= 104) WidgetText.height(ctx, R.id.waTitle) else 0) + (if (box.h >= 128) WidgetText.height(ctx, R.id.waDetail) * rows + 4 else 0)
+            v.setImageViewBitmap(R.id.waRing, WidgetPictures.rings(ctx, minOf(box.w, box.h - words) - 24, 6f, look, parts.toFloatArray()))
             WidgetText.set(ctx, v, R.id.waTitle, L.t("Today's azkar", "أذكار اليوم"), box.w - 24)
-            WidgetText.set(ctx, v, R.id.waPercent, "$pct%")
-            v.setProgressBar(R.id.waBar, 100, pct, false)
-            WidgetText.set(ctx, v, R.id.waDetail, lines.joinToString(" · "), box.w - 24, if (box.h >= 135) 2 else 1)
-            v.show(R.id.waDetail, box.h >= 112)
-            v.show(R.id.waTitle, box.h >= 88); v.show(R.id.waBar, box.h >= 84)
+            WidgetText.set(ctx, v, R.id.waPercent, if (total > 0 && done >= total) "✓" else "$pct%")
+            WidgetText.set(ctx, v, R.id.waDetail, lines.joinToString(" · "), box.w - 24, rows)
+            v.show(R.id.waDetail, box.h >= 128)
+            v.show(R.id.waTitle, box.h >= 104)
             v.setOnClickPendingIntent(R.id.waRoot, WidgetKit.open(ctx, 12, Intent(ctx, com.pdfreader.app.azkar.AzkarActivity::class.java)))
-            return WidgetTheme.finish(ctx, box, v, WidgetTheme.look(ctx), primary = intArrayOf(R.id.waDetail),
-                secondary = intArrayOf(R.id.waTitle), accent = intArrayOf(R.id.waPercent), progress = intArrayOf(R.id.waBar))
+            return WidgetTheme.finish(ctx, box, v, look, primary = intArrayOf(R.id.waPercent),
+                secondary = intArrayOf(R.id.waDetail), accent = intArrayOf(R.id.waTitle))
         }
     }
 }

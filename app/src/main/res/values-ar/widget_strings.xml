@@ -61,4 +61,19 @@
     <string name="wpv_today">اليوم: 9 من 20 صفحة   🔥 7</string>
     <string name="wpv_days">أيام متتالية</string>
     <string name="wpv_goal">اليوم 9 من 20 صفحة</string>
+    <string name="widget_surah_label">اختصار سورة</string>
+    <string name="widget_surah_description">لمسة واحدة تفتح السورة التي تختارها، وزر لتشغيلها</string>
+    <string name="widget_quran_bar_label">شريط القرآن السريع</string>
+    <string name="widget_quran_bar_description">متابعة القراءة والبحث والآيات المفضلة والاستماع</string>
+    <string name="widget_saved_label">آياتي المفضلة</string>
+    <string name="widget_saved_description">الآيات التي أضفتها إلى المفضلة، الأحدث أولًا</string>
+    <string name="wpv_kahf_short">الكهف</string>
+    <string name="wpv_kahf_sub">110 آيات</string>
+    <string name="wpv_kcont">متابعة</string>
+    <string name="wpv_ksearch">بحث</string>
+    <string name="wpv_kfav">المفضلة</string>
+    <string name="wpv_klisten">استماع</string>
+    <string name="wpv_s1">البقرة 255</string>
+    <string name="wpv_s2">طه 114</string>
+    <string name="wpv_s3">الشرح 5</string>
 </resources>

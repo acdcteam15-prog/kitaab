@@ -1,3 +1,12 @@
+# Booky 1.66.0 — new Qibla compass, three Quran widgets, simpler azkar
+
+- **Compass.** `prayer/QiblaDial.kt` (drawing only) + `prayer/Sky.kt` (sun and moon, pure, tested) + `PrayerQiblaActivity` (sensor, hints). Light ticks from 30 degrees on. Without a rotation sensor the dial is turned by hand.
+- **Widgets.** `widget/WidgetArt.kt` draws the light, the star, the sky, rings and the moon; `WidgetTheme.finish(scene, at)` puts it behind every widget. Settings > Widgets has a switch for it (`WidgetPrefs.art`). Streak, azkar and tasbih show rings, Hijri the moon of the day, Next prayer the place of the sun.
+- **New widgets** in `widget/QuranWidgets.kt`: `SurahWidget` (surah per widget in `SurahShortcuts`, chosen in `SurahPickActivity`; hold a surah on the Quran page to pin it), `QuranBarWidget`, `SavedAyatWidget`.
+- **Favourite ayahs.** The old bookmark data had no screen any more; it is now the favourites: "Favourite" in the ayah menu, tab "Saved" (favourites, then notes). Bookmarks made in old versions show up there too.
+- **Azkar.** The hub: one card for the azkar of this time, then two short lists; the PDF guides are one row. The reader: `azkar/AzkarSimple.kt` (words only, hadith and source behind one line), `CountButton`, `CardsLine`. The page like the guide is a choice in the menu, and is still the shared picture. Sharing moved into the menu.
+- Checked: type check against the Android libraries (androidx, media3 and others as stand-ins), sun and moon against PyEphem, resource names by script, compass and widget art drawn on a computer. No Android build, no resource compiler and no phone run here.
+
 # Booky 1.65.0 — full review, bug fixes
 
 - 1.63.0 was built by GitHub (build 5087).

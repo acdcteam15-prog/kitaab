@@ -22,11 +22,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.pdfreader.app.R
 import com.pdfreader.app.prayer.PrayerUi
 import com.pdfreader.app.quran.QTheme
-import com.pdfreader.app.quran.QuranIndex
 import com.pdfreader.app.quran.QuranThemes
 import com.pdfreader.app.quran.SheetItem
 import com.pdfreader.app.quran.iconRes
-import com.pdfreader.app.quran.rounded
 import com.pdfreader.app.quran.showQuranChoices
 import com.pdfreader.app.quran.showQuranSheet
 import com.pdfreader.app.ui.base.BaseActivity
@@ -36,7 +34,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * The azkar cards, one page each, like the guide: swipe or use the arrows, tap anywhere (or the counter) to count.
+ * The azkar cards, one page each: swipe or use the arrows, tap anywhere (or the round button) to count. The page shows only the words
+ * (see [AzkarSimple]); the page like the printed guide is a choice in the menu.
  * Counts of the day, where you stopped, favourites and the little settings are kept by [AzkarStore].
  */
 class AzkarReaderActivity : BaseActivity() {
@@ -46,8 +45,10 @@ class AzkarReaderActivity : BaseActivity() {
     private lateinit var store: AzkarStore
     private lateinit var rv: RecyclerView
     private lateinit var sub: TextView
-    private lateinit var counter: TextView
-    private lateinit var pageNo: TextView
+    private lateinit var counter: CountButton
+    private lateinit var line: CardsLine
+    /** The card and count the button shows, so that its ring moves only when this very card is counted. */
+    private var painted = -1
     private lateinit var star: ImageView
     private lateinit var title: TextView
     private var entries: List<AzkarEntry> = emptyList()
@@ -65,13 +66,14 @@ class AzkarReaderActivity : BaseActivity() {
         val root = PrayerUi.root(this, th)
         val secTitle = if (sectionId == FAVS) L.t("Favourites", "المفضلة") else (AzkarSections.get(sectionId)?.title ?: L.t("Azkar", "الأذكار"))
         star = iconRes(this, R.drawable.ic_q_star, L.t("Favourite", "مفضلة"), th.ink) { toggleFav() }
-        val share = iconRes(this, R.drawable.ic_q_share, L.t("Share", "مشاركة"), th.ink) { entries.getOrNull(pos)?.let { AzkarShare.share(this, th, it) } }
         val more = iconRes(this, R.drawable.ic_q_more, L.t("More", "المزيد"), th.ink) { menu() }
-        val bar = PrayerUi.topBar(this, th, secTitle, { finish() }, star, share, more)
+        val bar = PrayerUi.topBar(this, th, secTitle, { finish() }, star, more)
         title = bar.getChildAt(1) as TextView
         root.addView(bar)
-        sub = PrayerUi.text(this, "", 12f, th.inkSoft).apply { setPadding(PrayerUi.dp(context, 20), 0, PrayerUi.dp(context, 20), PrayerUi.dp(context, 4)) }
-        root.addView(sub)
+        sub = PrayerUi.text(this, "", 12f, th.inkSoft).apply { setPadding(PrayerUi.dp(context, 20), 0, PrayerUi.dp(context, 20), PrayerUi.dp(context, 6)) }
+        line = CardsLine(this, th)
+        root.addView(line, LinearLayout.LayoutParams(-1, PrayerUi.dp(this, 6)).apply { setMargins(PrayerUi.dp(this@AzkarReaderActivity, 20), 0, PrayerUi.dp(this@AzkarReaderActivity, 20), PrayerUi.dp(this@AzkarReaderActivity, 6)) })
+        root.addView(sub.apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER })
 
         rv = RecyclerView(this).apply {
             layoutManager = LinearLayoutManager(context, RecyclerView.HORIZONTAL, false)
@@ -87,20 +89,16 @@ class AzkarReaderActivity : BaseActivity() {
         root.addView(rv, LinearLayout.LayoutParams(-1, 0, 1f))
 
         val bottom = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(PrayerUi.dp(context, 10), PrayerUi.dp(context, 4), PrayerUi.dp(context, 10), PrayerUi.dp(context, 10))
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(PrayerUi.dp(context, 10), PrayerUi.dp(context, 6), PrayerUi.dp(context, 10), PrayerUi.dp(context, 14))
         }
         // In a right-to-left book the earlier card is on the right, the next one on the left
         val prev = iconRes(this, R.drawable.ic_q_chevron, L.t("Previous", "السابق"), th.ink) { goTo(pos - 1) }
         val next = iconRes(this, R.drawable.ic_q_chevron, L.t("Next", "التالي"), th.ink) { goTo(pos + 1) }.apply { rotation = 180f }
-        counter = PrayerUi.text(this, "", 15f, th.onAccent, true).apply {
-            gravity = Gravity.CENTER; setOnClickListener { tap(pos) }
-            setPadding(PrayerUi.dp(context, 14), PrayerUi.dp(context, 12), PrayerUi.dp(context, 14), PrayerUi.dp(context, 12))
-        }
-        pageNo = PrayerUi.text(this, "", 12f, th.inkSoft).apply { gravity = Gravity.CENTER; minWidth = PrayerUi.dp(context, 64) }
+        counter = CountButton(this, th).apply { setOnClickListener { tap(pos) } }
+        val side = PrayerUi.dp(this, 34); val big = PrayerUi.dp(this, 88)
         bottom.addView(prev)
-        bottom.addView(pageNo)
-        bottom.addView(counter, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = PrayerUi.dp(this@AzkarReaderActivity, 6); marginEnd = PrayerUi.dp(this@AzkarReaderActivity, 6) })
+        bottom.addView(counter, LinearLayout.LayoutParams(big, big).apply { marginStart = side; marginEnd = side })
         bottom.addView(next)
         root.addView(bottom)
         setContentView(root)
@@ -159,7 +157,9 @@ class AzkarReaderActivity : BaseActivity() {
             val e = entries[position]
             val box = h.itemView as FrameLayout
             box.removeAllViews()
-            val hd = AzkarPage.build(this@AzkarReaderActivity, th, e.card, e.main, e.source, 0.36f, onLongPress = { copySheet(e) }) { tap(position) }
+            val a = this@AzkarReaderActivity
+            val hd = if (store.simplePage) AzkarSimple.build(a, th, e.card, e.main, e.source, store.notesOpen(e.section), { store.setNotesOpen(e.section, it) }, { copySheet(e) }) { tap(position) }
+                else AzkarPage.build(a, th, e.card, e.main, e.source, 0.36f, onLongPress = { copySheet(e) }) { tap(position) }
             box.addView(hd.root, FrameLayout.LayoutParams(-1, -1))
             handles[position] = hd
             hd.refresh(store.count(e.section, e.index))
@@ -180,22 +180,15 @@ class AzkarReaderActivity : BaseActivity() {
 
     private fun paint() {
         val e = entries.getOrNull(pos) ?: return
-        val ar = QuranIndex::toArabicDigits
         val need = e.card.need
         val c = store.count(e.section, e.index).coerceAtMost(need)
         val done = c >= need
-        counter.text = when {
-            done -> L.t("✓ Done · tap for next", "✓ تمّ · اضغط للتالي")
-            need == 1 -> L.t("Tap when you have read it", "اضغط بعد القراءة")
-            else -> L.t("${need - c} left of $need · tap", "باقي ${ar(need - c)} من ${ar(need)} · اضغط")
-        }
-        counter.background = rounded(if (done) (th.inkSoft and 0x00FFFFFF) or 0x55000000 else th.accent, 24f, this)
-        counter.setTextColor(if (done) th.ink else th.onAccent)
-        pageNo.text = if (L.isAr()) "${ar(pos + 1)} / ${ar(entries.size)}" else "${pos + 1} / ${entries.size}"
+        counter.set(c, need, glide = painted == pos)
+        painted = pos
         star.setImageResource(if (store.isFav(e.section, e.index)) R.drawable.ic_q_star_fill else R.drawable.ic_q_star)
         star.setColorFilter(if (store.isFav(e.section, e.index)) th.accent else th.ink)
-        val doneCards = entries.count { store.count(it.section, it.index) >= it.card.need }
-        sub.text = L.t("Completed $doneCards of ${entries.size} today", "أكملت ${ar(doneCards)} من ${ar(entries.size)} اليوم")
+        line.set(BooleanArray(entries.size) { store.count(entries[it].section, entries[it].index) >= entries[it].card.need }, pos)
+        sub.text = L.t("${pos + 1} of ${entries.size}", "${pos + 1} من ${entries.size}") + if (done) L.t(" · done", " · تمّت") else ""
     }
 
     private fun tap(p: Int) {
@@ -241,7 +234,11 @@ class AzkarReaderActivity : BaseActivity() {
 
     private fun menu() {
         showQuranSheet(this, th, L.t("Azkar", "الأذكار"), null, listOf(
+            SheetItem(R.drawable.ic_q_share, L.t("Share this card", "مشاركة البطاقة")) { entries.getOrNull(pos)?.let { AzkarShare.share(this, th, it) } },
             SheetItem(R.drawable.ic_q_volume, L.t("Vibrate when counting", "الاهتزاز عند العدّ"), onOff(store.vibrate)) { store.vibrate = !store.vibrate },
+            SheetItem(R.drawable.ic_q_book, L.t("The page", "شكل الصفحة"), if (store.simplePage) L.t("Simple: only the words", "مبسطة: النص فقط") else L.t("Like the guide: with the hadith", "مثل الدليل: مع الحديث")) {
+                store.simplePage = !store.simplePage; restyle()
+            },
             SheetItem(R.drawable.ic_q_next, L.t("Go to the next card automatically", "الانتقال التلقائي للبطاقة التالية"), onOff(store.autoNext)) { store.autoNext = !store.autoNext },
             SheetItem(R.drawable.ic_q_sun, L.t("Keep the screen on", "إبقاء الشاشة مضاءة"), onOff(store.keepAwake)) {
                 store.keepAwake = !store.keepAwake

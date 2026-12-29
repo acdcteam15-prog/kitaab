@@ -46,8 +46,8 @@ internal object WidgetText {
         put(17f, false, R.id.wl0Name, R.id.wl1Name, R.id.wl2Name, R.id.wl3Name, R.id.wl4Name)
         put(17f, false, R.id.wl0Time, R.id.wl1Time, R.id.wl2Time, R.id.wl3Time, R.id.wl4Time)
         // streak, azkar, ayah, shelf, reading, khatma
-        put(32f, true, R.id.wsStreak); put(14f, false, R.id.wsLabel); put(15f, false, R.id.wsToday)
-        put(14f, false, R.id.waTitle); put(32f, true, R.id.waPercent); put(14f, false, R.id.waDetail)
+        put(40f, true, R.id.wsStreak); put(11.5f, false, R.id.wsLabel); put(12.5f, false, R.id.wsToday)
+        put(13f, true, R.id.waTitle); put(22f, true, R.id.waPercent); put(11.5f, false, R.id.waDetail)
         put(14f, true, R.id.wyLabel); put(13f, false, R.id.wyRef)
         put(12f, false, R.id.wt1, R.id.wt2, R.id.wt3, R.id.wt4, R.id.wt5)
         put(13f, true, R.id.wLabel); put(17f, true, R.id.wTitle); put(14f, false, R.id.wPage); put(14f, true, R.id.wToday)
@@ -57,10 +57,14 @@ internal object WidgetText {
         put(12f, false, R.id.wfLine); put(13f, true, R.id.wfDone)
         put(14f, false, R.id.wbEmpty)
         // tasbih, Hijri date, text of the day, player
-        put(15f, true, R.id.wtName); put(62f, true, R.id.wtCount); put(11.5f, false, R.id.wtTotal); put(12f, true, R.id.wtReset)
+        put(15f, true, R.id.wtName); put(44f, true, R.id.wtCount); put(11.5f, false, R.id.wtTotal); put(12f, true, R.id.wtReset)
         put(12.5f, false, R.id.whGreg); put(62f, true, R.id.whDay); put(16f, true, R.id.whMonth); put(12f, true, R.id.whNext); put(12f, false, R.id.whFast)
         put(13f, true, R.id.wdLabel); put(12f, true, R.id.wdMode); put(12f, true, R.id.wdMore); put(12f, false, R.id.wdRef)
         put(15f, true, R.id.wmTitle); put(12f, false, R.id.wmSub)
+        // surah shortcut, Quran bar, favourite ayahs
+        put(20f, true, R.id.wuName); put(12f, false, R.id.wuSub)
+        put(12f, true, R.id.wkt1, R.id.wkt2, R.id.wkt3, R.id.wkt4)
+        put(14f, true, R.id.wvTitle); put(12.5f, true, R.id.wvn1, R.id.wvn2, R.id.wvn3, R.id.wvn4, R.id.wvn5); put(13.5f, false, R.id.wvEmpty)
         m
     }
 
